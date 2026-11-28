@@ -33,6 +33,13 @@ const GAME_COPY: Record<string, string> = {
   "find-leader": "Find the hidden statistical leader",
   "who-am-i": "Guess from the clues",
   "higher-lower": "Head-to-head comparisons",
+  "average-fan": "Beat the fan and clear the board",
+  "sports-feud": "Clear two boards, then Fast Money",
+  "millionaire": "Eight questions. Three lifelines.",
+  "bar-trivia": "Three rounds and Last Call",
+  "wavelength": "Find the hidden number",
+  "hit-the-number": "Build a lineup to hit the target",
+  "blind-resume": "Choose the stronger résumé",
 };
 
 function shortName(title: string) {

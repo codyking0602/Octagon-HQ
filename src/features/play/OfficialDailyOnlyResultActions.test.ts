@@ -12,5 +12,6 @@ describe("official Daily result actions", () => {
     expect(officialDailyGameAllowsCasualReplay("wavelength")).toBe(true);
     expect(officialDailyGameAllowsCasualReplay("blind_resume")).toBe(true);
     expect(officialDailyGameAllowsCasualReplay("hit_the_number")).toBe(true);
+    for (const game of ["average_fan", "sports_feud", "millionaire", "bar_trivia"] as const) expect(officialDailyGameAllowsCasualReplay(game)).toBe(true);
   });
 });

@@ -224,8 +224,11 @@ describe("Wavelength official privacy projection", () => {
     expect(wavelengthScore(68, 75)).toBe(adaptWavelengthOfficialScore(86).score);
   });
 
-  it("preserves Wavelength privacy while joining the seven-game official daily lineup", () => {
+  it("preserves Wavelength privacy while joining the expanded official daily registry", () => {
     expect(playGames.filter((game) => game.lineup.dailyEligible).map((game) => game.id)).toEqual([
+      "average-fan",
+      "millionaire",
+      "sports-feud",
       "hit-the-number",
       "who-am-i",
       "find-leader",
@@ -233,6 +236,7 @@ describe("Wavelength official privacy projection", () => {
       "blind-resume",
       "blind-rank",
       "keep-cut",
+      "bar-trivia",
     ]);
     expect(playGameDefinition("wavelength").lineup).toMatchObject({
       defaultType: "replayable",

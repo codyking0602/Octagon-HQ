@@ -101,7 +101,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(within(hub).queryByText(/CLASSIC PLAY/)).not.toBeInTheDocument();
     expect(within(hub).getByRole("button", { name: /who am i/i })).toBeInTheDocument();
     expect(within(hub).getByRole("button", { name: /higher or lower/i })).toBeInTheDocument();
-    expect(within(hub).getByText("6 GAMES")).toBeInTheDocument();
+    expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
     fireEvent.click(within(hub).getByRole("button", { name: /today's standings/i }));
     expect(within(hub).getByText("SHANE")).toBeInTheDocument();
     fireEvent.click(within(hub).getByRole("button", { name: /view shane\x27s official daily result/i }));
@@ -337,7 +337,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(within(hub).getByText("DAILY AVERAGE")).toBeInTheDocument();
     expect(within(hub).getByText("84.0")).toBeInTheDocument();
     expect(within(hub).getByRole("region", { name: "Your Matchups" })).toBeInTheDocument();
-    expect(within(hub).getByText("6 GAMES")).toBeInTheDocument();
+    expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
     expect(within(hub).queryByText(/College/)).not.toBeInTheDocument();
     expect(within(hub).getByRole("link", { name: /full stats/i })).toHaveAttribute("href", "/football/play-stats");
   });
@@ -348,7 +348,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     preview("ufc");
     const hub = screen.getByTestId("play-v2-hub");
     expect(within(hub).getByRole("region", { name: "Game Room" })).toBeInTheDocument();
-    expect(within(hub).getByText("5 GAMES")).toBeInTheDocument();
+    expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
     expect(within(hub).getByText(/Sign in to compete in official Dailies/)).toBeInTheDocument();
     expect(within(hub).queryByRole("region", { name: "Your Play Performance" })).not.toBeInTheDocument();
     expect(within(hub).queryByRole("region", { name: "Your Matchups" })).not.toBeInTheDocument();
@@ -364,7 +364,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     preview("football");
     const hub = screen.getByTestId("play-v2-hub");
     expect(within(hub).getByText("Loading your HQ profile…")).toBeInTheDocument();
-    expect(within(hub).getByText("6 GAMES")).toBeInTheDocument();
+    expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
     expect(within(hub).queryByText(/The GM · College/)).not.toBeInTheDocument();
   });
 

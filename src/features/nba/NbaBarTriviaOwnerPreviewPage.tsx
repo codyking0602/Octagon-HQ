@@ -1,3 +1,4 @@
+import BarTriviaCasualPage from "../play/BarTriviaCasualPage";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -122,8 +123,9 @@ function NbaBarTriviaDailySandbox({ slot }: { slot: number }) {
 }
 
 /** Owner-gated NBA Daily-only sandbox. No official Daily results or Casual route. */
-export default function NbaBarTriviaOwnerPreviewPage() {
+export default function NbaBarTriviaOwnerPreviewPage({ publicCasual = false }: { publicCasual?: boolean } = {}) {
   const [searchParams] = useSearchParams();
+  if (publicCasual && searchParams.get("mode") !== "daily") return <BarTriviaCasualPage scope="nba" ownerNote={null} />;
   const requested = Number(searchParams.get("slot") ?? "0");
   const slot = Number.isSafeInteger(requested)
     ? Math.max(0, Math.min(NBA_BAR_TRIVIA_UNIQUE_APPEARANCES - 1, requested))

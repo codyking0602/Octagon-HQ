@@ -29,7 +29,9 @@ import {
 } from "../games/familyFeudEngine";
 import { isFamilyFeudPrototypeOwner } from "./familyFeudPrototypeAccess";
 import { familyFeudPrototypePack } from "./familyFeudPrototypePacks";
-import { buildSportsFeudPack } from "./sportsFeudDailyBanks";
+import { createReplaySeed } from "./lineupModel";
+import { buildNbaSportsFeudPack } from "../nba/nbaSportsFeudBank";
+import { buildSportsFeudCasualPack, buildSportsFeudPack } from "./sportsFeudDailyBanks";
 import { buildNbaSportsFeudDailyPack } from "../nba/nbaSportsFeudDailyRotation";
 import {
   SPORTS_FEUD_FAST_MONEY_STAGE_ASSET,
@@ -53,6 +55,8 @@ function nextNbaHostIndex() {
 interface FamilyFeudPrototypePageProps {
   scope: PrototypeScope;
   qaReplayDay?: string;
+  publicCasual?: boolean;
+  casualLeague?: "ufc" | "nfl" | "cfb" | "nba";
 }
 
 type PrototypeScene = "intro" | "main" | "fast-intro" | "fast" | "reveal" | "fast-recap" | "result";
@@ -140,7 +144,7 @@ function FastMoneyHost({ asset }: { asset: string }) {
   );
 }
 
-function FamilyFeudPrototypeExperience({ scope, qaReplayDay }: FamilyFeudPrototypePageProps) {
+function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague }: FamilyFeudPrototypePageProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   // Owner-only preview until NBA officially joins the Daily publication schedule.
@@ -149,12 +153,15 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay }: FamilyFeudPrototy
   const nbaDailyAppearance = appearanceParam && /^(0|[1-9][0-9]{0,4})$/.test(appearanceParam)
     ? Number(appearanceParam) : 0;
   const [nbaHostIndex, setNbaHostIndex] = useState(0);
+  const [casualSeed, setCasualSeed] = useState(() => createReplaySeed("sports-feud"));
   const pack = useMemo(() => {
+    if (casualLeague === "nba") return buildNbaSportsFeudPack(casualSeed);
+    if (casualLeague) return buildSportsFeudCasualPack(casualLeague, casualSeed);
     if (scope === "nba") return buildNbaSportsFeudDailyPack(nbaDailyAppearance);
     if (!qaReplayDay) return familyFeudPrototypePack(scope);
     if (scope !== "ufc") throw new Error("Sports Feud QA replay is currently UFC-only.");
     return buildSportsFeudPack("ufc", qaReplayDay);
-  }, [qaReplayDay, scope, nbaDailyAppearance]);
+  }, [qaReplayDay, scope, nbaDailyAppearance, casualLeague, casualSeed]);
   const [state, setState] = useState<FamilyFeudState>(() => createFamilyFeudState());
   const [scene, setScene] = useState<PrototypeScene>("intro");
   const [answer, setAnswer] = useState("");
@@ -179,7 +186,7 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay }: FamilyFeudPrototy
 
   const exitRoute = scope === "nba" ? "/nba" : scope === "football" ? "/football" : "/play";
   const hqName = scope === "nba" ? "NBA HQ" : scope === "football" ? "FOOTBALL HQ" : "UFC HQ";
-  const hostSport: SportsFeudHostSport = scope === "ufc" ? "ufc" : "nfl";
+  const hostSport: SportsFeudHostSport = scope === "ufc" ? "ufc" : casualLeague === "cfb" ? "cfb" : "nfl";
   const hostAsset = scope === "nba"
     ? nbaSportsFeudHostAsset(nbaHostIndex)
     : sportsFeudHostAsset(hostSport);
@@ -380,6 +387,7 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay }: FamilyFeudPrototy
   }
 
   function startGame() {
+    if (casualLeague) setCasualSeed(createReplaySeed("sports-feud"));
     if (scope === "nba") setNbaHostIndex(nextNbaHostIndex());
     setState(createFamilyFeudState());
     setDisplayBoardIndex(0);
@@ -527,7 +535,7 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay }: FamilyFeudPrototy
 
       {scene === "intro" ? (
         <section className="feud-intro" aria-labelledby="feud-intro-title">
-          <div className="feud-intro__eyebrow">{scope === "nba"
+          <div className="feud-intro__eyebrow">{casualLeague ? `${casualLeague.toUpperCase()} · CASUAL` : scope === "nba"
             ? `${hqName} · OWNER DAILY PREVIEW`
             : qaReplayDay ? `${hqName} · OWNER QA REPLAY` : `${hqName} · DAILY CHALLENGE`}</div>
           <Brand />
@@ -535,7 +543,7 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay }: FamilyFeudPrototy
           <p>{qaReplayDay
             ? `Replay the ${qaReplayDay} UFC question set against the repaired answer bank. This run is local QA only and writes no Daily result or leaderboard score.`
             : "Find four good HQ answers before three strikes. Then finish five Fast Money prompts."}</p>
-          {scope === "nba" ? <p>Editorial HQ rankings, not survey results. This preview does not submit a Daily or leaderboard score.</p> : null}
+          {scope === "nba" || casualLeague ? <p>Editorial HQ rankings, not survey results. This {casualLeague ? "run" : "preview"} does not submit a Daily or leaderboard score.</p> : null}
           <div className="feud-intro__rules">
             <span><b>2</b> BOARDS</span>
             <span><b>4</b> ANSWERS EACH</span>
@@ -845,14 +853,28 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay }: FamilyFeudPrototy
   return createPortal(view, document.body);
 }
 
-export default function FamilyFeudPrototypePage({ scope, qaReplayDay }: FamilyFeudPrototypePageProps) {
+export default function FamilyFeudPrototypePage({ scope, qaReplayDay, publicCasual = false }: FamilyFeudPrototypePageProps) {
   const identity = useIdentity();
   const exitRoute = scope === "nba" ? "/nba" : scope === "football" ? "/football" : "/play";
 
+  const [params] = useSearchParams();
+  const [league, setLeague] = useState<"nfl" | "cfb" | null>(null);
+  const navigate = useNavigate();
+  const casual = publicCasual && !qaReplayDay && params.get("mode") !== "daily";
   if (!identity.ready) return null;
-  if (!isFamilyFeudPrototypeOwner(identity.profile)) {
+  if (!casual && !isFamilyFeudPrototypeOwner(identity.profile)) {
     return <Navigate to={exitRoute} replace />;
   }
 
-  return <FamilyFeudPrototypeExperience scope={scope} qaReplayDay={qaReplayDay} />;
+  if (casual && scope === "football" && !league) return (
+    <section className="play-landing-library" aria-label="Sports Feud league">
+      <h2>Sports Feud</h2><p>Choose your league.</p>
+      <div className="play-landing-library__grid">
+        <button className="play-landing-game-card" onClick={() => setLeague("nfl")}>NFL</button>
+        <button className="play-landing-game-card" onClick={() => setLeague("cfb")}>College Football</button>
+      </div><button type="button" onClick={() => navigate(exitRoute)}>Back to games</button>
+    </section>
+  );
+  const casualLeague = casual ? (scope === "football" ? league ?? undefined : scope) : undefined;
+  return <FamilyFeudPrototypeExperience scope={scope} qaReplayDay={qaReplayDay} casualLeague={casualLeague} />;
 }

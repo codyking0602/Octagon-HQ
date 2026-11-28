@@ -538,3 +538,22 @@ export function buildMillionaireDailySetup(
         ? COWBOYS_EAGLES_MILLIONAIRE_REPLAY_VERSION
         : MILLIONAIRE_DAILY_CONTENT_VERSION);
 }
+
+/** Independent Casual selection, never keyed to a Daily date or official attempt. */
+export function buildMillionaireCasualRun(league: "ufc" | "nfl" | "cfb", seed: string): MillionaireRun {
+  const pool = Array.from({ length: MILLIONAIRE_FUTURE_EDITORIAL_RUN_COUNT }, (_, index) =>
+    futureMillionaireErrata(millionaireFutureEditorialDailyRun(league, index), league, index, MILLIONAIRE_FUTURE_EDITORIAL_RELEASE_DAY, true));
+  let hash = 2166136261;
+  for (const char of seed) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  const used = new Set<number>();
+  const mixed = Array.from({ length: 8 }, (_, level) => {
+    hash = Math.imul(hash ^ (level + 1), 16777619);
+    let index = (hash >>> 0) % pool.length;
+    while (used.has(index)) index = (index + 1) % pool.length;
+    used.add(index);
+    return pool[index]![level]!;
+  }) as unknown as MillionaireRun;
+  const run = balanceRun(mixed, (hash >>> 0) % 4);
+  assertMillionaireRun(run);
+  return run;
+}

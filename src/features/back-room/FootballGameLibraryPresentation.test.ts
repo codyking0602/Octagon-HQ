@@ -28,6 +28,12 @@ describe("Football HQ game library presentation", () => {
       "find-leader",
       "who-am-i",
       "higher-lower",
+      "wavelength",
+      "hit-the-number",
+      "average-fan",
+      "sports-feud",
+      "millionaire",
+      "bar-trivia",
     ]);
     expect(playGameDefinition("20-questions", "football").availability).toBe("retired");
     expect(playGameDefinition("who-am-i", "football").availability).toBeUndefined();

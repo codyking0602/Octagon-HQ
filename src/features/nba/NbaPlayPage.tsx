@@ -35,6 +35,11 @@ const NBA_CASUAL_GAME_META: Record<(typeof NBA_CASUAL_GAME_TYPES)[number], { ico
   find_leader: { icon: "#1", description: "Find the hidden statistical leader" },
   hit_the_number: { icon: "∑", description: "Build a lineup to hit the target" },
   higher_lower: { icon: "↕", description: "Compare NBA legends and seasons" },
+  wavelength: { icon: "≈", description: "Find the hidden number" },
+  average_fan: { icon: "AF", description: "Beat the fan and clear the board" },
+  sports_feud: { icon: "F", description: "Clear two boards, then Fast Money" },
+  millionaire: { icon: "$1M", description: "Eight questions. Three lifelines." },
+  bar_trivia: { icon: "BT", description: "Three rounds and Last Call" },
 };
 
 function previewRoute(game: NbaDailyGame) {
@@ -166,7 +171,7 @@ export default function NbaPlayPage() {
                : day > NBA_REGULAR_SEASON_LAST_DAY ? "NBA Casual games remain open year-round" : "Please try again shortly or enjoy NBA Casual while we restore today\u0027s challenge."}</span>
           </div>
         </div>
-        <p className="play-v2__muted">NBA Cup Picks and four Casual games are available now.</p>
+        <p className="play-v2__muted">NBA Cup Picks and all nine Casual games are available now.</p>
       </>}
     </section>
 
@@ -180,7 +185,7 @@ export default function NbaPlayPage() {
     <section className="play-v2__room" aria-label="Game Room">
       <div className="play-v2__room-heading">
         <div><span>ALL GAMES</span><h2>Game Room</h2></div>
-        <span>5 GAMES</span>
+        <span>{NBA_CASUAL_GAME_TYPES.length + 1} GAMES</span>
       </div>
       <div className="play-v2__room-grid">
         <button type="button" className="play-v2__game"

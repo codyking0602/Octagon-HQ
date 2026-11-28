@@ -21,6 +21,12 @@ describe("Play landing presentation", () => {
       "find-leader",
       "who-am-i",
       "higher-lower",
+      "wavelength",
+      "hit-the-number",
+      "average-fan",
+      "sports-feud",
+      "millionaire",
+      "bar-trivia",
     ]);
     expect(PLAY_LANDING_UFC_GAME_ORDER).toEqual([
       "wheel-ufc",
@@ -28,6 +34,13 @@ describe("Play landing presentation", () => {
       "find-leader",
       "who-am-i",
       "higher-lower",
+      "wavelength",
+      "hit-the-number",
+      "average-fan",
+      "sports-feud",
+      "millionaire",
+      "bar-trivia",
+      "blind-resume",
     ]);
     expect(playLandingGameIds("football")).toEqual(PLAY_LANDING_FOOTBALL_GAME_ORDER);
     expect(playLandingGameIds("ufc")).toEqual(PLAY_LANDING_UFC_GAME_ORDER);
@@ -50,21 +63,21 @@ describe("Play landing presentation", () => {
     expect(navigate).toHaveBeenCalledWith("/football/who-am-i");
   });
 
-  it("keeps Average Fan out of Casual Play libraries now that it is Daily-only", () => {
+  it("opens Average Fan in both Casual Play libraries", () => {
     const { rerender } = render(<PlayLandingGameLibrary sport="ufc" onNavigate={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /average fan/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /average fan/i })).toBeInTheDocument();
 
     rerender(<PlayLandingGameLibrary sport="football" onNavigate={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /average fan/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /average fan/i })).toBeInTheDocument();
   });
 
-  it("keeps closed Millionaire and Build a QB owner previews out of Play libraries", () => {
+  it("opens Millionaire while keeping Build a QB owner previews out", () => {
     const navigate = vi.fn();
     const { rerender } = render(<PlayLandingGameLibrary sport="ufc" onNavigate={navigate} />);
-    expect(screen.queryByRole("button", { name: /millionaire/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /millionaire/i })).toBeInTheDocument();
 
     rerender(<PlayLandingGameLibrary sport="football" onNavigate={navigate} />);
-    expect(screen.queryByRole("button", { name: /millionaire/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /millionaire/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /next week.*nfl build a qb/i })).not.toBeInTheDocument();
   });
 
@@ -73,15 +86,15 @@ describe("Play landing presentation", () => {
     render(<PlayLandingGameLibrary sport="football" onNavigate={navigate} />);
     const library = screen.getByRole("region", { name: /pick a game/i });
     const cards = within(library).getAllByRole("button");
-    expect(cards).toHaveLength(6);
+    expect(cards).toHaveLength(12);
     expect(cards.at(0)).toHaveTextContent("The GM");
     expect(cards.at(1)).toHaveTextContent("Wheel of Football");
     expect(cards.at(2)).toHaveTextContent("Draft Room");
     expect(cards.at(3)).toHaveTextContent("Find the Leader");
     expect(cards.at(4)).toHaveTextContent("Who Am I?");
     expect(cards.at(5)).toHaveTextContent("Higher or Lower");
-    expect(screen.queryByRole("button", { name: /wavelength/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /hit the number/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /wavelength/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /hit the number/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /blind resume/i })).not.toBeInTheDocument();
   });
 
@@ -119,7 +132,7 @@ describe("Play landing presentation", () => {
     render(<PlayLandingGameLibrary sport="ufc" onNavigate={navigate} />);
     const library = screen.getByRole("region", { name: /pick a game/i });
     const cards = within(library).getAllByRole("button");
-    expect(cards).toHaveLength(5);
+    expect(cards).toHaveLength(12);
     expect(cards.at(0)).toHaveTextContent("Wheel of UFC");
     expect(cards.at(1)).toHaveTextContent("Auction");
     expect(cards.at(2)).toHaveTextContent("Find the Leader");
@@ -127,9 +140,9 @@ describe("Play landing presentation", () => {
     expect(cards.at(4)).toHaveTextContent("Higher or Lower");
     fireEvent.click(cards.at(4)!);
     expect(navigate).toHaveBeenCalledWith("/play/higher-lower");
-    expect(screen.queryByRole("button", { name: /wavelength/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /blind resume/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /hit the number/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /wavelength/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /blind resume/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /hit the number/i })).toBeInTheDocument();
   });
 
   it("opens UFC Find the Leader replayable while preserving its canonical route owner", () => {

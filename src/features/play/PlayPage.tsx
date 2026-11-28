@@ -50,6 +50,10 @@ const LIVE_GAME_ROUTES: Partial<Record<PlayGameId, string>> = {
   "better-than": "/play/better-than",
   auction: "/play/auction",
   "who-am-i": "/play/who-am-i",
+  "average-fan": "/play/average-fan",
+  "millionaire": "/play/millionaire",
+  "sports-feud": "/play/sports-feud",
+  "bar-trivia": "/play/bar-trivia",
 };
 
 const DIVISION_ABBREVIATIONS: Record<string, string> = {

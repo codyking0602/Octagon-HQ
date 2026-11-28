@@ -53,9 +53,9 @@ describe("Today’s Challenge 390×844 presentation contract", () => {
     expect(landingPresentation).toContain('"auction"');
     expect(landingPresentation).toContain('"find-leader"');
     expect(landingPresentation).toContain('"who-am-i"');
-    expect(landingPresentation).not.toContain('"wavelength"');
-    expect(landingPresentation).not.toContain('"blind-resume"');
-    expect(landingPresentation).not.toContain('"hit-the-number"');
+    expect(landingPresentation).toContain('"wavelength"');
+    expect(landingPresentation).toContain('"blind-resume"');
+    expect(landingPresentation).toContain('"hit-the-number"');
     expect(playRegistry).toContain('route: "/play/find-leader"');
     expect(playRegistry).toContain('route: "/play/wavelength"');
     expect(playRegistry).toContain('route: "/play/blind-resume"');

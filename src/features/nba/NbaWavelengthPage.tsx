@@ -144,7 +144,7 @@ export default function NbaWavelengthPage() {
   return (
     <main className={pageClass} data-sport="nba" data-testid="nba-wavelength-owner-preview">
       <div className="nba-wavelength-preview-label" role="status">
-        <span>{daily ? "OWNER DAILY PREVIEW" : "NBA OWNER PREVIEW · CASUAL"}</span>
+        <span>{daily ? "OWNER DAILY PREVIEW" : "NBA CASUAL"}</span>
         <span>{daily ? "UNRANKED · NOT SAVED" : "NO OFFICIAL DAILY SCORE"}</span>
       </div>
       <div className="nba-wavelength-game-count" aria-label={"Game " + (roundIndex + 1) + " of 2"}>

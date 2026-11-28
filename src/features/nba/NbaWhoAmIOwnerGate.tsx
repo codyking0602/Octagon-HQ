@@ -16,9 +16,10 @@ export function canAccessNbaGames(profile: GateProfile, _centralDay: string) {
   return canPreviewNbaWhoAmI(profile);
 }
 
-/** Four casual modes open publicly on launch day without prematurely opening official Daily. */
+/** All active casual modes open publicly without prematurely opening official Daily. */
 const casualPaths = new Set<string>([
   "/nba/who-am-i", "/nba/find-the-leader", "/nba/hit-the-number", "/nba/higher-lower",
+  "/nba/wavelength", "/nba/average-fan", "/nba/sports-feud", "/nba/millionaire", "/nba/bar-trivia",
 ]);
 export function canAccessNbaCasualRoute(pathname: string, search: string, day: string) {
   if (!nbaCanAccessPublicCasual(day) || !casualPaths.has(pathname)) return false;

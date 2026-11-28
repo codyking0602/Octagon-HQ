@@ -3,6 +3,7 @@ import { replayBehaviorFor } from "./lineupModel";
 import { playGameDefinition, playGames, type PlayGameId } from "./playRegistry";
 
 const expectedIds: PlayGameId[] = [
+  "average-fan", "millionaire", "sports-feud",
   "higher-lower",
   "wheel-ufc",
   "auction",
@@ -13,9 +14,10 @@ const expectedIds: PlayGameId[] = [
   "blind-resume",
   "blind-rank",
   "keep-cut",
+  "bar-trivia",
 ];
 
-const officialDailyIds: PlayGameId[] = [
+const originalDailyIds: PlayGameId[] = [
   "hit-the-number",
   "who-am-i",
   "find-leader",
@@ -25,7 +27,8 @@ const officialDailyIds: PlayGameId[] = [
   "keep-cut",
 ];
 
-const challengeableDailyIds = officialDailyIds.filter((id) => id !== "who-am-i");
+const officialDailyIds: PlayGameId[] = ["average-fan", "millionaire", "sports-feud", ...originalDailyIds.filter(id => id !== "bar-trivia"), "bar-trivia"];
+const challengeableDailyIds = originalDailyIds.filter((id) => id !== "who-am-i" && id !== "bar-trivia");
 
 describe("Play game lineup contracts", () => {
   it("keeps retired games out of the default public registry while Who Am I is live", () => {
@@ -58,7 +61,7 @@ describe("Play game lineup contracts", () => {
     expect(streakGames.map((game) => game.id)).toEqual(officialDailyIds);
     expect(reminderGames.map((game) => game.id)).toEqual(officialDailyIds);
 
-    for (const gameId of officialDailyIds) {
+    for (const gameId of originalDailyIds.filter(id => id !== "bar-trivia")) {
       expect(playGameDefinition(gameId).lineup).toMatchObject({
         historyRecording: "official-daily-and-casual",
         dailyEligible: true,

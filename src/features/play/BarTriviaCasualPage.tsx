@@ -1,3 +1,5 @@
+import { NBA_BAR_TRIVIA_QUESTION_BANK } from "../nba/nbaBarTriviaQuestionBank";
+import { NBA_BAR_TRIVIA_CURRENT_EVENTS } from "../nba/nbaBarTriviaCurrentEvents";
 import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -59,7 +61,7 @@ function rememberQuestionIds(league: BarTriviaLeague, ids: readonly string[]) {
 }
 
 function buildRun(league: BarTriviaLeague) {
-  return buildBarTriviaRun(BAR_TRIVIA_QUESTION_BANK, league, {
+  return buildBarTriviaRun(league === "nba" ? [...NBA_BAR_TRIVIA_QUESTION_BANK, ...NBA_BAR_TRIVIA_CURRENT_EVENTS] : BAR_TRIVIA_QUESTION_BANK, league, {
     recentQuestionIds: recentQuestionIds(league),
   });
 }
@@ -98,7 +100,7 @@ export default function BarTriviaCasualPage({
     cfb: BAR_TRIVIA_QUESTION_BANK.filter((item) => item.league === "cfb").length,
     ufc: BAR_TRIVIA_QUESTION_BANK.filter((item) => item.league === "ufc").length,
     mlb: runOverride?.length ?? 0,
-    nba: runOverride?.length ?? 0,
+    nba: runOverride?.length ?? NBA_BAR_TRIVIA_QUESTION_BANK.length,
   }), [runOverride]);
 
   function selectLeague(nextLeague: BarTriviaLeague) {

@@ -36,6 +36,9 @@ describe("Play registry", () => {
 
   it("preserves the approved game order and explanatory descriptions", () => {
     expect(playGames.map((game) => game.id)).toEqual([
+      "average-fan",
+      "millionaire",
+      "sports-feud",
       "higher-lower",
       "wheel-ufc",
       "auction",
@@ -46,6 +49,7 @@ describe("Play registry", () => {
       "blind-resume",
       "blind-rank",
       "keep-cut",
+      "bar-trivia",
     ]);
     expect(playGames.find((game) => game.id === "hit-the-number")?.description).toContain("without going over");
     expect(playGames.find((game) => game.id === "wavelength")?.description).toContain("hidden 1–100 rating");

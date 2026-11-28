@@ -4,19 +4,19 @@ import { playGameDefinition, playGamesForSport } from "./playRegistry";
 
 const router = readFileSync("src/app/router.tsx", "utf8");
 
-describe("Average Fan Daily-only registry", () => {
-  it("keeps Football and UFC Average Fan registered for Daily without Casual replay", () => {
+describe("Average Fan Daily and Casual registry", () => {
+  it("keeps Football and UFC Average Fan registered for Daily with Casual replay", () => {
     const football = playGameDefinition("average-fan", "football");
     const ufc = playGameDefinition("average-fan", "ufc");
 
-    expect(football.route).toBe("/play/average-fan");
+    expect(football.route).toBe("/football/average-fan");
     expect(ufc.route).toBe("/play/average-fan");
 
     for (const game of [football, ufc]) {
-      expect(game.availability).toBe("preview");
-      expect(game.lineup.defaultType).toBe("daily");
-      expect(game.lineup.supportedTypes).toEqual(["daily"]);
-      expect(game.lineup.replayBehavior).toBe("same-curated-challenge");
+      expect(game.availability).toBeUndefined();
+      expect(game.lineup.defaultType).toBe("replayable");
+      expect(game.lineup.supportedTypes).toEqual(["daily", "replayable"]);
+      expect(game.lineup.replayBehavior).toBe("new-lineup");
       expect(game.lineup.lineupSize).toBe(10);
       expect(game.lineup.completionState).toBe("average-fan-settled");
       expect(game.lineup.dailyEligible).toBe(true);
@@ -27,14 +27,14 @@ describe("Average Fan Daily-only registry", () => {
     }
   });
 
-  it("keeps Average Fan out of the public Casual game registries", () => {
-    expect(playGamesForSport("football").some((game) => game.id === "average-fan")).toBe(false);
-    expect(playGamesForSport("ufc").some((game) => game.id === "average-fan")).toBe(false);
+  it("keeps Average Fan in the public Casual game registries", () => {
+    expect(playGamesForSport("football").some((game) => game.id === "average-fan")).toBe(true);
+    expect(playGamesForSport("ufc").some((game) => game.id === "average-fan")).toBe(true);
   });
 
-  it("closes public Casual access while preserving the Daily route and hidden owner preview", () => {
-    expect(router).toContain('path: "play/average-fan", element: <TodayChallengeGameRoute gameType="average_fan" casual={<Navigate to="/play" replace />} />');
+  it("opens public Casual access while preserving the Daily route and hidden owner preview", () => {
+    expect(router).toContain('path: "play/average-fan", element: <TodayChallengeGameRoute gameType="average_fan" casual={<AverageFanPrototypePage lockedSport="ufc" />} />');
     expect(router).toContain('path: "play/average-fan-preview", element: <OwnerAverageFanDailyPreviewPage />');
-    expect(router).not.toContain("AverageFanPrototypePage");
+    expect(router).toContain('path: "football/average-fan"');
   });
 });
