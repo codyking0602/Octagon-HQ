@@ -43,6 +43,8 @@ const FootballWeeklyNflTeamSeasonLabPage = lazy(() => import("../features/back-r
 const TodayChallengeHubPage = lazy(() => import("../features/play/TodayChallengeHubPage"));
 const PlayV2StatsPage = lazy(() => import("../features/play/PlayV2StatsPage"));
 const MemberPlayStatsPage = lazy(() => import("../features/play/PlayV2StatsPage").then((module) => ({ default: module.MemberPlayStatsPage })));
+const AverageFanPrototypePage = lazy(() => import("../features/play/AverageFanPrototypePage"));
+const BarTriviaCasualPage = lazy(() => import("../features/play/BarTriviaCasualPage"));
 const OwnerAverageFanDailyPreviewPage = lazy(() => import("../features/play/OwnerAverageFanDailyPreviewPage"));
 const FindLeaderChallengeRoute = lazy(() => import("../features/challenges/FindLeaderChallengeRoute"));
 const TodayChallengeGameRoute = lazy(() => import("../features/play/TodayChallengeGameRoute"));
@@ -116,11 +118,11 @@ export const appRoutes: RouteObject[] = [
       { path: "play/20-questions", element: <Navigate to="/play/who-am-i" replace /> },
       { path: "play/who-am-i", element: <TodayChallengeGameRoute gameType="who_am_i" casual={<UfcWhoAmIPage />} /> },
       { path: "play/higher-lower", element: <TodayChallengeGameRoute gameType="higher_lower" casual={<UfcHigherLowerPage />} /> },
-      { path: "play/millionaire", element: <TodayChallengeGameRoute gameType="millionaire" casual={<MillionaireCasualPage scope="ufc" />} /> },
+      { path: "play/millionaire", element: <TodayChallengeGameRoute gameType="millionaire" casual={<MillionaireCasualPage scope="ufc" accessMode="production" />} /> },
       { path: "play/sports-feud/qa-replay", element: <FamilyFeudPrototypePage scope="ufc" qaReplayDay="2026-09-24" /> },
-      { path: "play/sports-feud", element: <TodayChallengeGameRoute gameType="sports_feud" casual={<FamilyFeudPrototypePage scope="ufc" />} /> },
-      { path: "play/bar-trivia", element: <TodayChallengeGameRoute gameType="bar_trivia" casual={<Navigate to="/play" replace />} /> },
-      { path: "play/average-fan", element: <TodayChallengeGameRoute gameType="average_fan" casual={<Navigate to="/play" replace />} /> },
+      { path: "play/sports-feud", element: <TodayChallengeGameRoute gameType="sports_feud" casual={<FamilyFeudPrototypePage scope="ufc" publicCasual />} /> },
+      { path: "play/bar-trivia", element: <TodayChallengeGameRoute gameType="bar_trivia" casual={<BarTriviaCasualPage scope="ufc" ownerNote={null} />} /> },
+      { path: "play/average-fan", element: <TodayChallengeGameRoute gameType="average_fan" casual={<AverageFanPrototypePage lockedSport="ufc" />} /> },
       { path: "play/average-fan-preview", element: <OwnerAverageFanDailyPreviewPage /> },
       { path: "back-room", element: <BackRoomPage /> },
       { path: "football", element: <FootballBackRoomPage /> },
@@ -154,9 +156,10 @@ export const appRoutes: RouteObject[] = [
       { path: "football/weekly-nfl-team-season-lab", element: <FootballWeeklyNflTeamSeasonLabPage /> },
       { path: "football/20-questions", element: <Navigate to="/football/who-am-i" replace /> },
       { path: "football/who-am-i", element: <FootballWhoAmIPage /> },
-      { path: "football/millionaire", element: <MillionaireCasualPage scope="football" /> },
-      { path: "football/sports-feud", element: <FamilyFeudPrototypePage scope="football" /> },
-      { path: "football/bar-trivia", element: <Navigate to="/football" replace /> },
+      { path: "football/millionaire", element: <MillionaireCasualPage scope="football" accessMode="production" /> },
+      { path: "football/sports-feud", element: <FamilyFeudPrototypePage scope="football" publicCasual /> },
+      { path: "football/bar-trivia", element: <BarTriviaCasualPage scope="football" ownerNote={null} /> },
+      { path: "football/average-fan", element: <AverageFanPrototypePage footballOnly /> },
       { path: "picks", element: <PicksPage /> },
       { path: "nba", element: <NbaPreviewGate><NbaPlayPage /></NbaPreviewGate> },
       { path: "nba/gm", element: <NbaGmDevPage /> },
@@ -167,9 +170,9 @@ export const appRoutes: RouteObject[] = [
       { path: "nba/find-the-leader", element: <NbaWhoAmIOwnerGate><NbaFindTheLeaderPage /></NbaWhoAmIOwnerGate> },
       { path: "nba/higher-lower", element: <NbaWhoAmIOwnerGate><NbaHigherLowerPage /></NbaWhoAmIOwnerGate> },
       { path: "nba/millionaire", element: <NbaWhoAmIOwnerGate><NbaMillionairePage /></NbaWhoAmIOwnerGate> },
-      { path: "nba/sports-feud", element: <NbaWhoAmIOwnerGate><FamilyFeudPrototypePage scope="nba" /></NbaWhoAmIOwnerGate> },
+      { path: "nba/sports-feud", element: <NbaWhoAmIOwnerGate><FamilyFeudPrototypePage scope="nba" publicCasual /></NbaWhoAmIOwnerGate> },
       { path: "nba/average-fan", element: <NbaWhoAmIOwnerGate><NbaAverageFanPage /></NbaWhoAmIOwnerGate> },
-      { path: "nba/bar-trivia", element: <NbaWhoAmIOwnerGate><NbaBarTriviaOwnerPreviewPage /></NbaWhoAmIOwnerGate> },
+      { path: "nba/bar-trivia", element: <NbaWhoAmIOwnerGate><NbaBarTriviaOwnerPreviewPage publicCasual /></NbaWhoAmIOwnerGate> },
       { path: "nba/wavelength", element: <NbaWhoAmIOwnerGate><NbaWavelengthPage /></NbaWhoAmIOwnerGate> },
       { path: "nba/picks", element: <NbaPreviewGate><NbaFuturesPage /></NbaPreviewGate> },
       { path: "nba/cup", element: <NbaCupOwnerGate><NbaCup2026Page /></NbaCupOwnerGate> },

@@ -8,6 +8,12 @@ export const PLAY_LANDING_FOOTBALL_GAME_ORDER = [
   "find-leader",
   "who-am-i",
   "higher-lower",
+  "wavelength",
+  "hit-the-number",
+  "average-fan",
+  "sports-feud",
+  "millionaire",
+  "bar-trivia",
 ] as const satisfies readonly PlayGameId[];
 
 export const PLAY_LANDING_UFC_GAME_ORDER = [
@@ -16,6 +22,13 @@ export const PLAY_LANDING_UFC_GAME_ORDER = [
   "find-leader",
   "who-am-i",
   "higher-lower",
+  "wavelength",
+  "hit-the-number",
+  "average-fan",
+  "sports-feud",
+  "millionaire",
+  "bar-trivia",
+  "blind-resume",
 ] as const satisfies readonly PlayGameId[];
 
 export const PLAY_LANDING_UFC_WHEEL_GAME = "wheel-ufc" as const satisfies PlayGameId;
@@ -53,11 +66,9 @@ export function PlayLandingGameLibrary({
   sport,
   onNavigate,
   footer,
-  familyFeudVisible = false,
 }: PlayLandingGameLibraryProps) {
   const games = playLandingGameIds(sport)
     .map((gameId) => playGameDefinition(gameId, sport));
-  const familyFeudRoute = sport === "ufc" ? "/play/sports-feud" : "/football/sports-feud";
 
   return (
     <section className="play-landing-library" data-sport={sport} aria-labelledby={`${sport}-all-games-title`}>
@@ -67,24 +78,10 @@ export function PlayLandingGameLibrary({
           <h2 id={`${sport}-all-games-title`}>Pick a game</h2>
           <p>Quick games and blind tests, ready whenever the debate starts.</p>
         </div>
-        <span>{games.length + (familyFeudVisible ? 1 : 0)} LIVE</span>
+        <span>{games.length} LIVE</span>
       </header>
 
       <div className="play-landing-library__grid" aria-label={`${sport === "ufc" ? "UFC" : "Football"} games`}>
-        {familyFeudVisible ? (
-          <button
-            className="play-landing-game-card is-strategic"
-            type="button"
-            onClick={() => onNavigate(familyFeudRoute)}
-          >
-            <span className="play-landing-game-card__icon" aria-hidden="true">F</span>
-            <span className="play-landing-game-card__status">OWNER PREVIEW</span>
-            <strong>Sports Feud</strong>
-            <small>Clear two answer boards, then race through five Fast Money prompts in 30 seconds.</small>
-            <em>PLAY →</em>
-          </button>
-        ) : null}
-
         {games.map((game) => {
           const strategic = (sport === "ufc" && game.id === PLAY_LANDING_UFC_STRATEGIC_GAME)
             || (sport === "football" && (game.id === PLAY_LANDING_FOOTBALL_STRATEGIC_GAME || game.id === "gm-football"));
