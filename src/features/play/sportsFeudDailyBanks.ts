@@ -2,7 +2,7 @@ import { planUfcFeudV2Appearance } from "./ufcSportsFeudV2FutureSelection";
 import {
   UFC_V2_APPROVED_MAIN_IDS, UFC_V2_APPROVED_FAST_IDS,
   UFC_V2_NEW_MAIN_DRAFTS, UFC_V2_NEW_FAST_DRAFTS,
-  ufcFeudAppearanceDatesInWindow, ufcFeudSixMonthReleaseReadiness,
+  ufcFeudAppearanceDatesInWindow, ufcFeudSixMonthReleaseReadiness, ufcFeudSemanticFamily,
 } from "./ufcSportsFeudV2EditorialReleaseGate";
 import { UFC_SPORTS_FEUD_V2_RETAINED_MAIN_DRAFT, UFC_SPORTS_FEUD_V2_RETAINED_FAST_DRAFT }
   from "./ufcSportsFeudV2RetainedDraft";
@@ -601,4 +601,28 @@ export function buildUfcFeudV2DailyPack(day:string):FamilyFeudPack {
   const fastMoney=selected.fast.map(q=>materializeQuestion("ufc",q,FAST_POINTS,entities));
   return {id:`sports-feud-v2-ufc-${day}-${mainBoards.map(q=>q.id).join("-")}`,
     sport:"ufc",entities,mainBoards,fastMoney};
+}
+
+/** Independent Casual boards; never resolve a scheduled Daily appearance. */
+export function buildSportsFeudCasualPack(domain: SportsFeudBankDomain, seed: string): FamilyFeudPack {
+  const bank = domain === "nfl" ? NFL_FEUD_REBUILD_CANDIDATES : domain === "cfb" ? CFB_FEUD_REBUILD_CANDIDATES : ufcFeudSixMonthReleaseReadiness().ready ? {
+    main: [...UFC_V2_NEW_MAIN_DRAFTS, ...UFC_SPORTS_FEUD_V2_RETAINED_MAIN_DRAFT].filter(q => UFC_V2_APPROVED_MAIN_IDS.has(q.id)),
+    fast: [...UFC_V2_NEW_FAST_DRAFTS, ...UFC_SPORTS_FEUD_V2_RETAINED_FAST_DRAFT].filter(q => UFC_V2_APPROVED_FAST_IDS.has(q.id)),
+  } : BANKS.ufc;
+  const used = new Set<string>();
+  const select = (questions: readonly SportsFeudAuthoredQuestion[], count: number) => {
+    const sorted = [...questions].sort((a, b) => stableHash(seed + "|" + a.id) - stableHash(seed + "|" + b.id) || a.id.localeCompare(b.id));
+    const result: SportsFeudAuthoredQuestion[] = [];
+    for (const q of sorted) {
+      const family = domain === "ufc" && q.id.startsWith("ufc-v2") ? ufcFeudSemanticFamily(q) : q.collisionGroup ?? q.category;
+      if (used.has(family)) continue;
+      used.add(family); result.push(q);
+      if (result.length === count) return result;
+    }
+    throw new Error("Insufficient distinct Casual Sports Feud questions.");
+  };
+  const entities: FamilyFeudEntity[] = [];
+  const mainBoards = select(bank.main, 2).map(q => materializeQuestion(domain, q, MAIN_POINTS, entities));
+  const fastMoney = select(bank.fast, 5).map(q => materializeQuestion(domain, q, FAST_POINTS, entities));
+  return { id: `sports-feud-casual:${domain}:${seed}`, sport: domain === "ufc" ? "ufc" : "football", entities, mainBoards, fastMoney };
 }

@@ -1,3 +1,4 @@
+import { buildMillionaireCasualRun } from "./millionaireDailyRuntime";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Navigate, useNavigate } from "react-router-dom";
@@ -117,7 +118,7 @@ function millionaireSurfaceLabel(league: MillionaireLeague): string {
   return league === "mlb" ? "MLB PLAYOFF CHALLENGE" : `${millionaireLeagueLabel(league)} DAILY`;
 }
 
-function MillionaireRulesIntro({ league, onStart, onBack }: { league: MillionaireLeague; onStart: () => void; onBack: () => void }) {
+function MillionaireRulesIntro({ league, onStart, onBack, casual = false }: { league: MillionaireLeague; onStart: () => void; onBack: () => void; casual?: boolean }) {
   const run = useMemo(() => millionaireCasualRun(league), [league]);
 
   return (
@@ -126,7 +127,7 @@ function MillionaireRulesIntro({ league, onStart, onBack }: { league: Millionair
       <HQMark onClick={onBack} />
       <section className="millionaire-rules" aria-labelledby="millionaire-rules-title">
         <header>
-          <span>{league === "mlb" ? "MLB PLAYOFF CHALLENGE" : <>{millionaireLeagueLabel(league)} DAILY</>}</span>
+          <span>{league === "mlb" ? "MLB PLAYOFF CHALLENGE" : <>{millionaireLeagueLabel(league)} {casual ? "CASUAL" : "DAILY"}</>}</span>
           <h1 id="millionaire-rules-title">MILLIONAIRE</h1>
           <p>8 questions. $500 to $1,000,000.</p>
         </header>
@@ -214,6 +215,7 @@ function MillionaireGame({
   runOverride,
   onReplay,
   nbaHostNumber,
+  casual = false,
 }: {
   league: MillionaireLeague;
   onBack: () => void;
@@ -222,6 +224,7 @@ function MillionaireGame({
   runOverride?: MillionaireRun;
   onReplay?: () => void;
   nbaHostNumber?: number | null;
+  casual?: boolean;
 }) {
   const run = useMemo(() => runOverride ?? millionaireCasualRun(league), [league, runOverride]);
   const [gameState, setGameState] = useState<MillionaireState>(() => createMillionaireState(run));
@@ -362,7 +365,7 @@ function MillionaireGame({
   }
 
   function restart() {
-    if (league === "nba" && onReplay) { onReplay(); return; }
+    if (onReplay) { onReplay(); return; }
     timerIds.current.forEach((id) => window.clearTimeout(id));
     timerIds.current = [];
     timeoutQueued.current = false;
@@ -393,7 +396,7 @@ function MillionaireGame({
       <img className="millionaire-stage-background" src={stageBackground} alt="" aria-hidden="true" />
       {nbaHostAsset ? <img className="millionaire-nba-host" src={nbaHostAsset} alt="" aria-hidden="true" /> : null}
       <HQMark onClick={onBack} />
-      <header className="millionaire-title"><span>{league === "mlb" ? "MLB PLAYOFF CHALLENGE" : <>{millionaireLeagueLabel(league)} DAILY</>}</span><strong>MILLIONAIRE</strong></header>
+      <header className="millionaire-title"><span>{league === "mlb" ? "MLB PLAYOFF CHALLENGE" : <>{millionaireLeagueLabel(league)} {casual ? "CASUAL" : "DAILY"}</>}</span><strong>MILLIONAIRE</strong></header>
       <section className="millionaire-stakes" aria-label={nbaMoneyRunEnded ? "Locked winnings — money run ended" : `Question ${levelNumber} value`}><strong>{millionaireMoneyLabel(nbaMoneyRunEnded ? (gameState.finalMoney ?? 0) : (currentQuestion?.money ?? gameState.currentMoney))}</strong><span>{gameState.firstMissQuestionIndex === null ? `${MILLIONAIRE_BASE_PTS[level]} PTS` : "RECOVERY +5"}</span></section>
       <div className={`millionaire-clock${timerUrgency}`} aria-label={`${millionaireTimeLabel(timeRemainingMs)} remaining`}><div><strong>{millionaireTimeLabel(timeRemainingMs)}</strong><span>TIME BANK</span></div></div>
 
@@ -511,38 +514,39 @@ export default function MillionaireCasualPage({
   }, [scope, nbaSeed, dailyPreview, nbaRun]);
   const backRoute = scope === "ufc" ? "/play" : scope === "mlb" ? "/mlb" : scope === "nba" ? "/nba" : "/football";
 
-  const productionAccess = accessMode === "production" && scope === "mlb";
-  if (!identity.profile || (scope === "nba"
-    ? !canPreviewNbaWhoAmI(identity.profile)
-    : (!productionAccess && !identity.profile.canControlPicks))) {
+  const productionAccess = accessMode === "production" && !dailyPreview;
+  if (productionAccess ? (scope === "mlb" && !identity.profile) : (!identity.profile || (scope === "nba" ? !canPreviewNbaWhoAmI(identity.profile) : !identity.profile.canControlPicks))) {
     return <Navigate to={backRoute} replace />;
   }
 
+  const casual = productionAccess && scope !== "mlb";
   let content;
   if (scope === "football" && footballLeague === null) {
     content = <LeagueChooser onChoose={(league) => { setFootballLeague(league); setGameStarted(false); }} onBack={() => navigate(backRoute)} />;
   } else {
     const league: MillionaireLeague = scope === "ufc" ? "ufc" : scope === "mlb" ? "mlb" : scope === "nba" ? "nba" : footballLeague!;
+    const casualRun = casual && (league === "ufc" || league === "nfl" || league === "cfb") ? buildMillionaireCasualRun(league, nbaSeed) : undefined;
     const introBack = scope === "football" ? () => setFootballLeague(null) : () => navigate(backRoute);
     const changeLeague = scope === "football" ? () => { setGameStarted(false); setFootballLeague(null); } : undefined;
     content = gameStarted
       ? <MillionaireGame
-          key={league === "nba" ? `${league}-${dailyPreview ? "daily" : nbaSeed}-host-${nbaHostNumber ?? 0}` : league}
+          key={league === "nba" ? `${league}-${dailyPreview ? "daily" : nbaSeed}-host-${nbaHostNumber ?? 0}` : casual ? `${league}-${nbaSeed}` : league}
           league={league}
+          casual={casual}
           onBack={() => navigate(backRoute)}
           onChangeLeague={changeLeague}
           onSettled={(result) => {
             if (scope === "nba" && !dailyPreview) recordLineupCompletion(replayLineupIdentity("nba-millionaire", nbaSeed, "casual"), result);
             onSettled?.(result);
           }}
-          onReplay={scope === "nba" ? () => {
-            setNbaHostNumber(nextNbaMillionaireHostNumber(window.localStorage));
+          onReplay={scope === "nba" || casual ? () => {
+            if (scope === "nba") setNbaHostNumber(nextNbaMillionaireHostNumber(window.localStorage));
             if (!dailyPreview) setNbaSeed(createReplaySeed("nba-millionaire"));
           } : undefined}
           nbaHostNumber={nbaHostNumber}
-          runOverride={runOverride ?? nbaRun ?? undefined}
+          runOverride={runOverride ?? nbaRun ?? casualRun ?? undefined}
         />
-      : <MillionaireRulesIntro league={league} onStart={() => {
+      : <MillionaireRulesIntro league={league} casual={casual} onStart={() => {
           if (scope === "nba") setNbaHostNumber(nextNbaMillionaireHostNumber(window.localStorage));
           setGameStarted(true);
         }} onBack={introBack} />;

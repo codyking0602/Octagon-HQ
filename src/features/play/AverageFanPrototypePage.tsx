@@ -351,7 +351,9 @@ function averageFanSubjectTone(subject: string) {
 export function SportSelector({
   onBack,
   onSelect,
+  footballOnly = false,
 }: {
+  footballOnly?: boolean;
   onBack: () => void;
   onSelect: (sport: "nfl" | "cfb" | "ufc") => void;
 }) {
@@ -379,7 +381,7 @@ export function SportSelector({
           <p>CHOOSE YOUR SPORT</p>
           <h2>WHO ARE YOU SMARTER THAN?</h2>
           <div className="average-fan-sport-options">
-            {sports.map((sport) => (
+            {sports.filter((sport) => !footballOnly || sport.id !== "ufc").map((sport) => (
               <button key={sport.id} type="button" onClick={() => onSelect(sport.id)}>
                 <strong>{sport.label}</strong>
                 <span>{sport.detail}</span>
@@ -1139,15 +1141,15 @@ export function AverageFanGame({
     </div>
   );}
 
-export default function AverageFanPrototypePage({ lockedSport, previewSeed }: { lockedSport?: "nba"; previewSeed?: string } = {}) {
+export default function AverageFanPrototypePage({ lockedSport, previewSeed, footballOnly = false }: { lockedSport?: "nba" | "ufc"; previewSeed?: string; footballOnly?: boolean } = {}) {
   useAverageFanScreenLock();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const openingStageScale = useAverageFanOpeningStageScale();
   const requestedSport = searchParams.get("sport");
-  const initialSport = lockedSport ?? (requestedSport === "nfl" || requestedSport === "cfb" || requestedSport === "ufc"
+  const initialSport = lockedSport ?? (footballOnly ? (requestedSport === "cfb" ? "cfb" : "nfl") : (requestedSport === "nfl" || requestedSport === "cfb" || requestedSport === "ufc"
     ? requestedSport
-    : "ufc");
+    : "ufc"));
   const reviewGameplay = searchParams.get("screen") === "gameplay";
   const requestedFan = searchParams.get("fan") as AverageFanFan | null;
   const eligibleFans: readonly AverageFanFan[] = initialSport === "nba" ? AVERAGE_FAN_NBA_FANS : FAN_ORDER;
@@ -1161,8 +1163,8 @@ export default function AverageFanPrototypePage({ lockedSport, previewSeed }: { 
   const [nbaRotatedBoard, setNbaRotatedBoard] = useState<AverageFanCasualBoard | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const casualBoard = useMemo(
-    () => buildAverageFanCasualBoard(casualSport, previewSeed ?? `${casualSport}-owner-casual-${lockedSport ? randomSeed + "-" : ""}${gameKey}`),
-    [casualSport, gameKey, lockedSport, previewSeed, randomSeed],
+    () => buildAverageFanCasualBoard(casualSport, previewSeed ?? `${casualSport}-owner-casual-${lockedSport || footballOnly ? randomSeed + "-" : ""}${gameKey}`),
+    [casualSport, gameKey, lockedSport, previewSeed, randomSeed, footballOnly],
   );
   const activeBoard = casualSport === "nba" && nbaRotatedBoard ? nbaRotatedBoard : casualBoard;
   const casualQuestions = activeBoard.questions;
@@ -1175,6 +1177,7 @@ export default function AverageFanPrototypePage({ lockedSport, previewSeed }: { 
   if (scene === "sport-select") {
     return (
       <SportSelector
+        footballOnly={footballOnly}
         onBack={() => setScene("intro")}
         onSelect={(sport) => {
           setCasualSport(sport);
