@@ -42,6 +42,20 @@ class UfcPrepMediaInventoryTests(unittest.TestCase):
         self.assertTrue(rows[3]["needs_new_thumb"])
         self.assertFalse(rows[0]["needs_new_thumb"])
 
+    def test_review_rejected_existing_bytes_cannot_be_auto_accepted(self):
+        from unittest.mock import patch
+        with patch('scripts.ufc_prep_asset_inventory.source_thumb_blob_is_rejected', return_value=True):
+            row = inventory(['ciryl-gane'], self.root)[0]
+            self.assertFalse(row['accepted_existing_hq_photo'])
+            self.assertTrue(row['needs_new_thumb'])
+            self.assertTrue(row['rejected_existing_hq_photo'])
+            self.assertIsNone(row['thumb_path'])
+            spec = {'kind': 'thumb', 'destination': 'public/assets/fighters/ciryl-gane-thumb.webp'}
+            with self.assertRaisesRegex(ValueError, 'visually rejected'):
+                preflight_manifest(spec, self.root)
+            self.assertEqual(preflight_manifest({**spec, 'replace_existing': True,
+                'replacement_reason': 'Visually rejected rectangular background'}, self.root), 'process')
+
     def test_existing_png_and_jpeg_thumbnails_match_frontend_glob(self):
         (self.assets / "legacy-fighter-thumb.png").write_bytes(b"legacy png")
         (self.assets / "other-fighter-thumb.jpeg").write_bytes(b"legacy jpeg")
