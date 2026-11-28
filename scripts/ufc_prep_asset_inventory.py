@@ -9,6 +9,11 @@ import json
 import re
 from pathlib import Path
 
+if __package__:
+    from .ufc_thumb_rejections import source_thumb_blob_is_rejected
+else:
+    from ufc_thumb_rejections import source_thumb_blob_is_rejected
+
 ROOT = Path(__file__).resolve().parents[1]
 VALID_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PAIRS = re.compile(r'\[\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\]')
@@ -47,6 +52,9 @@ def inventory(slugs, root=ROOT, runtime=None):
             for ext in ("webp", "png", "jpg", "jpeg")
             if (root / "public/assets/fighters" / f"{canonical}-thumb.{ext}").is_file()
         ), None)
+        rejected_thumb = bool(thumb_name and source_thumb_blob_is_rejected(
+            (root / "public/assets/fighters" / thumb_name).read_bytes()
+        ))
         spotlight = root / "public/assets/fighters" / f"{canonical}-spotlight.webp"
         # Runtime photo URLs are the same already-used HQ assets returned by
         # get_ufc_fighter_media_map; never require another provenance audit.
@@ -54,7 +62,9 @@ def inventory(slugs, root=ROOT, runtime=None):
         if runtime_photo and not re.fullmatch(r"https://a\.espncdn\.com/i/headshots/mma/players/full/[0-9]+\.png", str(runtime_photo)):
             raise ValueError(f"Invalid HQ runtime photo URL for {canonical}")
         photo = remotes.get(canonical) or runtime_photo
-        if thumb_name:
+        if rejected_thumb:
+            status = "missing"  # Explicit visual rejection overrides inventory reuse.
+        elif thumb_name:
             status = "existing_local"
         elif photo:
             status = "existing_remote"
@@ -64,7 +74,8 @@ def inventory(slugs, root=ROOT, runtime=None):
             "fighter_slug": slug,
             "canonical_slug": canonical,
             "thumbnail_status": status,
-            "thumb_path": f"/assets/fighters/{thumb_name}" if thumb_name else None,
+            "thumb_path": f"/assets/fighters/{thumb_name}" if thumb_name and not rejected_thumb else None,
+            "rejected_existing_hq_photo": rejected_thumb,
             "remote_headshot_url": photo,
             "spotlight_path": f"/assets/fighters/{canonical}-spotlight.webp" if spotlight.is_file() else None,
             "needs_new_thumb": status == "missing",
@@ -84,12 +95,14 @@ def preflight_manifest(spec, root=ROOT):
         raise ValueError(f"Invalid {kind} destination: {destination}")
     present = inventory([match.group(1)], root)[0]
     existing = (
-        present["thumbnail_status"] != "missing" if kind == "thumb"
+        (present["thumbnail_status"] != "missing" or present["rejected_existing_hq_photo"]) if kind == "thumb"
         else present["spotlight_path"] is not None
     )
     replace = spec.get("replace_existing") is True
     if replace and not str(spec.get("replacement_reason") or "").strip():
         raise ValueError("replace_existing requires a documented replacement_reason")
+    if kind == "thumb" and present["rejected_existing_hq_photo"] and not replace:
+        raise ValueError("visually rejected existing thumbnail requires replace_existing and replacement_reason")
     if existing and not replace:
         return "reuse"
     return "process"
@@ -129,7 +142,7 @@ def main():
         "existing_remote": sum(v["thumbnail_status"] == "existing_remote" for v in records),
         "missing": sum(v["thumbnail_status"] == "missing" for v in records),
         "records": records,
-        "note": "Owner-locked: existing HQ local or app-managed remote photos are accepted; set thumb_ready true with their current app path/URL. Only missing photos need acquisition.",
+        "note": "Owner-locked: existing HQ local or app-managed remote photos are accepted; set thumb_ready true with their current app path/URL. Only missing or explicitly visually rejected photos need acquisition.",
     }, indent=2))
 
 
