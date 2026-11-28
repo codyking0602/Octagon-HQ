@@ -1,8 +1,0 @@
-{
-  "kind": "thumb",
-  "destination": "public/assets/fighters/magomed-tuchalov-thumb.webp",
-  "source_page_url": "https://www.ufc.com/athlete/magomed-tuchalov",
-  "fighter_name": "Magomed Tuchalov",
-  "replace_existing": true,
-  "replacement_reason": "Current verified blob shows rectangular white publisher panel; use a different clean official UFC headshot."
-}

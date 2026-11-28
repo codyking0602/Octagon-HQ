@@ -1,8 +1,0 @@
-{
-  "kind": "thumb",
-  "destination": "public/assets/fighters/shara-magomedov-thumb.webp",
-  "source_page_url": "https://www.ufc.com/athlete/shara-magomedov",
-  "fighter_name": "Shara Magomedov",
-  "replace_existing": true,
-  "replacement_reason": "Owner reported poor square framing of current remote headshot; seek clean official UFC headshot for canonical local tile."
-}
