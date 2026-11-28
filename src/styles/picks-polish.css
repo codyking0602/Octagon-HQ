@@ -1269,3 +1269,9 @@ img.pick-fighter-thumbnail--ufc-headshot {
   .ufc-group-hub__summary { gap: 6px; padding: 9px 11px 7px; }
   .ufc-group-hub__week .picks-group-progress__members { padding: 0 8px 8px; }
 }
+
+/* Reviewed Dec 5 portrait has a short transparent lower margin. Keep the
+   original image intact and fill the established square with the viewport. */
+.pick-bout-card:not(.is-main-event) .pick-fighter-photo-frame > img.pick-fighter-thumbnail[data-fighter-slug="levan-chokheli"] {
+  transform: scale(1.32);
+}
