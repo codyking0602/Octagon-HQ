@@ -826,12 +826,15 @@ def reviewed_dec05_mask(image, destination):
     if image.size != size:
         fail("reviewed Dec 5 mask dimension mismatch")
     if destination.endswith("-thumb.webp"):
-        # ESPN card has a thin vertical right-of-beard line and a horizontal
-        # publisher footer. Retain the entire face/hair above y=207.
+        # Exact ESPN 5360467 portrait: follow the outside of the right hair,
+        # neck and shoulder rather than cutting through the right shoulder.
+        # The prior vertical cutoff and short footer created a half-bust.
         points = (
-            (0, 222), (90, 218), (122, 211),
-            (160, 208), (194, 207), (207, 207),
-            (212, 0), (320, 0),
+            (0, 222), (90, 211), (122, 207),
+            (150, 204), (164, 204), (174, 209),
+            (182, 231), (190, 254), (198, 277),
+            (209, 299), (218, 310), (228, 314),
+            (235, 314), (236, 0), (320, 0),
         )
     else:
         # Source portrait's publisher block begins right of Shara's hair,

@@ -488,6 +488,15 @@ class AssetIngestQualityTests(unittest.TestCase):
                 self.assertEqual(result.getpixel(blocked)[3], 0)
                 self.assertEqual(result.getpixel(protected)[3], 255)
 
+    def test_tuchalov_mask_keeps_both_shoulders_and_removes_footer(self):
+        from scripts.asset_ingest import reviewed_dec05_mask
+        image = Image.new("RGBA", (320, 320), (140, 90, 65, 255))
+        result = reviewed_dec05_mask(image, "public/assets/fighters/magomed-tuchalov-thumb.webp")
+        self.assertEqual(result.getpixel((240, 210))[3], 255)
+        self.assertEqual(result.getpixel((265, 225))[3], 255)
+        self.assertEqual(result.getpixel((300, 180))[3], 0)
+        self.assertEqual(result.getpixel((160, 245))[3], 0)
+
     def test_dec05_adesanya_exact_official_source_exception(self):
         source = Image.new("RGBA", (460, 700), (0, 0, 0, 0))
         ImageDraw.Draw(source).ellipse((100, 20, 350, 699), fill=(170, 100, 80, 255))
