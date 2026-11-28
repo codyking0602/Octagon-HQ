@@ -22,7 +22,7 @@ describe("NBA Play mirrors UFC Play layout", () => {
     }
     expect(page).toContain('className="play-v2__room-grid"');
     expect(page.indexOf('navigate("/nba/gm")')).toBeLessThan(page.indexOf('NBA_CASUAL_GAME_TYPES.map(game =>'));
-    expect(page).toContain("<span>5 GAMES</span>");
+    expect(page).toContain("<span>{NBA_CASUAL_GAME_TYPES.length + 1} GAMES</span>");
     expect(page).toContain('className="play-v2__game"');
     expect(page).toContain('className="play-v2__metrics"');
     expect(page).toContain('className="play-v2__daily-row"');
@@ -39,8 +39,8 @@ describe("NBA Play mirrors UFC Play layout", () => {
     expect(nbaCss).toContain('.play-v2[data-sport="nba"]');
   });
 
-  it("only features nine Daily and four Casual, while protecting preview-only scores", () => {
-    expect(NBA_CASUAL_GAME_TYPES).toHaveLength(4);
+  it("only features nine Daily and nine Casual, while protecting preview-only scores", () => {
+    expect(NBA_CASUAL_GAME_TYPES).toHaveLength(9);
     expect(new Set(NBA_DAILY_WEIGHTED_CYCLE).size).toBe(9);
     expect(NBA_OFFICIAL_GAMES_RELEASE_READY).toBe(true);
     expect(page).toContain("Private previews do not count.");

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PlayLandingGameLibrary } from "./PlayLandingPresentation";
 
 describe("Sports Feud owner Casual entry", () => {
-  it("shows the owner preview card only when explicitly enabled", () => {
+  it("shows exactly one public Sports Feud card regardless of legacy preview flag", () => {
     const onNavigate = vi.fn();
     const { rerender } = render(
       <PlayLandingGameLibrary
@@ -13,7 +13,7 @@ describe("Sports Feud owner Casual entry", () => {
       />,
     );
 
-    expect(screen.queryByRole("button", { name: /Sports Feud/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sports Feud/i })).toBeInTheDocument();
 
     rerender(
       <PlayLandingGameLibrary
@@ -25,7 +25,7 @@ describe("Sports Feud owner Casual entry", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Sports Feud/i }));
     expect(onNavigate).toHaveBeenCalledWith("/football/sports-feud");
-    expect(screen.getByText("OWNER PREVIEW")).toBeInTheDocument();
+    expect(screen.queryByText("OWNER PREVIEW")).not.toBeInTheDocument();
   });
 
   it("routes the UFC owner preview through UFC Casual", () => {

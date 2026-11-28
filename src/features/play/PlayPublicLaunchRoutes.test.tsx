@@ -10,8 +10,8 @@ afterEach(cleanup);
 
 describe("public Football and UFC Play launch routes", () => {
   it.each([
-    ["/football", "football", "6 GAMES"],
-    ["/play", "ufc", "5 GAMES"],
+    ["/football", "football", "12 GAMES"],
+    ["/play", "ufc", "12 GAMES"],
   ])("uses the finished Play hub for every visitor at %s", async (path, sport, count) => {
     const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
     render(<AppProviders><RouterProvider router={router} /></AppProviders>);

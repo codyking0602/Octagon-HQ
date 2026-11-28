@@ -9,6 +9,9 @@ import {
 
 const footballGamesExpected = [
   { id: "gm-football", route: "/football/gm-mode" },
+  { id: "average-fan", route: "/football/average-fan" },
+  { id: "millionaire", route: "/football/millionaire" },
+  { id: "sports-feud", route: "/football/sports-feud" },
   { id: "draft-room", route: "/football/draft-room" },
   { id: "wheel-football", route: "/football/wheel" },
   { id: "higher-lower", route: "/football/higher-lower" },
@@ -17,6 +20,7 @@ const footballGamesExpected = [
   { id: "wavelength", route: "/football/wavelength" },
   { id: "blind-resume", route: "/football/blind-resume" },
   { id: "hit-the-number", route: "/football/hit-the-number" },
+  { id: "bar-trivia", route: "/football/bar-trivia" },
   { id: "who-am-i", route: "/football/who-am-i" },
   { id: "find-leader", route: "/football/find-leader" },
 ] as const;
@@ -32,7 +36,7 @@ describe("sport-aware Play registry", () => {
   it("registers Football games on their canonical Football HQ routes", () => {
     const footballGames = playGamesForSport("football");
     expect(footballGames.map(({ id, route }) => ({ id, route }))).toEqual(footballGamesExpected);
-    expect(footballGames).toHaveLength(11);
+    expect(footballGames).toHaveLength(15);
 
     for (const game of footballGames) {
       expect(playGameDefinition(game.id, "football")).toBe(game);
@@ -59,7 +63,7 @@ describe("sport-aware Play registry", () => {
 
   it("preserves shared challenge support while Football Who Am I joins Daily and direct challenges", () => {
     const footballGames = playGamesForSport("football");
-    for (const game of footballGames.filter((candidate) => !["who-am-i", "draft-room", "wheel-football", "higher-lower"].includes(candidate.id))) {
+    for (const game of footballGames.filter((candidate) => !["who-am-i", "draft-room", "wheel-football", "higher-lower", "average-fan", "millionaire", "sports-feud", "bar-trivia"].includes(candidate.id))) {
       expect(game.lineup).toMatchObject({
         defaultType: "replayable",
         supportedTypes: ["replayable", "curated"],
