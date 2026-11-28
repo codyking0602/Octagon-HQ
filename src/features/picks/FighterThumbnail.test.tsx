@@ -20,6 +20,12 @@ describe("runtime fighter media", () => {
 });
 
 describe("fighterThumbnailPath", () => {
+  it("resolves the published Mairon Santos Alves slug to the existing official photo", () => {
+    expect(fighterThumbnailPath("mairon-santos-alves")).toBe("/assets/fighters/mairon-santos-thumb.webp");
+    const { container } = render(<FighterThumbnail name="Mairon Santos" slug="mairon-santos-alves" />);
+    expect(container.querySelector("img.pick-fighter-thumbnail")?.getAttribute("src")).toBe("/assets/fighters/mairon-santos-thumb.webp");
+  });
+
   it("resolves Jan Błachowicz's canonical ASCII asset", () => {
     expect(fighterThumbnailPath("jan-blachowicz"))
       .toBe("/assets/fighters/jan-blachowicz-thumb.webp");
