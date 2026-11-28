@@ -1275,3 +1275,15 @@ img.pick-fighter-thumbnail--ufc-headshot {
 .pick-bout-card:not(.is-main-event) .pick-fighter-photo-frame > img.pick-fighter-thumbnail[data-fighter-slug="levan-chokheli"] {
   transform: scale(1.32);
 }
+
+/* Dec 5: align visible bust bottoms with the existing square frame.
+   No changes to the tile dimensions, fighter identity, or odds layout. */
+.pick-bout-card:not(.is-main-event) .pick-fighter-photo-frame > img.pick-fighter-thumbnail[data-fighter-slug="akbar-abdullaev"] {
+  transform: scale(1.36);
+}
+.pick-bout-card:not(.is-main-event) .pick-fighter-photo-frame > img.pick-fighter-thumbnail[data-fighter-slug="ion-cutelaba"] {
+  transform: scale(1.30);
+}
+.pick-bout-card:not(.is-main-event) .pick-fighter-photo-frame > img.pick-fighter-thumbnail[data-fighter-slug="magomed-tuchalov"] {
+  transform: scale(1.40);
+}
