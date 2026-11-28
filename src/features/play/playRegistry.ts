@@ -350,7 +350,7 @@ export const playGameCatalog = [
     sport: "ufc",
     id: "blind-resume",
     route: "/play/blind-resume",
-    icon: "?",
+    icon: "BR",
     title: "Blind Resume",
     description: "Choose the stronger UFC career five times without seeing either fighter’s name.",
     lineup: {

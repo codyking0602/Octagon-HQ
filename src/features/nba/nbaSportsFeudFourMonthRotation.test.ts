@@ -46,17 +46,18 @@ describe("NBA Sports Feud is Daily-only with a shared four-month no-repeat rotat
     }
   });
 
-  it("provides only a Daily Feud preview link and no Casual selection or backend reservation", () => {
+  it("provides separate Casual and Daily preview links without backend reservation", () => {
     const page = readFileSync("src/features/nba/NbaPlayPage.tsx", "utf8");
     const schedule = readFileSync("src/features/nba/nbaDailySchedule.ts", "utf8");
     expect(page).toContain("Daily Test Catalog");
     expect(page).toContain("previewRoute(game)");
     expect(schedule).toContain('"sports_feud"');
     expect(schedule).toContain('NBA_CASUAL_GAME_TYPES = [');
-    expect(schedule.slice(schedule.indexOf('NBA_CASUAL_GAME_TYPES = ['), schedule.indexOf('] as const satisfies'))).not.toContain('"sports_feud"');
+    expect(schedule.slice(schedule.indexOf('NBA_CASUAL_GAME_TYPES = ['), schedule.indexOf('] as const satisfies'))).toContain('"sports_feud"');
 
     const scene = readFileSync("src/features/play/FamilyFeudPrototypePage.tsx", "utf8");
     expect(scene).toContain("buildNbaSportsFeudDailyPack");
+    expect(scene).toContain("buildNbaSportsFeudPack(casualSeed)");
     expect(scene).not.toContain("claimNbaCasualFeudPack");
     expect(scene).not.toContain("OWNER CASUAL PREVIEW");
 

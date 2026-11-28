@@ -82,16 +82,17 @@ describe("NBA Bar Trivia quality and Daily owner preview", () => {
     expect(state.score).toBeGreaterThanOrEqual(90);
   });
 
-  it("gates preview to owner and never invokes official Daily result/write plumbing", () => {
+  it("gates Daily preview to owner and separates public Casual from official writes", () => {
     const routes = readFileSync("src/app/router.tsx", "utf8");
-    expect(routes).toContain('path: "nba/bar-trivia", element: <NbaWhoAmIOwnerGate><NbaBarTriviaOwnerPreviewPage /></NbaWhoAmIOwnerGate>');
+    expect(routes).toContain('path: "nba/bar-trivia", element: <NbaWhoAmIOwnerGate><NbaBarTriviaOwnerPreviewPage publicCasual /></NbaWhoAmIOwnerGate>');
     const preview = readFileSync("src/features/nba/NbaBarTriviaOwnerPreviewPage.tsx", "utf8");
     const officialView = readFileSync("src/features/play/OfficialBarTriviaDailyView.tsx", "utf8");
     const styles = readFileSync("src/features/play/BarTriviaCasualPage.css", "utf8");
     expect(preview).toContain("<OfficialBarTriviaDailyView");
     expect(preview).toContain("createBarTriviaState(board.doubleRound)");
     expect(preview).toContain("submitBarTriviaAnswer(board.questions");
-    expect(preview).not.toContain("BarTriviaCasualPage");
+    expect(preview).toContain('publicCasual && searchParams.get("mode") !== "daily"');
+    expect(preview).toContain('<BarTriviaCasualPage scope="nba" ownerNote={null} />');
     expect(preview).not.toMatch(/submitOfficial|recordLineupCompletion|claimDaily|onAdvanceDaily|mutateAsync|createOfficial|window\.localStorage|supabase/);
     expect(officialView).toContain('gameLeague === "nba" ? "nba"');
     expect(styles).toContain('aspect-ratio: 941 / 1672;');
@@ -104,7 +105,7 @@ describe("NBA Bar Trivia quality and Daily owner preview", () => {
     const schedule = readFileSync("src/features/nba/nbaDailySchedule.ts", "utf8");
     expect(landing).toContain('bar_trivia: "/nba/bar-trivia"');
     expect(landing).toContain("Daily Test Catalog");
-    expect(schedule.slice(schedule.indexOf('NBA_CASUAL_GAME_TYPES = ['), schedule.indexOf('] as const satisfies'))).not.toContain('"bar_trivia"');
+    expect(schedule.slice(schedule.indexOf('NBA_CASUAL_GAME_TYPES = ['), schedule.indexOf('] as const satisfies'))).toContain('"bar_trivia"');
     expect(landing).toContain("NBA_CASUAL_GAME_TYPES");
   });
 });
