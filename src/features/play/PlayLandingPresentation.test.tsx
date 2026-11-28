@@ -63,7 +63,7 @@ describe("Play landing presentation", () => {
     expect(navigate).toHaveBeenCalledWith("/football/who-am-i");
   });
 
-  it("keeps Average Fan out of Casual Play libraries now that it is Daily-only", () => {
+  it("opens Average Fan in both Casual Play libraries", () => {
     const { rerender } = render(<PlayLandingGameLibrary sport="ufc" onNavigate={vi.fn()} />);
     expect(screen.queryByRole("button", { name: /average fan/i })).toBeInTheDocument();
 

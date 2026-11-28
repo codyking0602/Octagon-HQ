@@ -522,7 +522,7 @@ export default function MillionaireCasualPage({
   const casual = productionAccess && scope !== "mlb";
   let content;
   if (scope === "football" && footballLeague === null) {
-    content = <LeagueChooser onChoose={(league) => { setFootballLeague(league); setGameStarted(false); }} onBack={() => navigate(backRoute)} />;
+    content = <LeagueChooser onChoose={(league) => { setFootballLeague(league); setNbaSeed(createReplaySeed("millionaire")); setGameStarted(false); }} onBack={() => navigate(backRoute)} />;
   } else {
     const league: MillionaireLeague = scope === "ufc" ? "ufc" : scope === "mlb" ? "mlb" : scope === "nba" ? "nba" : footballLeague!;
     const casualRun = casual && (league === "ufc" || league === "nfl" || league === "cfb") ? buildMillionaireCasualRun(league, nbaSeed) : undefined;
@@ -541,7 +541,7 @@ export default function MillionaireCasualPage({
           }}
           onReplay={scope === "nba" || casual ? () => {
             if (scope === "nba") setNbaHostNumber(nextNbaMillionaireHostNumber(window.localStorage));
-            if (!dailyPreview) setNbaSeed(createReplaySeed("nba-millionaire"));
+            if (!dailyPreview) setNbaSeed(createReplaySeed(`${league}-millionaire`));
           } : undefined}
           nbaHostNumber={nbaHostNumber}
           runOverride={runOverride ?? nbaRun ?? casualRun ?? undefined}

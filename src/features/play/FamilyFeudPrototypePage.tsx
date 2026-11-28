@@ -543,7 +543,7 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague }: Fam
           <p>{qaReplayDay
             ? `Replay the ${qaReplayDay} UFC question set against the repaired answer bank. This run is local QA only and writes no Daily result or leaderboard score.`
             : "Find four good HQ answers before three strikes. Then finish five Fast Money prompts."}</p>
-          {scope === "nba" || casualLeague ? <p>Editorial HQ rankings, not survey results. This run does not submit a Daily or leaderboard score.</p> : null}
+          {scope === "nba" || casualLeague ? <p>Editorial HQ rankings, not survey results. This {casualLeague ? "run" : "preview"} does not submit a Daily or leaderboard score.</p> : null}
           <div className="feud-intro__rules">
             <span><b>2</b> BOARDS</span>
             <span><b>4</b> ANSWERS EACH</span>

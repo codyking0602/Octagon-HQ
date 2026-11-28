@@ -65,7 +65,7 @@ function RuntimeStatus({ error, onRefresh }: { error: unknown; onRefresh?: () =>
 }
 
 export function officialDailyGameAllowsCasualReplay(gameType: DailyGameType) {
-  return gameType !== "blind_rank_5" && gameType !== "keep_4_cut_4" && gameType !== "millionaire" && gameType !== "sports_feud" && gameType !== "average_fan";
+  return gameType !== "blind_rank_5" && gameType !== "keep_4_cut_4";
 }
 
 function OfficialResultActions({

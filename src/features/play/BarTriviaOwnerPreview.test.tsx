@@ -5,15 +5,15 @@ import { describe, expect, it, vi } from "vitest";
 import { PlayLandingGameLibrary } from "./PlayLandingPresentation";
 
 describe("Bar Trivia Casual access", () => {
-  it("does not surface a Casual Bar Trivia card on Football", () => {
+  it("surfaces a public Casual Bar Trivia card on Football", () => {
     render(<PlayLandingGameLibrary sport="football" onNavigate={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /Bar Trivia/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Bar Trivia/i })).toBeInTheDocument();
     expect(screen.queryByText(/CASUAL · OWNER ONLY/i)).not.toBeInTheDocument();
   });
 
-  it("does not surface a Casual Bar Trivia card on UFC", () => {
+  it("surfaces a public Casual Bar Trivia card on UFC", () => {
     render(<PlayLandingGameLibrary sport="ufc" onNavigate={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /Bar Trivia/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Bar Trivia/i })).toBeInTheDocument();
     expect(screen.queryByText(/CASUAL · OWNER ONLY/i)).not.toBeInTheDocument();
   });
 });
