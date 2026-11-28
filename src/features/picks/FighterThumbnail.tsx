@@ -20,6 +20,7 @@ const thumbnailSlugAliases = new Map([
   ["alexandre-pantoja", "alex-pantoja"],
   ["bobby-green", "king-green"],
   ["abdulrakhman-yakhyaev", "abdul-rakhman-yakhyaev"],
+  ["mairon-santos-alves", "mairon-santos"],
 ]);
 
 const remotePhotoBySlug = new Map([
