@@ -521,3 +521,19 @@
   .crowns-family-portal__visual { width:39%; min-height:130px; flex:0 0 39%; }
   .crowns-family-portal__copy { flex:1; }
 }
+
+/* Focused collector navigation and owner artwork workflow. */
+.crowns-nav { gap: 20px; }
+.crowns-upload-link { color: var(--c-gold)!important; font-weight: 800; }
+.crowns-simple-studio { max-width: 620px; margin: 0 auto; }
+.crowns-simple-panel > label { margin: 0 0 16px; }
+.crowns-simple-panel select,.crowns-simple-panel input { width:100%; min-width:0; }
+.crowns-simple-panel .crowns-upload-grid { margin: 12px 0 0; }
+.crowns-upload-target { display:flex; flex-direction:column; gap:4px; padding:12px; border:1px solid var(--c-line); border-radius:9px; background: #24262a; }
+.crowns-upload-target strong { font-size:17px; }
+.crowns-upload-target span { font-size:12px; color:var(--c-gold); }
+.crowns-simple-face img,.crowns-simple-face__empty { height:clamp(120px,38vw,250px); width:100%; object-fit:contain; }
+.crowns-simple-face__empty { display:grid; place-items:center; border-radius:6px; background:#18191b; color:var(--c-muted); font-size:12px; }
+.crowns-simple-face input { font-size:11px; }
+.crowns-more-filters { padding:8px; color:var(--c-gold); background:transparent; border:1px solid var(--c-line); border-radius:7px; font-size:12px; }
+@media(max-width:420px){.crowns-nav {gap:10px}.crowns-simple-face {padding:9px}.crowns-simple-face input {font-size:10px}}
