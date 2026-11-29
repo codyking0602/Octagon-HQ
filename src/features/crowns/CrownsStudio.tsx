@@ -18,8 +18,8 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
   const [failure,setFailure] = useState("");
   const inFlight = useRef(false);
   const official = artworkCards(data);
-  const names = [...new Map(official.map(c=>[c.subject_id, data.subjects.find(s=>s.id===c.subject_id)?.name ?? cardLabel(c,data.subjects)])).entries()]
-    .filter(([id,name])=> !query.trim() || [name,...official.filter(c=>c.subject_id===id).map(c=>cardLabel(c,data.subjects))].some(n=>n.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
+  const names = [...new Map<number,string>(official.map(c=>[c.subject_id, cardLabel(c,data.subjects)])).entries()]
+    .filter(([id,name])=> !query.trim() || [name,data.subjects.find(s=>s.id===id)?.name ?? "",...official.filter(c=>c.subject_id===id).map(c=>cardLabel(c,data.subjects))].some(n=>n.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
     .sort((a,b)=>a[1].localeCompare(b[1]));
   const choices = official.filter(c=>c.subject_id===subjectId);
   const card = choices.find(c=>c.id===cardId) ?? null;
