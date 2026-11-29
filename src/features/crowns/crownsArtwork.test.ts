@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { artworkCards, artworkTarget, artworkProgress } from "./crownsArtwork";
+import { artworkCards, artworkTarget, artworkProgress, orderedArtworkPair } from "./crownsArtwork";
 import type { CrownsData } from "./crownsData";
 
 const data = {
@@ -30,4 +30,11 @@ describe("safe CROWNS artwork upload",()=>{
     expect(artworkProgress("designing","front","back")).toBe("finished");
     expect(artworkProgress("printed","front","back")).toBe("printed");
   });
+});
+
+it("maps the first picked image to front and the second to back",()=>{
+ expect(orderedArtworkPair(["front","back"])).toEqual(["front","back"]);
+ expect(orderedArtworkPair(["back","front"])).toEqual(["back","front"]);
+ expect(orderedArtworkPair(["front"])).toBeNull();
+ expect(orderedArtworkPair(["a","b","c"])).toBeNull();
 });
