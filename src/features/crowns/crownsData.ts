@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "../../lib/supabase";
+import { artworkProgress } from "./crownsArtwork";
 
 export type CardStatus = "planned" | "designing" | "finished" | "printed";
 export interface CrownsSubject {
@@ -88,13 +89,20 @@ export async function uploadCardFace(
   if (file.size > 20 * 1024 * 1024) throw new Error("Card images must be 20 MB or less.");
   const ext = file.type === "image/png" ? "png" : file.type === "image/jpeg" ? "jpg" : file.type === "image/avif" ? "avif" : "webp";
   const path = `${kind}/${id}/${side}-${crypto.randomUUID()}.${ext}`;
-  const { error } = await crownsClient().storage.from(CROWNS_ASSETS_BUCKET)
+  const client = crownsClient();
+  const table = kind === "cards" ? "crowns_cards" : "crowns_variants";
+  const { data: existing, error: lookupError } = await client.from(table)
+    .select("id,front_path,back_path,status").eq("id",id).single();
+  if (lookupError || !existing) throw new Error("The selected card or edition is unavailable.");
+  const { error } = await client.storage.from(CROWNS_ASSETS_BUCKET)
     .upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw new Error(error.message);
-  await updateCrownsRow(kind === "cards" ? "crowns_cards" : "crowns_variants", "id", id, {
+  const { data: saved, error: saveError } = await client.from(table).update({
     [`${side}_path`]: path,
+    status: artworkProgress(existing.status, side === "front" ? path : existing.front_path, side === "back" ? path : existing.back_path),
     ...(kind === "cards" ? { updated_at: new Date().toISOString() } : {}),
-  });
+  }).eq("id",id).select("id").single();
+  if (saveError || !saved) throw new Error(saveError?.message || "Artwork could not be linked to the selected card.");
   return path;
 }
 
