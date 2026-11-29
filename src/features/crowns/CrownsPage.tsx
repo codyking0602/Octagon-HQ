@@ -10,7 +10,7 @@ import {
 import { crownsRoute, filterCrownsCatalog } from "./crownsCatalog";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages,
+  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces,
 } from "./crownsData";
 import "../../styles/crowns.css";
 
@@ -48,11 +48,11 @@ function CardTile({
   const series = data.series.find(s => s.slug === card.series_slug);
   return (
     <button type="button" className="crowns-tile" onClick={() => onOpen(card.id)}>
-      <CardArtwork card={card} series={data.series} urls={urls} />
+      <CardArtwork card={crownsCardFaces(card,data.variants)} series={data.series} urls={urls} />
       <span className="crowns-tile__info">
         <strong>{cardLabel(card, data.subjects)}</strong>
         <span>{series?.name ?? "Series not assigned"}</span>
-        <small className={`crowns-status crowns-status--${card.status}`}>{humanize(card.status)}{card.legacy ? " · LEGACY" : ""}</small>
+        <small className={`crowns-status crowns-status--${card.status}`}>{humanize(card.status)}{card.legacy ? " · LEGACY" : ""}{card.subject_match ? " · SUBJECT MATCH" : ""}</small>
       </span>
     </button>
   );
@@ -62,7 +62,8 @@ export default function CrownsPage() {
   const access = useCrownsAccess();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
-  const [data, setData] = useState<CrownsData | null>(null);
+  const [allData, setData] = useState<CrownsData | null>(null);
+  const data = useMemo(() => allData ? officialCrownsCatalog(allData) : null, [allData]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -71,6 +72,10 @@ export default function CrownsPage() {
   const [search, setSearch] = useState("");
   const [family, setFamily] = useState("all");
   const [status, setStatus] = useState("all");
+  const [special, setSpecial] = useState("all");
+  const [rarity, setRarity] = useState("all");
+  const [sport, setSport] = useState("all");
+  const [edition, setEdition] = useState<number | null>(null);
   const [galleryMode, setGalleryMode] = useState<"checklist" | "artwork">("checklist");
 
   const refresh = useCallback(async () => {
@@ -87,32 +92,40 @@ export default function CrownsPage() {
 
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
-    if (!data || !access.is_owner) return;
+    if (!allData || !access.is_owner) return;
     let live = true;
-    void signedCrownsImages(data).then(next => {
+    void signedCrownsImages(allData).then(next => {
       if (live) setUrls(next);
     }).catch(() => { if (live) setUrls({}); });
     return () => { live = false; };
-  }, [data, access.is_owner]);
+  }, [allData, access.is_owner]);
 
   const route = crownsRoute(location.pathname);
   const page = route.page;
   const selectedCard = data?.cards.find(card => card.id === selectedId) ?? null;
+  const selectedVariant = data?.variants.find(v=>v.card_id===selectedId && v.id===edition);
+  const selectedFaces = selectedCard && data ? selectedVariant
+    ? { ...selectedCard, front_path:selectedVariant.front_path, back_path:selectedVariant.back_path }
+    : selectedCard : null;
   const activeSeries = params.get("series") || "all";
+  const sports = [...new Set(data?.cards.map(c=>data.subjects.find(s=>s.id===c.subject_id)?.sport || c.classification).filter((s):s is string=>Boolean(s)) ?? [])].sort();
   const filtered = useMemo(
     () => data ? filterCrownsCatalog(data.cards, data.subjects, data.series, {
-      search, family, status, series: activeSeries,
-    }) : [],
-    [data, search, family, status, activeSeries],
+      search, family, status, series: activeSeries, special, rarity, sport,
+    }, data.variants) : [],
+    [data, search, family, status, activeSeries, special, rarity, sport],
   );
-  const filteredArtwork = filtered.filter(card => card.front_path);
-  const anyGalleryFilters = Boolean(search.trim()) || family !== "all" || status !== "all" || activeSeries !== "all";
+  const filteredArtwork = filtered.filter(card => data && crownsCardFaces(card,data.variants).front_path);
+  const anyGalleryFilters = Boolean(search.trim()) || family !== "all" || status !== "all" || activeSeries !== "all" || special !== "all" || rarity !== "all" || sport !== "all";
   const clearGalleryFilters = () => {
-    setSearch(""); setFamily("all"); setStatus("all"); setParams({});
+    setSearch(""); setFamily("all"); setStatus("all"); setSpecial("all"); setRarity("all"); setSport("all"); setParams({});
   };
-  const finished = data?.cards.filter(card => card.status === "finished" || card.status === "printed").length ?? 0;
   const withArtwork = data?.cards.filter(card => card.front_path).length ?? 0;
-  const openCard = (id: number) => { setSelectedId(id); setFace("front"); };
+  const openCard = (id: number) => {
+    setSelectedId(id); setFace("front");
+    const card = data?.cards.find(c=>c.id===id);
+    setEdition(card && !card.front_path && !card.back_path ? data?.variants.find(v=>v.card_id===id && (v.front_path||v.back_path))?.id ?? null : null);
+  };
   const seriesName = (slug: string | null) => data?.series.find(s => s.slug === slug)?.name ?? "Unassigned";
   const featured = data?.cards.filter(card => card.front_path).slice(-6).reverse() ?? [];
   useEffect(() => {
@@ -135,7 +148,7 @@ export default function CrownsPage() {
       <nav className="crowns-nav" aria-label="CROWNS sections">
         {([
           ["home", "Home", "/crowns"], ["collections", "Collections", "/crowns/collections"],
-          ["gallery", "Gallery", "/crowns/gallery"], ["guide", "Collector's Guide", "/crowns/guide"],
+          ["gallery", "Checklist", "/crowns/gallery"], ["guide", "Collector's Guide", "/crowns/guide"],
           ...(access.is_owner ? [["studio", "Studio", "/crowns/studio"]] : []),
         ] as string[][]).map(([key, name, path]) =>
           <Link key={key} className={page === key || ((page === "family" || page === "series") && key === "collections") ? "is-current" : ""} to={path!}>{name}</Link>)}
@@ -158,9 +171,9 @@ export default function CrownsPage() {
                   </div>
                 </section>
                 <div className="crowns-stats">
-                  <div><strong>{data.cards.length}</strong><span>PLANNED SLOTS</span></div>
-                  <div><strong>{data.subjects.length}</strong><span>SUBJECTS</span></div>
-                  <div><strong>{finished}</strong><span>FINISHED</span></div>
+                  <div><strong>{data.cards.length}</strong><span>OFFICIAL CHECKLIST</span></div>
+                  <div><strong>{data.cards.reduce((n,c)=>n+c.intended_print_qty,0)}</strong><span>PLANNED PRINTS</span></div>
+                  <div><strong>{data.cards.filter(c=>c.subject_match).length}</strong><span>SUBJECT MATCHES</span></div>
                   <div><strong>{withArtwork}</strong><span>ARTWORK</span></div>
                 </div>
                 <div className="crowns-section-head"><h2>Explore the universe</h2><Link to="/crowns/collections">ALL COLLECTIONS ↗</Link></div>
@@ -193,12 +206,12 @@ export default function CrownsPage() {
             {page === "gallery" && (
               <>
                 <section className="crowns-page-intro crowns-page-intro--compact">
-                  <span className="crowns-eyebrow">THE MASTER CHECKLIST</span><h1>Card Gallery</h1>
-                  <p>All planned subjects, future designs and completed cards. Every entry stays visible until you choose where it belongs.</p>
+                  <span className="crowns-eyebrow">OFFICIAL RELEASE</span><h1>2026 Checklist</h1>
+                  <p>Permanent subject numbers by series. Open numbers are intentional. Parallels share their subject's number.</p>
                 </section>
                 <div className="crowns-gallery-summary">
                   <div><strong>{data.cards.length}</strong><span>TOTAL ENTRIES</span></div>
-                  <div><strong>{data.cards.filter(c => c.series_slug === null).length}</strong><span>UNASSIGNED</span></div>
+                  <div><strong>{data.cards.filter(c => c.subject_match).length}</strong><span>SUBJECT MATCHES</span></div>
                   <div><strong>{data.cards.filter(c => c.front_path).length}</strong><span>WITH ARTWORK</span></div>
                 </div>
                 <div className="crowns-filters">
@@ -211,13 +224,23 @@ export default function CrownsPage() {
                     if (e.target.value === "all") next.delete("series"); else next.set("series", e.target.value);
                     return next;
                   })}>
-                    <option value="all">All series & unassigned</option>
-                    <option value="unassigned">Unassigned plans</option>
+                    <option value="all">All series</option>
                     {data.series.filter(s => family === "all" || s.family === family)
                       .map(s=><option value={s.slug} key={s.slug}>{s.name}</option>)}
                   </select>
                   <select aria-label="Filter status" value={status} onChange={e => setStatus(e.target.value)}>
                     <option value="all">All statuses</option>{["planned","designing","finished","printed"].map(s=><option key={s} value={s}>{humanize(s)}</option>)}
+                  </select>
+                  <select aria-label="Filter sport" value={sport} onChange={e=>setSport(e.target.value)}>
+                    <option value="all">All sports / categories</option>{sports.map(s=><option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <select aria-label="Filter rarity" value={rarity} onChange={e=>setRarity(e.target.value)}>
+                    <option value="all">All rarity tiers</option>{["standard","signature","premium","ultra-rare"].map(s=><option key={s} value={s}>{humanize(s)}</option>)}
+                  </select>
+                  <select aria-label="Filter special distinctions" value={special} onChange={e=>setSpecial(e.target.value)}>
+                    <option value="all">All distinctions</option><option value="subject-match">Subject Match</option>
+                    <option value="parallel">Parallel</option><option value="one-of-one">Planned 1/1</option>
+                    <option value="color-match">Color Match</option><option value="legacy">Legacy</option>
                   </select>
                 </div>
                 <div className="crowns-gallery-toolbar">
@@ -240,7 +263,7 @@ export default function CrownsPage() {
                       activeSeries !== "all" && activeSeries !== "unassigned" ? "No cards assigned to this series yet." :
                       "No cards match those filters."}</strong>
                     <p>{galleryMode === "artwork" ? "Switch to Checklist to see planned entries. Artwork will appear after Canva uploads." :
-                      "The 188 original planning slots are preserved in the full catalog."}</p>
+                      "Try another filter. Historical planning slots are retained in the private Studio."}</p>
                     <button type="button" onClick={()=>{clearGalleryFilters();setGalleryMode("checklist");}}>SHOW ALL PLANNED CARDS ↗</button>
                   </div>
                 )}
@@ -256,14 +279,17 @@ export default function CrownsPage() {
               <>
                 <section className="crowns-page-intro crowns-page-intro--compact">
                   <span className="crowns-eyebrow">COLLECTOR'S FIELD GUIDE</span><h1>Understanding CROWNS</h1>
-                  <p>Six quick definitions. Tap a topic for more detail.</p>
+                  <p>Understand the permanent checklist, rarity and physical editions. Tap a topic for details.</p>
                 </section>
                 <div className="crowns-guide-accordion">
                   {[
                     ["01","BASE CARDS","Each of the three main families has a foundational design. One subject may appear in Classic, Eclipse, Nova, or multiple families."],
                     ["02","INSERTS","A distinct named design with its own checklist, such as SHOWCASE, LUNAR, or SUPERSONIC. An insert is not a parallel."],
-                    ["03","PARALLELS","An alternate treatment of the same card, like a special border, team-color match, jersey-number match, or pattern change."],
-                    ["04","NUMBERED EDITIONS","Limited copies use serials such as 1/5 or 2/5. A signature 1/1 is a genuinely unique card edition."],
+                    ["03","PARALLELS","An alternate treatment of the same subject card, such as a special border, team-color match or pattern. It never creates another subject number."],
+                    ["07","SUBJECT NUMBERS","Numbers are permanent within each series and persist across years. Gaps are intentionally open. Only The One, The Only has a permanently closed two-subject checklist."],
+                    ["08","SUBJECT MATCH","An approved subject number matches the jersey shown on the card. It is not a serial number or a parallel. Earl Thomas is Lunar Subject 012, matching his Texas #12. LeBron 006 is not an approved match; Nova 001 remains open for a future prospect."],
+                    ["09","RARITY & EXCLUSIVITY","Standard, signature, premium and ultra-rare describe design prestige and subject selectivity, not pack odds. Crown Jewel and The One, The Only are ultra-rare; Immortalized and Dreamscape are premium chases. Checklist size and physical edition size are separate."],
+                    ["04","NUMBERED EDITIONS","Limited copies use serials such as 1/5 or 2/5. A 1/1 is a planned unique physical edition until printed and recorded. Subject numbers never certify copy quantities."],
                     ["05","LEGACY","A special emblem recognizing truly historic achievements. Not a fourth family or another insert."],
                     ["06","PRODUCTION","Planned → designing → finished (digital art) → printed. Physical copies and their serial numbers are tracked separately."],
                   ].map(([num,title,desc], index) =>
@@ -277,7 +303,7 @@ export default function CrownsPage() {
             )}
 
             {page === "studio" && (access.is_owner
-              ? <CrownsStudio data={data} refresh={refresh} urls={urls} initialCardId={Number(params.get("card") || 0)} />
+              ? <CrownsStudio data={allData ?? data} refresh={refresh} urls={urls} initialCardId={Number(params.get("card") || 0)} />
               : <div className="crowns-message">Owner access required.</div>)}
           </>
         )}
@@ -286,18 +312,21 @@ export default function CrownsPage() {
         <div className="crowns-modal-backdrop" onMouseDown={e => { if(e.target===e.currentTarget)setSelectedId(null); }}>
           <section className="crowns-modal" role="dialog" aria-modal="true" aria-label={cardLabel(selectedCard,data.subjects)}>
             <button className="crowns-modal__close" type="button" aria-label="Close card details" onClick={()=>setSelectedId(null)}>×</button>
-            <div className="crowns-modal__image"><CardArtwork card={selectedCard} series={data.series} urls={urls} face={face}/>
+            <div className="crowns-modal__image"><CardArtwork card={selectedFaces ?? selectedCard} series={data.series} urls={urls} face={face}/>
               <div className="crowns-flip"><button type="button" onClick={()=>setFace(face==="front"?"back":"front")}>↻ SHOW {face==="front"?"BACK":"FRONT"}</button></div>
             </div>
             <div className="crowns-modal__copy">
               <span className="crowns-eyebrow">{seriesName(selectedCard.series_slug)}</span>
               <h2>{cardLabel(selectedCard,data.subjects)}</h2>
-              <p>{selectedCard.classification ? `${selectedCard.classification} · ` : ""}{humanize(selectedCard.status)}</p>
+              <p>{[crownsSubjectNumber(selectedCard),selectedCard.release_year,selectedCard.classification,humanize(selectedCard.status)].filter(Boolean).join(" · ")}</p>
+              {selectedCard.subject_match && <div className="crowns-special-pill">SUBJECT MATCH — permanent checklist number matches the jersey.</div>}
+              <p>{data.series.find(s=>s.slug===selectedCard.series_slug)?.rarity ? humanize(data.series.find(s=>s.slug===selectedCard.series_slug)!.rarity) + " series · " : ""}{selectedCard.intended_print_qty} planned physical print(s)</p>
               {selectedCard.legacy && <div className="crowns-special-pill">LEGACY {selectedCard.legacy_reason ? `— ${selectedCard.legacy_reason}` : ""}</div>}
               <h3>PARALLELS & EDITIONS</h3>
+              {data.variants.some(v=>v.card_id===selectedCard.id) && <button type="button" className="crowns-action crowns-action--outline" onClick={()=>{setEdition(null);setFace("front");}}>VIEW STANDARD ARTWORK</button>}
               {data.variants.filter(v=>v.card_id===selectedCard.id).map(v=>(
-                <div className="crowns-edition-row" key={v.id}><strong>{v.name}</strong>
-                  <span>{v.signature_one_of_one?"1/1":v.serial_limit?`/${v.serial_limit}`:humanize(v.variant_kind)}</span></div>
+                <div key={v.id}><button type="button" className="crowns-edition-row" aria-pressed={edition===v.id} onClick={()=>{setEdition(v.id);setFace("front");}}><strong>{v.name}</strong>
+                  <span>{v.signature_one_of_one?"Planned 1/1":v.serial_limit?`/${v.serial_limit}`:humanize(v.variant_kind)}</span></button>{v.notes && <p>{v.notes}</p>}</div>
               ))}
               {!data.variants.some(v=>v.card_id===selectedCard.id) && <p>No parallel editions assigned yet.</p>}
               <h3>COLLECTION NOTES</h3><p>{selectedCard.notes || "Additional card details will be added as the design progresses."}</p>

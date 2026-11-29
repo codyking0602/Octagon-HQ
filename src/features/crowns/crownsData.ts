@@ -19,6 +19,10 @@ export interface CrownsCard {
   legacy: boolean; legacy_reason: string | null; intended_print_qty: number;
   notes: string | null; updated_at: string;
   orientation_override: "portrait" | "landscape" | null;
+  release_year?: number | null;
+  subject_number?: number | null;
+  subject_match?: boolean;
+  personal_release?: boolean;
 }
 export interface CrownsVariant {
   id: number; card_id: number; name: string; variant_kind: string;
@@ -117,4 +121,26 @@ export function cardOrientation(card: CrownsCard, series: CrownsSeries[]): "port
 }
 export function humanize(label: string) {
   return label.replace(/-/g, " ").replace(/\b\w/g, match => match.toUpperCase());
+}
+
+/** A permanent subject ordinal is not a physical copy serial number. */
+export function crownsSubjectNumber(card: CrownsCard) {
+  if (card.subject_number == null) return null;
+  return card.series_slug === "the-one-the-only"
+    ? `SUBJECT ${String(card.subject_number).padStart(2,"0")} OF 02`
+    : `SUBJECT ${String(card.subject_number).padStart(3,"0")}`;
+}
+
+export function officialCrownsCatalog(data: CrownsData): CrownsData {
+  const cards = data.cards.filter(c => c.release_year != null);
+  const ids = new Set(cards.map(c => c.id));
+  return { ...data, cards, variants: data.variants.filter(v => ids.has(v.card_id)),
+    copies: data.copies.filter(c => ids.has(c.card_id)) };
+}
+
+export function crownsCardFaces(card: CrownsCard, variants: CrownsVariant[]) {
+  // A parallel is a separate artwork treatment. Never mix the two faces of different editions.
+  if (card.front_path || card.back_path) return card;
+  const artwork = variants.find(v => v.card_id === card.id && (v.front_path || v.back_path));
+  return artwork ? { ...card, front_path: artwork.front_path, back_path: artwork.back_path } : card;
 }

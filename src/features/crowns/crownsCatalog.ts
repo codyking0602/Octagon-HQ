@@ -1,4 +1,4 @@
-import type { CrownsCard, CrownsSeries, CrownsSubject } from "./crownsData";
+import type { CrownsCard, CrownsSeries, CrownsSubject, CrownsVariant } from "./crownsData";
 
 export type CrownsPageKey = "home" | "collections" | "family" | "series" | "gallery" | "guide" | "studio";
 
@@ -20,28 +20,45 @@ export interface CrownsGalleryFilters {
   family: string;
   series: string;
   status: string;
+  sport?: string;
+  rarity?: string;
+  special?: string;
 }
 export function filterCrownsCatalog(
   cards: CrownsCard[],
   subjects: CrownsSubject[],
   series: CrownsSeries[],
   filters: CrownsGalleryFilters,
+  variants: CrownsVariant[] = [],
 ): CrownsCard[] {
   const term = filters.search.trim().toLocaleLowerCase();
   const subjectsById = new Map(subjects.map(subject => [subject.id, subject]));
   const seriesBySlug = new Map(series.map(item => [item.slug, item]));
-  return cards.filter(card => {
+  const result = cards.filter(card => {
     const subject = subjectsById.get(card.subject_id);
     const design = card.series_slug ? seriesBySlug.get(card.series_slug) : null;
     const matchesTerm = !term || [
-      subject?.name, card.title, card.classification, design?.name, card.requested_by,
+      subject?.name, card.title, card.classification, design?.name, card.subject_number == null ? null : String(card.subject_number).padStart(3,"0"),
     ].some(value => value?.toLocaleLowerCase().includes(term));
     const matchesFamily = filters.family === "all" || design?.family === filters.family;
     const matchesSeries = filters.series === "all"
       || (filters.series === "unassigned" ? card.series_slug === null : card.series_slug === filters.series);
-    return matchesTerm && matchesFamily && matchesSeries
+    const editions = variants.filter(v => v.card_id === card.id);
+    const special = filters.special || "all";
+    const matchesSpecial = special === "all" ||
+      (special === "subject-match" && card.subject_match === true) ||
+      (special === "parallel" && editions.some(v => v.variant_kind === "parallel")) ||
+      (special === "one-of-one" && editions.some(v => v.signature_one_of_one)) ||
+      (special === "color-match" && editions.some(v => v.team_color_match)) ||
+      (special === "legacy" && (card.legacy || editions.some(v => v.legacy)));
+    return matchesTerm && matchesFamily && matchesSeries && matchesSpecial
+      && (!filters.sport || filters.sport === "all" || (subject?.sport || card.classification) === filters.sport)
+      && (!filters.rarity || filters.rarity === "all" || design?.rarity === filters.rarity)
       && (filters.status === "all" || card.status === filters.status);
   });
+  return result.sort((a,b) => (seriesBySlug.get(a.series_slug || "")?.sort_order ?? 999) -
+    (seriesBySlug.get(b.series_slug || "")?.sort_order ?? 999) ||
+    (a.subject_number ?? a.source_row ?? a.id) - (b.subject_number ?? b.source_row ?? b.id));
 }
 
 export function crownsGalleryUrl(seriesSlug?: string | null) {

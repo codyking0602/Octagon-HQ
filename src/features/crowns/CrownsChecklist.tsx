@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { CrownsCard, CrownsData } from "./crownsData";
-import { cardLabel, humanize } from "./crownsData";
+import { cardLabel, humanize, crownsSubjectNumber, crownsCardFaces } from "./crownsData";
 
 export function CrownsChecklist({
   cards, data, urls, onOpen, owner,
@@ -15,21 +15,27 @@ export function CrownsChecklist({
   const seriesBySlug = new Map(data.series.map(series => [series.slug, series]));
   return (
     <div className="crowns-checklist" aria-label="CROWNS card checklist">
-      {cards.map((card, i) => {
+      {cards.map(card => {
         const subject = subjectById.get(card.subject_id);
         const series = card.series_slug ? seriesBySlug.get(card.series_slug) : null;
-        const image = card.front_path ? urls[card.front_path] : null;
+        const face = crownsCardFaces(card,data.variants);
+        const image = face.front_path ? urls[face.front_path] : null;
+        const number = crownsSubjectNumber(card);
+        const variants = data.variants.filter(v => v.card_id === card.id);
         return (
           <article className="crowns-checklist-row" key={card.id}>
             <button type="button" className="crowns-checklist-row__main" onClick={() => onOpen(card.id)}
               aria-label={`View ${cardLabel(card,data.subjects)}, ${series?.name ?? "unassigned"}`}>
               {image
                 ? <span className="crowns-checklist-row__art"><img src={image} alt="" loading="lazy" /></span>
-                : <span className="crowns-checklist-row__number">{String(card.source_row ?? i + 1).padStart(3,"0")}</span>}
+                : <span className="crowns-checklist-row__number">{card.subject_number == null ? "—" : String(card.subject_number).padStart(3,"0")}</span>}
               <span className="crowns-checklist-row__content">
                 <strong>{cardLabel(card,data.subjects)}</strong>
-                <small>{[subject?.sport || card.classification, series?.name || "Design unassigned"]
+                <small>{[number, card.release_year?.toString(), subject?.sport || card.classification, series?.name || "Design unassigned"]
                   .filter(Boolean).join(" · ")}</small>
+                <small>{[card.subject_match && "SUBJECT MATCH", card.legacy && "LEGACY",
+                  variants.some(v=>v.signature_one_of_one) && "PLANNED 1/1",
+                  variants.some(v=>v.variant_kind==="parallel") && "PARALLEL"].filter(Boolean).join(" · ")}</small>
               </span>
               <span className={`crowns-status crowns-status--${card.status}`}>{humanize(card.status)}</span>
               <span className="crowns-checklist-row__chevron" aria-hidden="true">›</span>
