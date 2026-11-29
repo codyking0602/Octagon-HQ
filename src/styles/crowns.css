@@ -537,3 +537,37 @@
 .crowns-simple-face input { font-size:11px; }
 .crowns-more-filters { padding:8px; color:var(--c-gold); background:transparent; border:1px solid var(--c-line); border-radius:7px; font-size:12px; }
 @media(max-width:420px){.crowns-nav {gap:10px}.crowns-simple-face {padding:9px}.crowns-simple-face input {font-size:10px}}
+
+/* Keep the collection landing compact without changing the approved family treatments. */
+.crowns-family-portal--independent .crowns-family-portal__visual > strong {font-size:clamp(15px,3.2vw,39px);letter-spacing:-.035em;}
+@media(max-width:650px){
+ .crowns-directory-heading {padding:12px 0 8px;}
+ .crowns-directory-heading h1 {font-size:27px;margin:4px 0;}
+ .crowns-family-directory .crowns-family-portal__visual {min-height:78px;padding:9px 11px;}
+ .crowns-family-directory .crowns-family-portal__copy {min-height:0;padding:9px 10px;gap:3px;}
+ .crowns-family-directory .crowns-family-portal__copy h3 {font-size:15px;line-height:1.12;margin:0;}
+ .crowns-family-directory .crowns-family-portal__copy p {margin:0 0 3px;font-size:10px;}
+ .crowns-family-directory .crowns-family-portal__copy .crowns-eyebrow {font-size:8px;}
+ .crowns-family-directory .crowns-family-portal__foot {padding-top:5px;gap:4px;}
+ .crowns-family-directory .crowns-family-portal--independent .crowns-family-portal__visual > strong {font-size:clamp(15px,4vw,22px);}
+}
+@media(max-width:350px){.crowns-family-directory .crowns-family-portal__visual {min-height:94px;}}
+/* Native dialog lives in the browser top layer; only its content scrolls. */
+.crowns-viewer {position:fixed;inset:0;margin:auto; padding:0; border:1px solid #5b5851;border-radius:14px;background:#1c1e20;color:var(--c-white);width:min(900px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden; box-sizing:border-box;}
+.crowns-viewer::backdrop {background:#000d;}
+.crowns-viewer__frame {display:flex;flex-direction:column;max-height:inherit;min-height:0;}
+.crowns-viewer__bar {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--c-line);flex:0 0 auto;background:#17191d;}
+.crowns-viewer__bar strong {font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.crowns-viewer__bar button {border:0;background:transparent;color:var(--c-gold);font-size:15px;min-height:36px;padding:4px 8px;cursor:pointer;}
+.crowns-viewer__scroll {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:18px;padding:15px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
+.crowns-viewer .crowns-modal__image {padding:0;width:100%;min-width:0;}
+.crowns-viewer .crowns-modal__copy {padding:4px 0;}
+@media(max-width:650px){.crowns-viewer__scroll {display:block;padding:12px 15px 22px;}
+ .crowns-viewer .crowns-modal__image {width:min(100%,290px);margin:0 auto 14px;}
+ .crowns-viewer .crowns-modal__image .crowns-artwork {max-height:50dvh;}
+}
+.crowns-pair-picker {padding:12px;background:#24262a;border:1px solid var(--c-line);border-radius:9px;margin:12px 0!important;}
+.crowns-pair-picker strong {color:var(--c-gold);}
+.crowns-pair-picker small {color:var(--c-muted);font-size:11px;letter-spacing:normal;}
+.crowns-pair-actions {display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.crowns-pair-review .crowns-simple-face small {overflow-wrap:anywhere;}
