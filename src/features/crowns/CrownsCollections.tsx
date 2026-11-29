@@ -46,8 +46,8 @@ export function CrownsFamilyPortal({
   return (
     <Link to={`/crowns/family/${id}`} className={`crowns-family-portal crowns-family-portal--${id}${compact ? " crowns-family-portal--compact" : ""}`}>
       <div className="crowns-family-portal__visual" aria-hidden="true">
-        <span>{id === "independent" ? "CROWNS / STUDIO" : "CROWNS / SERIES"}</span>
-        <strong>{id === "independent" ? "01 / 02" : id.toUpperCase()}</strong>
+        <span>{id === "independent" ? "CROWNS / COLLECTIONS" : "CROWNS / SERIES"}</span>
+        <strong>{id === "independent" ? "INDEPENDENT" : id.toUpperCase()}</strong>
         <i />
       </div>
       <div className="crowns-family-portal__copy">
@@ -66,7 +66,7 @@ export function CrownsFamilyPortal({
 export function CrownsCollectionDirectory({ data }: { data: CrownsData }) {
   return (
     <>
-      <section className="crowns-page-intro crowns-page-intro--compact">
+      <section className="crowns-page-intro crowns-page-intro--compact crowns-directory-heading">
         <h1>Collections</h1>
 
       </section>

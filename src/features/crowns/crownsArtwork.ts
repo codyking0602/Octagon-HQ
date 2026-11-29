@@ -16,3 +16,8 @@ export function artworkTarget(data:CrownsData, subjectId:number|null, cardId:num
 export function artworkProgress(status:string, front:string|null, back:string|null) {
   return status==="printed" ? "printed" : front && back ? "finished" : front || back ? "designing" : "planned";
 }
+
+/** Use the picker-provided order, with a preview/swap step for pickers that reorder files. */
+export function orderedArtworkPair<T>(files:readonly T[]):[T,T]|null {
+  return files.length===2 ? [files[0]!,files[1]!] : null;
+}

@@ -29,6 +29,8 @@ begin
     raise exception 'Earl Thomas official Subject Match missing'; end if;
   if exists (select 1 from public.crowns_cards where (series_slug='nova-base' and subject_number=1) or (series_slug='best-in-the-world' and subject_number=6 and subject_match)) then
     raise exception 'Reserved or unapproved Subject Match was assigned'; end if;
+  if not exists (select 1 from public.crowns_series where slug='poster-collection' and rarity='signature') then
+    raise exception 'Poster Collection must be signature rarity'; end if;
   if not exists (select 1 from storage.buckets where id = 'crowns-card-assets' and public = false) then
     raise exception 'CROWNS assets bucket must be private'; end if;
   if not (select relrowsecurity from pg_class where oid = 'public.crowns_cards'::regclass) then

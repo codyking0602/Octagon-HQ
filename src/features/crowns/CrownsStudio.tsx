@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type CrownsCard, type CrownsData, type CrownsVariant,
   cardLabel, crownsSubjectNumber, uploadCardFace,
 } from "./crownsData";
-import { artworkCards, artworkTarget, type ArtworkSelection } from "./crownsArtwork";
+import { artworkCards, artworkTarget, orderedArtworkPair, type ArtworkSelection } from "./crownsArtwork";
 
 export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }: {
   data: CrownsData; refresh: () => Promise<void>; urls: Record<string,string>; initialCardId?: number;
@@ -14,6 +14,14 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
   const [cardId,setCardId] = useState<number|null>(initial?.id ?? null);
   const [edition,setEdition] = useState<ArtworkSelection>(null);
   const [busy,setBusy] = useState(false);
+  const [pair,setPair] = useState<[File,File]|null>(null);
+  const [previews,setPreviews] = useState<string[]>([]);
+  useEffect(()=>{
+    if(!pair){setPreviews([]);return;}
+    const next=pair.map(file=>URL.createObjectURL(file));
+    setPreviews(next);
+    return ()=>next.forEach(url=>URL.revokeObjectURL(url));
+  },[pair]);
   const [message,setMessage] = useState("");
   const [failure,setFailure] = useState("");
   const inFlight = useRef(false);
@@ -27,11 +35,12 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
   const series = (c:CrownsCard) => data.series.find(s=>s.slug===c.series_slug)?.name ?? c.series_slug;
   const label = (c:CrownsCard) => [cardLabel(c,data.subjects),series(c),crownsSubjectNumber(c)].filter(Boolean).join(" · ");
   const resetMessages=()=>{setFailure("");setMessage("");};
+  const resetSelection=()=>{setPair(null);resetMessages();};
   const chooseCard=(id:number|null)=>{
     const next=choices.find(c=>c.id===id);
     setCardId(next?.id ?? null);
     setEdition(next && !data.variants.some(v=>v.card_id===next.id) ? "standard" : null);
-    resetMessages();
+    resetSelection();
   };
   const chooseSubject=(id:number|null)=>{
     setSubjectId(id);
@@ -39,7 +48,7 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
     const next=matches.length===1 ? matches[0] : undefined;
     setCardId(next?.id ?? null);
     setEdition(next && !data.variants.some(v=>v.card_id===next.id) ? "standard" : null);
-    resetMessages();
+    resetSelection();
   };
   // A valid direct link explicitly selects a card. Standard artwork is implicit only if no parallel exists.
   const effectiveEdition = edition ?? (card && variants.length===0 ? "standard" : null);
@@ -57,12 +66,30 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
       setFailure(cause instanceof Error ? cause.message : "Upload failed. Please try again.");
     } finally { inFlight.current=false;setBusy(false); }
   };
+  const uploadPair=async()=>{
+    if(!pair || !resolved || !card || inFlight.current)return;
+    const destination=label(card)+(resolved.kind==="variants" ? " · "+(resolved.row as CrownsVariant).name : "");
+    inFlight.current=true;setBusy(true);resetMessages();
+    let frontSaved=false;
+    try{
+      await uploadCardFace(resolved.kind,resolved.row.id,"front",pair[0]);
+      frontSaved=true;
+      await uploadCardFace(resolved.kind,resolved.row.id,"back",pair[1]);
+      setPair(null);
+      setMessage("Front and back saved: "+destination);
+    }catch(cause){
+      setFailure((frontSaved?"Front saved; back failed. Use the back upload to retry. ":"")+(cause instanceof Error ? cause.message : "Upload failed."));
+      if(frontSaved)setPair(null);
+    }finally{
+      try{await refresh();}finally{inFlight.current=false;setBusy(false);}
+    }
+  };
   const face=(side:"front"|"back")=>{
     const path=active?.[side==="front"?"front_path":"back_path"];
     return <label className="crowns-upload crowns-simple-face">
       <strong>{side==="front"?"FRONT":"BACK"} · {path?"UPLOADED":"MISSING"}</strong>
       {path && urls[path] ? <img src={urls[path]} alt={`Current ${side} of ${card ? cardLabel(card,data.subjects) : "card"}`}/> : <span className="crowns-simple-face__empty">{path?"Preview loading":"Add artwork"}</span>}
-      <input type="file" aria-label={`Upload ${side}`} accept="image/png,image/jpeg,image/webp,image/avif" disabled={busy||!resolved}
+      <input type="file" aria-label={`Upload ${side}`} accept="image/png,image/jpeg,image/webp,image/avif" disabled={busy||!resolved||!!pair}
         onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value="";void upload(side,file);}}/>
       <small>{path?"Replace image":"Choose image"}</small>
     </label>;
@@ -80,11 +107,27 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
       {subjectId!=null && <label>DESIGN<select aria-label="Select design" value={cardId??""} disabled={busy} onChange={e=>chooseCard(e.target.value?Number(e.target.value):null)}>
         <option value="">Choose a design</option>{choices.map(c=><option key={c.id} value={c.id}>{label(c)}</option>)}
       </select></label>}
-      {card && variants.length>0 && <label>EDITION<select aria-label="Select artwork edition" value={effectiveEdition??""} disabled={busy} onChange={e=>{setEdition(e.target.value==="standard"?"standard":e.target.value?Number(e.target.value):null);resetMessages();}}>
+      {card && variants.length>0 && <label>EDITION<select aria-label="Select artwork edition" value={effectiveEdition??""} disabled={busy} onChange={e=>{setEdition(e.target.value==="standard"?"standard":e.target.value?Number(e.target.value):null);resetSelection();}}>
         <option value="">Choose an edition</option><option value="standard">Standard artwork</option>{variants.map(v=><option key={v.id} value={v.id}>{v.name}{v.signature_one_of_one?" · 1/1":""}</option>)}
       </select></label>}
       {card && <div className="crowns-upload-target"><strong>{cardLabel(card,data.subjects)}</strong><span>{series(card)} · {crownsSubjectNumber(card)}{card.subject_match?" · SUBJECT MATCH":""}</span>{resolved?.kind==="variants"&&<span>{(resolved.row as CrownsVariant).name}</span>}</div>}
-      {resolved && <div className="crowns-upload-grid">{face("front")}{face("back")}</div>}
+      {resolved && <>
+        <label className="crowns-pair-picker"><strong>UPLOAD BOTH SIDES</strong><small>Select the front first, then the back.</small>
+          <input type="file" multiple aria-label="Choose front and back together" accept="image/png,image/jpeg,image/webp,image/avif" disabled={busy}
+            onChange={e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";resetMessages();setPair(null);
+              const ordered=orderedArtworkPair(files);
+              if(!ordered){if(files.length)setFailure("Choose exactly two images, or use the single-side controls.");return;}
+              if(ordered.some(f=>!["image/jpeg","image/png","image/webp","image/avif"].includes(f.type)||f.size>20*1024*1024)){setFailure("Choose PNG, JPEG, WebP or AVIF images up to 20 MB each.");return;}
+              setPair(ordered);
+            }}/>
+        </label>
+        {pair ? <div className="crowns-pair-review">
+          <div className="crowns-upload-grid">{["FRONT","BACK"].map((side,i)=><div className="crowns-upload crowns-simple-face" key={side}><strong>{side}</strong>{previews[i]&&<img src={previews[i]} alt={side+" preview"}/>}<small>{pair[i]?.name}</small></div>)}</div>
+          <div className="crowns-pair-actions"><button type="button" className="crowns-action crowns-action--outline" disabled={busy} onClick={()=>setPair([pair[1],pair[0]])}>Swap</button>
+            <button type="button" className="crowns-action" disabled={busy} onClick={()=>void uploadPair()}>Save both</button>
+            <button type="button" className="crowns-action crowns-action--outline" disabled={busy} onClick={()=>setPair(null)}>Cancel</button></div>
+        </div> : <div className="crowns-upload-grid">{face("front")}{face("back")}</div>}
+      </>}
       {busy && <p role="status">Saving artwork…</p>}
       {message && <div className="crowns-alert" role="status">{message}</div>}
       {failure && <div className="crowns-alert crowns-alert--error" role="alert">{failure}</div>}
