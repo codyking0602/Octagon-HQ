@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, createCrownsRow, humanize, updateCrownsRow, uploadCardFace,
+  cardLabel, createCrownsRow, humanize, updateCrownsRow, uploadCardFace, crownsSubjectNumber,
 } from "./crownsData";
 
 type StudioTab = "cards" | "subjects" | "designs" | "variants" | "production";
@@ -27,7 +27,10 @@ export default function CrownsStudio({
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
 
-  const card = data.cards.find(item => item.id === cardId) || data.cards[0] || null;
+  const [includeHistory, setIncludeHistory] = useState(false);
+  const officialCards = data.cards.filter(item=>item.release_year != null);
+  const studioCards = includeHistory ? data.cards : officialCards;
+  const card = data.cards.find(item => item.id === cardId) || studioCards[0] || null;
   const subject = data.subjects.find(item => item.id === subjectId) || data.subjects[0] || null;
   const series = data.series.find(item => item.slug === seriesSlug) || data.series[0] || null;
   const cardVariants = data.variants.filter(item => item.card_id === card?.id);
@@ -47,16 +50,16 @@ export default function CrownsStudio({
     void ownerTask(() => task(fields), success);
   };
   const selection = (id: number) => setCardId(id);
-  const visibleCards = data.cards.filter(item => {
+  const visibleCards = studioCards.filter(item => {
     if (item.id === card?.id) return true;
     const term = cardSearch.trim().toLocaleLowerCase();
     if (!term) return true;
     const subject = data.subjects.find(s => s.id === item.subject_id);
-    return [subject?.name, item.title, item.classification, item.source_row?.toString()]
+    return [subject?.name, item.title, item.classification, item.source_row?.toString(), crownsSubjectNumber(item), item.series_slug]
       .some(value => value?.toLocaleLowerCase().includes(term));
   });
   const options = visibleCards.map(item =>
-    <option key={item.id} value={item.id}>{cardLabel(item, data.subjects)}{item.source_row ? ` · row ${item.source_row}` : ` · #${item.id}`}</option>
+    <option key={item.id} value={item.id}>{cardLabel(item, data.subjects)}{crownsSubjectNumber(item) ? ` · ${item.series_slug} · ${crownsSubjectNumber(item)}` : item.source_row ? ` · historical row ${item.source_row}` : ` · #${item.id}`}</option>
   );
   const upload = async (target: "cards" | "variants", id: number, side: "front" | "back", file?: File) => {
     if (!file) return;
@@ -77,9 +80,9 @@ export default function CrownsStudio({
       <header className="crowns-page-intro"><span className="crowns-eyebrow">PRIVATE OWNER WORKSPACE</span><h1>CROWNS Studio</h1>
         <p>Organize the catalog, assign your designs, manage variants, and upload finished Canva cards. This workspace is never public.</p></header>
       <div className="crowns-stats crowns-stats--studio">
-        <div><strong>{data.cards.length}</strong><span>CARD SLOTS</span></div>
-        <div><strong>{data.cards.filter(item => !item.series_slug).length}</strong><span>UNASSIGNED</span></div>
-        <div><strong>{data.cards.filter(item => item.status === "designing").length}</strong><span>DESIGNING</span></div>
+        <div><strong>{officialCards.length}</strong><span>OFFICIAL CARDS</span></div>
+        <div><strong>{officialCards.filter(item=>item.front_path).length}</strong><span>FRONTS UPLOADED</span></div>
+        <div><strong>{officialCards.filter(item=>item.back_path).length}</strong><span>BACKS UPLOADED</span></div>
         <div><strong>{data.copies.filter(item => item.status === "in-hand").length}</strong><span>PHYSICAL COPIES</span></div>
       </div>
       <div className="crowns-studio-tabs" role="tablist" aria-label="Studio tools">
@@ -97,14 +100,15 @@ export default function CrownsStudio({
         <div className="crowns-studio-grid">
           <section className="crowns-panel">
             <h2>Card editor</h2>
-            <p>Every workbook row is a separate planning slot, including intentional repeats.</p>
+            <p>Official release cards are shown first. The original planning pipeline is preserved separately.</p>
+            <label className="crowns-check"><input type="checkbox" checked={includeHistory} onChange={e=>{setIncludeHistory(e.target.checked);setCardId(0);}}/> Include historical planning slots</label>
             <label>FIND CARD<input type="search" value={cardSearch} onChange={e=>setCardSearch(e.target.value)} placeholder="Search names, sports or row number" /></label>
             <label>SELECT A CARD
               <select value={card?.id ?? ""} onChange={e=>selection(Number(e.target.value))}>{options}</select>
             </label>
             {card && <form key={card.id} onSubmit={e=>submit(e, async f=>{
               const subjectName = data.subjects.find(s=>s.id===card.subject_id)?.name || "";
-              const target = optional(f,"series_slug");
+              const target = card.subject_number != null ? card.series_slug : optional(f,"series_slug");
               if (target === "the-one-the-only" && !["Conor McGregor","Jon Jones"].includes(subjectName))
                 throw new Error("The One, The Only is reserved for Conor McGregor and Jon Jones.");
               await updateCrownsRow("crowns_cards","id",card.id,{
@@ -123,7 +127,8 @@ export default function CrownsStudio({
                 <label>PROGRESS STATUS<select name="status" defaultValue={card.status}>{statuses.map(s=><option key={s} value={s}>{humanize(s)}</option>)}</select></label>
               </div>
               <label>DISPLAY TITLE (OPTIONAL)<input name="title" defaultValue={card.title??""} placeholder="Defaults to the subject's name"/></label>
-              <label>DESIGN / SERIES<select name="series_slug" defaultValue={card.series_slug??""}>
+              {card.subject_number != null && <p>{crownsSubjectNumber(card)} · {card.release_year}{card.subject_match ? " · SUBJECT MATCH" : ""}</p>}
+              <label>DESIGN / SERIES<select name="series_slug" disabled={card.subject_number != null} defaultValue={card.series_slug??""}>
                 <option value="">Not assigned yet</option>
                 {data.series.filter(s=>s.slug!=="the-one-the-only"||["Conor McGregor","Jon Jones"].includes(data.subjects.find(x=>x.id===card.subject_id)?.name??""))
                   .map(s=><option key={s.slug} value={s.slug}>{s.name}</option>)}
