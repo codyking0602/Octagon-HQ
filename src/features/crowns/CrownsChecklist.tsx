@@ -40,7 +40,7 @@ export function CrownsChecklist({
               <span className={`crowns-status crowns-status--${card.status}`}>{humanize(card.status)}</span>
               <span className="crowns-checklist-row__chevron" aria-hidden="true">›</span>
             </button>
-            {owner && <Link className="crowns-checklist-row__edit" to={`/crowns/studio?card=${card.id}`} aria-label={`Edit ${cardLabel(card,data.subjects)} in Studio`}>EDIT</Link>}
+            {owner && <Link className="crowns-checklist-row__edit" to={`/crowns/studio?card=${card.id}`} aria-label={`Upload artwork for ${cardLabel(card,data.subjects)}`}>UPLOAD</Link>}
           </article>
         );
       })}

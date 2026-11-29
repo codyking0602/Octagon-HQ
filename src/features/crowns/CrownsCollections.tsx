@@ -3,10 +3,10 @@ import { crownsGalleryUrl, crownsSeriesPreview } from "./crownsCatalog";
 import type { CrownsCard, CrownsData, CrownsSeries } from "./crownsData";
 
 export const CROWNS_FAMILIES: Record<string, { label: string; tagline: string; kicker: string }> = {
-  classic: { label: "CROWNS Classic", tagline: "Traditional foundations. Distinctive recognition.", kicker: "THE FOUNDATION" },
-  eclipse: { label: "CROWNS Eclipse", tagline: "Dark, deliberate, exceptionally rare.", kicker: "THE DARK SIDE" },
-  nova: { label: "CROWNS Nova", tagline: "Bold graphic energy. Imagination without limits.", kicker: "THE UNEXPECTED" },
-  independent: { label: "Independent Collections", tagline: "One-of-a-kind formats beyond the main families.", kicker: "BEYOND THE FAMILIES" },
+  classic: { label: "CROWNS Classic", tagline: "Traditional and timeless.", kicker: "THE FOUNDATION" },
+  eclipse: { label: "CROWNS Eclipse", tagline: "Dark and cinematic.", kicker: "THE DARK SIDE" },
+  nova: { label: "CROWNS Nova", tagline: "Bold and energetic.", kicker: "THE UNEXPECTED" },
+  independent: { label: "Independent Collections", tagline: "Special standalone collections.", kicker: "BEYOND THE FAMILIES" },
 };
 
 export function CrownsSeriesVisual({
@@ -67,17 +67,13 @@ export function CrownsCollectionDirectory({ data }: { data: CrownsData }) {
   return (
     <>
       <section className="crowns-page-intro crowns-page-intro--compact">
-        <span className="crowns-eyebrow">THE CROWNS UNIVERSE</span>
         <h1>Collections</h1>
-        <p>Choose a family to explore its base design, signature inserts, and rare chase series.</p>
+
       </section>
       <div className="crowns-family-directory">
         {Object.keys(CROWNS_FAMILIES).map(id => <CrownsFamilyPortal key={id} id={id} data={data} />)}
       </div>
-      <p className="crowns-directory-note">
-        <strong>LEGACY</strong> is a special designation for historic achievements, not another insert or family.
-        <Link to="/crowns/guide"> HOW CROWNS WORKS ↗</Link>
-      </p>
+
     </>
   );
 }
@@ -148,7 +144,7 @@ export function CrownsSeriesDetail({
         <div className="crowns-design-profile__copy">
           <span className="crowns-eyebrow">SERIES PROFILE</span>
           <h2>{series.name}</h2>
-          <p>Part of {CROWNS_FAMILIES[series.family]?.label ?? "CROWNS"}. {series.orientation === "landscape" ? "Designed in landscape orientation." : "Designed in portrait orientation."}</p>
+          
           <div className="crowns-design-facts">
             <span>TYPE <strong>{series.series_kind.toUpperCase()}</strong></span>
             <span>RARITY <strong>{series.rarity.toUpperCase()}</strong></span>
@@ -169,9 +165,8 @@ export function CrownsSeriesDetail({
           </div>
         ) : (
           <div className="crowns-compact-empty">
-            <strong>The design is ready for its first card.</strong>
-            <p>Finished Canva art will appear here once uploaded. No artwork is being represented as completed.</p>
-            {owner && <Link to="/crowns/studio">ASSIGN A CARD IN STUDIO ↗</Link>}
+            <strong>Artwork coming soon.</strong>
+            {owner && <Link to="/crowns/studio">UPLOAD ARTWORK ↗</Link>}
           </div>
         )}
       </section>
