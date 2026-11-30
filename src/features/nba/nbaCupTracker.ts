@@ -1,4 +1,4 @@
-import {CUP_GROUPS,type CupGroupId} from "./nbaCup2026";
+import {CUP_GROUPS,type CupGroupId,type CupBracketPicks} from "./nbaCup2026";
 
 /**
  * Official 2026 Emirates NBA Cup Group Play fixtures (NBA.com, November 2, 2026):
@@ -39,6 +39,7 @@ export type CupScoreFeed={
   byGame:Record<string,CupScore>;
   failedDates:string[];
   refreshedAt:string;
+  knockoutResults?:CupBracketPicks;
 };
 export const CUP_GAMES:readonly CupGame[]=GROUP_PLAY_NIGHTS.flatMap(([date,lines])=>
   lines.split(";").map(row=>{

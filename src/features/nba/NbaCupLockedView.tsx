@@ -1,7 +1,7 @@
 import type {CSSProperties} from "react";
 import {NBA_TEAM_BY_ID} from "./nbaFutures";
 import {NbaTeamMark,nbaTeamColor} from "./nbaTeamBranding";
-import {CUP_GROUPS,cupPickCount,type CupGroupPicks} from "./nbaCup2026";
+import {CUP_GROUPS,CUP_GROUP_WINNERS,cupGroupsFinal,cupCorrectGroups,cupPickCount,type CupGroupPicks} from "./nbaCup2026";
 import {
   CUP_GAMES,cupGameDateLabel,cupGameScore,cupGameStatus,cupGamesForTeam,
   cupGroupRecords,nextCupGame,nextCupNight,
@@ -16,6 +16,7 @@ type Props={
   error:string;
   scoreFeed?:CupScoreFeed|null;
   scoresLoading?:boolean;
+  profileId?:string;
 };
 
 function shortName(teamId:string){
@@ -66,9 +67,14 @@ function GameLine({game,feed,chosen,featuredPick}:{
   </div>;
 }
 
-/** Post-lock follow-along UI; standings are provisional and never grade group winners. */
-export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,scoresLoading=false}:Props){
+/** Post-lock follow-along UI; only league-confirmed winners settle group picks. */
+export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,scoresLoading=false,profileId}:Props){
   const now=Date.now();
+  const settled=cupGroupsFinal(now);
+  const correct=cupCorrectGroups(picks);
+  const orderedMembers=settled?[...members].sort((a,b)=>cupCorrectGroups(b.picks)-cupCorrectGroups(a.picks)||a.display_name.localeCompare(b.display_name)):members;
+  const mine=members.find(member=>member.profile_id===profileId);
+  const rank=settled&&mine?1+members.filter(member=>cupCorrectGroups(member.picks)>correct).length:null;
   const nextDate=nextCupNight(scoreFeed,now);
   const pickedTeams=new Set(Object.values(picks).filter(Boolean));
   const nightGames=nextDate?CUP_GAMES.filter(game=>game.date===nextDate):[];
@@ -82,11 +88,11 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
       <summary>
         <div className="nba-cup__locked-heading">
           <strong>PICKS &amp; STANDINGS</strong>
-          <small>0 FINAL · 6 REMAINING</small>
+          <small>{settled?"6 FINAL · 0 REMAINING":"0 FINAL · 6 REMAINING"}</small>
         </div>
         <div className="nba-cup__locked-scorecard">
-          <div><strong>—</strong><small>CORRECT PICKS</small></div>
-          <div><strong>—</strong><small>GROUP RANK</small></div>
+          <div><strong>{settled?correct+"/6":"—"}</strong><small>CORRECT PICKS</small></div>
+          <div><strong>{rank??"—"}</strong><small>GROUP RANK</small></div>
           <div><strong>{cupPickCount(picks)}/6</strong><small>PICKS MADE</small></div>
         </div>
         <div className="nba-cup__locked-foot">
@@ -98,12 +104,12 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
         {error?<p role="alert">{error}</p>:null}
         {loading?<p role="status">Loading Cup standings…</p>:null}
         {!loading&&!error&&members.length===0?<p>No group entries available.</p>:null}
-        {members.map(member=><details key={member.profile_id} className="nba-cup__locked-member">
-          <summary><strong>{member.display_name}</strong><span>{cupPickCount(member.picks)}/6 PICKS</span></summary>
+        {orderedMembers.map(member=><details key={member.profile_id} className="nba-cup__locked-member">
+          <summary><strong>{member.display_name}</strong><span>{settled?cupCorrectGroups(member.picks)+"/6 CORRECT · "+cupCorrectGroups(member.picks)*5+" PTS":cupPickCount(member.picks)+"/6 PICKS"}</span></summary>
           <div className="nba-cup__locked-member-picks">
             {CUP_GROUPS.map(group=><div key={group.id}>
               <span>{group.name.replace(" Group "," ")}</span>
-              <strong>{shortName(member.picks[group.id]??"")||"No pick"}</strong>
+              <strong className={settled?member.picks[group.id]===CUP_GROUP_WINNERS[group.id]?"cup-result-win":"cup-result-loss":""}>{shortName(member.picks[group.id]??"")||"No pick"}{settled&&member.picks[group.id]?(member.picks[group.id]===CUP_GROUP_WINNERS[group.id]?" ✓":" ✕"):""}</strong>
             </div>)}
           </div>
         </details>)}
@@ -124,7 +130,7 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
     </section>:null}
 
     <div className="nba-cup__locked-section-heading">
-      <h2>YOUR CUP PICKS</h2><small>{scoresLoading?"UPDATING SCORES":"6 GROUPS"}</small>
+      <h2>{settled?"YOUR GROUP RESULTS":"YOUR CUP PICKS"}</h2><small>{scoresLoading?"UPDATING SCORES":"6 GROUPS"}</small>
     </div>
     {anyScoresMissing?<p className="nba-cup__scores-note" role="status">Some NBA game results are temporarily unavailable. Group records may be incomplete.</p>:null}
     <div className="nba-cup__locked-cards">
@@ -135,6 +141,7 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
         const games=teamId?cupGamesForTeam(teamId):[];
         const groupGames=CUP_GAMES.filter(game=>game.groupId===group.id);
         const records=cupGroupRecords(group.id,scoreFeed);
+        if(settled)records.sort((a,b)=>Number(b.teamId===CUP_GROUP_WINNERS[group.id])-Number(a.teamId===CUP_GROUP_WINNERS[group.id]));
         const live=groupGames.some(game=>cupGameStatus(game,scoreFeed)==="live");
         const teamRecord=records.find(record=>record.teamId===teamId);
         const missingGroupResults=groupGames.some(game=>scoreFeed?.failedDates.includes(game.date));
@@ -147,12 +154,12 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
             <header><strong>{group.name.toUpperCase()}</strong><span className={live?"is-live":""} aria-label={"Cup record: "+recordLabel}>{recordLabel}</span></header>
             <div className="nba-cup__locked-selection">
               {team?<NbaTeamMark team={team}/>:null}
-              <div><strong>{team?.name??"No pick saved"}</strong><small>{team?"✓ YOUR PICK":"NO PICK"}</small></div>
+              <div><strong>{team?.name??"No pick saved"}</strong><small className={settled&&team?teamId===CUP_GROUP_WINNERS[group.id]?"cup-result-win":"cup-result-loss":""}>{team?settled?teamId===CUP_GROUP_WINNERS[group.id]?"✓ CORRECT PICK":"✕ INCORRECT PICK":"✓ YOUR PICK":"NO PICK"}</small></div>
             </div>
             <div className="nba-cup__locked-next">
               <span>{nextGame
                 ?"NEXT CUP GAME · "+(teamId===nextGame.away?"at ":"vs ")+shortName(teamId===nextGame.away?nextGame.home:nextGame.away)
-                :games.length?"GROUP PLAY COMPLETE":"NO PICK SAVED"}</span>
+                :settled?"WINNER · "+shortName(CUP_GROUP_WINNERS[group.id]):games.length?"GROUP PLAY COMPLETE":"NO PICK SAVED"}</span>
               <strong>{nextGame?cupGameStatus(nextGame,scoreFeed)==="live"?"LIVE":cupGameDateLabel(nextGame):"⌄"}</strong>
               <span className="nba-cup__locked-chevron" aria-hidden="true">⌄</span>
             </div>
@@ -166,7 +173,7 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
                 <small>{scoreFeed?(record.differential>0?"+":"")+record.differential:"—"}</small>
               </div>)}
             </div>
-            <p className="nba-cup__standings-note">Provisional Cup-only records. Official NBA tiebreakers decide group winners; picks are not graded yet.</p>
+            <p className="nba-cup__standings-note">{settled?"Official group winner: "+shortName(CUP_GROUP_WINNERS[group.id])+". Other records are sorted by wins and point differential.":"Provisional Cup-only records. Official NBA tiebreakers decide group winners; picks are not graded yet."}</p>
             <div className="nba-cup__group-subheading"><strong>YOUR TEAM'S CUP GAMES</strong><small>{games.length} TOTAL</small></div>
             <div className="nba-cup__group-games">
               {games.map(game=><GameLine key={game.id} game={game} feed={scoreFeed} chosen={teamId}/>)}

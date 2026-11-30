@@ -20,3 +20,50 @@ export function validCupPicks(value:unknown):value is CupGroupPicks {
 export function cupPickCount(picks:CupGroupPicks) {
   return CUP_GROUPS.filter(g=>!!picks[g.id]).length;
 }
+/** League-confirmed final standings: https://www.nba.com/news/emirates-nba-cup-2026-clinching-scenarios */
+export const CUP_GROUP_WINNERS:Readonly<Record<CupGroupId,string>>={EA:"DET",EB:"PHI",EC:"ATL",WA:"DAL",WB:"MEM",WC:"POR"};
+export const CUP_GROUP_FINAL_AT=Date.parse("2026-11-29T03:04:00Z");
+export function cupGroupsFinal(now=Date.now()){return now>=CUP_GROUP_FINAL_AT;}
+export function cupCorrectGroups(picks:CupGroupPicks){
+  return CUP_GROUPS.filter(g=>picks[g.id]===CUP_GROUP_WINNERS[g.id]).length;
+}
+export const CUP_QUARTERFINALS=[
+  {id:"E1",away:"BOS",home:"DET",startAt:"2026-12-06T00:30:00Z"},
+  {id:"E2",away:"PHI",home:"ATL",startAt:"2026-12-05T00:00:00Z"},
+  {id:"W1",away:"SAS",home:"DAL",startAt:"2026-12-05T02:30:00Z"},
+  {id:"W2",away:"MEM",home:"POR",startAt:"2026-12-06T03:00:00Z"},
+] as const;
+export const CUP_BRACKET_LOCK_AT=Date.parse("2026-12-05T00:00:00Z");
+export type CupBracketSlot="E1"|"E2"|"W1"|"W2"|"ES"|"WS"|"F";
+export type CupBracketPicks=Partial<Record<CupBracketSlot,string>>;
+export function cupBracketOptions(slot:CupBracketSlot,picks:CupBracketPicks):string[]{
+  const game=CUP_QUARTERFINALS.find(q=>q.id===slot);
+  if(game)return [game.away,game.home];
+  const slots:CupBracketSlot[]=slot==="ES"?["E1","E2"]:slot==="WS"?["W1","W2"]:["ES","WS"];
+  return slots.map(key=>picks[key]).filter((team):team is string=>!!team);
+}
+export const CUP_BRACKET_SLOTS:readonly CupBracketSlot[]=["E1","E2","W1","W2","ES","WS","F"];
+export function validCupBracket(picks:CupBracketPicks){
+  return Object.keys(picks).length===7&&CUP_BRACKET_SLOTS.every(slot=>!!picks[slot]&&cupBracketOptions(slot,picks).includes(picks[slot]!));
+}
+export function changeCupBracket(picks:CupBracketPicks,slot:CupBracketSlot,team:string):CupBracketPicks{
+  if(!cupBracketOptions(slot,picks).includes(team))return picks;
+  const next={...picks,[slot]:team};
+  for(const key of CUP_BRACKET_SLOTS)if(next[key]&&!cupBracketOptions(key,next).includes(next[key]!))delete next[key];
+  return next;
+}
+
+export function normalizeCupKnockoutResults(value:unknown):CupBracketPicks{
+  if(!value||typeof value!=="object"||Array.isArray(value))return {};
+  const input=value as Record<string,unknown>;
+  const results:CupBracketPicks={};
+  for(const slot of CUP_BRACKET_SLOTS){
+    const team=input[slot];
+    const options=cupBracketOptions(slot,results);
+    if(typeof team==="string"&&options.length===2&&options.includes(team))results[slot]=team;
+  }
+  return results;
+}
+export function cupBracketPoints(picks:CupBracketPicks,results:CupBracketPicks){
+  return CUP_BRACKET_SLOTS.reduce((total,slot)=>total+(results[slot]&&picks[slot]===results[slot]?(slot==="F"?30:slot==="ES"||slot==="WS"?10:5):0),0);
+}

@@ -1,3 +1,4 @@
+import {normalizeCupKnockoutResults} from "./nbaCup2026";
 import {CUP_GAMES,type CupScoreFeed,type CupScore} from "./nbaCupTracker";
 
 /**
@@ -5,7 +6,7 @@ import {CUP_GAMES,type CupScoreFeed,type CupScore} from "./nbaCupTracker";
  * as a supplement. Only the exact 60 official group fixtures can enter results.
  */
 const CANONICAL=new Set(CUP_GAMES.map(game=>game.id));
-type ScoreboardPayload={source?:string;events?:unknown[];refreshedAt?:string};
+type ScoreboardPayload={source?:string;events?:unknown[];refreshedAt?:string;knockoutResults?:unknown};
 
 export function normalizeCupScoreFeed(payload:unknown,nowMs=Date.now()):CupScoreFeed{
   const data=payload as ScoreboardPayload|null;
@@ -36,7 +37,7 @@ export function normalizeCupScoreFeed(payload:unknown,nowMs=Date.now()):CupScore
     Date.parse(game.startAt)+5*60*60*1000<nowMs &&
     byGame[game.id]?.status!=="final"
   ).map(game=>game.date))];
-  return {byGame,failedDates,refreshedAt:data.refreshedAt??new Date().toISOString()};
+  return {byGame,failedDates,knockoutResults:normalizeCupKnockoutResults(data.knockoutResults),refreshedAt:data.refreshedAt??new Date().toISOString()};
 }
 export async function loadCupScoreFeed():Promise<CupScoreFeed>{
   const response=await fetch("/api/nba/cup-2026-scoreboard",{

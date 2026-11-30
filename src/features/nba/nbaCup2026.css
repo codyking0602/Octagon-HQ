@@ -249,3 +249,6 @@
 /* Locked Cup cards stay informative and do not leave editable-ballot bottom space. */
 .nba-picks-page .nba-cup__main--locked{padding-bottom:0}
 .nba-cup__locked-card>summary>header span{background:#283033;color:#e4c192;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.nba-cup .cup-result-win{color:#86deb0!important}.nba-cup .cup-result-loss{color:#f4a3a9!important}
+.nba-cup__bracket{display:grid;gap:10px}.nba-cup__bracket-game{display:grid;gap:5px}.nba-cup__bracket-game>small{font-size:.64rem;color:#b9c0c5}.nba-cup__bracket-game .nba-cup__teams{grid-template-columns:repeat(2,minmax(0,1fr))}.nba-cup__bracket-game .nba-cup__team{min-width:0;white-space:normal}.nba-cup__bracket-game .nba-cup__team span{overflow-wrap:anywhere}.nba-cup__bracket button.primary-action{width:100%}

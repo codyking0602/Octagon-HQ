@@ -1,4 +1,4 @@
-import {describe,expect,it} from "vitest";
+import {describe,expect,it,vi} from "vitest";
 import {renderToStaticMarkup} from "react-dom/server";
 import {readFileSync} from "node:fs";
 import {NbaCupLockedView} from "./NbaCupLockedView";
@@ -24,13 +24,15 @@ describe("locked 2026 NBA Cup Football Picks parity",()=>{
     expect(html).not.toContain("CONTINUE TO WEST GROUPS");
   });
   it("reveals another member's saved picks in a collapsible read-only panel",()=>{
+    const clock=vi.spyOn(Date,"now").mockReturnValue(Date.parse("2026-11-30T12:00:00Z"));
     const html=renderToStaticMarkup(<NbaCupLockedView picks={picks} members={[{
       profile_id:"member-2",display_name:"SHANE",picks:{EA:"ORL",EB:"CLE",EC:"BOS",WA:"HOU",WB:"OKC",WC:"LAL"},
     }]} loading={false} error=""/>);
     expect(html).toContain("SHANE");
     expect(html).toContain("Orlando Magic");
     expect(html).toContain("Los Angeles Lakers");
-    expect(html).toContain("0 FINAL · 6 REMAINING");
+    expect(html).toContain("6 FINAL · 0 REMAINING");
+    clock.mockRestore();
   });
   it("does not expose group selections while the manual lock is off",()=>{
     const sql=readFileSync("supabase/migrations/202612310935_nba_cup_locked_member_standings.sql","utf8");
