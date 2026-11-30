@@ -3,8 +3,9 @@ import {Navigate} from "react-router-dom";
 import {useIdentity} from "../identity/IdentityProvider";
 import {NBA_TEAM_BY_ID} from "./nbaFutures";
 import {NbaTeamMark,nbaTeamColor} from "./nbaTeamBranding";
-import {CUP_GROUPS,cupPickCount,type CupGroupPicks} from "./nbaCup2026";
+import {CUP_GROUPS,cupGroupsFinal,cupPickCount,type CupGroupPicks} from "./nbaCup2026";
 import {loadCupPreview,loadCupStandings,saveCupPreview,type CupStandingMember} from "./nbaCupRepository";
+import {NbaCupBracket} from "./NbaCupBracket";
 import {NbaCupLockedView} from "./NbaCupLockedView";
 import {loadCupScoreFeed} from "./nbaCupScoresRepository";
 import {CUP_NIGHTS,type CupScoreFeed} from "./nbaCupTracker";
@@ -105,8 +106,8 @@ export function NbaCupGroups(){
     <div className={"nba-cup__main"+(locked?" nba-cup__main--locked":"")}>
       <section className="nba-cup__summary" aria-label="NBA Cup group-pick progress">
         <h1>NBA Cup 2026</h1>
-        <div className="nba-cup__summary-title"><strong>GROUP WINNERS</strong><span>OCT 30 – NOV 27</span></div>
-        <p>Six group winners. December knockout bracket coming next.</p>
+        <div className="nba-cup__summary-title"><strong>{locked&&cupGroupsFinal()?"KNOCKOUT ROUNDS":"GROUP WINNERS"}</strong><span>{locked&&cupGroupsFinal()?"DEC 4 – 11":"OCT 30 – NOV 27"}</span></div>
+        <p>{locked&&cupGroupsFinal()?"Group play final. Eight teams compete for the Cup.":"Six group winners. December knockout bracket coming next."}</p>
         {!locked?<div className="nba-cup__progress-line">
           <div className="nba-cup__progress" role="progressbar" aria-label="Groups picked" aria-valuenow={count} aria-valuemin={0} aria-valuemax={6}><span style={{width:(count/6*100)+"%"}} /></div>
           <strong>{count}/6 {dirty?"SELECTED · UNSAVED":complete?"PICKS SAVED ✓":locked?"LOCKED":"PICKED"}</strong>
@@ -114,7 +115,8 @@ export function NbaCupGroups(){
       </section>
       {loading?<p role="status">Loading NBA Cup picks…</p>:null}
       {error?<p role="alert" className="nba-hq-error">{error}</p>:null}
-      {picks&&locked?<NbaCupLockedView picks={picks} members={members} loading={standingsLoading} error={standingsError} scoreFeed={scoreFeed} scoresLoading={scoresLoading}/>:picks?<><div className="nba-cup__tabs" ref={tabsRef} role="group" aria-label="Conference">
+      {picks&&locked&&cupGroupsFinal()&&profile?.id?<NbaCupBracket key={profile.id} profileId={profile.id}/>:null}
+      {picks&&locked?<NbaCupLockedView picks={picks} members={members} loading={standingsLoading} error={standingsError} scoreFeed={scoreFeed} scoresLoading={scoresLoading} profileId={profile?.id}/>:picks?<><div className="nba-cup__tabs" ref={tabsRef} role="group" aria-label="Conference">
         {(["East","West"] as const).map(conf=><button key={conf} type="button" aria-pressed={conference===conf} className={conference===conf?"is-active":""} onClick={()=>switchConference(conf)}>
           {conf.toUpperCase()} · {CUP_GROUPS.filter(g=>g.conference===conf&&picks[g.id]).length}/3
         </button>)}
