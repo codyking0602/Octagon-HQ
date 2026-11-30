@@ -115,7 +115,7 @@ export function NbaCupGroups(){
       </section>
       {loading?<p role="status">Loading NBA Cup picks…</p>:null}
       {error?<p role="alert" className="nba-hq-error">{error}</p>:null}
-      {picks&&locked&&cupGroupsFinal()&&profile?.id?<NbaCupBracket key={profile.id} profileId={profile.id}/>:null}
+      {picks&&locked&&cupGroupsFinal()&&profile?.id?<NbaCupBracket key={profile.id} profileId={profile.id} members={members} results={scoreFeed?.knockoutResults}/>:null}
       {picks&&locked?<NbaCupLockedView picks={picks} members={members} loading={standingsLoading} error={standingsError} scoreFeed={scoreFeed} scoresLoading={scoresLoading} profileId={profile?.id}/>:picks?<><div className="nba-cup__tabs" ref={tabsRef} role="group" aria-label="Conference">
         {(["East","West"] as const).map(conf=><button key={conf} type="button" aria-pressed={conference===conf} className={conference===conf?"is-active":""} onClick={()=>switchConference(conf)}>
           {conf.toUpperCase()} · {CUP_GROUPS.filter(g=>g.conference===conf&&picks[g.id]).length}/3

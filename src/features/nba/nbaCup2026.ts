@@ -52,3 +52,18 @@ export function changeCupBracket(picks:CupBracketPicks,slot:CupBracketSlot,team:
   for(const key of CUP_BRACKET_SLOTS)if(next[key]&&!cupBracketOptions(key,next).includes(next[key]!))delete next[key];
   return next;
 }
+
+export function normalizeCupKnockoutResults(value:unknown):CupBracketPicks{
+  if(!value||typeof value!=="object"||Array.isArray(value))return {};
+  const input=value as Record<string,unknown>;
+  const results:CupBracketPicks={};
+  for(const slot of CUP_BRACKET_SLOTS){
+    const team=input[slot];
+    const options=cupBracketOptions(slot,results);
+    if(typeof team==="string"&&options.length===2&&options.includes(team))results[slot]=team;
+  }
+  return results;
+}
+export function cupBracketPoints(picks:CupBracketPicks,results:CupBracketPicks){
+  return CUP_BRACKET_SLOTS.reduce((total,slot)=>total+(results[slot]&&picks[slot]===results[slot]?(slot==="F"?30:slot==="ES"||slot==="WS"?10:5):0),0);
+}

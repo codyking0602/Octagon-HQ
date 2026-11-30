@@ -1,5 +1,6 @@
 import {CUP_GAMES} from "../src/features/nba/nbaCupTracker";
-import {fetchOfficialNbaCupScores} from "./nbaCupNbaSchedule";
+import type {CupBracketPicks} from "../src/features/nba/nbaCup2026";
+import {fetchOfficialNbaCupData} from "./nbaCupNbaSchedule";
 /**
  * Read-only ESPN NBA scoreboard adapter for the seven *official* 2026 Cup nights.
  * Fixture eligibility is validated separately against the NBA-authored 60-game
@@ -135,7 +136,8 @@ export async function serveNbaCupScoreboard(requestUrl:URL):Promise<Response>{
   });
 
   let official:NbaCupScoreEvent[]=[];
-  try{official=await fetchOfficialNbaCupScores();}catch{/* ESPN and verified result fallback. */}
+  let knockoutResults:CupBracketPicks={};
+  try{const result=await fetchOfficialNbaCupData();official=result.events;knockoutResults=result.knockoutResults;}catch{/* ESPN and verified result fallback. */}
   const now=Date.now();
   // ESPN complements the NBA CDN only if official past results are missing or
   // a Cup night is currently active. Do not fetch seven future nights repeatedly.
@@ -158,7 +160,7 @@ export async function serveNbaCupScoreboard(requestUrl:URL):Promise<Response>{
       status:502,headers:{...jsonHeaders,"Cache-Control":"no-store"},
     });
   return new Response(JSON.stringify({
-    date:day||null,source:"NBA+ESPN",events,refreshedAt:new Date().toISOString(),
+    date:day||null,source:"NBA+ESPN",events,knockoutResults,refreshedAt:new Date().toISOString(),
   }),{
     status:200,headers:{...jsonHeaders,"Cache-Control":"public, max-age=75, stale-while-revalidate=180"},
   });

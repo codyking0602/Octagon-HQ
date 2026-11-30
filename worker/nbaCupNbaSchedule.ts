@@ -1,3 +1,4 @@
+import {CUP_QUARTERFINALS,cupBracketOptions,type CupBracketPicks,type CupBracketSlot} from "../src/features/nba/nbaCup2026";
 import {CUP_GAMES} from "../src/features/nba/nbaCupTracker";
 import type {NbaCupScoreEvent} from "./nbaCupScoreboard";
 
@@ -67,7 +68,30 @@ export function parseOfficialNbaCupSchedule(payload:unknown):NbaCupScoreEvent[]{
   return matches;
 }
 
-export async function fetchOfficialNbaCupScores():Promise<NbaCupScoreEvent[]>{
+/** Match only the four published quarterfinals, then actual advancing teams
+ * on the NBA's designated semifinal/championship dates. Never use predicted teams. */
+export function parseOfficialNbaCupKnockout(payload:unknown):CupBracketPicks{
+  const schedule=payload as SchedulePayload|null;
+  const year=String(schedule?.leagueSchedule?.seasonYear??"");
+  if(!["2026","2026-27","2026-2027"].includes(year)||!Array.isArray(schedule?.leagueSchedule?.gameDates))return {};
+  const games=schedule.leagueSchedule.gameDates.flatMap(day=>day.games??[]);
+  const results:CupBracketPicks={};
+  const settle=(slot:CupBracketSlot,dates:string[],teams:string[],home?:string)=>{
+    if(teams.length!==2)return;
+    const matched=games.filter(game=>{
+      const away=game.awayTeam?.teamTricode??"",host=game.homeTeam?.teamTricode??"";
+      return dates.some(date=>game.gameCode===date+"/"+away+host)&&away!==host&&teams.includes(away)&&teams.includes(host)&&(!home||host===home);
+    });
+    if(matched.length!==1)return;
+    const game=matched[0],a=finalScore(game.awayTeam?.score),h=finalScore(game.homeTeam?.score);
+    if(game.gameStatus===3&&a!==null&&h!==null&&a!==h)results[slot]=a>h?game.awayTeam!.teamTricode!:game.homeTeam!.teamTricode!;
+  };
+  for(const q of CUP_QUARTERFINALS)settle(q.id,[q.id==="E2"||q.id==="W1"?"20261204":"20261205"],[q.away,q.home],q.home);
+  for(const slot of ["ES","WS"] as const)settle(slot,["20261208","20261209"],cupBracketOptions(slot,results));
+  settle("F",["20261211"],cupBracketOptions("F",results));
+  return results;
+}
+export async function fetchOfficialNbaCupData():Promise<{events:NbaCupScoreEvent[];knockoutResults:CupBracketPicks}>{
   // Both public CDN variants are equivalent for the current NBA season.
   // Probe them together so one stalled provider cannot delay the Picks page.
   return Promise.any(NBA_SCHEDULE_CDN.map(async url=>{
@@ -76,6 +100,9 @@ export async function fetchOfficialNbaCupScores():Promise<NbaCupScoreEvent[]>{
       signal:AbortSignal.timeout(6500),
     });
     if(!response.ok)throw new Error("Official NBA CDN returned "+response.status);
-    return parseOfficialNbaCupSchedule(await response.json());
+    const payload=await response.json();
+    return {events:parseOfficialNbaCupSchedule(payload),knockoutResults:parseOfficialNbaCupKnockout(payload)};
   }));
 }
+
+export async function fetchOfficialNbaCupScores():Promise<NbaCupScoreEvent[]>{return (await fetchOfficialNbaCupData()).events;}
