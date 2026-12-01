@@ -37,7 +37,7 @@ begin
   v_marker:='  IF p_sport=''nba'' AND p_day BETWEEN';
   if position(v_marker in v_sql)=0 then raise exception 'Daily schedule contract changed'; end if;
   execute replace(v_sql,'  IF p_sport=''nba'' AND p_day BETWEEN date ''2026-10-29''',
-    '  IF p_sport IN (''ufc'',''football'',''nba'') AND p_day >= date ''2026-12-07'' THEN RETURN p_sport || ''-weekly-v1''; END IF;'||chr(10)||
+    '  IF p_sport IN (''ufc'',''football'',''nba'') AND p_day >= date ''2026-12-07'' THEN SELECT sv.version INTO v_version FROM private.daily_challenge_schedule_versions sv WHERE sv.sport=p_sport AND sv.starts_on>=date ''2026-12-07'' AND sv.starts_on<=p_day ORDER BY sv.starts_on DESC,sv.created_at DESC,sv.version DESC LIMIT 1; RETURN coalesce(v_version,p_sport || ''-weekly-v1''); END IF;'||chr(10)||
     '  IF p_sport=''nba'' AND p_day BETWEEN date ''2026-10-29''');
   v_sql:=pg_get_functiondef('private.daily_challenge_expected_game(text,date)'::regprocedure);
   v_marker:='  v_length := array_length(v_schedule.game_cycle, 1);';
