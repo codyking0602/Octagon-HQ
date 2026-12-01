@@ -35,7 +35,21 @@ jobs:
         run: python -m unittest scripts/test_football_editorial_assets.py
       - name: Verify UFC media processing and inventory reuse offline
         run: python -m unittest scripts/test_asset_ingest_quality.py scripts/test_ufc_prep_asset_inventory.py scripts/test_asset_ingest_push_retry.py
+      - name: Recover previously generated Football Spotlight
+        id: resume
+        shell: bash
+        run: |
+          set -euo pipefail
+          destination=$(python scripts/resume_football_editorial_asset.py)
+          if [ -n "$destination" ]; then
+            echo "Resuming previously generated $destination"
+            echo "resumed=true" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            echo "destination=$destination" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Process queued assets
+        if: steps.resume.outputs.resumed != 'true'
         id: process
         shell: bash
         run: |
@@ -109,6 +123,7 @@ jobs:
           echo "reused=$reused" >> "$GITHUB_OUTPUT"
           echo "failed=$failed" >> "$GITHUB_OUTPUT"
       - name: Commit generated assets
+        if: steps.resume.outputs.resumed != 'true'
         id: commit
         shell: bash
         run: |
@@ -138,7 +153,7 @@ jobs:
           echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Open or reuse asset PR
-        if: steps.commit.outputs.generated == 'true'
+        if: (steps.commit.outputs.generated == 'true' || steps.resume.outputs.resumed == 'true')
         id: pr
         shell: bash
         env:
@@ -148,6 +163,20 @@ jobs:
           if [ "$GITHUB_REF_NAME" = "main" ]; then
             echo "::error title=Unsafe asset branch::Asset ingest must run from a focused branch, not main."
             exit 1
+          fi
+
+          # The first attempt may already have merged before deployment failed.
+          # Never open a duplicate PR or re-merge it on retry.
+          if [ "${{ steps.resume.outputs.resumed }}" = "true" ]; then
+            merged=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --base main --state merged --json number,headRefOid --jq '.[] | select(.headRefOid == "${{ steps.resume.outputs.head_sha }}") | .number' | head -n1)
+            if [ -n "$merged" ]; then
+              git fetch origin main
+              destination="${{ steps.resume.outputs.destination }}"
+              test "$(git rev-parse "origin/main:$destination")" = "$(git rev-parse "HEAD:$destination")"
+              echo "already_merged=true" >> "$GITHUB_OUTPUT"
+              echo "number=$merged" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
 
           pr_number=$(gh pr list             --repo "$GITHUB_REPOSITORY"             --head "$GITHUB_REF_NAME"             --base main             --state open             --json number             --jq '.[0].number')
@@ -165,11 +194,11 @@ jobs:
           echo "number=$pr_number" >> "$GITHUB_OUTPUT"
 
       - name: Validate exact generated head
-        if: steps.commit.outputs.generated == 'true'
+        if: (steps.commit.outputs.generated == 'true' || steps.resume.outputs.resumed == 'true') && steps.pr.outputs.already_merged != 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED_SHA: ${{ steps.commit.outputs.head_sha }}
+          EXPECTED_SHA: ${{ steps.resume.outputs.head_sha || steps.commit.outputs.head_sha }}
         run: |
           set -euo pipefail
           gh workflow run validate.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
@@ -200,10 +229,10 @@ jobs:
       # background removal. UFC asset PRs must remain open for a human visual
       # review before an authorized exact-head merge/deployment.
       - name: UFC visual review handoff
-        if: steps.commit.outputs.generated == 'true' && steps.process.outputs.ufc_media == 'true'
+        if: (steps.commit.outputs.generated == 'true' || steps.resume.outputs.resumed == 'true') && steps.process.outputs.ufc_media == 'true'
         shell: bash
         env:
-          GENERATED_SHA: ${{ steps.commit.outputs.head_sha }}
+          GENERATED_SHA: ${{ steps.resume.outputs.head_sha || steps.commit.outputs.head_sha }}
         run: |
           echo '::notice title=UFC visual approval required::Generated UFC fighter assets are technically validated but NOT merged. Review every image for identity, crop and residual backgrounds before merging the exact validated PR head.'
           echo "### UFC fighter visual review — exact generated head \`$GENERATED_SHA\`" >> "$GITHUB_STEP_SUMMARY"
@@ -216,11 +245,11 @@ jobs:
           done
 
       - name: Merge validated asset PR
-        if: steps.commit.outputs.generated == 'true' && steps.process.outputs.ufc_media != 'true'
+        if: (steps.commit.outputs.generated == 'true' || steps.resume.outputs.resumed == 'true') && steps.process.outputs.ufc_media != 'true' && steps.pr.outputs.already_merged != 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED_SHA: ${{ steps.commit.outputs.head_sha }}
+          EXPECTED_SHA: ${{ steps.resume.outputs.head_sha || steps.commit.outputs.head_sha }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
@@ -233,11 +262,39 @@ jobs:
           gh pr merge "$PR_NUMBER"             --repo "$GITHUB_REPOSITORY"             --merge             --match-head-commit "$EXPECTED_SHA"
 
       - name: Deploy merged fighter asset
-        if: steps.commit.outputs.generated == 'true' && steps.process.outputs.ufc_media != 'true'
+        if: (steps.commit.outputs.generated == 'true' || steps.resume.outputs.resumed == 'true') && steps.process.outputs.ufc_media != 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy-cloudflare.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: |
+          set -euo pipefail
+          # The production publisher already verifies live WebP and arms each
+          # sport. Verify delivery here too so a failed deployment remains a
+          # recoverable workflow failure rather than a false success.
+          if [[ "$GITHUB_REF_NAME" =~ ^editorial/(20[0-9]{2}-[0-9]{2}-[0-9]{2})-(cfb|nfl)-spotlight$ ]]; then
+            week="${BASH_REMATCH[1]}"; sport="${BASH_REMATCH[2]}"
+            path="public/assets/football/weekly/$week/$sport/spotlight.webp"
+            git fetch origin main
+            test "$(git rev-parse "origin/main:$path")" = "$(git rev-parse "HEAD:$path")"
+            expected=$(git rev-parse origin/main)
+            if curl -fsSL --max-time 20 "https://octagon.hq-app.workers.dev/${path#public/}?sha=$expected" -o "$RUNNER_TEMP/football-asset.webp" && cmp -s "$path" "$RUNNER_TEMP/football-asset.webp"; then
+              echo "Exact Football image already live."
+              exit 0
+            fi
+            gh workflow run deploy-cloudflare.yml --repo "$GITHUB_REPOSITORY" --ref main
+            run_id=""
+            for attempt in $(seq 1 30); do
+              run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-cloudflare.yml --branch main --event workflow_dispatch --limit 15 --json databaseId,headSha --jq ".[] | select(.headSha == \"$expected\") | .databaseId" | head -n 1)
+              if [ -n "$run_id" ]; then break; fi
+              sleep 2
+            done
+            test -n "$run_id"
+            gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
+            curl -fsSL --max-time 30 "https://octagon.hq-app.workers.dev/${path#public/}?sha=$expected" -o "$RUNNER_TEMP/football-asset.webp"
+            cmp "$path" "$RUNNER_TEMP/football-asset.webp"
+          else
+            gh workflow run deploy-cloudflare.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
 
       - name: Report incomplete batch without discarding successful fighters
         if: always() && steps.process.outputs.failed != '' && steps.process.outputs.failed != '0'

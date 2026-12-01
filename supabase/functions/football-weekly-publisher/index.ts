@@ -88,7 +88,7 @@ Deno.serve(async (request) => {
 
   const now = new Date();
   const local = chicagoParts(now);
-  if (local.weekday === "Mon" && local.hour < 22) {
+  if (local.weekday === "Mon" && local.hour < 21) {
     return response({ status: "noop", reason: "next editorial week is not yet open" });
   }
   const week = currentEditorialTuesday(now);
@@ -104,7 +104,7 @@ Deno.serve(async (request) => {
   const production = asRecord(pkg.production) ?? {};
   const dueSports = (["cfb", "nfl"] as const).filter((sport) => {
     const entry = asRecord(production[sport]);
-    return asRecord(choices[sport]) && entry && !entry.ready_at;
+    return asRecord(choices[sport]) && entry && Boolean(entry.prepared_at) && !entry.ready_at;
   });
   if (!dueSports.length) return response({ status: "noop", reason: "nothing approved and unarmed" });
 
