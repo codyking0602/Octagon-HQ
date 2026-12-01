@@ -16,7 +16,6 @@ import {
 } from "../play/DailyTwoGameStatus";
 import type { TodayChallengeProjection } from "../play/todayChallengeRepository";
 import { useTodayChallengeRuntime, type TodayChallengeAdvanceOptions } from "../play/useTodayChallengeRuntime";
-import TodayChallengeHub from "../play/TodayChallengeHub";
 import { NbaHigherLowerLeaderboardResult } from "./NbaHigherLowerLeaderboardResult";
 import { nbaHigherLowerPortraitSource, nbaHigherLowerIsGenericSilhouette } from "./nbaHigherLowerPortraits";
 import { DailyTwoGameLeaderboardResult } from "../play/DailyTwoGameLeaderboardResult";
@@ -307,10 +306,6 @@ export default function NbaOfficialDailyPage() {
     <h1>Sign in for NBA Daily.</h1><p>Your first attempt, progress and official score follow your HQ profile.</p>
     <button type="button" onClick={identity.openDialog}>SIGN IN</button>
   </section></div>;
-  if (params.get("view") === "leaderboard") return <div className="page nba-official-daily" data-sport="nba">
-    <button type="button" className="nba-official-daily__back" onClick={() => navigate("/nba")}>← NBA PLAY</button>
-    <TodayChallengeHub sport={ownerTest ? "nba_preview" : "nba"} initialPanel="leaderboard" />
-  </div>;
   if (!runtime.projection) return <div className="page nba-official-daily" data-sport="nba">
     <section className="nba-official-daily__message" role="status">
       <h1>{runtime.loading ? "Loading NBA Daily…" : "NBA Daily is temporarily unavailable."}</h1>
@@ -321,8 +316,7 @@ export default function NbaOfficialDailyPage() {
   const projection = runtime.projection;
   return <div className="nba-official-daily official-daily-page" data-sport="nba" data-game={projection.gameType}>
     <nav className="nba-official-daily__top"><button type="button" onClick={() => navigate("/nba")}>← NBA PLAY</button>
-      <span>{ownerTest ? "OWNER TEST" : "OFFICIAL DAILY"} · {NBA_DAILY_GAME_LABELS[projection.gameType as NbaDailyGame] ?? "NBA Daily"}</span>
-      <button type="button" onClick={() => navigate(ownerTest ? "/nba/today?mode=owner-test&view=leaderboard" : "/nba/today?view=leaderboard")}>STANDINGS ↗</button>
+      <span>{ownerTest ? "OWNER TEST" : projection.scheduleVersion?.endsWith("-weekly-v1") ? "WEEKLY CHALLENGE" : "OFFICIAL DAILY"} · {NBA_DAILY_GAME_LABELS[projection.gameType as NbaDailyGame] ?? "NBA Daily"}</span>
     </nav>
     {runtime.error ? <div className="nba-official-daily__error" role="status">
       {runtime.error instanceof Error ? runtime.error.message : "Your game needs a refresh."}
@@ -338,7 +332,6 @@ export default function NbaOfficialDailyPage() {
     </section> : null}
     {ownerTest ? <p className="play-v2__muted">Owner-only rehearsal · no championship points or public ranking.</p> : null}
     {projection.officialAttempt ? <footer className="nba-official-daily__footer">
-      <button type="button" onClick={() => navigate(ownerTest ? "/nba/today?mode=owner-test&view=leaderboard" : "/nba/today?view=leaderboard")}>VIEW TODAY'S LEADERBOARD ↗</button>
       <button type="button" onClick={() => navigate("/nba")}>ALL NBA GAMES</button>
     </footer> : null}
   </div>;
