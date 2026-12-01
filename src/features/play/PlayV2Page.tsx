@@ -2,15 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { createFootballGmMatchRepository } from "./footballGmMatchRepository";
 import { createWheelFootballRepository } from "./wheelFootballRepository";
-import { DailyAnswerDetail } from "./TodayChallengeHub";
 import { usePlayChallenges } from "../challenges/ChallengeProvider";
 import { challengeCounterpartId, challengeDirection, challengeStatus } from "../challenges/challengeModel";
 import { challengePlayRoute, challengeSport } from "../challenges/challengeRuntime";
 import { useIdentity } from "../identity/IdentityProvider";
-import { MemberMiniAvatar } from "../members/MemberMiniAvatar";
 import { isDailyRankKeepCombo } from "./DailyRankKeepComboStatus";
 import { dailyOfficialDisplayScore } from "./DailyTwoGameStatus";
-import { WeeklyOverallChampionBanner } from "./WeeklyOverallChampionBanner";
 import { playLandingDestination, playLandingGameIds } from "./PlayLandingPresentation";
 import { playGameDefinition, type PlaySport } from "./playRegistry";
 import { todayChallengeAdapter } from "./todaysChallengeAdapters";
@@ -65,20 +62,17 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
     ? "Blind Rank + Keep/Cut" : adapter?.title ?? gatedAdapter?.title ?? "Today's Challenge";
   const completed = Boolean(projection?.officialAttempt);
   const saved = !completed && Boolean(projection?.progressRevision);
+  const weekly = projection?.scheduleVersion?.endsWith("-weekly-v1") === true;
   const dailyRoute = sport === "football" ? "/football/today" : adapter?.dailyRoute ?? "/play";
   const ownLeaderboardEntry = overview.leaderboard?.entries.find((entry) => entry.isCurrentUser);
-  const ownPlace = ownLeaderboardEntry?.rank;
   const officialDailyScore = dailyOfficialDisplayScore(projection, ownLeaderboardEntry?.normalizedScore);
-  const [showResults, setShowResults] = useState(false);
-  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
-  const selectedEntry = overview.leaderboard?.entries.find((entry) => entry.profileId === selectedProfileId) ?? null;
   return (
-    <section className="play-v2__daily" aria-label="Today's Challenge" data-sport={sport}
+    <section className="play-v2__daily" aria-label={weekly ? "Weekly Challenge" : "Today's Challenge"} data-sport={sport}
       data-special-daily={specialTheme?.rivalryAccent ? "red-river" : specialTheme ? "team" : undefined}
       style={specialTheme ? footballSpecialDailyStyle(specialTheme) : undefined}>
       <div className="play-v2__section-top">
-        <span>TODAY'S CHALLENGE</span>
-        <span className="play-v2__daily-status">{completed ? "COMPLETE" : saved ? "IN PROGRESS" : weeklyAuctionGate ? "WEEKLY FIRST" : "OFFICIAL DAILY"}</span>
+        <span>{weekly ? "WEEKLY CHALLENGE" : "TODAY'S CHALLENGE"}</span>
+        <span className="play-v2__daily-status">{completed ? "COMPLETE" : saved ? "IN PROGRESS" : weeklyAuctionGate ? "WEEKLY FIRST" : weekly ? "OPEN THIS WEEK" : "OFFICIAL DAILY"}</span>
       </div>
       {runtime.loading && !projection ? (
         <p className="play-v2__muted" role="status">Loading today's official game…</p>
@@ -108,7 +102,7 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
             <div className="play-v2__daily-title">
               <h2>{title}</h2>
               <span>{completed
-                ? ownPlace ? "#" + ownPlace + " today" : "Official result saved"
+                ? "Official result saved"
                 : saved ? "Your progress is saved" : "One official attempt · save as you play"}</span>
             </div>
             {completed ? (
@@ -119,12 +113,9 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
           </div>
           <div className="play-v2__daily-actions">
             <button type="button" onClick={() => navigate(dailyRoute)}>
-              {completed ? "VIEW RESULT" : saved ? "RESUME DAILY" : "PLAY TODAY"} →
+              {completed ? "VIEW RESULT" : saved ? "RESUME CHALLENGE" : weekly ? "PLAY THIS WEEK" : "PLAY TODAY"} →
             </button>
-            <button type="button" onClick={() => setShowResults((wasOpen) => !wasOpen)}
-              aria-expanded={showResults} aria-controls="play-v2-daily-leaders">
-              {showResults ? "HIDE" : "TODAY'S STANDINGS"} ↗
-            </button>
+
           </div>
           {specialTheme?.videoUrl ? (
             <a className="play-v2__rivalry-video" href={specialTheme.videoUrl}
@@ -132,25 +123,6 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
               <span>{specialTheme.eventLabel}</span><strong>{specialTheme.rivalryAccent ? "WATCH RIVALRY VIDEO ↗" : "WATCH EVENT VIDEO ↗"}</strong>
             </a>
           ) : null}
-          {showResults ? (
-            <div id="play-v2-daily-leaders" className="play-v2__daily-leaders">
-              {overview.leaderboardLoading ? <p>Loading standings…</p>
-                : !overview.leaderboard?.unlocked ? <p>Finish today's official game to unlock standings.</p>
-                  : !overview.leaderboard.entries.length ? <p>No completed standings yet.</p>
-                    : overview.leaderboard.entries.slice().sort((a, b) => a.rank - b.rank).map((entry) => (
-                      <button key={entry.profileId} type="button" className="play-v2__leader-row"
-                        aria-label={"View " + entry.displayName + "'s official Daily result"}
-                        onClick={() => setSelectedProfileId(entry.profileId)}>
-                        <span className="play-v2__leader-name"><b>#{entry.rank}</b>
-                          <MemberMiniAvatar displayName={entry.displayName} avatarPhotoData={entry.avatarPhotoData} />
-                          <span>{entry.isCurrentUser ? "You" : entry.displayName}</span></span>
-                        <strong>{entry.normalizedScore}/100</strong>
-                      </button>
-                    ))}
-            </div>
-          ) : null}
-          {selectedEntry ? <DailyAnswerDetail entry={selectedEntry} projection={projection}
-            sport={sport} onClose={() => setSelectedProfileId(null)} /> : null}
         </>
       )}
     </section>
@@ -159,13 +131,10 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
 
 function PerformancePreview({ sport, profileId }: { sport: PlaySport; profileId: string }) {
   const { performance, loading, error, refresh } = usePlayV2History(sport, profileId);
-  const overview = useTodayChallengeOverview({ profileId, enabled: true, projection: null, sport });
-  const dailyWins = overview.standings?.entries.find((entry) => entry.isCurrentUser)?.wins;
   return (
     <section className="play-v2__performance" aria-label="Your Play Performance">
       <div className="play-v2__section-top">
         <span>YOUR PLAY PERFORMANCE</span>
-        <Link to={sport === "football" ? "/football/play-stats" : "/play/stats"}>FULL STATS ↗</Link>
       </div>
       {loading ? <p className="play-v2__muted" role="status">Loading your official scores…</p> :
         error ? <div className="play-v2__error"><p>Official score history is unavailable.</p><button type="button" onClick={() => void refresh()}>RETRY</button></div> :
@@ -174,7 +143,6 @@ function PerformancePreview({ sport, profileId }: { sport: PlaySport; profileId:
               <div className="play-v2__metrics">
                 <div><span>DAILY AVERAGE</span><strong>{playV2Score(performance.average)}</strong><small>/100</small></div>
                 <div><span>COMPLETED</span><strong>{performance.count}</strong><small>official games</small></div>
-                <div><span>DAILY WINS</span><strong>{dailyWins ?? "—"}</strong><small>first-place finishes</small></div>
               </div>
 
             </>
@@ -410,7 +378,6 @@ export default function PlayV2Page({ sport }: { sport: PlaySport }) {
   const profileId = identity.status === "ready" ? identity.profile?.id : null;
   return (
     <div className="page play-v2" data-sport={sport} data-testid="play-v2-hub">
-      {profileId ? <WeeklyOverallChampionBanner sport={sport} /> : null}
       <header className="play-v2__heading">
         <div><span>{sport === "football" ? "FOOTBALL" : "UFC"} PLAY</span><h1>Play</h1></div>
       </header>
@@ -431,7 +398,7 @@ export default function PlayV2Page({ sport }: { sport: PlaySport }) {
           ) : (
             <>
               <h2>Play today's challenge</h2>
-              <p className="play-v2__muted">Sign in to compete in official Dailies, see standings, and track your career results.</p>
+              <p className="play-v2__muted">Sign in to save your challenge progress and personal results.</p>
               {identity.status === "unconfigured" ? (
                 <p className="play-v2__muted">Profiles are temporarily unavailable.</p>
               ) : (
