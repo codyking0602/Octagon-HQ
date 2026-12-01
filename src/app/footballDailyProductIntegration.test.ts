@@ -85,7 +85,7 @@ describe("Football Daily product integration", () => {
     expect(playV2).toContain('navigate(dailyRoute)');
     expect(todayHub).toContain('sport === "football" ? "/football/today"');
     expect(todayHub).not.toContain("<DailyChallengeStandings");
-    expect(todayHub).toContain('/championship/" + sport + "?tab=play"');
+    expect(todayHub).not.toContain('/championship/" + sport + "?tab=play"');
     expect(playV2).toContain('<MatchupsCompact sport={sport} />');
     expect(page).toContain("shareDailyChallengeResult");
     expect(page).toContain("SHARE RESULT");
