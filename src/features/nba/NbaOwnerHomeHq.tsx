@@ -26,7 +26,6 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
   const publishedDaily = nbaCanAccessReleasedGames(day);
   const officialSlot = publishedDaily ? nbaPublicChallengeSlot(day) : null;
   const dailyType = officialSlot?.gameType;
-  const weeklyChallenge = day >= "2026-12-07";
   const dailyEnabled = Boolean(dailyType);
   // Home reflects public official Daily only. Owner rehearsals remain isolated on
   // their explicit test route and cannot be mistaken for ranked NBA results.
@@ -66,7 +65,7 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
   const score = dailyOfficialDisplayScore(daily.projection, ownLeaderboardEntry?.normalizedScore);
   const hasSaved = !hasCompleted && Boolean(daily.projection?.progressRevision);
   const dailyLink = dailyEnabled ? "/nba/today" : "/nba";
-  const dailyLabel = dailyType ? NBA_DAILY_GAME_LABELS[dailyType] : "Basketball Daily";
+  const dailyLabel = dailyType ? NBA_DAILY_GAME_LABELS[dailyType] : "Basketball Weekly Challenge";
   const dailyState = !dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "SEASON COMPLETE" : "STARTS OCT 29"
     : !signedIn ? "SIGN IN" : hasCompleted ? "COMPLETED" : hasSaved ? "IN PROGRESS"
     : daily.loading && !daily.projection ? "LOADING" : daily.error && !daily.projection ? "UNAVAILABLE" : "AVAILABLE";
@@ -89,15 +88,15 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
           <span className="nba-hq-owner__picks-note">{futures?.locked ? "FUTURES LOCKED" : "FUTURES OPEN"} · CUP PICKS OPEN · PLAYOFF PICKS IN APRIL</span>
         </section>
 
-        <Link to={dailyLink} className="nba-hq-owner__daily" aria-label={weeklyChallenge ? "Open Basketball Weekly Challenge" : "Open Basketball Daily Challenge"}>
+        <Link to={dailyLink} className="nba-hq-owner__daily" aria-label={"Open Basketball Weekly Challenge"}>
           <div>
-            <span>{weeklyChallenge ? "NBA WEEKLY CHALLENGE" : "NBA DAILY CHALLENGE"} <small>{dailyState}</small></span>
+            <span>{"NBA WEEKLY CHALLENGE"} <small>{dailyState}</small></span>
             <strong>{dailyLabel}</strong>
-            <small>{!dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "Regular-season Daily complete" : "Official NBA Daily begins October 29"
+            <small>{!dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "Regular-season challenges complete" : "Official NBA Challenge begins October 29"
               : !signedIn ? "Sign in to track today's score and standing."
               : hasCompleted ? "Your result is saved."
               : hasSaved ? "Pick up where you left off."
-              : dailyState === "UNAVAILABLE" ? "Today’s challenge is unavailable."
+              : dailyState === "UNAVAILABLE" ? "Weekly Challenge is unavailable."
               : "Ready when you are."}</small>
           </div>
           <div className="nba-hq-owner__daily-result">

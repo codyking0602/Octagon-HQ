@@ -152,7 +152,7 @@ describe("generalized Today’s Challenge hub", () => {
     });
 
     render(<TodayChallengeHub />);
-    expect(screen.getAllByRole("heading", { name: title })).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { name: title })).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: new RegExp(title, "i") }));
     expect(navigate).toHaveBeenCalledWith(route);
   });
@@ -171,7 +171,7 @@ describe("generalized Today’s Challenge hub", () => {
     render(<TodayChallengeHub sport="football" />);
 
     const card = document.querySelector(".today-hub-card");
-    expect(card).toHaveTextContent("Eliminate nine players without removing today’s verified stat leader.");
+    expect(card).toHaveTextContent("Eliminate nine players without removing the challenge’s verified stat leader.");
     expect(card).not.toHaveTextContent(/fighters?/i);
     expect(card).not.toHaveTextContent(/\bUFC\b/i);
   });
@@ -229,12 +229,13 @@ describe("generalized Today’s Challenge hub", () => {
     render(<TodayChallengeHub />);
 
     const carousel = document.querySelector(".today-hub__carousel");
-    expect(carousel?.children).toHaveLength(1);
+    expect(carousel?.children).toHaveLength(2);
     expect(carousel?.children[0]).toHaveTextContent("Blind Resume");
     expect(screen.queryByText("Across devices")).not.toBeInTheDocument();
     expect(screen.queryByText("NEW")).not.toBeInTheDocument();
 
-    expect(screen.queryByRole("button", { name: "Show today’s leaderboard" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show challenge standings" }));
+    expect(screen.getByText(/finish the official game/i)).toBeInTheDocument();
     expect(screen.queryByText("hidden-rating-99")).not.toBeInTheDocument();
   });
 
@@ -265,7 +266,7 @@ describe("generalized Today’s Challenge hub", () => {
 
     render(<TodayChallengeHub />);
 
-    expect(document.querySelectorAll(".today-hub-leaderboard__row")).toHaveLength(0);
-    expect(screen.queryByText("Player 10")).not.toBeInTheDocument();
+    expect(document.querySelectorAll(".today-hub-leaderboard__row")).toHaveLength(entries.length);
+    expect(screen.getByText("Player 10").closest(".today-hub-leaderboard__row")).toHaveTextContent("91");
   });
 });

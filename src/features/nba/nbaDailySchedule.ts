@@ -26,10 +26,10 @@ export const NBA_DAILY_GAME_INSTRUCTIONS: Record<NbaDailyGame, string> = {
   sports_feud: "Clear two NBA answer boards before three strikes, then finish Fast Money.",
   millionaire: "Eight NBA questions. Three lifelines. Climb to $1,000,000.",
   who_am_i: "Identify NBA players from clue pairs before the score falls, or recover on the final board.",
-  find_leader: "Eliminate nine NBA players while leaving today's statistical leader standing.",
+  find_leader: "Eliminate nine NBA players while leaving the statistical leader standing.",
   wavelength: "Use four basketball clues to guess the hidden rating from 1 to 100.",
   bar_trivia: "Ten NBA questions, a Double Round, rising streaks, and Last Call.",
-  hit_the_number: "Choose NBA players to reach today's stat target without going over.",
+  hit_the_number: "Choose NBA players to reach the challenge’s stat target without going over.",
   higher_lower: "Compare ten NBA seasons and legends. Make every higher-or-lower call count.",
 };
 
@@ -78,8 +78,7 @@ export const NBA_DAILY_WEIGHTS: Readonly<Record<NbaDailyGame, number>> = {
 };
 
 export const NBA_CASUAL_GAME_TYPES = [
-  "who_am_i", "find_leader", "hit_the_number", "higher_lower",
-  "wavelength", "average_fan", "sports_feud", "millionaire", "bar_trivia",
+  "sports_feud", "average_fan", "millionaire", "bar_trivia", "who_am_i", "higher_lower", "wavelength", "hit_the_number", "find_leader",
 ] as const satisfies readonly NbaDailyGame[];
 
 /** Prior owner-only rehearsals, October 23–28. October 29 was promoted unchanged to public Bar Trivia. */

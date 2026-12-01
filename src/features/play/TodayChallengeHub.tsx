@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useNavigate } from "react-router-dom";
-import { memberProfilePath } from "../members/memberProfilesModel";
+import { useNavigate } from "react-router-dom";
 import { NBA_DAILY_GAME_INSTRUCTIONS, type NbaDailyGame } from "../nba/nbaDailySchedule";
 import { useIdentity } from "../identity/IdentityProvider";
 import { DailyLeaderboardGameResult } from "./DailyLeaderboardGameResult";
@@ -164,7 +163,7 @@ export function DailyAnswerDetail({
     <div
       className="today-hub-official-result"
       role="dialog"
-      aria-label={`${entry.displayName} official Daily result`}
+      aria-label={`${entry.displayName} official challenge result`}
     >
       <header className="today-hub-official-result__header">
         <button type="button" onClick={onClose}>← LEADERBOARD</button>
@@ -175,8 +174,6 @@ export function DailyAnswerDetail({
           <span className="today-hub-official-result__identity-copy">
             <strong>{entry.displayName}</strong>
             <small>#{entry.rank} · {entry.normalizedScore}/100</small>
-            {sport !== "nba" ? <Link className="today-hub-official-result__full-stats"
-              to={memberProfilePath(entry.displayName) + "/play-stats/" + sport}>FULL {sport.toUpperCase()} STATS ↗</Link> : null}
           </span>
         </span>
       </header>
@@ -261,10 +258,10 @@ function DailyLeaderboard({
   const selectedEntry = leaderboard?.entries.find((entry) => entry.profileId === selectedProfileId) ?? null;
 
   if (loading && !leaderboard) {
-    return <p className="today-hub-empty">Loading today’s leaderboard…</p>;
+    return <p className="today-hub-empty">Loading challenge standings…</p>;
   }
   if (!leaderboard?.unlocked) {
-    return <p className="today-hub-empty">Finish today’s official game to unlock the group leaderboard.</p>;
+    return <p className="today-hub-empty">Finish the official game to unlock the group leaderboard.</p>;
   }
   if (!leaderboard.entries.length) {
     return <p className="today-hub-empty">No official finishes yet.</p>;
@@ -299,10 +296,12 @@ function DailyLeaderboard({
   );
 }
 
-export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChallengeSport; initialPanel?: "challenge" | "leaderboard" }) {
+export default function TodayChallengeHub({ sport = "ufc", initialPanel = "challenge" }: { sport?: TodayChallengeSport; initialPanel?: "challenge" | "leaderboard" }) {
   const presentationSport = sport === "nba_preview" ? "nba" : sport;
   const identity = useIdentity();
   const navigate = useNavigate();
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [panel, setPanel] = useState<"challenge" | "leaderboard">(initialPanel);
   const signedIn = identity.status === "ready" && Boolean(identity.profile?.id);
   const profileId = identity.profile?.id ?? "signed-out";
   const runtime = useTodayChallengeRuntime({ profileId, enabled: signedIn, sport });
@@ -314,6 +313,11 @@ export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChal
   });
   const projection = runtime.projection;
   const weekly = projection?.scheduleVersion?.endsWith("-weekly-v1") === true;
+  useEffect(() => {
+    if (initialPanel !== "leaderboard" || !projection?.id || !carouselRef.current) return;
+    carouselRef.current.scrollLeft = carouselRef.current.clientWidth;
+    setPanel("leaderboard");
+  }, [initialPanel, projection?.id]);
   const specialTheme = sport === "football" && projection
     ? footballSpecialDailyThemeForDay(projection.centralDay)
     : null;
@@ -326,7 +330,7 @@ export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChal
     return (
       <section className="today-hub-gate" data-sport={sport}>
         <div>
-          <p className="eyebrow">TODAY’S CHALLENGE</p>
+          <p className="eyebrow">WEEKLY CHALLENGE</p>
           <h2>One official game. One first attempt.</h2>
           <p>Sign in to play and save your own progress across devices.</p>
         </div>
@@ -339,7 +343,7 @@ export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChal
     return (
       <section className="today-hub-loading" data-sport={presentationSport} aria-live="polite">
         <span />
-        <strong>Loading today’s official game…</strong>
+        <strong>Loading the official game…</strong>
       </section>
     );
   }
@@ -357,14 +361,14 @@ export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChal
     if (weeklyAuctionError && previewAdapter && weeklyAuctionError.previewCentralDay) {
       return (
         <section className="today-hub" data-sport={presentationSport} data-game={weeklyAuctionError.previewGameType ?? undefined}>
-          <div className="today-hub__carousel" aria-label="Today’s Challenge">
+          <div className="today-hub__carousel" aria-label="Weekly Challenge">
             <button className="today-hub-card" type="button" onClick={() => navigate("/football/today")}>
               <div className="today-hub-card__topline">
-                <span>TODAY’S CHALLENGE</span>
+                <span>WEEKLY CHALLENGE</span>
                 <b>{dayLabel(weeklyAuctionError.previewCentralDay).toUpperCase()}</b>
               </div>
               <div className="today-hub-card__body">
-                <small>OFFICIAL DAILY</small>
+                <small>WEEKLY CHALLENGE</small>
                 <h2>{previewAdapter.title}</h2>
                 <p>{previewAdapter.footballInstructions}</p>
               </div>
@@ -379,9 +383,9 @@ export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChal
     return (
       <section className="today-hub-gate is-error" data-sport={presentationSport}>
         <div>
-          <p className="eyebrow">TODAY’S CHALLENGE</p>
+          <p className="eyebrow">WEEKLY CHALLENGE</p>
           <h2>The official game did not load.</h2>
-          <p>{runtime.error instanceof Error ? runtime.error.message : "Refresh the official daily connection and try again."}</p>
+          <p>{runtime.error instanceof Error ? runtime.error.message : "Refresh the official challenge connection and try again."}</p>
         </div>
         <button type="button" onClick={() => void runtime.refresh()}>TRY AGAIN</button>
       </section>
@@ -394,7 +398,7 @@ export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChal
   const combo = isDailyRankKeepCombo(projection);
   const title = combo ? "Blind Rank + Keep/Cut" : adapter.title;
   const instructions = combo
-    ? "Blind Rank five, then immediately Keep 4, Cut 4. Both halves count equally toward one official Daily score."
+    ? "Blind Rank five, then immediately Keep 4, Cut 4. Both halves count equally toward one official challenge score."
     : presentationSport === "nba" ? NBA_DAILY_GAME_INSTRUCTIONS[projection.gameType as NbaDailyGame] ?? adapter.instructions
       : sport === "football" ? adapter.footballInstructions : adapter.instructions;
   const cta = combo
@@ -403,6 +407,10 @@ export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChal
   const dailyRoute = sport === "nba_preview" ? "/nba/today?mode=owner-test"
     : sport === "football" ? "/football/today" : sport === "nba" ? "/nba/today" : adapter.dailyRoute;
 
+  const showPanel = (next: "challenge" | "leaderboard") => {
+    if (carouselRef.current) carouselRef.current.scrollLeft = next === "leaderboard" ? carouselRef.current.clientWidth : 0;
+    setPanel(next);
+  };
   return (
     <section
       className="today-hub"
@@ -413,11 +421,13 @@ export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChal
     >
       <div
         className="today-hub__carousel"
-        aria-label={weekly ? "Weekly Challenge" : "Today’s Challenge"}
+        ref={carouselRef}
+        onScroll={() => { const el = carouselRef.current; if (el?.clientWidth) setPanel(el.scrollLeft >= el.clientWidth / 2 ? "leaderboard" : "challenge"); }}
+        aria-label="Weekly Challenge and standings"
       >
         <button className={specialTheme ? "today-hub-card is-special-daily" : "today-hub-card"} type="button" onClick={() => navigate(dailyRoute)}>
           <div className="today-hub-card__topline">
-            <span>{sport === "nba_preview" ? "NBA OWNER TEST" : weekly ? "WEEKLY CHALLENGE" : combo ? "TODAY’S DAILY DOUBLE" : "TODAY’S CHALLENGE"}</span>
+            <span>{sport === "nba_preview" ? "NBA OWNER TEST" : "WEEKLY CHALLENGE"}</span>
             <b>{dayLabel(projection.centralDay).toUpperCase()}</b>
           </div>
           {specialTheme ? <FootballSpecialDailyHubMark theme={specialTheme} /> : null}
@@ -432,8 +442,19 @@ export default function TodayChallengeHub({ sport = "ufc" }: { sport?: TodayChal
             <h2>{title}</h2>
             <p>{instructions}</p>
           </div>
-          <em>{completed ? "VIEW SAVED RESULT" : projection.progressRevision > 0 ? "CONTINUE GAME" : cta} →</em>
+          <em>{completed ? "VIEW SAVED RESULT" : projection.progressRevision > 0 ? "CONTINUE GAME" : weekly ? "PLAY THIS WEEK" : cta} →</em>
+          <span className="today-hub-card__swipe">SWIPE FOR STANDINGS →</span>
         </button>
+        <div className="today-hub-leaderboard">
+          <header><div><p className="eyebrow">CHALLENGE STANDINGS</p><h2>{title}</h2></div>
+            <span>{overview.leaderboard?.playerCount ?? 0} PLAYERS</span></header>
+          <DailyLeaderboard leaderboard={overview.leaderboard} projection={projection} loading={overview.leaderboardLoading} sport={sport} />
+          <small className="today-hub-leaderboard__swipe">← SWIPE FOR THE GAME</small>
+        </div>
+      </div>
+      <div className="today-hub__pager" aria-label="Weekly Challenge carousel controls">
+        <button type="button" className={panel === "challenge" ? "is-active" : ""} aria-label="Show challenge game" aria-pressed={panel === "challenge"} onClick={() => showPanel("challenge")}><span>GAME</span></button>
+        <button type="button" className={panel === "leaderboard" ? "is-active" : ""} aria-label="Show challenge standings" aria-pressed={panel === "leaderboard"} onClick={() => showPanel("leaderboard")}><span>STANDINGS</span></button>
       </div>
 
       {presentationSport !== "nba" ? <OwnerTomorrowAverageFanPreviewEntry

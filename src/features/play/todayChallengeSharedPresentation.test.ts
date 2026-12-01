@@ -31,7 +31,9 @@ describe("Stage 11 shared Daily presentation polish", () => {
     expect(footballPlay).not.toContain("Games and features are still being built and refined.");
     expect(footballPlay).toContain('<PlayV2Page sport="football" />');
     expect(playV2).toContain('<DailyCompact sport={sport} profileId={profileId} />');
-    expect(playV2).not.toContain('className="play-v2__leader-row"');
+    expect(playV2).toContain('className="play-v2__leader-row"');
+    expect(playV2).toContain('leaderboard?.unlocked');
+    expect(playV2).not.toContain("DAILY WINS");
     expect(playV2).toContain('<GameRoom sport={sport} />');
   });
 });

@@ -56,7 +56,7 @@ describe("The HQ universal Home foundation", () => {
     expect(sections.map((section) => section.getAttribute("data-home-section"))).toEqual(FOOTBALL_SEASON_HOME_ORDER);
     expect(screen.getByRole("combobox", {name:"Home sport"})).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "What’s New" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Today’s Challenges" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Weekly Challenges" })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Up Next" })).not.toBeInTheDocument();
   });
 
@@ -84,8 +84,8 @@ describe("The HQ universal Home foundation", () => {
     expect(within(ufcHq).getByRole("article", { name: "UFC Fighter Spotlight" })).toBeInTheDocument();
     expect(within(ufcHq).getByRole("link", { name: "FULL BOARD →" })).toHaveAttribute("href", "/fighters-to-watch");
     expect(within(footballHq).getByRole("heading", { name: "FOOTBALL HQ" })).toBeInTheDocument();
-    expect(within(ufcHq).getByRole("link", { name: /Open UFC Today’s Challenge/i })).toHaveAttribute("href", "/play");
-    expect(within(footballHq).getByRole("link", { name: /Open Football Today’s Challenge/i })).toHaveAttribute("href", "/football/today");
+    expect(within(ufcHq).getByRole("link", { name: /Open UFC Weekly Challenge/i })).toHaveAttribute("href", "/play");
+    expect(within(footballHq).getByRole("link", { name: /Open Football Weekly Challenge/i })).toHaveAttribute("href", "/football/today");
     expect(ufcHq).toHaveClass("home-sport-hq");
     expect(footballHq).toHaveClass("home-sport-hq");
     expect(within(footballHq).getByRole("article", { name: "Football Player Spotlight" })).toBeInTheDocument();

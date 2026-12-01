@@ -22,18 +22,18 @@ describe("Football HQ game library presentation", () => {
 
     const games = playLandingGameIds("football").map((id) => playGameDefinition(id, "football"));
     expect(games.map((game) => game.id)).toEqual([
-      "gm-football",
-      "wheel-football",
-      "draft-room",
-      "find-leader",
+      "sports-feud",
+      "average-fan",
+      "millionaire",
+      "bar-trivia",
       "who-am-i",
       "higher-lower",
       "wavelength",
       "hit-the-number",
-      "average-fan",
-      "sports-feud",
-      "millionaire",
-      "bar-trivia",
+      "find-leader",
+      "draft-room",
+      "gm-football",
+      "wheel-football",
     ]);
     expect(playGameDefinition("20-questions", "football").availability).toBe("retired");
     expect(playGameDefinition("who-am-i", "football").availability).toBeUndefined();
@@ -62,7 +62,7 @@ describe("Football HQ game library presentation", () => {
   it("shares the casual Football Find the Leader presentation with official Daily", () => {
     expect(footballFindLeaderSource).toContain("<FootballFindLeaderPresentation");
     expect(footballTodaySource).toContain("<FootballFindLeaderPresentation");
-    expect(footballTodaySource).toContain('eyebrow="TODAY’S CHALLENGE"');
+    expect(footballTodaySource).toContain('eyebrow="WEEKLY CHALLENGE"');
     expect(footballFindLeaderPresentationSource).toContain('className="football-find-grid"');
     expect(footballFindLeaderPresentationSource).toContain('className="football-find-reveal"');
   });
@@ -84,7 +84,7 @@ describe("Football HQ game library presentation", () => {
     expect(playV2Source).toContain('<DailyCompact sport={sport} profileId={profileId} />');
     expect(playV2Source).toContain('useTodayChallengeRuntime({ profileId, enabled: true, sport })');
     expect(playV2Source).toContain('useTodayChallengeOverview({');
-    expect(playV2Source).not.toContain('DailyAnswerDetail');
+    expect(playV2Source).toContain('DailyAnswerDetail');
     expect(footballHomeSource).not.toContain("football-daily-hq");
     expect(footballHomeSource).not.toContain("useTodayChallengeRuntime");
     expect(footballHomeSource).not.toContain("useTodayChallengeOverview");
@@ -93,6 +93,6 @@ describe("Football HQ game library presentation", () => {
     expect(todayHubSource).toContain('data-sport={sport}');
     expect(todayHubSource).toContain('sport === "football" ? "/football/today"');
     expect(todayHubSource).toContain('className="today-hub-card"');
-    expect(todayHubSource).not.toContain('className="today-hub__pager"');
+    expect(todayHubSource).toContain('className="today-hub__pager"');
   });
 });

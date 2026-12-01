@@ -234,7 +234,7 @@ describe("Home UFC HQ", () => {
     expect(within(section).getByText("NO RESULTS YET")).toBeInTheDocument();
     expect(within(section).getByRole("link", { name: "OPEN PICKS →" })).toHaveAttribute("href", "/picks");
     expect(section.querySelector(".picks-progress__track")).not.toBeInTheDocument();
-    expect(within(section).getByRole("link", { name: /Open UFC Today’s Challenge/i })).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /Open UFC Weekly Challenge/i })).toBeInTheDocument();
     expect(within(section).getByText("RANKING SPOTLIGHT")).toBeInTheDocument();
     expect(within(section).getByRole("link", { name: "SHANE’S CONTENDER SERIES" })).toHaveAttribute("href", "/fighters-to-watch");
   });

@@ -69,7 +69,7 @@ describe("Today’s Challenge adapters", () => {
     }
 
     expect(TODAY_CHALLENGE_ADAPTERS.find_leader.footballInstructions)
-      .toBe("Eliminate nine players without removing today’s verified stat leader.");
+      .toBe("Eliminate nine players without removing the challenge’s verified stat leader.");
     expect(TODAY_CHALLENGE_ADAPTERS.blind_resume.footballInstructions)
       .toBe("Choose the stronger football résumé three times without seeing either name.");
   });

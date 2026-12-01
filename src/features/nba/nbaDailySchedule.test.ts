@@ -18,7 +18,7 @@ describe("NBA official games release plan", () => {
     for (let i = 1; i < NBA_DAILY_WEIGHTED_CYCLE.length; i++) {
       expect(NBA_DAILY_WEIGHTED_CYCLE[i]).not.toBe(NBA_DAILY_WEIGHTED_CYCLE[i - 1]);
     }
-    expect(NBA_CASUAL_GAME_TYPES).toEqual(["who_am_i", "find_leader", "hit_the_number", "higher_lower", "wavelength", "average_fan", "sports_feud", "millionaire", "bar_trivia"]);
+    expect(NBA_CASUAL_GAME_TYPES).toEqual(["sports_feud", "average_fan", "millionaire", "bar_trivia", "who_am_i", "higher_lower", "wavelength", "hit_the_number", "find_leader"]);
   });
 
   it("keeps frontend and server NBA weighted cycles identical after the anti-collision cutover", () => {

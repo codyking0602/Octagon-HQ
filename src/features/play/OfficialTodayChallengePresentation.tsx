@@ -108,7 +108,7 @@ function FindLeaderView({ projection, busy, onAdvance }: OfficialGameViewProps) 
   })).filter((row) => row.id && row.name);
   const eliminated = strings(state.eliminated_ids);
   const eliminatedSet = new Set(eliminated);
-  const question = String(setup.question ?? "Find today’s stat leader");
+  const question = String(setup.question ?? "Find the stat leader");
   const context = String(setup.context ?? "Eliminate one fighter at a time. Leave the group leader standing.");
   const statLabel = String(setup.stat_label ?? "OFFICIAL STAT").replace(/^all-time\s+/i, "");
   const attempt = projection.officialAttempt;
@@ -197,7 +197,7 @@ function FindLeaderView({ projection, busy, onAdvance }: OfficialGameViewProps) 
     <div className="find-game page" data-game="find_leader">
       <section className="find-game__hero">
         <div>
-          <p className="eyebrow">TODAY’S CHALLENGE</p>
+          <p className="eyebrow">WEEKLY CHALLENGE</p>
           <h1>{question}</h1>
           <p>{context}</p>
         </div>
@@ -283,7 +283,7 @@ function WavelengthView({ projection, busy, onAdvance }: OfficialGameViewProps) 
   return (
     <div className="wavelength-page page" data-game="wavelength">
       <section className="wavelength-topline">
-        <span>TODAY’S CHALLENGE</span>
+        <span>WEEKLY CHALLENGE</span>
         <b>CLUE {clueIndex + 1} OF 4</b>
       </section>
       <div className="wavelength-progress" aria-label="Wavelength clue progress">
@@ -397,7 +397,7 @@ function BlindResumeView({ projection, busy, onAdvance, onNavigate }: OfficialGa
       <div className="page blind-resume-page blind-resume-page--final" data-game="blind_resume">
         <section className="blind-resume-final">
           <div><p className="eyebrow">FIVE-ROUND RESULTS</p><strong>{attempt.nativeScore}/5</strong><h1>{attempt.nativeScore === 5 ? "Perfect card" : "Official card complete"}</h1></div>
-          <p>Your five official picks are saved to Today’s Challenge.</p>
+          <p>Your five official picks are saved to Weekly Challenge.</p>
         </section>
         <section className="blind-resume-recap" aria-label="Five-round Blind Resume recap">
           {results.map((result, index) => {
@@ -431,7 +431,7 @@ function BlindResumeView({ projection, busy, onAdvance, onNavigate }: OfficialGa
   return (
     <div className="page blind-resume-page" data-game="blind_resume">
       <section className="blind-resume-scoreboard">
-        <div><p className="eyebrow">TODAY’S CHALLENGE</p><h1>Which UFC career ranks higher?</h1></div>
+        <div><p className="eyebrow">WEEKLY CHALLENGE</p><h1>Which UFC career ranks higher?</h1></div>
         <aside><span>ROUND {integer(currentRound?.round_number, results.length + 1)} OF 5</span><b>SCORE {score}-{results.length - score}</b></aside>
       </section>
       {currentRound ? (
@@ -468,7 +468,7 @@ function BlindRankView({ projection, busy, onAdvance }: OfficialGameViewProps) {
   return (
     <div className="page blind-rank-page" data-game="blind_rank_5">
       <section className="blind-rank-intro">
-        <div><p className="eyebrow">TODAY’S CHALLENGE</p><h1>{String(pack.prompt ?? "Blind Rank 5")}</h1><p>{String(pack.intro ?? "Place each fighter before the next one is revealed.")}</p></div>
+        <div><p className="eyebrow">WEEKLY CHALLENGE</p><h1>{String(pack.prompt ?? "Blind Rank 5")}</h1><p>{String(pack.intro ?? "Place each fighter before the next one is revealed.")}</p></div>
         <span className="blind-rank-shared-pack">{String(pack.name ?? "UFC Careers")}</span>
       </section>
       <section className={`blind-rank-game${attempt ? " is-complete" : ""}`}>
@@ -589,7 +589,7 @@ function KeepCutView({ projection, busy, onAdvance }: OfficialGameViewProps) {
   return (
     <div className="page keep-cut-page" data-game="keep_4_cut_4">
       <section className="keep-cut-intro">
-        <div className="keep-cut-intro__copy"><p className="eyebrow">TODAY’S CHALLENGE</p><h1>{String(pack.prompt ?? "Keep 4, Cut 4")}</h1><p>{String(pack.description ?? "")} Eight fighters arrive one at a time. Every call locks, and you will not see who comes next.</p></div>
+        <div className="keep-cut-intro__copy"><p className="eyebrow">WEEKLY CHALLENGE</p><h1>{String(pack.prompt ?? "Keep 4, Cut 4")}</h1><p>{String(pack.description ?? "")} Eight fighters arrive one at a time. Every call locks, and you will not see who comes next.</p></div>
         <span className="blind-rank-shared-pack">{String(pack.name ?? "UFC Careers")}</span>
       </section>
       <section className="keep-cut-game-card">

@@ -168,7 +168,7 @@ describe("Today’s Challenge leaderboard answer reveal", () => {
   it("opens another finisher in the same graded Daily Double result presentation used for your own result", () => {
     render(<MemoryRouter><TodayChallengeHub /></MemoryRouter>);
 
-    expect(screen.queryByRole("button", { name: "View Shane's answers" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "View Shane's answers" }));
+    expect(screen.getByRole("dialog", { name: "Shane official challenge result" })).toBeInTheDocument();
   });
 });

@@ -17,8 +17,8 @@ describe("Blind Rank and Keep/Cut product role", () => {
   it("preserves Football Blind Rank and Keep/Cut in the canonical Daily runtime", () => {
     expect(footballTodaySource).toContain('projection.gameType === "blind_rank_5" ? <BlindRank');
     expect(footballTodaySource).toContain('projection.gameType === "keep_4_cut_4" ? <KeepCut');
-    expect(footballTodaySource).toContain("DAILY DOUBLE PART 1");
-    expect(footballTodaySource).toContain("DAILY DOUBLE PART 2");
+    expect(footballTodaySource).toContain("CHALLENGE PART 1");
+    expect(footballTodaySource).toContain("CHALLENGE PART 2");
   });
 
   it("routes plain UFC Blind Rank and Keep/Cut entry points into the official Daily runtime", () => {

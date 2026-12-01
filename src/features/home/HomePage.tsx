@@ -108,11 +108,11 @@ function TodayChallengeCard({
       data-special-daily={specialTheme?.rivalryAccent ? "red-river" : specialTheme ? "team" : undefined}
       style={specialTheme ? footballSpecialDailyStyle(specialTheme) : undefined}
       to={to}
-      aria-label={`Open ${sportLabel} ${projection?.scheduleVersion?.endsWith("-weekly-v1") ? "Weekly Challenge" : "Today’s Challenge"}`}
+      aria-label={`Open ${sportLabel} Weekly Challenge`}
     >
       <div className="home-challenge-card__copy">
         <div className="home-challenge-card__topline">
-          <span>{sportLabel} {projection?.scheduleVersion?.endsWith("-weekly-v1") ? "WEEKLY" : "DAILY"} CHALLENGE</span>
+          <span>{sportLabel} WEEKLY CHALLENGE</span>
           <small>{status}</small>
         </div>
         {specialTheme ? <FootballSpecialDailyHubMark theme={specialTheme} /> : null}
@@ -128,9 +128,9 @@ function TodayChallengeCard({
         ) : status === "NOT PLAYED" ? (
           <p>Ready when you are.</p>
         ) : status === "LOADING" ? (
-          <p>Checking today’s game.</p>
+          <p>Checking the challenge.</p>
         ) : (
-          <p>{error || "Today’s challenge is unavailable."}</p>
+          <p>{error || "Weekly Challenge is unavailable."}</p>
         )}
       </div>
       <div className="home-challenge-card__result">
@@ -278,7 +278,7 @@ export default function HomePage() {
   const ufcDailyChallenge = (
     <TodayChallengeCard
       sport="ufc"
-      title={ufcDailyAdapter?.title ?? "Today’s Challenge"}
+      title={ufcDailyAdapter?.title ?? "Weekly Challenge"}
       to={ufcDailyAdapter?.dailyRoute ?? "/play"}
       signedIn={signedIn}
       loading={ufcDailyLoading}
@@ -295,7 +295,7 @@ export default function HomePage() {
     <>
     <TodayChallengeCard
       sport="football"
-      title={footballDailyAdapter?.title ?? "Today’s Challenge"}
+      title={footballDailyAdapter?.title ?? "Weekly Challenge"}
       to="/football/today"
       signedIn={signedIn}
       loading={footballDailyLoading}
@@ -384,7 +384,6 @@ export default function HomePage() {
         <header className="home-sport-chooser" data-home-sport={ownerSport} aria-label="Your HQ dashboard">
           <div className="home-sport-chooser__identity">
             <h2>Your HQ</h2>
-            <small>{hqDailyStreak.loading ? "STREAK LOADING" : `${hqDailyStreak.streak.currentStreak} DAY DAILY STREAK`}</small>
           </div>
           <label className="home-champ-preview__filter home-sport-chooser__filter">
             <span className="sr-only">Home sport</span>
@@ -408,7 +407,7 @@ export default function HomePage() {
 
           {!identity.profile ? (
             <div className="hq-card__grid" aria-label="Your HQ profile stats">
-              <article className="hq-stat"><strong>—</strong><span>HQ Daily streak</span><small>UFC OR FOOTBALL CHALLENGE</small></article>
+              <article className="hq-stat"><strong>—</strong><span>Challenge streak</span><small>UFC OR FOOTBALL CHALLENGE</small></article>
               <article className="hq-stat"><strong>—</strong><span>Football Picks</span><small>SIGN IN TO TRACK</small></article>
               <article className="hq-stat"><strong>—</strong><span>UFC Picks</span><small>SIGN IN TO TRACK</small></article>
             </div>
@@ -416,7 +415,7 @@ export default function HomePage() {
             <div className="hq-card__grid">
               <article className={`hq-stat${hqStreakError ? " is-unavailable" : ""}`}>
                 <strong>{hqDailyStreak.loading ? "…" : hqStreakError ? "—" : hqDailyStreak.streak.currentStreak}</strong>
-                <span>HQ Daily streak</span>
+                <span>Challenge streak</span>
                 <small>{hqStreakError ? "UNAVAILABLE" : "UFC OR FOOTBALL CHALLENGE"}</small>
               </article>
 
