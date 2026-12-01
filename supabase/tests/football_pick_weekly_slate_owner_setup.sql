@@ -20,7 +20,7 @@ declare
   v_nfl_payload jsonb;
   v_cfb_payload jsonb;
   v_nfl_bout text := 'football-nfl-owner-proof-1';
-  v_cfb_bout text := 'football-college-football-owner-proof-2';
+  v_cfb_bout text := 'football-college-football-999999998';
   v_football_event_id text;
   v_frozen_at timestamptz;
   v_publish_blocked boolean := false;
@@ -98,11 +98,31 @@ begin
       'bout_id',v_cfb_bout,'position',1,'weight_class','COLLEGE-FOOTBALL ATS',
       'red_fighter_slug','home-two','red_fighter_name','Home Two','blue_fighter_slug','away-two','blue_fighter_name','Away Two',
       'kickoff_at',v_cfb_kickoff::text,'home_team_slug','home-two','away_team_slug','away-two',
-      'spread_home',2.5,'spread_source','the-odds-api','spread_updated_at',(now()-interval '30 minutes')::text,
+      'spread_home',null,'spread_source',null,'spread_updated_at',null,
       'card_segment','main','segment_sequence',1,'included',true
     ))
   );
   v_football_draft_two := public.stage_pick_event_draft(v_cfb_payload);
+
+  -- The scheduler may fill only the pending canonical draft, not another team
+  -- or a line which was already reviewed.
+  if public.record_pending_football_ats_refresh(v_football_draft_two,v_cfb_bout,
+    'wrong-home','away-two',v_cfb_kickoff,2.5,'espn-draftkings',now()) then
+    raise exception 'Scheduler accepted wrong team identity';
+  end if;
+  if not public.record_pending_football_ats_refresh(v_football_draft_two,v_cfb_bout,
+    'home-two','away-two',v_cfb_kickoff,2.5,'espn-draftkings',now()) then
+    raise exception 'Scheduler failed to fill pending secondary-provider line';
+  end if;
+  if public.record_pending_football_ats_refresh(v_football_draft_two,v_cfb_bout,
+    'home-two','away-two',v_cfb_kickoff,9.5,'espn-draftkings',now()) then
+    raise exception 'Scheduler overwrote an already reviewed line';
+  end if;
+  perform public.stage_pick_event_draft(v_cfb_payload);
+  if not exists(select 1 from public.pick_event_draft_bouts where draft_id=v_football_draft_two
+    and bout_id=v_cfb_bout and spread_home=2.5 and spread_source='espn-draftkings') then
+    raise exception 'A missing-line refresh erased a verified fallback';
+  end if;
 
   if v_football_draft_one is distinct from v_football_draft_two then
     raise exception 'Football games did not compose into one weekly draft';
@@ -147,6 +167,9 @@ begin
   if (select frozen_spread_home from public.pick_bouts where event_id=v_football_event_id and bout_id=v_nfl_bout) <> -3.5
     or (select frozen_spread_home from public.pick_bouts where event_id=v_football_event_id and bout_id=v_cfb_bout) <> 2.5 then
     raise exception 'Football spreads were not frozen from the reviewed draft at publication';
+  end if;
+  if (select spread_source from public.pick_bouts where event_id=v_football_event_id and bout_id=v_cfb_bout) <> 'espn-draftkings' then
+    raise exception 'Published fallback lost truthful provenance';
   end if;
   if (select locks_at from public.pick_bouts where event_id=v_football_event_id and bout_id=v_nfl_bout) <> v_nfl_kickoff
     or (select locks_at from public.pick_bouts where event_id=v_football_event_id and bout_id=v_cfb_bout) <> v_cfb_kickoff then

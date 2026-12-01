@@ -316,5 +316,5 @@ export function normalizeFootballSlate(selections: FootballSlateSelection[]) {
 
 export function footballSlateUnavailableMessage(unavailable: FootballSlateUnavailableGame[], selectedGameCount: number) {
   const matchups = unavailable.map((game) => game.matchup).join("; ");
-  return `The Odds API has not posted ATS for ${unavailable.length} of ${selectedGameCount} selected games yet. The slate was staged with those lines pending: ${matchups}. Refresh ATS lines before publishing.`;
+  return `Verified providers have not posted ATS for ${unavailable.length} of ${selectedGameCount} selected games yet. The slate was staged with those lines pending: ${matchups}. Pending lines retry automatically before publication.`;
 }

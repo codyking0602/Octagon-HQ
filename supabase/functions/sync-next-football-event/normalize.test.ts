@@ -56,6 +56,46 @@ function oddsGame({
 }
 
 describe("Football ATS provider matching", () => {
+  function fallbackGame(odds: Record<string, unknown>, home = "UCLA Bruins", away = "Indiana Hoosiers") {
+    const event = espnGame({ kickoff: new Date(Date.now() + 86400000).toISOString(), home, homeAbbreviation: "UCLA", away, awayAbbreviation: "IU" });
+    return {
+      ...event,
+      competitions: event.competitions.map((c) => ({
+        ...c, status: { type: { state: "pre" } },
+        competitors: c.competitors.map((row, i) => ({ ...row, team: { ...row.team, id: String(i+1) } })),
+        odds: [odds],
+      })),
+    };
+  }
+
+  const draftKings = { provider: { id: "41", name: "DraftKings" }, details: "IU -13.5", spread: -13.5,
+    homeTeamOdds: { favorite: false }, awayTeamOdds: { favorite: true } };
+
+  it("uses exact ESPN DraftKings secondary line with away favorite and distinct provenance", () => {
+    const bout = normalizeFootballEvent(fallbackGame(draftKings), [], "college-football").bouts[0];
+    expect(bout.spread_home).toBe(13.5);
+    expect(bout.spread_source).toBe("espn-draftkings");
+    expect(Date.parse(bout.spread_updated_at!)).toBeLessThanOrEqual(Date.now());
+  });
+
+  it("normalizes ESPN home favorite and keeps the primary source when available", () => {
+    const event = fallbackGame({ ...draftKings, details: "UCLA -7", spread: -7, homeTeamOdds: { favorite: true }, awayTeamOdds: { favorite: false } });
+    expect(normalizeFootballEvent(event, [], "college-football").bouts[0].spread_home).toBe(-7);
+    const primary = oddsGame({ kickoff: event.date, home: "UCLA Bruins", away: "Indiana Hoosiers", point: -6.5 });
+    expect(normalizeFootballEvent(event, [primary], "college-football").bouts[0]).toMatchObject({ spread_home: -6.5, spread_source: "the-odds-api" });
+  });
+
+  it("rejects ambiguous, conflicting, unapproved and non-matching ESPN odds", () => {
+    for (const odds of [
+      { ...draftKings, provider: { id: "999", name: "Unknown" } },
+      { ...draftKings, details: "OTHER -13.5" },
+      { ...draftKings, spread: -11.5 },
+      { ...draftKings, homeTeamOdds: { favorite: true } },
+    ]) {
+      expect(normalizeFootballSlate([{ espnEvent: fallbackGame(odds), oddsEvents: [], league: "college-football" }]).events[0].bouts[0].spread_home).toBeNull();
+    }
+  });
+
   it("keeps exact team-name matching as the first path", () => {
     const event = espnGame({ home: "Seattle Seahawks", homeAbbreviation: "SEA", away: "New England Patriots", awayAbbreviation: "NE" });
     const odds = oddsGame({ home: "Seattle Seahawks", away: "New England Patriots", point: -3.5 });
@@ -154,7 +194,7 @@ describe("Football ATS provider matching", () => {
       { matchup: "Iowa Hawkeyes at Iowa State Cyclones", reason: "missing-spread" },
     ]);
     expect(footballSlateUnavailableMessage(result.unavailable, 3)).toBe(
-      "The Odds API has not posted ATS for 2 of 3 selected games yet. The slate was staged with those lines pending: Missouri Tigers at Kansas Jayhawks; Iowa Hawkeyes at Iowa State Cyclones. Refresh ATS lines before publishing.",
+      "Verified providers have not posted ATS for 2 of 3 selected games yet. The slate was staged with those lines pending: Missouri Tigers at Kansas Jayhawks; Iowa Hawkeyes at Iowa State Cyclones. Pending lines retry automatically before publication.",
     );
   });
 
