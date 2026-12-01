@@ -108,11 +108,11 @@ function TodayChallengeCard({
       data-special-daily={specialTheme?.rivalryAccent ? "red-river" : specialTheme ? "team" : undefined}
       style={specialTheme ? footballSpecialDailyStyle(specialTheme) : undefined}
       to={to}
-      aria-label={`Open ${sportLabel} Today’s Challenge`}
+      aria-label={`Open ${sportLabel} ${projection?.scheduleVersion?.endsWith("-weekly-v1") ? "Weekly Challenge" : "Today’s Challenge"}`}
     >
       <div className="home-challenge-card__copy">
         <div className="home-challenge-card__topline">
-          <span>{sportLabel} DAILY CHALLENGE</span>
+          <span>{sportLabel} {projection?.scheduleVersion?.endsWith("-weekly-v1") ? "WEEKLY" : "DAILY"} CHALLENGE</span>
           <small>{status}</small>
         </div>
         {specialTheme ? <FootballSpecialDailyHubMark theme={specialTheme} /> : null}

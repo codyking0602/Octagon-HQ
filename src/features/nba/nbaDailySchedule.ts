@@ -170,3 +170,14 @@ export function nbaCanAccessReleasedGames(day: string) {
   return NBA_OFFICIAL_GAMES_RELEASE_READY && ordinal(day) >= ordinal(NBA_GAMES_LAUNCH_DAY)
     && ordinal(day) <= ordinal(NBA_REGULAR_SEASON_LAST_DAY);
 }
+
+/** Actual public weekly window. Keep the old daily content cursor intact for Edge generation. */
+export function nbaPublicChallengeSlot(day: string): NbaDailyScheduleSlot | null {
+  if (day < "2026-12-07" || day > NBA_REGULAR_SEASON_LAST_DAY) return nbaRegularSeasonDaily(day);
+  const start = ordinal("2026-12-07");
+  const target = ordinal(day);
+  const week = Math.floor((target - start) / 7);
+  const content = nbaRegularSeasonDaily(fromOrdinal(start + week * 2));
+  if (!content) return null;
+  return { ...content, day: fromOrdinal(start + week * 7), nextDay: fromOrdinal(start + (week + 1) * 7), isPublicationDay: target === start + week * 7 };
+}

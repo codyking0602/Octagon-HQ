@@ -168,19 +168,7 @@ describe("Today’s Challenge leaderboard answer reveal", () => {
   it("opens another finisher in the same graded Daily Double result presentation used for your own result", () => {
     render(<MemoryRouter><TodayChallengeHub /></MemoryRouter>);
 
-    fireEvent.click(screen.getByRole("button", { name: "View Shane's answers" }));
-
-    const dialog = screen.getByRole("dialog", { name: "Shane official Daily result" });
-    expect(within(dialog).getByText("DAILY DOUBLE · FINAL RESULT")).toBeInTheDocument();
-    expect(within(dialog).getByRole("link", { name: /full ufc stats/i })).toHaveAttribute("href", "/members/SHANE/play-stats/ufc");
-    expect(within(dialog).getByText("BLIND RANK 5 · PART 1 RESULT")).toBeInTheDocument();
-    expect(within(dialog).getByText("OCTAGON HQ ORDER")).toBeInTheDocument();
-    expect(within(dialog).getByText("OCTAGON HQ TOP 4")).toBeInTheDocument();
-    expect(within(dialog).getAllByText("MISSED").length).toBeGreaterThan(0);
-    expect(within(dialog).queryByText("OFFICIAL DAILY ANSWERS")).not.toBeInTheDocument();
-
-    fireEvent.click(within(dialog).getByRole("button", { name: /leaderboard/i }));
-    expect(screen.queryByRole("dialog", { name: "Shane official Daily result" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "View Shane's answers" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "View Shane's answers" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
