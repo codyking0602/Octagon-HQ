@@ -26,7 +26,7 @@ describe("NBA launch announcement is post-verification and manual",()=>{
     expect(intro).toContain("01 · FUTURES LOCKED");
     expect(intro).not.toContain("01 · AVAILABLE NOW");
     expect(intro).not.toContain("AFTER THE WORLD SERIES");
-    expect(championship).toContain("NBA Cup Picks and games are here");
+    expect(championship).toContain("NBA Cup Picks are here");
     expect(championship).toContain("VIEW NBA PICKS");
     expect(championship).not.toContain("games join later");
   });
