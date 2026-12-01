@@ -76,5 +76,9 @@
         "summary": "Late afternoon NFC matchup. Source: https://www.nfl.com/schedules/2026/by-week/week-13"
       }
     ]
+  },
+  "selection": {
+    "player_id": "joe-milton",
+    "game_id": "chiefs-at-rams"
   }
 }
