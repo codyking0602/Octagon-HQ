@@ -709,6 +709,8 @@ async function materializeToday(admin: SupabaseClient, at?: string) {
   const request = requiredRecord(requested.data, "Daily materialization request");
   const day = requiredString(request.central_day, "Central day");
   const scheduleVersion = requiredString(request.schedule_version, "Schedule version");
+  const contentDay = typeof request.content_day === "string" ? request.content_day : day;
+  const contentScheduleVersion = typeof request.content_schedule_version === "string" ? request.content_schedule_version : scheduleVersion;
   const expectedGame = requiredString(request.expected_game, "Expected daily game") as OfficialDailyGameType;
 
   if (request.required !== true) {
@@ -739,19 +741,19 @@ async function materializeToday(admin: SupabaseClient, at?: string) {
         : undefined;
     if (gameType === "average_fan") {
       const averageFanRuntime = await loadAverageFanRuntime();
-      publication = averageFanRuntime.buildAverageFanDailySetup("ufc", day, scheduleVersion, publicationHistory);
+      publication = averageFanRuntime.buildAverageFanDailySetup("ufc", contentDay, contentScheduleVersion, publicationHistory);
     } else {
       ufcRuntime = await loadUfcRuntime();
       publication = gameType === "keep_4_cut_4"
-        ? buildDailyComboSetup(day, scheduleVersion, ufcRuntime)
-        : ufcRuntime.buildOfficialDailySetup(gameType, day, scheduleVersion, publicationHistory);
+        ? buildDailyComboSetup(contentDay, contentScheduleVersion, ufcRuntime)
+        : ufcRuntime.buildOfficialDailySetup(gameType, contentDay, contentScheduleVersion, publicationHistory);
     }
   } catch {
     if (gameType === "find_leader") throw new Error("The official Find the Leader fallback could not be materialized.");
     fallbackReason = `materialization_failed:${gameType}`;
     gameType = "find_leader";
     ufcRuntime ??= await loadUfcRuntime();
-    publication = ufcRuntime.buildOfficialDailySetup(gameType, day, scheduleVersion);
+    publication = ufcRuntime.buildOfficialDailySetup(gameType, contentDay, contentScheduleVersion);
   }
 
   const published = await admin.rpc("publish_daily_challenge_setup", {
@@ -799,6 +801,8 @@ async function materializeFootballToday(admin: SupabaseClient, at?: string) {
   const request = requiredRecord(requested.data, "Football daily materialization request");
   const day = requiredString(request.central_day, "Football Central day");
   const scheduleVersion = requiredString(request.schedule_version, "Football schedule version");
+  const contentDay = typeof request.content_day === "string" ? request.content_day : day;
+  const contentScheduleVersion = typeof request.content_schedule_version === "string" ? request.content_schedule_version : scheduleVersion;
   const expectedGame = requiredString(request.expected_game, "Football expected game");
 
   if (request.required !== true) {
@@ -829,23 +833,23 @@ async function materializeFootballToday(admin: SupabaseClient, at?: string) {
         scheduleVersion,
         ...(await loadAverageFanRuntime()).buildAverageFanDailySetup(
           "football",
-          day,
-          scheduleVersion,
+          contentDay,
+          contentScheduleVersion,
           publicationHistory,
         ),
       }
     : await (async () => {
         const footballRuntime = await loadFootballPublicationRuntime(expectedGame as OfficialDailyGameType);
         return footballRuntime.buildFootballDailyPersistenceSetup(
-          day,
-          scheduleVersion,
+          contentDay,
+          contentScheduleVersion,
           expectedGame as OfficialDailyGameType,
           publicationHistory,
         ) as JsonRecord;
       })();
   const publicationSchedule = requiredString(publication.scheduleVersion, "Football daily schedule version");
   const publicationGame = requiredString(publication.gameType, "Football daily game type");
-  if (publicationSchedule !== scheduleVersion || publicationGame !== expectedGame) {
+  if (publicationSchedule !== (expectedGame === "average_fan" ? scheduleVersion : contentScheduleVersion) || publicationGame !== expectedGame) {
     throw new Error("The Football Daily runtime does not match the canonical schedule request.");
   }
 
@@ -889,6 +893,8 @@ async function materializeNbaToday(admin: SupabaseClient, at?: string, preview =
   const request = requiredRecord(response.data, "NBA daily materialization request");
   const day = requiredString(request.central_day, "NBA Central publication day");
   const scheduleVersion = requiredString(request.schedule_version, "NBA Daily schedule version");
+  const contentDay = typeof request.content_day === "string" ? request.content_day : day;
+  const contentScheduleVersion = typeof request.content_schedule_version === "string" ? request.content_schedule_version : scheduleVersion;
   const gameType = requiredString(request.expected_game, "NBA Daily scheduled game");
   if (request.required !== true) {
     return {
@@ -902,9 +908,9 @@ async function materializeNbaToday(admin: SupabaseClient, at?: string, preview =
   // Daily publication is rare but must not exceed Edge CPU on a cold start.
   // Who Am I loads only its canonical round authorship, not all nine NBA banks.
   const publishedSetup = gameType === "who_am_i"
-    ? (await loadNbaWhoAmIPublicationRuntime()).buildNbaWhoAmIDailyLeanPublication(day, scheduleVersion, gameType)
-    : (await loadNbaPublicationRuntime(gameType)).buildNbaServerDailyPublication(day, scheduleVersion, gameType);
-  if (publishedSetup.scheduleVersion !== scheduleVersion || publishedSetup.gameType !== gameType) {
+    ? (await loadNbaWhoAmIPublicationRuntime()).buildNbaWhoAmIDailyLeanPublication(contentDay, contentScheduleVersion, gameType)
+    : (await loadNbaPublicationRuntime(gameType)).buildNbaServerDailyPublication(contentDay, contentScheduleVersion, gameType);
+  if (publishedSetup.scheduleVersion !== contentScheduleVersion || publishedSetup.gameType !== gameType) {
     throw new Error("NBA Daily publication differs from the locked 28-slot calendar.");
   }
   const responsePublished = await admin.rpc("publish_daily_challenge_setup", {
