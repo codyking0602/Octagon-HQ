@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { NBA_REGULAR_SEASON_LAST_DAY, nbaCanAccessReleasedGames, nbaCentralDay,
-  nbaRegularSeasonDaily, NBA_DAILY_GAME_LABELS } from "./nbaDailySchedule";
+  nbaPublicChallengeSlot, NBA_DAILY_GAME_LABELS } from "./nbaDailySchedule";
 import { NBA_FUTURES_SELECTIONS, emptyNbaFutures, nbaFuturesProgress } from "./nbaFutures";
 import { loadNbaFutures } from "./nbaFuturesRepository";
 import { useTodayChallengeRuntime } from "../play/useTodayChallengeRuntime";
@@ -24,8 +24,9 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
   } as CSSProperties : undefined;
   const day = nbaCentralDay();
   const publishedDaily = nbaCanAccessReleasedGames(day);
-  const officialSlot = publishedDaily ? nbaRegularSeasonDaily(day) : null;
+  const officialSlot = publishedDaily ? nbaPublicChallengeSlot(day) : null;
   const dailyType = officialSlot?.gameType;
+  const weeklyChallenge = day >= "2026-12-07";
   const dailyEnabled = Boolean(dailyType);
   // Home reflects public official Daily only. Owner rehearsals remain isolated on
   // their explicit test route and cannot be mistaken for ranked NBA results.
@@ -88,9 +89,9 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
           <span className="nba-hq-owner__picks-note">{futures?.locked ? "FUTURES LOCKED" : "FUTURES OPEN"} · CUP PICKS OPEN · PLAYOFF PICKS IN APRIL</span>
         </section>
 
-        <Link to={dailyLink} className="nba-hq-owner__daily" aria-label="Open Basketball Daily Challenge">
+        <Link to={dailyLink} className="nba-hq-owner__daily" aria-label={weeklyChallenge ? "Open Basketball Weekly Challenge" : "Open Basketball Daily Challenge"}>
           <div>
-            <span>NBA DAILY CHALLENGE <small>{dailyState}</small></span>
+            <span>{weeklyChallenge ? "NBA WEEKLY CHALLENGE" : "NBA DAILY CHALLENGE"} <small>{dailyState}</small></span>
             <strong>{dailyLabel}</strong>
             <small>{!dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "Regular-season Daily complete" : "Official NBA Daily begins October 29"
               : !signedIn ? "Sign in to track today's score and standing."
