@@ -40,7 +40,8 @@ begin
   if exists (
     select 1
     from private.daily_challenge_schedule_versions
-    where version not like 'football-daily-v%'
+    where starts_on < date '2026-12-07'
+      and version not like 'football-daily-v%'
       and version not like 'nba-daily-%'
       and sport <> 'ufc'
   ) then
