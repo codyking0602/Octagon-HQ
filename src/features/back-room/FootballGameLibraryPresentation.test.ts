@@ -93,6 +93,6 @@ describe("Football HQ game library presentation", () => {
     expect(todayHubSource).toContain('data-sport={sport}');
     expect(todayHubSource).toContain('sport === "football" ? "/football/today"');
     expect(todayHubSource).toContain('className="today-hub-card"');
-    expect(todayHubSource).toContain('className="today-hub__pager"');
+    expect(todayHubSource).not.toContain('className="today-hub__pager"');
   });
 });
