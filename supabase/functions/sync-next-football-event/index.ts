@@ -122,6 +122,54 @@ async function settleScheduledFootballFinals(admin: any) {
   return { checked, finalized, pending, failed: failures.length, failures };
 }
 
+// Shared existing scheduler: retry only pending included games. Claim is
+// throttled and the write RPC rechecks the exact staged identity under lock.
+async function refreshPendingFootballAts(admin: any) {
+  const claimed = await admin.rpc("claim_pending_football_ats_refresh");
+  if (claimed.error) throw claimed.error;
+  const rows = Array.isArray(claimed.data) ? claimed.data as Json[] : [];
+  if (!rows.length) return { checked: 0, resolved: 0 };
+  const oddsByLeague = new Map<FootballLeague, Json[]>();
+  for (const league of ["nfl", "college-football"] as const) {
+    if (rows.some((row) => footballSourceIdentity(String(row.bout_id))?.league === league)) {
+      oddsByLeague.set(league, await fetchSpreadEvents(league === "nfl" ? "americanfootball_nfl" : "americanfootball_ncaaf"));
+    }
+  }
+  const scoreboards = new Map<string, Json[]>();
+  let resolved = 0;
+  for (const row of rows) {
+    const source = footballSourceIdentity(String(row.bout_id));
+    if (!source) continue;
+    try {
+      const kickoff = new Date(row.kickoff_at);
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(kickoff);
+      const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+      const date = part("year") + part("month") + part("day");
+      const key = source.league + ":" + date;
+      if (!scoreboards.has(key)) {
+        const sportPath = "football/" + source.league;
+        scoreboards.set(key, await fetchEspnScoreboardDate(sportPath, source.league === "college-football" ? "&groups=80" : "", source.league, date));
+      }
+      const event = scoreboards.get(key)?.find((item) => String(item.id) === source.eventId);
+      if (!event) continue;
+      const bout = normalizeFootballEvent(event, oddsByLeague.get(source.league) ?? [], source.league).bouts[0];
+      if (bout.bout_id !== row.bout_id || bout.home_team_slug !== row.home_team_slug ||
+          bout.away_team_slug !== row.away_team_slug || Date.parse(bout.kickoff_at) !== Date.parse(row.kickoff_at)) continue;
+      const saved = await admin.rpc("record_pending_football_ats_refresh", {
+        p_draft_id: row.draft_id, p_bout_id: bout.bout_id, p_home_team_slug: bout.home_team_slug,
+        p_away_team_slug: bout.away_team_slug, p_kickoff_at: bout.kickoff_at,
+        p_spread_home: bout.spread_home, p_spread_source: bout.spread_source, p_spread_updated_at: bout.spread_updated_at,
+      });
+      if (saved.error) throw saved.error;
+      if (saved.data === true) resolved += 1;
+    } catch {
+      // No source or mismatched event: leave pending for the next bounded retry.
+      console.warn("Football ATS retry deferred", String(row.bout_id));
+    }
+  }
+  return { checked: rows.length, resolved };
+}
+
 async function stageFootballEvents(admin: any, events: Json[]) {
   let draftId: string | null = null;
   for (const event of events) {
@@ -162,7 +210,10 @@ Deno.serve(async (request) => {
     if (authorized.error || authorized.data !== true) return json({ error: "scheduled football sync authorization required" }, 401);
     try {
       const result = await settleScheduledFootballFinals(admin);
-      return json(result, result.failed ? 502 : 200);
+      // Pending draft odds must not delay or mark the established finals job failed.
+      let ats = { checked: 0, resolved: 0 };
+      try { ats = await refreshPendingFootballAts(admin); } catch { console.warn("Football pending ATS retry unavailable"); }
+      return json({ ...result, pending_ats: ats }, result.failed ? 502 : 200);
     } catch (error) {
       return json({ error: error instanceof Error ? error.message : "football final sync failed" }, 502);
     }
@@ -245,7 +296,12 @@ Deno.serve(async (request) => {
     }
 
     const oddsEvents = await fetchSpreadEvents(oddsSport);
-    const event = normalizeFootballEvent(summary.header, oddsEvents, league);
+    const header = summary.header;
+    // The exact ESPN event summary exposes secondary odds through pickcenter.
+    if (String(header?.id) === eventId && header?.competitions?.[0] && Array.isArray(summary.pickcenter)) {
+      header.competitions[0].odds = summary.pickcenter;
+    }
+    const event = normalizeFootballEvent(header, oddsEvents, league);
     if (mode === "preview") return json({ event_preview: event });
     await cacheFootballTeamAssets(admin, [event]);
     const draftId = await stageFootballEvents(admin, [event]);
@@ -256,8 +312,17 @@ Deno.serve(async (request) => {
 });
 
 async function fetchSpreadEvents(oddsSport: "americanfootball_nfl" | "americanfootball_ncaaf") {
-  const response = await fetch(`https://api.the-odds-api.com/v4/sports/${oddsSport}/odds/?apiKey=${Deno.env.get("THE_ODDS_API_KEY")}&regions=us&markets=spreads&oddsFormat=american`);
-  if (!response.ok) throw new Error("football odds request failed");
-  const payload = await response.json();
-  return Array.isArray(payload) ? payload as Json[] : [];
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch(`https://api.the-odds-api.com/v4/sports/${oddsSport}/odds/?apiKey=${Deno.env.get("THE_ODDS_API_KEY")}&regions=us&markets=spreads&oddsFormat=american`, { signal: AbortSignal.timeout(8000) });
+      if (response.ok) {
+        const payload = await response.json();
+        return Array.isArray(payload) ? payload as Json[] : [];
+      }
+      if (response.status !== 429 && response.status < 500) break;
+    } catch { /* Retry transient network failures without exposing the key. */ }
+    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+  }
+  console.warn("Football primary odds unavailable; using exact ESPN contest fallback");
+  return [];
 }

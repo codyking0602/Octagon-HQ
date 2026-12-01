@@ -249,7 +249,7 @@ export default function FootballPicksSetupPage({ repository: suppliedRepository 
                 <div>
                   <p className="eyebrow">AUTO-STAGE WEEK</p>
                   <h2>{weekPreview ? weekLabel(weekPreview) : "Choose week"}</h2>
-                  <p>NFL is automatic. Start with the recommended college games or browse the full FBS week. ATS still comes only from The Odds API; if a line is not posted yet, the slate stages with that line pending.</p>
+                  <p>NFL is automatic. Start with the recommended college games or browse the full FBS week. ATS uses The Odds API first and verified ESPN/DraftKings as a fallback. If neither has a line, it stages as pending and retries automatically.</p>
                 </div>
                 <div className="football-week-builder__nav" aria-label="Football setup week">
                   <button type="button" disabled={Boolean(busy) || previewLoading} onClick={() => moveWeek(-1)}>←</button>
@@ -341,7 +341,7 @@ export default function FootballPicksSetupPage({ repository: suppliedRepository 
                   </div>
                   <h3>{game.blueFighterName} <span aria-hidden="true">@</span> {game.redFighterName}</h3>
                   <p><strong>HOME ATS:</strong> {displaySpread(game.spreadHome)}</p>
-                  <p><strong>SOURCE:</strong> {game.spreadSource ?? "WAITING FOR THE ODDS API"} · updated {displayTime(game.spreadUpdatedAt)}</p>
+                  <p><strong>SOURCE:</strong> {game.spreadSource ?? "WAITING FOR VERIFIED ATS"} · {game.spreadSource === "espn-draftkings" ? "observed" : "updated"} {displayTime(game.spreadUpdatedAt)}</p>
                 </article>
               ))}
 
