@@ -23,7 +23,7 @@ REPORT = "nba-photo-audit-report.json"
 PHONE_CACHE = Path("scripts/nba-portrait-phone/audited")
 PHONE_CACHE_MANIFEST = "nba-photo-audit-browser-manifest.json"
 WIKI_RATE_LOCK = threading.Lock()
-WIKI_LAST_REQUEST = [0.0]
+WIKI_NEXT_REQUEST = [0.0]
 
 def fetch_image(entry):
     url = entry["url"]
@@ -32,21 +32,39 @@ def fetch_image(entry):
     error = None
     for retry in range(4):
         try:
-            # Commons throttles bursts of parallel image downloads. Respect its
-            # rate limit rather than treating HTTP 429 as a missing portrait.
-            if "wikimedia.org" in url:
-                with WIKI_RATE_LOCK:
-                    wait = max(0, 1.1 - (time.monotonic() - WIKI_LAST_REQUEST[0]))
-                    if wait:
-                        time.sleep(wait)
-                    WIKI_LAST_REQUEST[0] = time.monotonic()
+            is_wiki = "wikimedia.org" in url
             request = urllib.request.Request(url, headers={
-                "User-Agent": "Mozilla/5.0 (compatible; OctagonHQ-photo-integrity-audit/1.0)",
+                "User-Agent": "OctagonHQ-photo-integrity-audit/1.0 (https://octagon.hq-app.workers.dev)",
                 "Accept": "image/webp,image/png,image/jpeg,image/*",
             })
-            with urllib.request.urlopen(request, timeout=18) as response:
-                content = response.read(8 * 1024 * 1024)
-                status = response.status
+            def download():
+                with urllib.request.urlopen(request, timeout=18) as response:
+                    return response.read(8 * 1024 * 1024), response.status
+
+            if is_wiki:
+                # A single in-flight Commons request, and one shared cooldown
+                # across all workers. A 429 is not proof of a missing portrait.
+                # Never shorten the server's Retry-After or skip pixel checks.
+                with WIKI_RATE_LOCK:
+                    delay = max(0, WIKI_NEXT_REQUEST[0] - time.monotonic())
+                    if delay > 120:
+                        return dict(entry, status="unavailable", reason="Commons cooldown exceeds audit retry budget")
+                    if delay:
+                        time.sleep(delay)
+                    try:
+                        content, status = download()
+                    except urllib.error.HTTPError as exc:
+                        if exc.code == 429:
+                            try:
+                                retry_after = float(exc.headers.get("Retry-After", "0"))
+                            except (ValueError, TypeError):
+                                retry_after = 0
+                            WIKI_NEXT_REQUEST[0] = time.monotonic() + max(30 * (retry + 1), retry_after)
+                        raise
+                    finally:
+                        WIKI_NEXT_REQUEST[0] = max(WIKI_NEXT_REQUEST[0], time.monotonic() + 4)
+            else:
+                content, status = download()
             with Image.open(io.BytesIO(content)) as img:
                 img.load()
                 size = img.size
@@ -85,6 +103,9 @@ def fetch_image(entry):
                 visualHash=visual_hash, distinctColors=distinct_colors)
         except urllib.error.HTTPError as exc:
             error = str(exc)
+            if exc.code == 429 and "wikimedia.org" in url:
+                # The shared cooldown set above governs the next attempt.
+                continue
             if exc.code == 429 and retry < 3:
                 try:
                     retry_after = float(exc.headers.get("Retry-After", "0"))
