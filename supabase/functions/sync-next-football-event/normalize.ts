@@ -143,13 +143,27 @@ function kickoffMatches(startsAt: string, candidate: unknown) {
 }
 
 function findOddsEvent(oddsEvents: Json[], home: FootballTeam, away: FootballTeam, startsAt: string) {
-  const exact = oddsEvents.find((event) =>
-    oddsNameMatches(home, event.home_team) && oddsNameMatches(away, event.away_team));
-  if (exact) return exact;
+  // Neutral-site providers may assign opposite home/away designations. Resolve
+  // the ESPN home side explicitly; never apply the other team's spread.
+  const exact = oddsEvents.flatMap((event) => {
+    if (!kickoffMatches(startsAt, event.commence_time)) return [];
+    if (oddsNameMatches(home, event.home_team) && oddsNameMatches(away, event.away_team)) {
+      return [{ event, espnHomeName: event.home_team }];
+    }
+    if (oddsNameMatches(home, event.away_team) && oddsNameMatches(away, event.home_team)) {
+      return [{ event, espnHomeName: event.away_team }];
+    }
+    return [];
+  });
+  if (exact.length) return exact.length === 1 ? exact[0] : undefined;
 
-  const sameKickoffWithOneExactSide = oddsEvents.filter((event) =>
-    kickoffMatches(startsAt, event.commence_time)
-    && (oddsNameMatches(home, event.home_team) || oddsNameMatches(away, event.away_team)));
+  const sameKickoffWithOneExactSide = oddsEvents.flatMap((event) => {
+    if (!kickoffMatches(startsAt, event.commence_time)) return [];
+    const forward = oddsNameMatches(home, event.home_team) || oddsNameMatches(away, event.away_team);
+    const reverse = oddsNameMatches(home, event.away_team) || oddsNameMatches(away, event.home_team);
+    if (forward === reverse) return [];
+    return [{ event, espnHomeName: forward ? event.home_team : event.away_team }];
+  });
   return sameKickoffWithOneExactSide.length === 1 ? sameKickoffWithOneExactSide[0] : undefined;
 }
 
@@ -177,10 +191,11 @@ export function normalizeFootballEvent(espnEvent: Json, oddsEvents: Json[], leag
   const away = context.away.team;
   const matchup = `${away.name} at ${home.name}`;
 
-  const oddsEvent = findOddsEvent(oddsEvents, home, away, startsAt);
-  if (!oddsEvent) throw new FootballOddsUnavailableError(matchup, "missing-event");
+  const match = findOddsEvent(oddsEvents, home, away, startsAt);
+  if (!match) throw new FootballOddsUnavailableError(matchup, "missing-event");
 
-  const oddsHomeTeam = String(oddsEvent.home_team ?? "").trim();
+  const { event: oddsEvent } = match;
+  const oddsHomeTeam = String(match.espnHomeName ?? "").trim();
   const spreads = oddsEvent.bookmakers?.flatMap((book: Json) =>
     (book.markets ?? []).filter((market: Json) => market.key === "spreads")
       .map((market: Json) => ({ updated: book.last_update, outcomes: market.outcomes }))) ?? [];
