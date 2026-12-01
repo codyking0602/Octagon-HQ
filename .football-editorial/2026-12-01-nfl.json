@@ -80,5 +80,76 @@
   "selection": {
     "player_id": "joe-milton",
     "game_id": "chiefs-at-rams"
+  },
+  "preparation": {
+    "spotlight": {
+      "name": "Joe Milton III",
+      "team": "Philadelphia Eagles",
+      "position": "QB",
+      "stats": [
+        {
+          "label": "PASS YDS",
+          "value": "331"
+        },
+        {
+          "label": "PASS TD",
+          "value": "3"
+        },
+        {
+          "label": "RUSH TD",
+          "value": "1"
+        },
+        {
+          "label": "PASS RTG",
+          "value": "121.8"
+        }
+      ],
+      "result": "W 39–38 at Dallas",
+      "measurements": "6 ft 5 in · 246 lbs",
+      "team_color": "#004C54",
+      "highlight_url": "https://youtu.be/D2F5UwUaFzY?is=OPDgm-uJ_eNCzzOV",
+      "photo_source": "https://a.espncdn.com/i/headshots/nfl/players/full/4360698.png",
+      "photo_asset_path": "/assets/football/weekly/2026-12-01/nfl/spotlight.webp",
+      "photo_kind": "portrait"
+    },
+    "game": {
+      "away_team": "Kansas City Chiefs",
+      "home_team": "Los Angeles Rams",
+      "kickoff_at": "2026-12-03T19:15:00-06:00",
+      "away_record": "8-3",
+      "home_record": "7-4"
+    },
+    "editorial": {
+      "source_urls": [
+        "https://www.philadelphiaeagles.com/news/joe-milton-rockets-the-eagles-into-biggest-thanksgiving-comeback-in-nfl-history",
+        "https://www.statmuse.com/nfl/game/11-26-2026-dal-vs-phi-19056",
+        "https://www.philadelphiaeagles.com/team/players-roster/joe-milton/",
+        "https://www.therams.com/news/los-angeles-rams-vs-kansas-city-chiefs-how-to-watch-listen-to-and-live-stream-thursday-night-football-week-13-2026",
+        "https://statsnext.com/nfl/games/2026-12-04-chiefs-at-rams-dda3af18",
+        "https://www.nfl.com/games/chiefs-at-rams-2026-reg-13"
+      ],
+      "breakdown": {
+        "setup": [
+          "Kansas City arrives after a narrow Thanksgiving loss to Buffalo, while Los Angeles has won five straight. Both clubs boast top-five offenses by total yardage and strong defenses, making this an important test of execution as the playoff race tightens."
+        ],
+        "things": [
+          {
+            "title": "Mahomes against a stingy secondary",
+            "body": "Patrick Mahomes has 22 touchdown passes and only four interceptions. Los Angeles allows fewer than 188 passing yards per game, so Kansas City must sustain drives without relying exclusively on explosive throws."
+          },
+          {
+            "title": "The Rams' rushing balance",
+            "body": "Los Angeles averages 142.8 rushing yards per game. Establishing that ground threat can create manageable passing downs for Matthew Stafford and limit the Chiefs' opportunities to attack the pocket."
+          },
+          {
+            "title": "Protecting possessions",
+            "body": "Kansas City averages just 0.6 turnovers per game compared with 1.5 for Los Angeles. In a meeting of two defenses allowing fewer than 19 points per game, giving away field position could be decisive."
+          }
+        ],
+        "bottom_line": [
+          "This matchup pairs productive offenses with defenses capable of forcing long possessions. The team that controls early downs, protects the ball and converts its scoring opportunities can prevent the opposing quarterback from dictating the game."
+        ]
+      }
+    }
   }
 }
