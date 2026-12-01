@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { MemberMiniAvatar } from "../members/MemberMiniAvatar";
+import { canViewWeeklyGmScenario, canViewWeeklyGmTotal, canViewWeeklyGmStandingResult } from "./footballWeeklyGmVisibility";
 import { useIdentity } from "../identity/IdentityProvider";
 import { isFootballWeeklyBuildQbPreviewOwner } from "../play/footballWeeklyBuildQbPreviewAccess";
 import FootballGmModePage from "./FootballGmModePage";
@@ -48,6 +50,7 @@ function scenariosForWeek(weekStart: string, preview: boolean) {
 
 export default function FootballWeeklyGmPage({ preview = false }: { preview?: boolean } = {}) {
   const identity = useIdentity();
+  const location = useLocation();
   const isOwner = isFootballWeeklyBuildQbPreviewOwner(identity.profile);
   const repository = useMemo(() => createFootballWeeklyGmRepository(preview), [preview]);
   const [state, setState] = useState<WeeklyGmState | null>(null);
@@ -57,6 +60,7 @@ export default function FootballWeeklyGmPage({ preview = false }: { preview?: bo
   const [detail, setDetail] = useState<WeeklyGmResult | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => { if (state && location.hash === "#monthly-standings") document.getElementById("monthly-standings")?.scrollIntoView({ block: "start" }); }, [state, location.hash]);
 
   useEffect(() => {
     if (detail) document.getElementById("weekly-gm-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -126,11 +130,11 @@ export default function FootballWeeklyGmPage({ preview = false }: { preview?: bo
     }
   }
 
-  async function inspect(scenario: WeeklyGmScenario) {
-    if (!repository) return;
+  async function inspect(scenario: WeeklyGmScenario, profileId: string | null = null) {
+    if (!repository || (profileId && !canViewWeeklyGmScenario(state?.attempts ?? {}, scenario, preview))) return;
     setError("");
     try {
-      setDetail(await repository.result(null, scenario));
+      setDetail(await repository.result(profileId, scenario));
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "That result is not available.");
     }
@@ -273,6 +277,28 @@ export default function FootballWeeklyGmPage({ preview = false }: { preview?: bo
               <small>Selection is final for this official run. After confirmation, six normal team-wheel picks complete your seven-player core.</small>
             </section>
           ) : null}
+      {!preview ? <section id="monthly-standings" className="surface-card football-weekly-gm__standings">
+          <div className="football-weekly-gm__standings-title"><span className="eyebrow">CURRENT CHALLENGE</span><span>{state.leaderboard.length} GMs</span></div>
+          <h2>MONTHLY GM STANDINGS</h2>
+          {!state.leaderboard.length ? <p>No official results yet.</p> : <div className="football-weekly-gm__leader-list">
+            {state.leaderboard.map(entry => <div key={entry.profile_id} className="football-weekly-gm__entry">
+              <div className="football-weekly-gm__entry-main">
+                <span className="football-weekly-gm__entry-identity"><MemberMiniAvatar displayName={entry.display_name} />
+                  <strong>{canViewWeeklyGmTotal(state.attempts) ? "#" + entry.rank + " · " : ""}{entry.display_name}{entry.profile_id === identity.profile?.id ? " · YOU" : ""}</strong></span>
+                <b>{canViewWeeklyGmTotal(state.attempts) ? entry.total_score.toFixed(1) + " / 200" : entry.completed_runs + " / 2 complete"}</b>
+              </div>
+              <div className="football-weekly-gm__entry-scores">
+                {scenarios.map(({ id, title }) => {
+                  const score = id === "elite" ? entry.elite_score : entry.young_score;
+                  return score == null ? null : canViewWeeklyGmStandingResult(entry, state.attempts, id) ? (
+                    <button type="button" key={id} onClick={() => void inspect(id, entry.profile_id)}>{title}: {score.toFixed(1)} ↗</button>
+                  ) : <span key={id}>{title}: LOCKED</span>;
+                })}
+              </div>
+            </div>)}
+          </div>}
+          {!canViewWeeklyGmTotal(state.attempts) ? <p>Finish each franchise to reveal that franchise’s scores. Finish both to compare totals.</p> : null}
+        </section> : null}
       {detail ? <section id="weekly-gm-result" className="football-weekly-gm__detail">
         <button type="button" onClick={() => setDetail(null)}>← CLOSE FRANCHISE RESULTS</button>
         <FootballGmFranchiseReport name={detail.display_name} run={detail.state} />
