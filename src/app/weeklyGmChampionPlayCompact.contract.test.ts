@@ -33,10 +33,10 @@ describe("weekly GM champions, archive and compact Play", () => {
     expect(auction).not.toContain("WEEKLY AUCTION PLAYTHROUGH LAB");
     expect(auction).not.toContain("BEST NFL TEAM-SEASONS PLAYTHROUGH");
   });
-  it("moves shorter performance below the Game Room and uses actual Daily wins", () => {
+  it("moves shorter performance below the Game Room and keeps personal performance without competitive wins", () => {
     expect(play.indexOf("<GameRoom sport={sport} />")).toBeLessThan(play.indexOf("<PerformancePreview sport={sport} profileId={profileId} />"));
-    expect(play).toContain("entry.isCurrentUser)?.wins");
-    expect(play).toContain("DAILY WINS");
+    expect(play).not.toContain("entry.isCurrentUser)?.wins");
+    expect(play).not.toContain("DAILY WINS");
     expect(play).not.toContain("PERSONAL BEST");
     expect(styles).toContain(".play-v2__performance .play-v2__metrics > div");
   });
