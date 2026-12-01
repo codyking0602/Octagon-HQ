@@ -17,7 +17,7 @@ def week_of(now):
     return local.date()-dt.timedelta(days=(local.weekday()-1)%7)
 
 def eligible(run, workflow, week, repo):
-    if run.get("head_repository",{}).get("full_name")!=repo or run.get("status")!="completed":
+    if (run.get("head_repository") or {}).get("full_name")!=repo or run.get("status")!="completed":
         return False
     if run.get("conclusion") not in ("failure","timed_out","startup_failure") or run.get("run_attempt",1)>=MAX_ATTEMPTS:
         return False
@@ -74,11 +74,12 @@ def main():
                         continue
                 else:
                     sha=json.loads(api(f"repos/{repo}/branches/{branch}"))["commit"]["sha"]
-                    # A rerun can safely resume an untouched manifest. Generated
-                    # heads are handled by the existing exact-head PR pipeline.
+                    # The existing Asset Ingest job verifies its original manifest,
+                    # generated descendant and exact allowed diff on retry.
                     if sha!=run["head_sha"]:
-                        print(f"Asset branch moved: {branch}; do not rerun stale input")
-                        continue
+                        comparison=json.loads(api(f"repos/{repo}/compare/{run['head_sha']}...{sha}"))
+                        if comparison.get("status")!="ahead" or comparison.get("ahead_by")!=1:
+                            continue
             except (subprocess.CalledProcessError,KeyError,ValueError):
                 continue
             run_id=run["id"]
