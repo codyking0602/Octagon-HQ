@@ -439,3 +439,6 @@
 .play-v2__room-toggle > .play-v2__room-title { display: grid; flex: 1; gap: 4px; }
 .play-v2__room-title small { font-size: 10px; letter-spacing: .1em; }
 .play-v2__room-title strong { font-size: 20px; color: var(--text, inherit); letter-spacing: -.035em; }
+
+.play-v2__weekly-standings { display: block; padding: 0 24px 14px; text-align: right; color: var(--sport-accent, #8cbfe6); font-size: .75rem; font-weight: 700; text-decoration: none; }
+#monthly-standings { scroll-margin-top: 150px; }

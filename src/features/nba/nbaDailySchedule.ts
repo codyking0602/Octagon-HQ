@@ -78,8 +78,7 @@ export const NBA_DAILY_WEIGHTS: Readonly<Record<NbaDailyGame, number>> = {
 };
 
 export const NBA_CASUAL_GAME_TYPES = [
-  "who_am_i", "find_leader", "hit_the_number", "higher_lower",
-  "wavelength", "average_fan", "sports_feud", "millionaire", "bar_trivia",
+  "sports_feud", "average_fan", "millionaire", "bar_trivia", "who_am_i", "higher_lower", "wavelength", "hit_the_number", "find_leader",
 ] as const satisfies readonly NbaDailyGame[];
 
 /** Prior owner-only rehearsals, October 23–28. October 29 was promoted unchanged to public Bar Trivia. */

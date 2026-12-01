@@ -2,33 +2,33 @@ import type { ReactNode } from "react";
 import { playGameDefinition, type PlayGameId, type PlaySport } from "./playRegistry";
 
 export const PLAY_LANDING_FOOTBALL_GAME_ORDER = [
-  "gm-football",
-  "wheel-football",
-  "draft-room",
-  "find-leader",
+  "sports-feud",
+  "average-fan",
+  "millionaire",
+  "bar-trivia",
   "who-am-i",
   "higher-lower",
   "wavelength",
   "hit-the-number",
-  "average-fan",
-  "sports-feud",
-  "millionaire",
-  "bar-trivia",
+  "find-leader",
+  "draft-room",
+  "gm-football",
+  "wheel-football",
 ] as const satisfies readonly PlayGameId[];
 
 export const PLAY_LANDING_UFC_GAME_ORDER = [
-  "wheel-ufc",
-  "auction",
-  "find-leader",
+  "sports-feud",
+  "average-fan",
+  "millionaire",
+  "bar-trivia",
+  "blind-resume",
   "who-am-i",
   "higher-lower",
   "wavelength",
   "hit-the-number",
-  "average-fan",
-  "sports-feud",
-  "millionaire",
-  "bar-trivia",
-  "blind-resume",
+  "find-leader",
+  "auction",
+  "wheel-ufc",
 ] as const satisfies readonly PlayGameId[];
 
 export const PLAY_LANDING_UFC_WHEEL_GAME = "wheel-ufc" as const satisfies PlayGameId;
