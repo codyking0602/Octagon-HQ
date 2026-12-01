@@ -245,7 +245,7 @@ function FindLeader({ projection, advance }: GameProps) {
         perfect,
         fatalId,
       } : null}
-      eyebrow="TODAY’S CHALLENGE"
+      eyebrow="WEEKLY CHALLENGE"
       intro="Eliminate nine decoys until only the leader remains. Compare only these ten."
       onEliminate={attempt ? null : (id) => advance({ eliminated_id: id })}
       renderVisual={(candidate, compact) => (
@@ -373,8 +373,8 @@ function BlindResume({ projection, advance }: GameProps) {
   return (
     <div className="football-blind-resume-game" data-game="blind_resume" data-version="v4">
       <section className="football-blind-resume-scoreboard">
-        <div><p className="eyebrow">DAILY CHALLENGE</p><h2>Which football career ranks higher?</h2></div>
-        <aside><span>ROUND {Number(state.round_index ?? 0) + 1} OF 3</span><b>DAILY SCORE {rawPoints} RAW PTS · {correctCount}-{results.length - correctCount}</b></aside>
+        <div><p className="eyebrow">WEEKLY CHALLENGE</p><h2>Which football career ranks higher?</h2></div>
+        <aside><span>ROUND {Number(state.round_index ?? 0) + 1} OF 3</span><b>CHALLENGE SCORE {rawPoints} RAW PTS · {correctCount}-{results.length - correctCount}</b></aside>
       </section>
       <section className="football-today-resume football-blind-resume-card">
         <header className="football-blind-resume-card-head">
@@ -464,7 +464,7 @@ function BlindRank({ projection, advance }: GameProps) {
   const pack = record(setup.pack);
   return (
     <section className="football-today-rank">
-      <header><small>{String(pack.league ?? "FOOTBALL")} · DAILY DOUBLE PART 1</small><h2>{String(pack.prompt ?? "Blind Rank 5")}</h2></header>
+      <header><small>{String(pack.league ?? "FOOTBALL")} · CHALLENGE PART 1</small><h2>{String(pack.prompt ?? "Blind Rank 5")}</h2></header>
       <div className="football-today-rank-slots">
         {slots.map((value, index) => {
           const placed = item(value);
@@ -490,7 +490,7 @@ function KeepCut({ projection, advance }: GameProps) {
   const pack = record(setup.pack);
   return (
     <section className="football-today-keep-cut">
-      <header><small>{String(pack.league ?? "FOOTBALL")} · DAILY DOUBLE PART 2</small><h2>{String(pack.prompt ?? "Keep four. Cut four.")}</h2></header>
+      <header><small>{String(pack.league ?? "FOOTBALL")} · CHALLENGE PART 2</small><h2>{String(pack.prompt ?? "Keep four. Cut four.")}</h2></header>
       <div className="football-today-trays">
         <div><b>KEEP {kept.length}/4</b>{kept.map((row) => <span key={row.id}>{row.name}</span>)}</div>
         <div><b>CUT {cut.length}/4</b>{cut.map((row) => <span key={row.id}>{row.name}</span>)}</div>
@@ -671,7 +671,7 @@ export default function FootballTodayChallengePage() {
   const error = dailyRuntime.error instanceof Error
     ? dailyRuntime.error.message
     : dailyRuntime.error
-      ? "Could not sync today’s football board."
+      ? "Could not sync the football board."
       : null;
 
   function loadDaily() {
@@ -813,7 +813,7 @@ export default function FootballTodayChallengePage() {
     return (
       <div className="page football-today-page">
         <section className="football-today-shell today-hub-gate">
-          <div><p className="eyebrow">TODAY’S CHALLENGE · FOOTBALL</p><h1>One official board. One first attempt.</h1><p>Sign in to save Football Daily progress across devices and join the Football-only standings.</p></div>
+          <div><p className="eyebrow">WEEKLY CHALLENGE · FOOTBALL</p><h1>One official board. One first attempt.</h1><p>Sign in to save Football challenge progress across devices and join the Football-only standings.</p></div>
           <button type="button" onClick={identity.openDialog}>SIGN IN TO PLAY</button>
         </section>
       </div>
@@ -832,7 +832,7 @@ export default function FootballTodayChallengePage() {
                 ? impostorError
                 : impostorLoading
                   ? "Checking your current Impostor round…"
-                  : "Submit your current HQ Impostor blind clue, then Football Daily unlocks."}
+                  : "Submit your current HQ Impostor blind clue, then the Football challenge unlocks."}
             </p>
           </div>
           <button type="button" onClick={() => navigate("/impostor?from=daily")}>
@@ -873,7 +873,7 @@ export default function FootballTodayChallengePage() {
       <div className="page football-today-page">
         <section className="football-today-shell">
           <p className="eyebrow">FOOTBALL HQ</p>
-          <h1>{loading ? "Building today’s board…" : "Today’s Challenge"}</h1>
+          <h1>{loading ? "Building the challenge board…" : "Weekly Challenge"}</h1>
           {message ? (
             <>
               <p>{message}</p>
@@ -1046,7 +1046,7 @@ export default function FootballTodayChallengePage() {
           {weeklyEditControl}
           <header className="football-today-header">
             <div>
-              <p className="eyebrow">TODAY’S CHALLENGE · FOOTBALL</p>
+              <p className="eyebrow">WEEKLY CHALLENGE · FOOTBALL</p>
               <h1>HIGHER OR LOWER</h1>
               <span>{projection.centralDay} · SAME BOARD FOR EVERYONE</span>
             </div>
@@ -1111,7 +1111,7 @@ export default function FootballTodayChallengePage() {
           </header>
         ) : (
           <header className="football-today-header">
-            <div><p className="eyebrow">TODAY’S CHALLENGE · FOOTBALL</p><h1>{GAME_LABELS[projection.gameType]}</h1><span>{projection.centralDay} · SAME BOARD FOR EVERYONE</span></div>
+            <div><p className="eyebrow">WEEKLY CHALLENGE · FOOTBALL</p><h1>{GAME_LABELS[projection.gameType]}</h1><span>{projection.centralDay} · SAME BOARD FOR EVERYONE</span></div>
             <button type="button" onClick={() => navigate("/football")}>FOOTBALL HQ</button>
           </header>
         )}

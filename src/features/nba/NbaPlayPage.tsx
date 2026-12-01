@@ -92,7 +92,7 @@ export default function NbaPlayPage() {
 
     <section className="play-v2__daily" aria-label={"Weekly Challenge"} data-sport="nba">
       <div className="play-v2__section-top">
-        <span>{WEEKLY CHALLENGE"}</span>
+        <span>WEEKLY CHALLENGE</span>
         <span className="play-v2__daily-status">{ownerTest ? "PRIVATE OWNER TEST" : !published && day > NBA_REGULAR_SEASON_LAST_DAY ? "SEASON COMPLETE" : !published && casualPublic ? "STARTS OCT 30" : dailyCompleted ? "COMPLETE" : dailySaved ? "IN PROGRESS" : published ? weekly ? "OFFICIAL WEEKLY" : "WEEKLY STARTS DEC 7" : "STARTS OCT 30"}</span>
       </div>
       {dailyEnabled && runtime.loading && !dailyProjection ? (
@@ -128,9 +128,9 @@ export default function NbaPlayPage() {
       </> : <>
         <div className="play-v2__daily-row">
           <div className="play-v2__daily-title">
-            <h2>{day < NBA_GAMES_LAUNCH_DAY ? "NBA Daily · October 30" : day > NBA_REGULAR_SEASON_LAST_DAY ? "NBA regular-season challenge is complete" : "NBA Challenge temporarily unavailable"}</h2>
+            <h2>{day < NBA_GAMES_LAUNCH_DAY ? "NBA Challenge · October 30" : day > NBA_REGULAR_SEASON_LAST_DAY ? "NBA regular-season challenge is complete" : "NBA Challenge temporarily unavailable"}</h2>
             <span>{day < NBA_GAMES_LAUNCH_DAY
-              ? "Official NBA Daily begins October 30 · every 48 hours"
+              ? "Official NBA Challenge begins October 30 · every 48 hours"
                : day > NBA_REGULAR_SEASON_LAST_DAY ? "NBA Casual games remain open year-round" : "Please try again shortly or enjoy NBA Casual while we restore the challenge."}</span>
           </div>
         </div>

@@ -47,7 +47,7 @@ export { OfficialTodayChallengeView } from "./OfficialTodayChallengePresentation
 function errorMessage(error: unknown) {
   return error instanceof Error && error.message
     ? error.message
-    : "Today’s Challenge could not be updated.";
+    : "Weekly Challenge could not be updated.";
 }
 
 function RuntimeStatus({ error, onRefresh }: { error: unknown; onRefresh?: () => void }) {
@@ -263,8 +263,8 @@ export default function OfficialTodayChallengePage({
     return (
       <div className="page official-daily-page">
         <section className="official-daily-gate">
-          <p className="eyebrow">TODAY’S CHALLENGE</p>
-          <h1>Sign in to play the official daily.</h1>
+          <p className="eyebrow">WEEKLY CHALLENGE</p>
+          <h1>Sign in to play the official challenge.</h1>
           <p>Your first attempt, unfinished progress, streak, and leaderboard result follow your profile across devices.</p>
           <button type="button" onClick={identity.openDialog}>SIGN IN</button>
         </section>
@@ -275,7 +275,7 @@ export default function OfficialTodayChallengePage({
   if (!runtime.configured) {
     return (
       <div className="page official-daily-page">
-        <section className="official-daily-gate is-error"><h1>Today’s Challenge is not connected.</h1></section>
+        <section className="official-daily-gate is-error"><h1>Weekly Challenge is not connected.</h1></section>
       </div>
     );
   }
@@ -283,7 +283,7 @@ export default function OfficialTodayChallengePage({
   if (!runtime.projection && runtime.loading) {
     return (
       <div className="page official-daily-page">
-        <section className="official-daily-loading" aria-live="polite"><span /><strong>Loading today’s official game…</strong></section>
+        <section className="official-daily-loading" aria-live="polite"><span /><strong>Loading the official game…</strong></section>
       </div>
     );
   }
@@ -292,7 +292,7 @@ export default function OfficialTodayChallengePage({
     return (
       <div className="page official-daily-page">
         <section className="official-daily-gate is-error">
-          <p className="eyebrow">TODAY’S CHALLENGE</p>
+          <p className="eyebrow">WEEKLY CHALLENGE</p>
           <h1>The official game did not load.</h1>
           <p>{errorMessage(runtime.error)}</p>
           <button type="button" onClick={() => void runtime.refresh()}>TRY AGAIN</button>

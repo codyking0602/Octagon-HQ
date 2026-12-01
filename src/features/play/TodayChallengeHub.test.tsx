@@ -171,7 +171,7 @@ describe("generalized Today’s Challenge hub", () => {
     render(<TodayChallengeHub sport="football" />);
 
     const card = document.querySelector(".today-hub-card");
-    expect(card).toHaveTextContent("Eliminate nine players without removing today’s verified stat leader.");
+    expect(card).toHaveTextContent("Eliminate nine players without removing the challenge’s verified stat leader.");
     expect(card).not.toHaveTextContent(/fighters?/i);
     expect(card).not.toHaveTextContent(/\bUFC\b/i);
   });

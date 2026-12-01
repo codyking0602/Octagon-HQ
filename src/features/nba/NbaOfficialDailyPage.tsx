@@ -107,7 +107,7 @@ export function NbaOfficialFindLeader({ projection, advance, busy }: { projectio
       candidates={candidates} eliminatedIds={chosen}
       leaderId={attempt ? String(reveal.leader_id ?? "") : null}
       result={attempt ? { score: score ?? attempt.normalizedScore, perfect, fatalId: perfect ? null : chosen.at(-1) ?? null } : null}
-      eyebrow="TODAY'S NBA CHALLENGE" intro="Eliminate nine decoys. Leave the leader standing."
+      eyebrow="NBA WEEKLY CHALLENGE" intro="Eliminate nine decoys. Leave the leader standing."
       onEliminate={attempt || busy ? null : id => advance({ eliminated_id: id })}
       renderVisual={(candidate, compact) => <NBAHeadshot name={candidate.name} season={candidate.season} compact={compact} />}
       formatValue={formatNbaFindLeaderValue}
@@ -117,7 +117,7 @@ export function NbaOfficialFindLeader({ projection, advance, busy }: { projectio
 }
 
 const wavelengthCopy = {
-  resultEyebrow: "NBA WAVELENGTH · OFFICIAL DAILY",
+  resultEyebrow: "NBA WAVELENGTH · OFFICIAL CHALLENGE",
   progressAriaLabel: "NBA Wavelength four-clue progress",
   guessAriaLabel: "NBA Wavelength guess from 1 to 100",
   categoryLabel: nbaWavelengthCategoryLabel,
@@ -232,7 +232,7 @@ export function NbaOfficialHigherLower({ projection, advance, busy }: { projecti
     }} />;
   }
   return <section className="nba-official-higher-lower" aria-label="Official NBA Higher or Lower" data-sport="nba">
-    <header><small>OFFICIAL NBA DAILY · HIGHER OR LOWER</small>
+    <header><small>OFFICIAL NBA CHALLENGE · HIGHER OR LOWER</small>
       <h1>Higher or Lower</h1><p>QUESTION {Math.min(10, Number(state.index ?? 0) + 1)} OF 10</p>
     </header>
     {last.correct !== undefined ? <p className={"nba-official-higher-lower__feedback" + (last.correct ? " is-correct" : " is-wrong")}>
@@ -297,18 +297,18 @@ export default function NbaOfficialDailyPage() {
     sport: ownerTest ? "nba_preview" : "nba",
   });
   if (!releaseEnabled) return <div className="page nba-official-daily" data-sport="nba">
-    <section className="nba-official-daily__message"><h1>NBA Daily is coming soon.</h1>
+    <section className="nba-official-daily__message"><h1>NBA Challenge is coming soon.</h1>
       <p>The official challenge opens after all nine games and result screens are verified.</p>
       <button type="button" onClick={() => navigate("/nba")}>BACK TO NBA PLAY</button>
     </section>
   </div>;
   if (!signedIn) return <div className="page nba-official-daily" data-sport="nba"><section className="nba-official-daily__message">
-    <h1>Sign in for NBA Daily.</h1><p>Your first attempt, progress and official score follow your HQ profile.</p>
+    <h1>Sign in for NBA Challenge.</h1><p>Your first attempt, progress and official score follow your HQ profile.</p>
     <button type="button" onClick={identity.openDialog}>SIGN IN</button>
   </section></div>;
   if (!runtime.projection) return <div className="page nba-official-daily" data-sport="nba">
     <section className="nba-official-daily__message" role="status">
-      <h1>{runtime.loading ? "Loading NBA Daily…" : "NBA Daily is temporarily unavailable."}</h1>
+      <h1>{runtime.loading ? "Loading NBA Challenge…" : "NBA Challenge is temporarily unavailable."}</h1>
       {runtime.error instanceof Error ? <p>{runtime.error.message}</p> : null}
       <button type="button" onClick={() => void runtime.refresh()}>RETRY</button>
     </section>
@@ -316,7 +316,7 @@ export default function NbaOfficialDailyPage() {
   const projection = runtime.projection;
   return <div className="nba-official-daily official-daily-page" data-sport="nba" data-game={projection.gameType}>
     <nav className="nba-official-daily__top"><button type="button" onClick={() => navigate("/nba")}>← NBA PLAY</button>
-      <span>{ownerTest ? "OWNER TEST" : projection.scheduleVersion?.endsWith("-weekly-v1") ? "WEEKLY CHALLENGE" : "OFFICIAL DAILY"} · {NBA_DAILY_GAME_LABELS[projection.gameType as NbaDailyGame] ?? "NBA Daily"}</span>
+      <span>{ownerTest ? "OWNER TEST" : projection.scheduleVersion?.endsWith("-weekly-v1") ? "WEEKLY CHALLENGE" : "OFFICIAL CHALLENGE"} · {NBA_DAILY_GAME_LABELS[projection.gameType as NbaDailyGame] ?? "NBA Challenge"}</span>
     </nav>
     {runtime.error ? <div className="nba-official-daily__error" role="status">
       {runtime.error instanceof Error ? runtime.error.message : "Your game needs a refresh."}
@@ -327,7 +327,7 @@ export default function NbaOfficialDailyPage() {
       advance={(action, options) => { void runtime.advance(action, options); }}
       onExit={() => navigate("/nba")}
     />
-    {projection.officialAttempt ? <section className="nba-official-daily__saved-score" aria-label="Official NBA Daily total score">
+    {projection.officialAttempt ? <section className="nba-official-daily__saved-score" aria-label="Official NBA Challenge total score">
       {ownerTest ? "SAVED TEST SCORE" : "OFFICIAL SAVED SCORE"} · <strong>{dailyOfficialDisplayScore(projection)}/100</strong>
     </section> : null}
     {ownerTest ? <p className="play-v2__muted">Owner-only rehearsal · no championship points or public ranking.</p> : null}

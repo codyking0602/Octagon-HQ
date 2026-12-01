@@ -62,7 +62,7 @@ describe("Football HQ game library presentation", () => {
   it("shares the casual Football Find the Leader presentation with official Daily", () => {
     expect(footballFindLeaderSource).toContain("<FootballFindLeaderPresentation");
     expect(footballTodaySource).toContain("<FootballFindLeaderPresentation");
-    expect(footballTodaySource).toContain('eyebrow="TODAY’S CHALLENGE"');
+    expect(footballTodaySource).toContain('eyebrow="WEEKLY CHALLENGE"');
     expect(footballFindLeaderPresentationSource).toContain('className="football-find-grid"');
     expect(footballFindLeaderPresentationSource).toContain('className="football-find-reveal"');
   });
