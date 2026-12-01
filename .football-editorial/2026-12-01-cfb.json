@@ -80,5 +80,78 @@
   "selection": {
     "player_id": "byrum-brown",
     "game_id": "texas-vs-georgia"
+  },
+  "preparation": {
+    "spotlight": {
+      "name": "Byrum Brown",
+      "team": "Auburn",
+      "position": "QB",
+      "stats": [
+        {
+          "label": "PASS YDS",
+          "value": "134"
+        },
+        {
+          "label": "RUSH YDS",
+          "value": "127"
+        },
+        {
+          "label": "PASS TD",
+          "value": "1"
+        },
+        {
+          "label": "RUSH TD",
+          "value": "2"
+        }
+      ],
+      "result": "W 30–23 at Alabama",
+      "measurements": "6 ft 3 in · 235 lbs",
+      "team_color": "#0C2340",
+      "highlight_url": "https://youtu.be/uVmGnY5utiM?is=32j4VfLg9IZEo4TW",
+      "photo_source": "https://a.espncdn.com/i/headshots/college-football/players/full/4880272.png",
+      "photo_asset_path": "/assets/football/weekly/2026-12-01/cfb/spotlight.webp",
+      "photo_kind": "portrait"
+    },
+    "game": {
+      "away_team": "Texas",
+      "home_team": "Georgia",
+      "kickoff_at": "2026-12-05T15:00:00-06:00",
+      "away_record": "10-2",
+      "home_record": "11-1",
+      "ranking_source": "AP",
+      "away_rank": 5,
+      "home_rank": 1
+    },
+    "editorial": {
+      "source_urls": [
+        "https://auburntigers.com/news/2026/11/30/auburn-standouts-earn-sec-national-honors-after-iron-bowl-win",
+        "https://auburntigers.com/sports/football/roster/player/byrum-brown",
+        "https://www.cbssports.com/college-football/rankings/ap/",
+        "https://georgiadogs.com/news/2026/11/30/football-georgia-to-battle-texas-for-third-straight-sec-title",
+        "https://www.secsports.com/news/2026/11/georgia-texas-set-for-rematch-in-35th-and-final-sec-football-championship-game"
+      ],
+      "breakdown": {
+        "setup": [
+          "Georgia seeks its third consecutive SEC title against Texas in a rematch of the 2024 championship. The Bulldogs enter on a five-game winning streak, while Texas closed the regular season with a rivalry win over Texas A&M."
+        ],
+        "things": [
+          {
+            "title": "Stockton against the Texas defense",
+            "body": "Gunner Stockton leads the nation in passing efficiency and completes nearly 73 percent of his throws. Texas allows only 15.6 points per game; disrupting his timing without exposing the secondary will be critical."
+          },
+          {
+            "title": "Winning the line of scrimmage",
+            "body": "Georgia averages 207.6 rushing yards per game, while Texas allows 97.3. The Longhorns need to win early downs so their defense can avoid sustained drives and keep the Georgia offense off schedule."
+          },
+          {
+            "title": "Possession and early momentum",
+            "body": "Georgia has a plus-10 turnover margin and has outscored opponents 146–17 in first quarters. Texas cannot afford short fields or an early deficit that forces its offense into predictable passing situations."
+          }
+        ],
+        "bottom_line": [
+          "Texas has the defensive foundation to keep this close, but Georgia's balance forces opponents to defend the entire field. The championship could turn on whether the Longhorns can make the Bulldogs earn long drives and finish their own possessions with touchdowns."
+        ]
+      }
+    }
   }
 }
