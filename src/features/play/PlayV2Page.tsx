@@ -102,11 +102,11 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
   const ownLeaderboardEntry = overview.leaderboard?.entries.find((entry) => entry.isCurrentUser);
   const officialDailyScore = dailyOfficialDisplayScore(projection, ownLeaderboardEntry?.normalizedScore);
   return (
-    <section className="play-v2__daily" aria-label={"Weekly Challenge"} data-sport={sport}
+    <section className="play-v2__daily" aria-label="Weekly Challenge" data-sport={sport}
       data-special-daily={specialTheme?.rivalryAccent ? "red-river" : specialTheme ? "team" : undefined}
       style={specialTheme ? footballSpecialDailyStyle(specialTheme) : undefined}>
       <div className="play-v2__section-top">
-        <span>{"WEEKLY CHALLENGE"}</span>
+        <span>WEEKLY CHALLENGE</span>
         <span className="play-v2__daily-status">{completed ? "COMPLETE" : saved ? "IN PROGRESS" : weeklyAuctionGate ? "WEEKLY FIRST" : weekly ? "OFFICIAL WEEKLY" : "WEEKLY STARTS DEC 7"}</span>
       </div>
       {runtime.loading && !projection ? (
@@ -404,7 +404,7 @@ export default function PlayV2Page({ sport }: { sport: PlaySport }) {
         <section className="play-v2__daily" aria-label="Weekly Challenge" data-sport={sport}>
           <div className="play-v2__section-top">
             <span>WEEKLY CHALLENGE</span>
-            <span className="play-v2__daily-status">WEEKLY CHALLENGE</span>
+            <span className="play-v2__daily-status">SIGN IN</span>
           </div>
           {identity.status === "loading" ? (
             <p className="play-v2__muted" role="status">Loading your HQ profile…</p>

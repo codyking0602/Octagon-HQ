@@ -108,11 +108,11 @@ function TodayChallengeCard({
       data-special-daily={specialTheme?.rivalryAccent ? "red-river" : specialTheme ? "team" : undefined}
       style={specialTheme ? footballSpecialDailyStyle(specialTheme) : undefined}
       to={to}
-      aria-label={`Open ${sportLabel} ${"Weekly Challenge"}`}
+      aria-label={`Open ${sportLabel} Weekly Challenge`}
     >
       <div className="home-challenge-card__copy">
         <div className="home-challenge-card__topline">
-          <span>{sportLabel} {"WEEKLY"} CHALLENGE</span>
+          <span>{sportLabel} WEEKLY CHALLENGE</span>
           <small>{status}</small>
         </div>
         {specialTheme ? <FootballSpecialDailyHubMark theme={specialTheme} /> : null}

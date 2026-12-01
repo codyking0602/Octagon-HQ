@@ -26,10 +26,10 @@ export const NBA_DAILY_GAME_INSTRUCTIONS: Record<NbaDailyGame, string> = {
   sports_feud: "Clear two NBA answer boards before three strikes, then finish Fast Money.",
   millionaire: "Eight NBA questions. Three lifelines. Climb to $1,000,000.",
   who_am_i: "Identify NBA players from clue pairs before the score falls, or recover on the final board.",
-  find_leader: "Eliminate nine NBA players while leaving today's statistical leader standing.",
+  find_leader: "Eliminate nine NBA players while leaving the statistical leader standing.",
   wavelength: "Use four basketball clues to guess the hidden rating from 1 to 100.",
   bar_trivia: "Ten NBA questions, a Double Round, rising streaks, and Last Call.",
-  hit_the_number: "Choose NBA players to reach today's stat target without going over.",
+  hit_the_number: "Choose NBA players to reach the challenge’s stat target without going over.",
   higher_lower: "Compare ten NBA seasons and legends. Make every higher-or-lower call count.",
 };
 

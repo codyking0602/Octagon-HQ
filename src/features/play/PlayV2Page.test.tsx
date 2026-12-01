@@ -257,8 +257,8 @@ describe("public Football/UFC Play 2.0 release", () => {
     const daily = within(view.container).getByRole("region", { name: "Weekly Challenge" });
     expect(daily).toHaveTextContent("Find the Leader");
     expect(daily).toHaveTextContent("WEEKLY FIRST");
-    expect(daily).toHaveTextContent("Today's Football Daily is published and ready.");
-    expect(daily).toHaveTextContent("Submit today's Weekly Auction bids first");
+    expect(daily).toHaveTextContent("The Football challenge is published and ready.");
+    expect(daily).toHaveTextContent("Submit your Weekly Auction bids first");
     expect(daily.querySelector('[data-daily-gate="weekly-auction"]')).toBeInTheDocument();
     expect(within(daily).queryByText(/unavailable|did not load/i)).not.toBeInTheDocument();
     const cta = within(daily).getByRole("button", { name: /complete weekly bids/i });
