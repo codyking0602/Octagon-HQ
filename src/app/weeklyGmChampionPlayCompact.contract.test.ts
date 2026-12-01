@@ -20,33 +20,23 @@ describe("weekly GM champions, archive and compact Play", () => {
     expect(repo).toContain('get_football_weekly_gm_history');
     expect(repo).toContain('get_football_weekly_gm_archived_result');
   });
-  it("offers real prior GM history and clickable individual franchise reports", () => {
-    expect(gm).toContain("PAST WEEKLY GM CHAMPIONSHIPS");
-    expect(gm).toContain("archive?.standings");
-    expect(gm).toContain("repository.archivedResult");
+  it("keeps individual GM reports but removes the public competition and champion banner", () => {
     expect(gm).toContain("FootballGmFranchiseReport");
-    // A small live field (e.g. Cody and Troy only) must not hide opponent drill-down.
-    expect(gm).toContain("expandedProfileId === entry.profile_id");
-    expect(gm).toContain("setExpandedProfileId");
-    expect(gm).toContain("canViewWeeklyGmStandingResult");
-    expect(gm).toContain("aria-expanded={showScores}");
-    expect(gm).not.toContain("VIEW PRIOR AUCTION RESULTS");
-  });
-  it("announces the previous champion once per member and completed week", () => {
-    expect(announcement).toContain('SEEN_PREFIX + profileId + ":" + latest.week_start');
-    expect(announcement).toContain("latest.champions.length === 0");
-    expect(announcement).toContain("VIEW CHAMPIONSHIP RESULTS");
-    expect(play).toContain("<WeeklyGmChampionAnnouncement");
+    expect(gm).toContain("repository.result(null, scenario)");
+    expect(gm).not.toContain("WEEKLY GM LEADERBOARD");
+    expect(gm).not.toContain("PAST WEEKLY GM CHAMPIONSHIPS");
+    expect(play).not.toContain("<WeeklyGmChampionAnnouncement");
+    expect(play).toContain("MONTHLY FEATURED");
   });
   it("keeps Auction Center history, without the owner QA cards", () => {
     expect(auction).toContain("repository.loadHistory()");
     expect(auction).not.toContain("WEEKLY AUCTION PLAYTHROUGH LAB");
     expect(auction).not.toContain("BEST NFL TEAM-SEASONS PLAYTHROUGH");
   });
-  it("moves shorter performance below the Game Room and uses actual Daily wins", () => {
+  it("moves shorter performance below the Game Room and keeps personal performance without competitive wins", () => {
     expect(play.indexOf("<GameRoom sport={sport} />")).toBeLessThan(play.indexOf("<PerformancePreview sport={sport} profileId={profileId} />"));
-    expect(play).toContain("entry.isCurrentUser)?.wins");
-    expect(play).toContain("DAILY WINS");
+    expect(play).not.toContain("entry.isCurrentUser)?.wins");
+    expect(play).not.toContain("DAILY WINS");
     expect(play).not.toContain("PERSONAL BEST");
     expect(styles).toContain(".play-v2__performance .play-v2__metrics > div");
   });
