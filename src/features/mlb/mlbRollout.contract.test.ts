@@ -99,7 +99,7 @@ describe("MLB Playoffs rollout gate", () => {
     expect(mlbPicks).toContain("identity.profile?.canControlPicks === true");
     expect(home).not.toContain("<MlbHomeHq");
     expect(home).not.toContain("<MlbSeasonArchive");
-    expect(home).toContain("archiveMlb");
+    expect(home).toContain('href="/championship/mlb"');
     expect(home).toContain("canViewMlbCloseoutBanner(identity.profile)");
   });
 

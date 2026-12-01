@@ -255,7 +255,7 @@ describe("Home Your HQ", () => {
     expect(within(footballCard).getByRole("heading", { name: "Wavelength" })).toBeInTheDocument();
     expect(within(footballCard).getByText("COMPLETED")).toBeInTheDocument();
     expect(within(footballCard).getByText((_, element) => element?.tagName === "STRONG" && element.textContent === "91/100")).toBeInTheDocument();
-    expect(within(footballCard).getByText("#2 today")).toBeInTheDocument();
+    expect(within(footballCard).getByText("Your result is saved.")).toBeInTheDocument();
   });
 
   it("keeps the canonical Football Daily game active on Home while Weekly Auction bids are required", () => {
@@ -476,13 +476,9 @@ describe("Home Your HQ", () => {
 
     fireEvent.change(screen.getByRole("combobox", { name: "Home sport" }), { target: { value: "all" } });
     expect(screen.getByText("7 DAY DAILY STREAK")).toBeInTheDocument();
-    const championship = screen.getByRole("region", { name: "Championship standings" });
-    expect(within(championship).getByRole("link", { name: "Open football Championship standings" })).toHaveAttribute("href", "/championship/football?tab=overall");
-    expect(within(championship).getByRole("link", { name: "Open ufc Championship standings" })).toHaveAttribute("href", "/championship/ufc?tab=overall");
+    expect(screen.queryByRole("region", { name: "Championship standings" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Football HQ" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "UFC HQ" })).toBeInTheDocument();
-    const homeSections = document.querySelectorAll('[data-testid="home-section"]');
-    expect(homeSections[homeSections.length - 1]).toBe(championship);
 
   });
   it("preserves the approved compact Football appearance for owner profiles", () => {
@@ -490,7 +486,7 @@ describe("Home Your HQ", () => {
     renderHome();
     expect(document.querySelector(".home-page")).toHaveClass("home-page--compact-football-preview");
     expect(screen.getByRole("region", { name: "Football HQ" })).toHaveClass("football-hq--compact-preview");
-    expect(screen.getByRole("region", { name: "Championship standings" })).toHaveClass("home-champ-preview--compact-football");
+    expect(screen.queryByRole("region", { name: "Championship standings" })).not.toBeInTheDocument();
   });
 
   it("shows the compact Football design for regular profiles", () => {
@@ -498,21 +494,21 @@ describe("Home Your HQ", () => {
     renderHome();
     expect(document.querySelector(".home-page")).toHaveClass("home-page--compact-football-preview");
     expect(screen.getByRole("region", { name: "Football HQ" })).toHaveClass("football-hq--compact-preview");
-    expect(screen.getByRole("region", { name: "Championship standings" })).toHaveClass("home-champ-preview--compact-football");
+    expect(screen.queryByRole("region", { name: "Championship standings" })).not.toBeInTheDocument();
   });
 
   it("shows the compact Football design for other pick controllers", () => {
     mocks.identity.profile = { ...cody, displayName: "TROY", canControlPicks: true };
     renderHome();
     expect(screen.getByRole("region", { name: "Football HQ" })).toHaveClass("football-hq--compact-preview");
-    expect(screen.getByRole("region", { name: "Championship standings" })).toHaveClass("home-champ-preview--compact-football");
+    expect(screen.queryByRole("region", { name: "Championship standings" })).not.toBeInTheDocument();
   });
 
   it("uses the Championship Home for all signed-in users and filters HQs", () => {
     const ownerProfile = { ...cody, canControlPicks: true };
     mocks.identity.profile = ownerProfile;
     renderHome();
-    expect(screen.getByText("FOOTBALL CHAMPIONSHIP · 2026")).toBeInTheDocument();
+    expect(screen.queryByText("FOOTBALL CHAMPIONSHIP · 2026")).not.toBeInTheDocument();
     expect(screen.queryByText("CHAMPIONSHIP · 2026 SEASON")).not.toBeInTheDocument();
     const sport = screen.getByRole("combobox", { name: "Home sport" });
     expect(sport).toHaveValue("football");

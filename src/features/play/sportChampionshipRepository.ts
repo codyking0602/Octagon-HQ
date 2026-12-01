@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getSupabaseClient } from "../../lib/supabase";
 
 export const SPORT_CHAMPIONSHIP_PLACEMENTS = [100, 92, 85, 79, 74, 70] as const;
-export const SPORT_CHAMPIONSHIP_WEIGHTS = { picks: 60, daily: 30, featured: 10 } as const;
+export const SPORT_CHAMPIONSHIP_WEIGHTS = { picks: 100, daily: 0, featured: 0 } as const;
 
 const eventResultSchema = z.object({
   type: z.enum(["picks", "daily", "featured"]),

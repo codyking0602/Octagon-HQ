@@ -9,7 +9,7 @@ const router = readFileSync("src/app/router.tsx", "utf8");
 const nav = readFileSync("src/components/BottomNavigation.tsx", "utf8");
 describe("NBA HQ released regular-season presentation", () => {
   it("shows the same public NBA Daily state to owners and visitors on Home", () => {
-    expect(homepage).toContain('<NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} />');
+    expect(homepage).not.toContain('<NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} />');
     expect(homepage).toContain('<NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} hideChampionship />');
     expect(homepage).not.toContain("nbaHqOwnerPreview");
     expect(owner).not.toContain("allowOwnerDailyPreview");
@@ -36,12 +36,12 @@ describe("NBA HQ released regular-season presentation", () => {
     expect(owner).not.toContain('"/nba/play"');
   });
   it("shows NBA's unlocked rank and canonical completed score like UFC, never a made-up rank", () => {
-    expect(homepage).toContain('const rank = todayRank(leaderboard);');
+    expect(homepage).not.toContain('const rank = todayRank(leaderboard);');
     expect(owner).toContain('dailyOverview.leaderboard?.unlocked');
     expect(owner).toContain('entry.isCurrentUser');
-    expect(owner).toContain('ownLeaderboardEntry?.rank ?? null');
+    expect(owner).not.toContain('ownLeaderboardEntry?.rank ?? null');
     expect(owner).toContain('dailyOfficialDisplayScore(daily.projection, ownLeaderboardEntry?.normalizedScore)');
-    expect(owner).toContain('rank != null ? `#${rank} today` : "Official score locked"');
+    expect(owner).toContain('"Your result is saved."');
     expect(owner).toContain('enabled: signedIn && dailyEnabled, sport: "nba"');
     expect(owner).toContain('enabled: signedIn && dailyEnabled,');
     expect(owner).toContain('FUTURES PICKS');

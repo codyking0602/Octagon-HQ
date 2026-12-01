@@ -12,7 +12,7 @@ describe("MLB compact public Home", () => {
     expect(homepage).toContain("const compactFootballPreview = true;");
     expect(homepage).not.toContain("<MlbHomeHq");
     expect(homepage).not.toContain("<MlbSeasonArchive");
-    expect(homepage).toContain("archiveMlb");
+    expect(homepage).toContain('href="/championship/mlb"');
     expect(homepage).toContain("canViewMlbCloseoutBanner(identity.profile)");
     expect(mlb).toContain('compactPreview ? " mlb-hq--compact-preview" : ""');
   });
