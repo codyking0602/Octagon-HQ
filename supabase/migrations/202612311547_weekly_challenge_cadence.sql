@@ -63,6 +63,11 @@ begin
       '    (v_daily.schedule_version in (''ufc-weekly-v1'',''football-weekly-v1'',''nba-weekly-v1'') and v_daily.central_day <= '||v_today||' and '||v_today||' < v_daily.central_day + 7)'||chr(10)||
       '    or '||v_marker);
   end loop;
+  -- Keep legacy UFC materialization aligned with the same canonical week.
+  v_sql:=pg_get_functiondef('public.get_daily_challenge_materialization_request(timestamptz)'::regprocedure);
+  v_marker:='v_day := private.daily_challenge_central_day(p_at);';
+  if position(v_marker in v_sql)=0 then raise exception 'Legacy materialization contract changed'; end if;
+  execute replace(v_sql,v_marker,v_marker||chr(10)||'  if v_day >= date ''2026-12-07'' then v_day := private.daily_challenge_active_day(v_day,''ufc''); end if;');
   -- Legacy UFC read endpoints must resolve the actual current Monday too.
   v_sql:=pg_get_functiondef('public.get_today_challenge_public()'::regprocedure);
   v_marker:='v_day date := private.daily_challenge_central_day(now());';
