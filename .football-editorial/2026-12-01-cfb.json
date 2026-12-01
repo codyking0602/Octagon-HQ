@@ -1,0 +1,80 @@
+{
+  "week_of": "2026-12-01",
+  "sport": "cfb",
+  "candidates": {
+    "players": [
+      {
+        "id": "byrum-brown",
+        "name": "Byrum Brown",
+        "team": "Auburn",
+        "position": "QB",
+        "summary": "AP national player of the week; 134 passing yards, 127 rushing yards and three total TDs in the 30–23 Iron Bowl upset. Source: https://auburntigers.com/news/2026/11/30/auburn-standouts-earn-sec-national-honors-after-iron-bowl-win"
+      },
+      {
+        "id": "jeremiah-smith",
+        "name": "Jeremiah Smith",
+        "team": "Ohio State",
+        "position": "WR",
+        "summary": "Eight catches, 90 yards and three touchdowns against Michigan; 20 receiving TDs set the Big Ten single-season record. Source: https://bigten.org/news/2026/11/30/iowa-maryland-ohio-state-and-usc-earn-weekly-football-honors.aspx"
+      },
+      {
+        "id": "devon-dampier",
+        "name": "Devon Dampier",
+        "team": "Utah",
+        "position": "QB",
+        "summary": "17/21 for 393 yards and five passing TDs in a 52–28 win over West Virginia; fourth consecutive Big 12 offensive weekly honor. Source: https://admin.big12sports.com/news/2026/11/30/final-monster-energy-big-12-football-weekly-awards-of-2026-season-announced.aspx"
+      },
+      {
+        "id": "aiden-flora",
+        "name": "Aiden Flora",
+        "team": "Iowa State",
+        "position": "RB",
+        "summary": "21 carries for 208 yards and three TDs against Kansas State; 1,714 rushing yards on the season. Source: https://admin.big12sports.com/news/2026/11/30/final-monster-energy-big-12-football-weekly-awards-of-2026-season-announced.aspx"
+      },
+      {
+        "id": "darian-mensah",
+        "name": "Darian Mensah",
+        "team": "Miami",
+        "position": "QB",
+        "summary": "29/40 for 431 yards and five TDs without an interception against Boston College. Source: https://theacc.com/news/2026/11/30/untitled-story.aspx"
+      }
+    ],
+    "games": [
+      {
+        "id": "texas-vs-georgia",
+        "away_team": "Texas",
+        "home_team": "Georgia",
+        "kickoff_at": "2026-12-05T15:00:00-06:00",
+        "summary": "SEC championship at neutral-site Mercedes-Benz Stadium; national title contenders. Source: https://fbschedules.com/college-football-conference-championship-games-2026-schedule-matchups-set/"
+      },
+      {
+        "id": "texas-tech-vs-utah",
+        "away_team": "Texas Tech",
+        "home_team": "Utah",
+        "kickoff_at": "2026-12-04T19:00:00-06:00",
+        "summary": "Big 12 championship at neutral-site AT&T Stadium. Source: https://fbschedules.com/college-football-conference-championship-games-2026-schedule-matchups-set/"
+      },
+      {
+        "id": "wake-forest-vs-miami",
+        "away_team": "Wake Forest",
+        "home_team": "Miami",
+        "kickoff_at": "2026-12-05T11:00:00-06:00",
+        "summary": "ACC championship at neutral-site Bank of America Stadium. Source: https://fbschedules.com/college-football-conference-championship-games-2026-schedule-matchups-set/"
+      },
+      {
+        "id": "indiana-vs-ucla",
+        "away_team": "Indiana",
+        "home_team": "UCLA",
+        "kickoff_at": "2026-12-05T19:00:00-06:00",
+        "summary": "Big Ten championship at neutral-site Lucas Oil Stadium. Source: https://www.cbssports.com/college-football/schedule/FBS/2026/regular/14/"
+      },
+      {
+        "id": "north-texas-at-utsa",
+        "away_team": "North Texas",
+        "home_team": "UTSA",
+        "kickoff_at": "2026-12-05T19:00:00-06:00",
+        "summary": "American Conference championship at the Alamodome. Source: https://fbschedules.com/college-football-conference-championship-games-2026-schedule-matchups-set/"
+      }
+    ]
+  }
+}
