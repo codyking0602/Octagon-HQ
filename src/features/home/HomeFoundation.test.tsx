@@ -5,7 +5,7 @@ import { SELECTED_SPORT_STORAGE_KEY, type SelectedSport } from "../../app/SportP
 import { AppProviders } from "../../app/providers";
 import { appRoutes } from "../../app/router";
 
-const FOOTBALL_SEASON_HOME_ORDER = ["football-hq", "championship-standings"];
+const FOOTBALL_SEASON_HOME_ORDER = ["football-hq"];
 
 beforeEach(() => {
   window.localStorage.clear();

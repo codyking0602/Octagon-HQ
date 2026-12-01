@@ -28,10 +28,9 @@ import {
   useTodayChallengeOverview,
 } from "../play/useTodayChallengeOverview";
 import { useTodayChallengeRuntime } from "../play/useTodayChallengeRuntime";
-import { currentDailyChallengeChampionship } from "../play/dailyChallengeChampionship";
 import { allTime } from "../rankings/rankingModel";
 import { FootballHq } from "./FootballHq";
-import { OwnerChampionshipHome, type SportFilter } from "./OwnerChampionshipHome";
+import type { SportFilter } from "./OwnerChampionshipHome";
 import { canViewMlbCloseoutBanner, MLB_CLOSEOUT_BANNER_EXPIRES_AT } from "../mlb/mlbOffseason";
 import { NbaOwnerHomeHq } from "../nba/NbaOwnerHomeHq";
 import { canPreviewNba } from "../nba/nbaPreviewAccess";
@@ -81,7 +80,6 @@ function TodayChallengeCard({
 }) {
   const attempt = projection?.officialAttempt ?? null;
   const ownLeaderboardEntry = leaderboard?.entries.find((entry) => entry.isCurrentUser);
-  const rank = todayRank(leaderboard);
   const displayedScore = dailyOfficialDisplayScore(projection, ownLeaderboardEntry?.normalizedScore);
   const status = !signedIn
     ? "SIGN IN"
@@ -120,9 +118,9 @@ function TodayChallengeCard({
         {specialTheme ? <FootballSpecialDailyHubMark theme={specialTheme} /> : null}
         <h3>{title}</h3>
         {!signedIn ? (
-          <p>Sign in to track today’s score and standing.</p>
+          <p>Sign in to save your result.</p>
         ) : attempt ? (
-          <p>{rank ? `#${rank} today` : "Official score locked"}</p>
+          <p>Your result is saved.</p>
         ) : gatedPreview ? (
           <p>Ready when you are.</p>
         ) : status === "IN PROGRESS" ? (
@@ -276,8 +274,6 @@ export default function HomePage() {
   const currentFootballRankLabel = currentFootballRank
     ? currentFootballRank.startsWith("T-") ? currentFootballRank : `#${currentFootballRank}`
     : "";
-  const ufcChampionship = currentDailyChallengeChampionship(ufcDailyOverview.standings);
-  const footballChampionship = currentDailyChallengeChampionship(footballDailyOverview.standings);
 
   const ufcDailyChallenge = (
     <TodayChallengeCard
@@ -327,8 +323,6 @@ export default function HomePage() {
       error={picks.footballHomeError}
       signedIn={signedIn}
       dailyChallenge={footballDailyChallenge}
-      weeklyGames={footballChampionship}
-      weeklyGamesLoading={footballDailyOverview.standingsLoading}
       playerPhotoSources={footballPlayerPhotos}
       canManagePlayerPhoto={identity.profile?.canControlPicks === true}
       onManagePlayerPhoto={() => navigate("/picks/control?sport=football#home-spotlight")}
@@ -437,13 +431,6 @@ export default function HomePage() {
                         ? `${currentFootballRankLabel} OF ${footballStandings.length} · PICKS STANDING`
                         : "NO PICKS STANDING"}
                   </small>
-                  <small>
-                    {footballDailyOverview.standingsLoading && !footballChampionship
-                      ? "WEEKLY GAMES · LOADING"
-                      : footballChampionship
-                        ? `#${footballChampionship.rank} · WEEKLY GAMES`
-                        : "NO WEEKLY GAMES RANK"}
-                  </small>
                 </div>
               </article>
 
@@ -458,13 +445,6 @@ export default function HomePage() {
                         ? `${currentUfcRankLabel} OF ${ufcStandings.length} · PICKS STANDING`
                         : "NO PICKS STANDING"}
                   </small>
-                  <small>
-                    {ufcDailyOverview.standingsLoading && !ufcChampionship
-                      ? "WEEKLY GAMES · LOADING"
-                      : ufcChampionship
-                        ? `#${ufcChampionship.rank} · WEEKLY GAMES`
-                        : "NO WEEKLY GAMES RANK"}
-                  </small>
                 </div>
               </article>
             </div>
@@ -478,9 +458,9 @@ export default function HomePage() {
           <div className="mlb-closeout-banner__copy">
             <small>MLB · 2026 POSTSEASON</small>
             <strong>Season complete</strong>
-            <span>Every final championship score is saved below.</span>
+            <span>Every final championship score is saved in the archive.</span>
           </div>
-          <a href={ownerSport === "nba" ? "/championship/mlb" : "#mlb-2026-standings"}>VIEW FINAL STANDINGS ↓</a>
+          <a href="/championship/mlb">VIEW FINAL STANDINGS →</a>
         </section>
       ) : null}
 
@@ -489,7 +469,7 @@ export default function HomePage() {
       {ownerSport !== "all" ? (
         ownerSport === "football" ? footballHq
           : ownerSport === "ufc" ? ufcHq
-          : ownerSport === "nba" && nbaVisible ? <NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} />
+          : ownerSport === "nba" && nbaVisible ? <NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} hideChampionship />
           : null
       ) : (
         <>
@@ -502,19 +482,6 @@ export default function HomePage() {
           ))}
         </>
       )}
-      {ownerPreview && ownerSport !== "nba" ? (
-        <OwnerChampionshipHome
-          streak={hqDailyStreak.streak.currentStreak}
-          streakLoading={hqDailyStreak.loading}
-          showMlb={false} showNba={nbaVisible}
-          archiveMlb
-          sport={ownerSport}
-          onSportChange={setOwnerSport}
-          showSportSelector={false}
-          compactFootballPreview={compactFootballPreview}
-          sportOrder={visibleOrder}
-        />
-      ) : null}
     </div>
   );
 }
