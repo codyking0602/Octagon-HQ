@@ -1,4 +1,7 @@
 begin;
+-- Exercise the historical producer/delivery contract in this rolled-back fixture only.
+update private.play_notification_policy set enabled=true where singleton;
+
 select set_config('request.jwt.claim.role', 'service_role', true);
 
 -- The proof validates claim/idempotency without making an external network request.
@@ -202,6 +205,11 @@ begin
     raise exception 'the Picks deadline-change notification produced device push work: %', v_deadline_claim;
   end if;
 
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
+  perform set_config('request.jwt.claim.sub', v_member::text, true);
+  perform public.set_my_notification_push_sports(true, true, false, false);
+  perform set_config('request.jwt.claim.role', 'service_role', true);
+  perform set_config('request.jwt.claim.sub', '', true);
   v_near_lock_notification := public.publish_notification(
     v_member,
     'push-proof:picks-near-lock:1',
