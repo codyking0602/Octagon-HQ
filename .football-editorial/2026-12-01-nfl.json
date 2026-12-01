@@ -1,0 +1,80 @@
+{
+  "week_of": "2026-12-01",
+  "sport": "nfl",
+  "candidates": {
+    "players": [
+      {
+        "id": "joe-milton",
+        "name": "Joe Milton III",
+        "team": "Philadelphia Eagles",
+        "position": "QB",
+        "summary": "331 passing yards, three passing TDs and one rushing TD in a 39–38 Thanksgiving comeback against Dallas. Source: https://www.philadelphiaeagles.com/news/joe-milton-rockets-the-eagles-into-biggest-thanksgiving-comeback-in-nfl-history"
+      },
+      {
+        "id": "rhamondre-stevenson",
+        "name": "Rhamondre Stevenson",
+        "team": "New England Patriots",
+        "position": "RB",
+        "summary": "140 scrimmage yards and four total touchdowns in a 35–10 win over the Chargers. Source: https://amp.nfl.com/news/patriots-rhamondre-stevenson-four-touchdowns-chargers-we-answered-the-bell"
+      },
+      {
+        "id": "jahmyr-gibbs",
+        "name": "Jahmyr Gibbs",
+        "team": "Detroit Lions",
+        "position": "RB",
+        "summary": "205 rushing yards and three rushing touchdowns on Thanksgiving against Chicago. Source: https://www.detroitlions.com/news/recap-lions-vs-bears-gibbs-goff-moore"
+      },
+      {
+        "id": "jaxon-smith-njigba",
+        "name": "Jaxon Smith-Njigba",
+        "team": "Seattle Seahawks",
+        "position": "WR",
+        "summary": "Seven receptions, 138 receiving yards and one TD against San Francisco. Source: https://www.pro-football-reference.com/boxscores/202611290sfo.htm"
+      },
+      {
+        "id": "carnell-tate",
+        "name": "Carnell Tate",
+        "team": "Tennessee Titans",
+        "position": "WR",
+        "summary": "Eight catches for 141 yards against Jacksonville. Source: https://www.tennesseetitans.com/news/titans-fall-behind-can-t-catch-up-in-37-20-loss-to-the-jaguars"
+      }
+    ],
+    "games": [
+      {
+        "id": "chiefs-at-rams",
+        "away_team": "Kansas City Chiefs",
+        "home_team": "Los Angeles Rams",
+        "kickoff_at": "2026-12-03T19:15:00-06:00",
+        "summary": "Thursday night interconference marquee matchup. Source: https://www.nfl.com/schedules/2026/by-week/week-13"
+      },
+      {
+        "id": "bills-at-patriots",
+        "away_team": "Buffalo Bills",
+        "home_team": "New England Patriots",
+        "kickoff_at": "2026-12-06T15:25:00-06:00",
+        "summary": "AFC East rivalry in the late afternoon window. Source: https://www.nfl.com/schedules/2026/by-week/week-13"
+      },
+      {
+        "id": "cowboys-at-seahawks",
+        "away_team": "Dallas Cowboys",
+        "home_team": "Seattle Seahawks",
+        "kickoff_at": "2026-12-07T19:15:00-06:00",
+        "summary": "Monday night NFC matchup. Source: https://www.nfl.com/schedules/2026/by-week/week-13"
+      },
+      {
+        "id": "texans-at-steelers",
+        "away_team": "Houston Texans",
+        "home_team": "Pittsburgh Steelers",
+        "kickoff_at": "2026-12-06T19:20:00-06:00",
+        "summary": "Sunday night AFC matchup. Source: https://www.nfl.com/schedules/2026/by-week/week-13"
+      },
+      {
+        "id": "panthers-at-vikings",
+        "away_team": "Carolina Panthers",
+        "home_team": "Minnesota Vikings",
+        "kickoff_at": "2026-12-06T15:25:00-06:00",
+        "summary": "Late afternoon NFC matchup. Source: https://www.nfl.com/schedules/2026/by-week/week-13"
+      }
+    ]
+  }
+}
