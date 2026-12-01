@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {CUP_GROUP_WINNERS,cupCorrectGroups,cupGroupsFinal,CUP_BRACKET_LOCK_AT,cupBracketPoints,normalizeCupKnockoutResults,validCupBracket,changeCupBracket} from "./nbaCup2026";
+import {CUP_GROUP_WINNERS,cupGroupPoints,cupWildcardCount,cupGroupOutcome,cupRankLabel,CUP_BRACKET_DISPLAY_SLOTS,cupCorrectGroups,cupGroupsFinal,CUP_BRACKET_LOCK_AT,cupBracketPoints,normalizeCupKnockoutResults,validCupBracket,changeCupBracket} from "./nbaCup2026";
 describe("NBA Cup official settlement and bracket",()=>{
   it("settles official winners, not point differential or wildcard teams",()=>{
     expect(cupGroupsFinal(Date.parse("2026-11-27T12:00:00Z"))).toBe(false);
@@ -30,4 +30,17 @@ it("settles only official final games and advancing teams, with the approved kno
   expect(cupBracketPoints(results,results)).toBe(70);
   expect(normalizeCupKnockoutResults({...results,F:"BOS"}).F).toBeUndefined();
   expect(parseOfficialNbaCupKnockout({...data,leagueSchedule:{...data.leagueSchedule,seasonYear:"2025-26"}})).toEqual({});
+});
+
+it("awards two points only for an official wildcard, preserves five for group winners, and ranks ties by total points",()=>{
+  const picks={EA:"DET",EB:"PHI",EC:"BOS",WA:"HOU",WB:"OKC",WC:"SAS"} as const;
+  expect(cupCorrectGroups(picks)).toBe(2);
+  expect(cupWildcardCount(picks)).toBe(2);
+  expect(cupGroupPoints(picks)).toBe(14);
+  expect(cupGroupPoints(CUP_GROUP_WINNERS)).toBe(30);
+  expect(cupGroupOutcome("WA","HOU")).toBe("eliminated");
+  expect(cupGroupOutcome("EA")).toBe("missing");
+  expect(cupRankLabel(14,[14,14,2])).toBe("T-1");
+  expect(cupRankLabel(2,[14,14,2])).toBe("3");
+  expect(CUP_BRACKET_DISPLAY_SLOTS).toEqual(["E2","W1","E1","W2","ES","WS","F"]);
 });
