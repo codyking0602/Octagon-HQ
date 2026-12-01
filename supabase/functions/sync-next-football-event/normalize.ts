@@ -35,7 +35,7 @@ export interface NormalizedFootballEvent {
     home_team_logo_url: string;
     away_team_logo_url: string;
     spread_home: number | null;
-    spread_source: "the-odds-api" | null;
+    spread_source: "the-odds-api" | "espn-draftkings" | null;
     spread_updated_at: string | null;
     card_segment: "main";
     segment_sequence: 1;
@@ -184,6 +184,39 @@ export function normalizeFootballFinalResult(espnEvent: Json, league: string): N
   };
 }
 
+// Secondary provider is embedded in the exact ESPN contest, not a guessed
+// matchup or a scraped price. Cross-check the favorite and spread magnitude
+// before converting to ESPN's canonical home-relative sign.
+function espnDraftKingsLine(competition: Json, home: FootballTeam, away: FootballTeam, startsAt: string) {
+  const observed = new Date();
+  if (Date.parse(startsAt) <= observed.valueOf() || competition?.status?.type?.completed === true ||
+      (competition?.status?.type?.state && competition.status.type.state !== "pre")) return null;
+  if (!home.id || !away.id || home.id === away.id || !Array.isArray(competition?.odds)) return null;
+  const lines = competition.odds.flatMap((odds: Json) => {
+    if (String(odds?.provider?.id) !== "41" ||
+        String(odds?.provider?.name).replace(/\s/g, "").toLowerCase() !== "draftkings" ||
+        typeof odds.spread !== "number" || !Number.isFinite(odds.spread) ||
+        Math.abs(odds.spread) > 100 || odds.spread * 2 !== Math.trunc(odds.spread * 2)) return [];
+    const details = String(odds.details ?? "").trim();
+    if (odds.spread === 0 && /^(PK|PICK(?:'EM)?)$/i.test(details)) {
+      if (odds.homeTeamOdds?.favorite === true || odds.awayTeamOdds?.favorite === true) return [];
+      return [0];
+    }
+    const match = /^(.+?)\s+(-\d+(?:\.\d+)?)$/.exec(details);
+    if (!match || Number(match[2]) >= 0 || Math.abs(Number(match[2])) !== Math.abs(odds.spread)) return [];
+    const homeFavorite = oddsNameMatches(home, match[1]);
+    const awayFavorite = oddsNameMatches(away, match[1]);
+    if (homeFavorite === awayFavorite) return [];
+    if (typeof odds.homeTeamOdds?.favorite === "boolean" && odds.homeTeamOdds.favorite !== homeFavorite) return [];
+    if (typeof odds.awayTeamOdds?.favorite === "boolean" && odds.awayTeamOdds.favorite !== awayFavorite) return [];
+    return [homeFavorite ? -Math.abs(odds.spread) : Math.abs(odds.spread)];
+  });
+  if (lines.length !== 1) return null;
+  // ESPN scoreboard odds do not always provide a provider update timestamp.
+  // This is the observed-at instant, not a fabricated bookmaker timestamp.
+  return { point: lines[0] as number, source: "espn-draftkings" as const, observedAt: observed.toISOString() };
+}
+
 export function normalizeFootballEvent(espnEvent: Json, oddsEvents: Json[], league: string): NormalizedFootballEvent {
   const context = gameContext(espnEvent);
   const { competition, startsAt, gameSlug } = context;
@@ -192,16 +225,17 @@ export function normalizeFootballEvent(espnEvent: Json, oddsEvents: Json[], leag
   const matchup = `${away.name} at ${home.name}`;
 
   const match = findOddsEvent(oddsEvents, home, away, startsAt);
-  if (!match) throw new FootballOddsUnavailableError(matchup, "missing-event");
-
-  const { event: oddsEvent } = match;
-  const oddsHomeTeam = String(match.espnHomeName ?? "").trim();
-  const spreads = oddsEvent.bookmakers?.flatMap((book: Json) =>
+  const oddsHomeTeam = String(match?.espnHomeName ?? "").trim();
+  const spreads = match?.event?.bookmakers?.flatMap((book: Json) =>
     (book.markets ?? []).filter((market: Json) => market.key === "spreads")
       .map((market: Json) => ({ updated: book.last_update, outcomes: market.outcomes }))) ?? [];
-  const usable = spreads.find((market: Json) => market.outcomes?.some((outcome: Json) => providerNameMatches(oddsHomeTeam, outcome.name)));
-  const homeLine = usable?.outcomes?.find((outcome: Json) => providerNameMatches(oddsHomeTeam, outcome.name))?.point;
-  if (!Number.isFinite(homeLine) || !usable?.updated) throw new FootballOddsUnavailableError(matchup, "missing-spread");
+  const usable = spreads.find((market: Json) => Number.isFinite(Date.parse(market.updated)) &&
+    market.outcomes?.some((outcome: Json) => providerNameMatches(oddsHomeTeam, outcome.name) && Number.isFinite(outcome.point)));
+  const homeLine = usable?.outcomes?.find((outcome: Json) => providerNameMatches(oddsHomeTeam, outcome.name) && Number.isFinite(outcome.point))?.point;
+  const line = Number.isFinite(homeLine) && usable
+    ? { point: homeLine as number, source: "the-odds-api" as const, observedAt: new Date(usable.updated).toISOString() }
+    : espnDraftKingsLine(competition, home, away, startsAt);
+  if (!line) throw new FootballOddsUnavailableError(matchup, match ? "missing-spread" : "missing-event");
 
   const venue = competition?.venue ?? {};
   const address = venue.address ?? {};
@@ -223,8 +257,8 @@ export function normalizeFootballEvent(espnEvent: Json, oddsEvents: Json[], leag
       kickoff_at: kickoffAt,
       home_team_slug: slug(home.name), away_team_slug: slug(away.name),
       home_team_logo_url: home.logoUrl, away_team_logo_url: away.logoUrl,
-      spread_home: homeLine,
-      spread_source: "the-odds-api", spread_updated_at: new Date(usable.updated).toISOString(),
+      spread_home: line.point,
+      spread_source: line.source, spread_updated_at: line.observedAt,
       card_segment: "main", segment_sequence: 1, included: true,
     }],
   };
