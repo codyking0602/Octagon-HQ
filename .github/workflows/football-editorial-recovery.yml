@@ -1,0 +1,31 @@
+name: Football Editorial Recovery
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: football-editorial-recovery
+  cancel-in-progress: false
+
+jobs:
+  retry-original-failed-runs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test bounded recovery
+        run: python3 -m unittest discover -s scripts -p test_football_editorial_recovery.py
+      - name: Resume exact current-week failed jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/football_editorial_recovery.py

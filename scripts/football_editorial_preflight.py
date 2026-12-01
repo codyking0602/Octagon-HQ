@@ -1,0 +1,87 @@
+"""Preflight canonical Football editorial manifests; no network or writes."""
+import re
+from datetime import date, datetime
+from urllib.parse import urlsplit
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def obj(v):
+    return isinstance(v, dict)
+
+def nonblank(v):
+    return isinstance(v, str) and bool(v.strip())
+
+def https(v):
+    return nonblank(v) and urlsplit(v).scheme == "https" and bool(urlsplit(v).hostname)
+
+def kickoff(v):
+    require(nonblank(v), "Missing kickoff")
+    dt = datetime.fromisoformat(v.replace("Z", "+00:00"))
+    require(dt.tzinfo is not None, "Kickoff must include timezone")
+    return dt
+
+def validate(data, filename):
+    require(obj(data) and not set(data)-{"week_of","sport","candidates","selection","preparation"}, "Unexpected manifest fields")
+    week, sport = data.get("week_of"), data.get("sport")
+    require(isinstance(week,str) and re.fullmatch(r"20\d{2}-\d{2}-\d{2}",week) and date.fromisoformat(week).weekday()==1, "Week must be Tuesday")
+    require(sport in ("cfb","nfl") and filename==f"{week}-{sport}.json", "Manifest path/data mismatch")
+    candidates = data.get("candidates")
+    require(obj(candidates) and set(candidates)=={"players","games"}, "Exactly two candidate arrays")
+    for kind in ("players","games"):
+        rows = candidates[kind]
+        require(isinstance(rows,list) and len(rows)==5 and all(obj(row) for row in rows), f"Exactly five {kind}")
+        require(all(isinstance(row.get("id"),str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}",row["id"]) and nonblank(row.get("summary")) for row in rows), f"Invalid {kind} identity/summary")
+        require(len({row["id"] for row in rows})==5, f"Duplicate {kind}")
+        for row in rows:
+            fields = ("name","team","position") if kind=="players" else ("away_team","home_team")
+            require(all(nonblank(row.get(k)) for k in fields), f"Incomplete {kind} identity")
+            if kind=="games":
+                require(row["away_team"]!=row["home_team"], "Teams must differ")
+                kickoff(row.get("kickoff_at"))
+    choice = data.get("selection")
+    if choice is not None:
+        require(obj(choice) and set(choice)=={"player_id","game_id"}, "Invalid selection shape")
+        player = next((r for r in candidates["players"] if r["id"]==choice["player_id"]),None)
+        game = next((r for r in candidates["games"] if r["id"]==choice["game_id"]),None)
+        require(player is not None and game is not None, "Selection must match staged IDs")
+    prep = data.get("preparation")
+    if prep is None:
+        return
+    require(choice is not None and obj(prep) and set(prep)=={"spotlight","game","editorial"} and all(obj(v) for v in prep.values()), "Preparation requires exact selected content")
+    if week < "2026-10-27":
+        return  # Preserve historical editorial contract.
+    spot, matchup, editorial = prep["spotlight"],prep["game"],prep["editorial"]
+    require(all(spot.get(k)==player[k] for k in ("name","team","position")), "Spotlight does not match selected player")
+    require(all(nonblank(spot.get(k)) for k in ("result","measurements")), "Spotlight result/measurements missing")
+    require(isinstance(spot.get("team_color"),str) and re.fullmatch(r"#[0-9a-fA-F]{6}",spot["team_color"]), "Invalid team color")
+    link=spot.get("highlight_url")
+    require(https(link), "Direct YouTube highlight required")
+    parsed=urlsplit(link)
+    direct=(parsed.hostname=="youtu.be" and re.fullmatch(r"/[A-Za-z0-9_-]{11}",parsed.path)) or (parsed.hostname in ("www.youtube.com","youtube.com") and (re.fullmatch(r"/shorts/[A-Za-z0-9_-]{11}",parsed.path) or (parsed.path=="/watch" and re.search(r"(?:^|&)v=[A-Za-z0-9_-]{11}(?:&|$)",parsed.query))))
+    require(direct,"Direct YouTube video ID required")
+    require(https(spot.get("photo_source")) and urlsplit(spot["photo_source"]).hostname in {"a.espncdn.com","espncdn.com","cdn.espn.com","www.espn.com"}, "Approved ESPN photo required")
+    require(spot.get("photo_kind") in ("action","portrait","manual"),"Invalid photo kind")
+    require(spot.get("photo_asset_path")==f"/assets/football/weekly/{week}/{sport}/spotlight.webp","Noncanonical photo path")
+    stats=spot.get("stats")
+    require(isinstance(stats,list) and len(stats)==4 and all(obj(s) and nonblank(s.get("label")) and nonblank(s.get("value")) for s in stats),"Exactly four nonblank stats")
+    require(len({s["label"].strip().upper() for s in stats})==4,"Duplicate Spotlight stat labels")
+    require(all(matchup.get(k)==game[k] for k in ("away_team","home_team")) and kickoff(matchup.get("kickoff_at"))==kickoff(game["kickoff_at"]),"GOTW differs from owner choice")
+    require(not set(matchup)&{"header_asset_path","header_photo_sources","header_storage_path"},"GOTW art is owner-only")
+    if week >= "2026-12-01":
+        pattern=r"\d{1,2}-\d{1,2}(?:-\d{1,2})?" if sport=="nfl" else r"\d{1,2}-\d{1,2}"
+        for side in ("away","home"):
+            record=matchup.get(side+"_record")
+            require(isinstance(record,str) and re.fullmatch(pattern,record),f"Missing or invalid sourced {side}_record")
+            if sport=="cfb":
+                rank=matchup.get(side+"_rank")
+                require(matchup.get("ranking_source")=="AP" and side+"_rank" in matchup and (rank is None or type(rank) is int and 1<=rank<=25),"CFB AP rank or explicit null required")
+    sources=editorial.get("source_urls")
+    require(isinstance(sources,list) and len(set(s for s in sources if https(s)))>=2 and all(https(s) for s in sources),"Two distinct secure source URLs required")
+    breakdown=editorial.get("breakdown")
+    require(obj(breakdown) and set(breakdown)=={"setup","things","bottom_line"},"Locked GOTW sections required")
+    setup,things,bottom=breakdown["setup"],breakdown["things"],breakdown["bottom_line"]
+    require(isinstance(setup,list) and len(setup)==1 and nonblank(setup[0]) and len(setup[0].strip())>=40,"One researched Setup paragraph required")
+    require(isinstance(things,list) and len(things)==3 and all(obj(t) and set(t)=={"title","body"} and nonblank(t["title"]) and nonblank(t["body"]) and len(t["body"].strip())>=35 for t in things),"Exactly three titled Things That Matter")
+    require(nonblank(bottom) and len(bottom.strip())>=40,"Bottom Line must be one researched string")
