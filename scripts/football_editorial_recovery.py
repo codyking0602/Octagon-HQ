@@ -27,18 +27,21 @@ def eligible(run, workflow, week, repo):
         return run.get("head_branch")=="main"
     return run.get("head_branch") in [f"editorial/{week}-{s}-spotlight" for s in SPORTS]
 
-def same_current_handoff(run, week, git):
+def current_handoff_paths(run, week, git):
     sha=run["head_sha"]
     # Only rerun an original single-commit, same-week manifest write.
     # Skip merges or any push whose current manifest is no longer identical.
     parents=git("show","-s","--format=%P",sha).strip().split()
     if len(parents)!=1:
-        return False
+        return set()
     paths=git("diff","--name-only",parents[0],sha).splitlines()
     allowed={f".football-editorial/{week}-{s}.json" for s in SPORTS}
     if not paths or not set(paths)<=allowed:
-        return False
-    return all(git("rev-parse",f"{sha}:{p}").strip()==git("rev-parse",f"HEAD:{p}").strip() for p in paths)
+        return set()
+    return set(paths) if all(git("rev-parse",f"{sha}:{p}").strip()==git("rev-parse",f"HEAD:{p}").strip() for p in paths) else set()
+
+def same_current_handoff(run, week, git):
+    return bool(current_handoff_paths(run, week, git))
 
 def main():
     repo=os.environ["GITHUB_REPOSITORY"]
@@ -58,24 +61,29 @@ def main():
         handled=set()
         for run in runs: # API orders newest first
             branch=run.get("head_branch")
-            if branch in handled or branch in active:
+            if branch in active:
                 continue
-            if workflow=="football-weekly-editorial-handoff.yml" and branch!="main":
-                continue
-            if workflow=="asset-ingest.yml" and branch not in [f"editorial/{week}-{s}-spotlight" for s in SPORTS]:
-                continue
-            # Never resurrect an older failed run after a newer run on the branch.
-            handled.add(branch)
+            if workflow=="football-weekly-editorial-handoff.yml":
+                if branch!="main" or run.get("event")!="push" or (run.get("head_repository") or {}).get("full_name")!=repo or not re.fullmatch(r"[a-f0-9]{40}",run.get("head_sha","")):
+                    continue
+                try:
+                    paths=current_handoff_paths(run,week,git)
+                except (subprocess.CalledProcessError,KeyError,ValueError):
+                    continue
+                if not paths or paths<=handled:
+                    continue
+                # Track each sport independently; a later successful NFL run
+                # cannot hide a still-current failed CFB handoff.
+                handled.update(paths)
+            else:
+                if branch in handled or branch not in [f"editorial/{week}-{s}-spotlight" for s in SPORTS]:
+                    continue
+                handled.add(branch)
             if not eligible(run,workflow,week,repo):
                 continue
             try:
-                if workflow=="football-weekly-editorial-handoff.yml":
-                    if not same_current_handoff(run,week,git):
-                        continue
-                else:
+                if workflow=="asset-ingest.yml":
                     sha=json.loads(api(f"repos/{repo}/branches/{branch}"))["commit"]["sha"]
-                    # The existing Asset Ingest job verifies its original manifest,
-                    # generated descendant and exact allowed diff on retry.
                     if sha!=run["head_sha"]:
                         comparison=json.loads(api(f"repos/{repo}/compare/{run['head_sha']}...{sha}"))
                         if comparison.get("status")!="ahead" or comparison.get("ahead_by")!=1:
