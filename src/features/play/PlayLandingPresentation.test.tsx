@@ -15,32 +15,32 @@ import { playGameDefinition } from "./playRegistry";
 describe("Play landing presentation", () => {
   it("locks the public Casual libraries to the approved game order", () => {
     expect(PLAY_LANDING_FOOTBALL_GAME_ORDER).toEqual([
-      "gm-football",
-      "wheel-football",
-      "draft-room",
-      "find-leader",
-      "who-am-i",
-      "higher-lower",
-      "wavelength",
-      "hit-the-number",
-      "average-fan",
       "sports-feud",
+      "average-fan",
       "millionaire",
       "bar-trivia",
-    ]);
-    expect(PLAY_LANDING_UFC_GAME_ORDER).toEqual([
-      "wheel-ufc",
-      "auction",
-      "find-leader",
       "who-am-i",
       "higher-lower",
       "wavelength",
       "hit-the-number",
-      "average-fan",
+      "find-leader",
+      "draft-room",
+      "gm-football",
+      "wheel-football",
+    ]);
+    expect(PLAY_LANDING_UFC_GAME_ORDER).toEqual([
       "sports-feud",
+      "average-fan",
       "millionaire",
       "bar-trivia",
       "blind-resume",
+      "who-am-i",
+      "higher-lower",
+      "wavelength",
+      "hit-the-number",
+      "find-leader",
+      "auction",
+      "wheel-ufc",
     ]);
     expect(playLandingGameIds("football")).toEqual(PLAY_LANDING_FOOTBALL_GAME_ORDER);
     expect(playLandingGameIds("ufc")).toEqual(PLAY_LANDING_UFC_GAME_ORDER);
@@ -87,10 +87,10 @@ describe("Play landing presentation", () => {
     const library = screen.getByRole("region", { name: /pick a game/i });
     const cards = within(library).getAllByRole("button");
     expect(cards).toHaveLength(12);
-    expect(cards.at(0)).toHaveTextContent("The GM");
-    expect(cards.at(1)).toHaveTextContent("Wheel of Football");
-    expect(cards.at(2)).toHaveTextContent("Draft Room");
-    expect(cards.at(3)).toHaveTextContent("Find the Leader");
+    expect(cards.at(0)).toHaveTextContent("Sports Feud");
+    expect(cards.at(1)).toHaveTextContent("Average Fan");
+    expect(cards.at(2)).toHaveTextContent("Millionaire");
+    expect(cards.at(3)).toHaveTextContent("Bar Trivia");
     expect(cards.at(4)).toHaveTextContent("Who Am I?");
     expect(cards.at(5)).toHaveTextContent("Higher or Lower");
     expect(screen.queryByRole("button", { name: /wavelength/i })).toBeInTheDocument();
@@ -133,12 +133,11 @@ describe("Play landing presentation", () => {
     const library = screen.getByRole("region", { name: /pick a game/i });
     const cards = within(library).getAllByRole("button");
     expect(cards).toHaveLength(12);
-    expect(cards.at(0)).toHaveTextContent("Wheel of UFC");
-    expect(cards.at(1)).toHaveTextContent("Auction");
-    expect(cards.at(2)).toHaveTextContent("Find the Leader");
-    expect(cards.at(3)).toHaveTextContent("Who Am I?");
-    expect(cards.at(4)).toHaveTextContent("Higher or Lower");
-    fireEvent.click(cards.at(4)!);
+    expect(cards.at(0)).toHaveTextContent("Sports Feud");
+    expect(cards.at(1)).toHaveTextContent("Average Fan");
+    expect(cards.at(2)).toHaveTextContent("Millionaire");
+    expect(cards.at(3)).toHaveTextContent("Bar Trivia");
+    fireEvent.click(screen.getByRole("button", {name: /higher or lower/i}));
     expect(navigate).toHaveBeenCalledWith("/play/higher-lower");
     expect(screen.queryByRole("button", { name: /wavelength/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /blind resume/i })).toBeInTheDocument();

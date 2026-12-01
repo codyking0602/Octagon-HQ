@@ -10,9 +10,8 @@ describe("NBA Play mirrors UFC Play layout", () => {
     const sections = [
       'className="play-v2__heading"',
       'className="play-v2__daily"',
-      '<MatchupsCompact sport="nba" />',
       'className="play-v2__room"',
-      'className="play-v2__performance"',
+      '<MatchupsCompact sport="nba" />',
     ];
     let lastIndex = -1;
     for (const section of sections) {
@@ -24,20 +23,19 @@ describe("NBA Play mirrors UFC Play layout", () => {
     expect(page).toContain("const [expanded, setExpanded] = useState(false)");
     expect(page).toContain("aria-expanded={expanded}");
     expect(page).toContain("{expanded ? <div");
-    expect(page.indexOf('navigate("/nba/gm")')).toBeLessThan(page.indexOf('NBA_CASUAL_GAME_TYPES.map(game =>'));
+    expect(page.indexOf('navigate("/nba/gm")')).toBeGreaterThan(page.indexOf('NBA_CASUAL_GAME_TYPES.map(game =>'));
     expect(page).toContain("<span>{NBA_CASUAL_GAME_TYPES.length + 1} GAMES</span>");
     expect(page).toContain('className="play-v2__game"');
-    expect(page).toContain('className="play-v2__metrics"');
+    expect(page).not.toContain('className="play-v2__performance"');
     expect(page).toContain('className="play-v2__daily-row"');
     expect(page).not.toContain("<span>DAILY WINS</span>");
     expect(page).not.toContain("overview.standings?.entries.find(entry => entry.isCurrentUser)?.wins");
-    expect(page).toContain('ownerTest ? "PRIVATE TEST SCORES" : "OFFICIAL SCORES ONLY"');
     expect(page).not.toContain('first-place finishes');
     expect(page).not.toContain("PERSONAL BEST");
     expect(page).not.toContain("const best =");
     expect(page).not.toContain("<TodayChallengeHub");
     expect(page).toContain('className="play-v2__daily-actions"');
-    expect(page).not.toContain('className="play-v2__daily-leaders"');
+    expect(page).toContain("<CurrentChallengeActions");
     expect(playCss).toContain(".play-v2__daily {");
     expect(nbaCss).toContain('.play-v2[data-sport="nba"]');
   });
@@ -46,12 +44,9 @@ describe("NBA Play mirrors UFC Play layout", () => {
     expect(NBA_CASUAL_GAME_TYPES).toHaveLength(9);
     expect(new Set(NBA_DAILY_WEIGHTED_CYCLE).size).toBe(9);
     expect(NBA_OFFICIAL_GAMES_RELEASE_READY).toBe(true);
-    expect(page).toContain("Private previews do not count.");
-    expect(page).toContain('ownerTest ? "test games" : "official games"');
     expect(page).toContain('dailyCompleted ? "VIEW RESULT"');
     expect(page).toContain("Owner-only scored rehearsal · not ranked publicly");
-    expect(page).not.toContain('aria-expanded={showDailyStandings}');
-    expect(page).not.toContain("Finish today's game to unlock standings.");
+    expect(page).toContain('controlsId="nba-play-daily-leaders"');
     expect(page).toContain("inauguralDaily ? `NBA launch · day ${inauguralDayNumber} of 3 · closes Oct 31`");
     expect(page).toContain("Daily Test Catalog");
     expect(page).toContain('owner && !published ? <section className="nba-games-hub__owner-tools"');

@@ -22,7 +22,8 @@ describe("weekly GM champions, archive and compact Play", () => {
   });
   it("keeps individual GM reports but removes the public competition and champion banner", () => {
     expect(gm).toContain("FootballGmFranchiseReport");
-    expect(gm).toContain("repository.result(null, scenario)");
+    expect(gm).toContain("repository.result(profileId, scenario)");
+    expect(gm).toContain("MONTHLY GM STANDINGS");
     expect(gm).not.toContain("WEEKLY GM LEADERBOARD");
     expect(gm).not.toContain("PAST WEEKLY GM CHAMPIONSHIPS");
     expect(play).not.toContain("<WeeklyGmChampionAnnouncement");
@@ -34,7 +35,8 @@ describe("weekly GM champions, archive and compact Play", () => {
     expect(auction).not.toContain("BEST NFL TEAM-SEASONS PLAYTHROUGH");
   });
   it("moves shorter performance below the Game Room and keeps personal performance without competitive wins", () => {
-    expect(play.indexOf("<GameRoom sport={sport} />")).toBeLessThan(play.indexOf("<PerformancePreview sport={sport} profileId={profileId} />"));
+    expect(play.indexOf("<GameRoom sport={sport} />")).toBeLessThan(play.indexOf("<MatchupsCompact sport={sport} />"));
+    expect(play).not.toContain("function PerformancePreview");
     expect(play).not.toContain("entry.isCurrentUser)?.wins");
     expect(play).not.toContain("DAILY WINS");
     expect(play).not.toContain("PERSONAL BEST");

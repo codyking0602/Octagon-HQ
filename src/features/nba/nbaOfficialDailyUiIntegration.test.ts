@@ -17,9 +17,8 @@ describe("NBA official Daily client release safety and all nine presentations", 
     expect(officialPageSource).toContain("enabled: releaseEnabled && signedIn");
     expect(hubSource).not.toContain("<TodayChallengeHub");
     expect(hubSource).toContain('className="play-v2__daily-row"');
-    expect(hubSource).not.toContain('aria-controls="nba-play-daily-leaders"');
-    expect(hubSource).toContain('createTodayChallengeRepository(undefined, ownerTest ? "nba_preview" : "nba")');
-    expect(hubSource).toContain("enabled: (published || ownerTest) && Boolean(profile?.id)");
+    expect(hubSource).toContain('controlsId="nba-play-daily-leaders"');
+    expect(hubSource).toContain("const dailyEnabled = (published || ownerTest) && Boolean(profile?.id)");
     expect(nbaRegularSeasonDaily("2026-10-29")?.gameType).toBe("millionaire");
     expect(nbaRegularSeasonDaily("2026-10-30")?.gameType).toBe("millionaire");
     expect(nbaRegularSeasonDaily("2026-11-01")?.gameType).toBe("sports_feud");
