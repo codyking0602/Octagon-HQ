@@ -383,14 +383,15 @@ function WeeklyCurrent({}: Record<string, never>) {
 
 function GameRoom({ sport }: { sport: PlaySport }) {
   const navigate = useNavigate();
+  const [expanded, setExpanded] = useState(false);
   const games = playLandingGameIds(sport).map((id) => playGameDefinition(id, sport));
   return (
     <section className="play-v2__room" aria-label="Game Room">
-      <div className="play-v2__room-heading">
-        <div><span>ALL GAMES</span><h2>Game Room</h2></div>
-        <span>{games.length} GAMES</span>
-      </div>
-      <div className="play-v2__room-grid">
+      <button type="button" className="play-v2__room-heading play-v2__room-toggle" aria-expanded={expanded} aria-controls="casual-game-grid" onClick={() => setExpanded(open => !open)}>
+        <span className="play-v2__room-title"><small>Game Room</small><strong>Casual Games</strong></span>
+        <span>{games.length} GAMES</span><span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
+      </button>
+      {expanded ? <div id="casual-game-grid" className="play-v2__room-grid">
         {games.map((game) => (
           <button type="button" key={game.id} className="play-v2__game"
             onClick={() => navigate(playLandingDestination(sport, game.id))}>
@@ -400,7 +401,7 @@ function GameRoom({ sport }: { sport: PlaySport }) {
             <span className="play-v2__game-arrow" aria-hidden="true">↗</span>
           </button>
         ))}
-      </div>
+      </div> : null}
     </section>
   );
 }

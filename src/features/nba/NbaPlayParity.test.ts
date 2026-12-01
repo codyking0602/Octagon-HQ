@@ -21,6 +21,9 @@ describe("NBA Play mirrors UFC Play layout", () => {
       lastIndex = at;
     }
     expect(page).toContain('className="play-v2__room-grid"');
+    expect(page).toContain("const [expanded, setExpanded] = useState(false)");
+    expect(page).toContain("aria-expanded={expanded}");
+    expect(page).toContain("{expanded ? <div");
     expect(page.indexOf('navigate("/nba/gm")')).toBeLessThan(page.indexOf('NBA_CASUAL_GAME_TYPES.map(game =>'));
     expect(page).toContain("<span>{NBA_CASUAL_GAME_TYPES.length + 1} GAMES</span>");
     expect(page).toContain('className="play-v2__game"');
