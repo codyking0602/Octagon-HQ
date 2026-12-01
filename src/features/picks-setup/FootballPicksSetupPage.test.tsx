@@ -147,6 +147,19 @@ describe("Football weekly slate owner setup", () => {
     expect(screen.getAllByText(/the-odds-api/)).toHaveLength(2);
   });
 
+  it("shows the secondary provider distinctly on a reviewed line", async () => {
+    const fallbackDraft: PickSetupDraft = {
+      ...footballDraft,
+      bouts: footballDraft.bouts.map((game, index) => index === 0 ? {
+        ...game, spreadSource: "espn-draftkings",
+      } : game),
+    };
+    renderPage(repository(vi.fn().mockResolvedValue(fallbackDraft)));
+    expect(await screen.findByText(/espn-draftkings/)).toBeInTheDocument();
+    expect(screen.getByText("-3.5")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "PUBLISH FOOTBALL SLATE" })).toBeEnabled();
+  });
+
   it("stages pending ATS lines, blocks publish, and refreshes the same weekly slate in place", async () => {
     const pendingDraft: PickSetupDraft = {
       ...footballDraft,
@@ -164,7 +177,7 @@ describe("Football weekly slate owner setup", () => {
     renderPage(repo);
 
     expect(await screen.findByText("NO LINE")).toBeInTheDocument();
-    expect(screen.getByText(/WAITING FOR THE ODDS API/)).toBeInTheDocument();
+    expect(screen.getByText(/WAITING FOR VERIFIED ATS/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "PUBLISH FOOTBALL SLATE" })).toBeDisabled();
 
     fireEvent.click(screen.getByRole("button", { name: "REFRESH PENDING ATS LINES" }));
