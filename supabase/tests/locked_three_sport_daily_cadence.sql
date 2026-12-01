@@ -48,7 +48,7 @@ begin
   -- Inspect the locked immutable v22 cycles directly after their cutover.
   -- Historic fresh-replay schedule rows have deployment-relative starts_on
   -- dates and should not shadow future rotation collision assertions.
-  for v_day in select d::date from generate_series(date '2026-10-25',date '2027-04-24',interval '1 day') d loop
+  for v_day in select d::date from generate_series(date '2026-10-25',date '2026-12-06',interval '1 day') d loop
     v_football:=private.daily_challenge_expected_game(
       case when v_day >= date '2026-10-27' then 'football-daily-v22-higher-lower-oct27'
         else private.daily_challenge_schedule_for_day(v_day,'football') end,v_day);
@@ -76,7 +76,7 @@ begin
     if v_day between date '2026-11-01' and date '2027-04-11'
       and v_nba is not null and v_ufc is not null then raise exception 'UFC/NBA date collision %',v_day;end if;
   end loop;
-  if v_counts<>array[182,91,82] then raise exception 'six-month cadence totals changed: %',v_counts;end if;
+  if v_counts<>array[43,22,19] then raise exception 'historical pre-weekly cadence totals changed: %',v_counts;end if;
   v_old:=public.get_daily_challenge_materialization_request('ufc','2026-10-25T20:00:00Z'::timestamptz);
   v_new:=public.get_daily_challenge_materialization_request('ufc','2026-10-26T20:00:00Z'::timestamptz);
   -- Fresh CI dynamically seeds older pre-cutover schedule versions, whereas
@@ -103,7 +103,7 @@ begin
   if private.daily_challenge_active_day(date '2026-11-01','ufc')<>date '2026-10-31'
      or private.daily_challenge_active_day(date '2026-10-31','nba')<>date '2026-10-29'
      or private.daily_challenge_active_day(date '2026-11-01','nba')<>date '2026-11-01'
-     or private.daily_challenge_active_day(date '2027-04-11','nba')<>date '2027-04-10'
+     or private.daily_challenge_active_day(date '2027-04-11','nba')<>date '2027-04-05'
   then raise exception 'UFC/NBA release, DST or regular-season close drifted';end if;
   if not exists(select 1 from pg_trigger where tgname='enforce_future_daily_publication_cadence' and not tgisinternal)
   then raise exception 'publication cadence gate missing';end if;
