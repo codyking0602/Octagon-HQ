@@ -15,7 +15,7 @@ describe("Football Play favorite-team gate", () => {
     expect(playV2Source).toContain('className="page play-v2"');
     expect(footballPlaySource).not.toContain("FootballGamesEarlyAccessBanner");
     expect(playV2Source).toContain('<DailyCompact sport={sport} profileId={profileId} />');
-    expect(todayHubSource).toContain("TODAY’S CHALLENGE");
+    expect(todayHubSource).toContain("WEEKLY CHALLENGE");
     expect(playV2Source).toContain('<GameRoom sport={sport} />');
     expect(playV2Source).toContain("Casual Games");
   });

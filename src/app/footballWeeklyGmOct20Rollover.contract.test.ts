@@ -17,7 +17,7 @@ describe("October 20 official Weekly GM rollover", () => {
     expect(page).toContain('quarterback: "Jaxson Dart"');
     expect(page).toContain("formatWeek(state.week_start)");
     expect(page).toContain("new Date(state.closes_at)");
-    expect(page).toContain("repository.result(null, scenario)");
+    expect(page).toContain("repository.result(profileId, scenario)");
   });
 
   it("prefills the exact week-specific starting QB and never changes other weeks", () => {

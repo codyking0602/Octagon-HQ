@@ -197,7 +197,7 @@ describe("daily challenge runtime cold-start isolation", () => {
     expect(hook).toContain("seenDay = nextDay;");
     expect(footballPage).toContain("const featuredGateLoaded = !impostorWindow.active || !impostorLoading;");
     expect(footballPage).toContain("editWeeklyAuction && weeklyState?.available && showWeeklyAuction");
-    expect(play).toContain("OPEN DAILY PAGE →");
+    expect(play).toContain("OPEN CHALLENGE →");
   });
 
   it("keeps Football Hit the Number generation and quality work out of ordinary Daily actions", () => {
