@@ -70,6 +70,7 @@ export default function NbaPlayPage() {
   const inauguralDayNumber = day === "2026-10-29" ? 1 : day === "2026-10-30" ? 2 : 3;
   const featured = published ? slot?.gameType : owner ? ownerPreview ?? slot?.gameType : null;
   const [showOwnerCatalog, setShowOwnerCatalog] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [showDailyStandings, setShowDailyStandings] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const dailySport = ownerTest ? "nba_preview" : "nba";
@@ -183,11 +184,11 @@ export default function NbaPlayPage() {
     )}
 
     <section className="play-v2__room" aria-label="Game Room">
-      <div className="play-v2__room-heading">
-        <div><span>ALL GAMES</span><h2>Game Room</h2></div>
-        <span>{NBA_CASUAL_GAME_TYPES.length + 1} GAMES</span>
-      </div>
-      <div className="play-v2__room-grid">
+      <button type="button" className="play-v2__room-heading play-v2__room-toggle" aria-expanded={expanded} aria-controls="nba-casual-game-grid" onClick={() => setExpanded(open => !open)}>
+        <span className="play-v2__room-title"><small>Game Room</small><strong>Casual Games</strong></span>
+        <span>{NBA_CASUAL_GAME_TYPES.length + 1} GAMES</span><span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
+      </button>
+      {expanded ? <div id="nba-casual-game-grid" className="play-v2__room-grid">
         <button type="button" className="play-v2__game"
           onClick={() => navigate("/nba/gm")}>
           <span className="play-v2__game-mark" aria-hidden="true">GM</span>
@@ -206,7 +207,7 @@ export default function NbaPlayPage() {
           </button>;
         })}
 
-      </div>
+      </div> : null}
     </section>
 
     <section className="play-v2__performance" aria-label="Your Play Performance">

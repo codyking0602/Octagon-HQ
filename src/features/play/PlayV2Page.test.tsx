@@ -94,6 +94,11 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(within(hub).getByText("DAILY AVERAGE")).toBeInTheDocument();
     expect(within(hub).getByText("81.3")).toBeInTheDocument();
     expect(within(hub).getByRole("link", { name: /full stats/i })).toHaveAttribute("href", "/football/play-stats");
+    const casual = within(hub).getByRole("button", { name: /casual games/i });
+    expect(casual).toHaveAttribute("aria-expanded", "false");
+    expect(within(hub).queryByRole("button", { name: /wheel of football/i })).not.toBeInTheDocument();
+    fireEvent.click(casual);
+    expect(casual).toHaveAttribute("aria-expanded", "true");
     expect(within(hub).getByRole("button", { name: /wheel of football/i })).toBeInTheDocument();
     expect(within(hub).queryByRole("button", { name: /the gm · college/i })).not.toBeInTheDocument();
     expect(within(hub).queryByTestId("classic-center")).not.toBeInTheDocument();
@@ -290,7 +295,12 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(screen.queryByRole("region", { name: "Weekly Featured Championship" })).not.toBeInTheDocument();
     expect(screen.getByText(/No completed official dailies yet/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /full stats/i })).toHaveAttribute("href", "/play/stats");
+    const casual = screen.getByRole("button", { name: /casual games/i });
+    expect(casual).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(casual);
     expect(screen.getByRole("button", { name: /wheel of ufc/i })).toBeInTheDocument();
+    fireEvent.click(casual);
+    expect(screen.queryByRole("button", { name: /wheel of ufc/i })).not.toBeInTheDocument();
   });
   it("keeps the new matchup list as the only manager and uses real member photos", () => {
     mocked.runtime.mockReturnValue({

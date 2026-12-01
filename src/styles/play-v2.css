@@ -434,3 +434,8 @@
 .play-v2__weekly-link:focus-visible { outline: 2px solid #9bcaf2; outline-offset: -3px; }
 .play-v2__leader-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
 .play-v2__leader-name > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.play-v2__room-toggle { width: 100%; text-align: left; align-items: center; padding: 12px 14px; border: 1px solid var(--play2-accent); border-radius: 12px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.play-v2__room-toggle > .play-v2__room-title { display: grid; flex: 1; gap: 4px; }
+.play-v2__room-title small { font-size: 10px; letter-spacing: .1em; }
+.play-v2__room-title strong { font-size: 20px; color: var(--text, inherit); letter-spacing: -.035em; }
