@@ -76,5 +76,9 @@
         "summary": "American Conference championship at the Alamodome. Source: https://fbschedules.com/college-football-conference-championship-games-2026-schedule-matchups-set/"
       }
     ]
+  },
+  "selection": {
+    "player_id": "byrum-brown",
+    "game_id": "texas-vs-georgia"
   }
 }
