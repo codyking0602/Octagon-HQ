@@ -35,6 +35,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+      - name: Test editorial preflight offline
+        run: python3 -m unittest discover -s scripts -p test_football_editorial_preflight.py
       - name: Send signed editorial package and verify canonical readback
         shell: bash
         env:
@@ -47,6 +49,9 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+
+          sys.path.insert(0, "scripts")
+          from football_editorial_preflight import validate
 
           base = pathlib.Path(".football-editorial")
           if os.environ["EVENT_NAME"] == "workflow_dispatch":
@@ -74,6 +79,7 @@ jobs:
               if not path.is_file():
                   raise SystemExit(f"Missing canonical manifest: {path}")
               data = json.loads(path.read_text())
+              validate(data, path.name)
               required_name = f"{data.get('week_of')}-{data.get('sport')}.json"
               if path.name != required_name:
                   raise SystemExit(f"Manifest path/data mismatch: {path}")
