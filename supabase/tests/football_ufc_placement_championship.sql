@@ -6,8 +6,7 @@ do $$
 declare
   v_points numeric[];
   v_missing numeric;
-  v_overall numeric;
-  v_ufc_overall numeric;
+  v_definition text;
 begin
   select array_agg(private.sport_championship_placement_points(place) order by place)
     into v_points
@@ -33,16 +32,12 @@ begin
     raise exception 'One missed Daily must yield 6th-place points, not zero: %', v_missing;
   end if;
 
-  -- Full 60/30/10 Football split, including exactly one Featured lane.
-  v_overall := round(90 * .60 + 80 * .30 + 100 * .10, 2);
-  if v_overall <> 88 then
-    raise exception '60/30/10 weighting failed: %', v_overall;
-  end if;
-
-  -- No finalized UFC Featured lane: its 10% stays with Daily.
-  v_ufc_overall := round(90 * .60 + 80 * .40, 2);
-  if v_ufc_overall <> 86 then
-    raise exception '60/40 UFC fallback weighting failed: %', v_ufc_overall;
+  v_definition := pg_get_functiondef('public.get_sport_championship(text,integer)'::regprocedure);
+  if position('then 100 else 0 end as picks_weight' in v_definition) = 0
+    or position('0 as daily_weight, 0 as featured_weight' in v_definition) = 0
+    or position('where false and schedule.sport = p_sport' in v_definition) = 0
+    or position('featured_events as (select null::date as week_start where false)' in v_definition) = 0 then
+    raise exception 'Play must not affect Picks ratings, events, or cohort';
   end if;
 
   if not exists (

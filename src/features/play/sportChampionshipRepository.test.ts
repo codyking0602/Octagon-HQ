@@ -9,38 +9,35 @@ import {
 const cody = "11111111-1111-4111-8111-111111111111";
 
 function makeProjection(sport: "football" | "ufc") {
-  const featured = sport === "football";
   const entry = {
     profile_id: cody,
     display_name: "Cody",
     initials: "CK",
     is_current_user: true,
     rank: 1,
-    rating: 88,
+    rating: 90,
     picks_rating: 90,
-    daily_rating: 80,
-    featured_rating: featured ? 100 : 0,
-    play_rating: featured ? 85 : 80,
+    daily_rating: 0,
+    featured_rating: 0,
+    play_rating: null,
     picks_rank: 1,
-    daily_rank: 2,
+    daily_rank: 1,
     featured_rank: 1,
-    play_rank: 2,
+    play_rank: 1,
     picks_played: 3,
-    daily_played: 7,
-    featured_played: featured ? 1 : 0,
+    daily_played: 0,
+    featured_played: 0,
     event_results: [],
   };
   return {
     sport,
     season: 2026,
     field_size: 6,
-    weights: featured
-      ? { picks: 60, daily: 30, featured: 10 }
-      : { picks: 60, daily: 40, featured: 0 },
+    weights: { picks: 100, daily: 0, featured: 0 },
     event_counts: {
       picks: 3,
-      daily: 7,
-      featured: featured ? 1 : 0,
+      daily: 0,
+      featured: 0,
     },
     entries: [entry],
     own: entry,
@@ -48,12 +45,12 @@ function makeProjection(sport: "football" | "ufc") {
 }
 
 describe("Football and UFC Championship projection", () => {
-  it("locks the placement curve and 60/30/10 formula", () => {
+  it("locks the placement curve and Picks-only formula", () => {
     expect(SPORT_CHAMPIONSHIP_PLACEMENTS).toEqual([100, 92, 85, 79, 74, 70]);
     expect(SPORT_CHAMPIONSHIP_WEIGHTS).toEqual({
-      picks: 60, daily: 30, featured: 10,
+      picks: 100, daily: 0, featured: 0,
     });
-    expect(90 * .6 + 80 * .3 + 100 * .1).toBe(88);
+    expect(90 * 1 + 80 * 0 + 100 * 0).toBe(90);
   });
 
   it.each(["football", "ufc"] as const)(
