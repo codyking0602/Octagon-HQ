@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { memberProfilePath } from "../members/memberProfilesModel";
@@ -246,10 +246,65 @@ export function DailyAnswerDetail({
   return createPortal(resultView, document.body);
 }
 
-export default function TodayChallengeHub({ sport = "ufc", initialPanel: _initialPanel }: { sport?: TodayChallengeSport; initialPanel?: "challenge" | "leaderboard" }) {
+function DailyLeaderboard({
+  leaderboard,
+  projection,
+  loading,
+  sport,
+}: {
+  leaderboard: TodayChallengeLeaderboard | null;
+  projection: TodayChallengeProjection;
+  loading: boolean;
+  sport: TodayChallengeSport;
+}) {
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
+  const selectedEntry = leaderboard?.entries.find((entry) => entry.profileId === selectedProfileId) ?? null;
+
+  if (loading && !leaderboard) {
+    return <p className="today-hub-empty">Loading today’s leaderboard…</p>;
+  }
+  if (!leaderboard?.unlocked) {
+    return <p className="today-hub-empty">Finish today’s official game to unlock the group leaderboard.</p>;
+  }
+  if (!leaderboard.entries.length) {
+    return <p className="today-hub-empty">No official finishes yet.</p>;
+  }
+  if (selectedEntry) {
+    return (
+      <DailyAnswerDetail
+        entry={selectedEntry}
+        projection={projection}
+        onClose={() => setSelectedProfileId(null)}
+        sport={sport}
+      />
+    );
+  }
+
+  return (
+    <div className="today-hub-leaderboard__rows">
+      {leaderboard.entries.map((entry) => (
+        <button
+          className={`today-hub-leaderboard__row${entry.isCurrentUser ? " is-current" : ""}`}
+          key={entry.profileId}
+          type="button"
+          aria-label={`View ${entry.displayName}'s answers`}
+          onClick={() => setSelectedProfileId(entry.profileId)}
+        >
+          <b>#{entry.rank}</b>
+          <strong>{entry.displayName}</strong>
+          <small>{entry.normalizedScore}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function TodayChallengeHub({ sport = "ufc", initialPanel = "challenge" }: { sport?: TodayChallengeSport; initialPanel?: "challenge" | "leaderboard" }) {
   const presentationSport = sport === "nba_preview" ? "nba" : sport;
   const identity = useIdentity();
   const navigate = useNavigate();
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [panel, setPanel] = useState<"challenge" | "leaderboard">(initialPanel);
   const signedIn = identity.status === "ready" && Boolean(identity.profile?.id);
   const profileId = identity.profile?.id ?? "signed-out";
   const runtime = useTodayChallengeRuntime({ profileId, enabled: signedIn, sport });
@@ -260,6 +315,13 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel: _initia
     sport,
   });
   const projection = runtime.projection;
+  // A direct STANDINGS link should open the second carousel panel, not the game.
+  // UFC and Football keep their established challenge-first default.
+  useEffect(() => {
+    if (initialPanel !== "leaderboard" || !projection?.id || !carouselRef.current) return;
+    carouselRef.current.scrollLeft = carouselRef.current.clientWidth;
+    setPanel("leaderboard");
+  }, [initialPanel, projection?.id]);
   const specialTheme = sport === "football" && projection
     ? footballSpecialDailyThemeForDay(projection.centralDay)
     : null;
@@ -274,7 +336,7 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel: _initia
         <div>
           <p className="eyebrow">TODAY’S CHALLENGE</p>
           <h2>One official game. One first attempt.</h2>
-          <p>Sign in to load today’s exact game, save progress across devices,.</p>
+          <p>Sign in to load today’s exact game, save progress across devices, and join the official leaderboard.</p>
         </div>
         <button type="button" onClick={identity.openDialog}>SIGN IN TO PLAY</button>
       </section>
@@ -317,6 +379,9 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel: _initia
               <em>{previewAdapter.cta.toUpperCase()} →</em>
             </button>
           </div>
+          {sport !== "nba_preview" ? <button className="home-weekly-games-row" type="button" onClick={() => navigate("/championship/" + sport + "?tab=play")} aria-label="Open Championship Play standings">
+            <span className="home-weekly-games-row__copy"><small>PLAY LEADERBOARD</small><strong>Daily + Featured · Season standings</strong></span><b>VIEW →</b>
+          </button> : <p className="play-v2__muted">Owner-only saved test scores. Public NBA championship and leaderboards are unaffected.</p>}
         </section>
       );
     }
@@ -334,7 +399,6 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel: _initia
   }
 
   const completed = Boolean(projection.officialAttempt);
-  const weekly = projection.scheduleVersion?.endsWith("-weekly-v1") === true;
   const ownLeaderboardScore = overview.leaderboard?.entries.find(entry => entry.isCurrentUser)?.normalizedScore;
   const completedScore = dailyOfficialDisplayScore(projection, ownLeaderboardScore);
   const combo = isDailyRankKeepCombo(projection);
@@ -349,6 +413,24 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel: _initia
   const dailyRoute = sport === "nba_preview" ? "/nba/today?mode=owner-test"
     : sport === "football" ? "/football/today" : sport === "nba" ? "/nba/today" : adapter.dailyRoute;
 
+  const showPanel = (nextPanel: "challenge" | "leaderboard") => {
+    const carousel = carouselRef.current;
+    const targetLeft = carousel ? carousel.clientWidth * (nextPanel === "leaderboard" ? 1 : 0) : 0;
+    if (carousel && typeof carousel.scrollTo === "function") {
+      carousel.scrollTo({ left: targetLeft, behavior: "smooth" });
+    } else if (carousel) {
+      carousel.scrollLeft = targetLeft;
+    }
+    setPanel(nextPanel);
+  };
+
+  const updatePanelFromScroll = () => {
+    const carousel = carouselRef.current;
+    if (!carousel?.clientWidth) return;
+    const nextPanel = carousel.scrollLeft >= carousel.clientWidth / 2 ? "leaderboard" : "challenge";
+    setPanel((current) => current === nextPanel ? current : nextPanel);
+  };
+
   return (
     <section
       className="today-hub"
@@ -359,11 +441,13 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel: _initia
     >
       <div
         className="today-hub__carousel"
-        aria-label={weekly ? "Weekly Challenge" : "Today’s Challenge"}
+        ref={carouselRef}
+        onScroll={updatePanelFromScroll}
+        aria-label="Today’s Challenge and leaderboard"
       >
         <button className={specialTheme ? "today-hub-card is-special-daily" : "today-hub-card"} type="button" onClick={() => navigate(dailyRoute)}>
           <div className="today-hub-card__topline">
-            <span>{sport === "nba_preview" ? "NBA OWNER TEST" : weekly ? "WEEKLY CHALLENGE" : combo ? "TODAY’S DAILY DOUBLE" : "TODAY’S CHALLENGE"}</span>
+            <span>{sport === "nba_preview" ? "NBA OWNER TEST" : combo ? "TODAY’S DAILY DOUBLE" : "TODAY’S CHALLENGE"}</span>
             <b>{dayLabel(projection.centralDay).toUpperCase()}</b>
           </div>
           {specialTheme ? <FootballSpecialDailyHubMark theme={specialTheme} /> : null}
@@ -379,8 +463,25 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel: _initia
             <p>{instructions}</p>
           </div>
           <em>{completed ? "VIEW SAVED RESULT" : projection.progressRevision > 0 ? "CONTINUE GAME" : cta} →</em>
+          <span className="today-hub-card__swipe">SWIPE FOR TODAY’S LEADERBOARD →</span>
         </button>
 
+        <div className="today-hub-leaderboard">
+          <header>
+            <div>
+              <p className="eyebrow">TODAY’S LEADERBOARD</p>
+              <h2>{title}</h2>
+            </div>
+            <span>{overview.leaderboard?.playerCount ?? 0} PLAYERS</span>
+          </header>
+          <DailyLeaderboard
+            leaderboard={overview.leaderboard}
+            projection={projection}
+            loading={overview.leaderboardLoading}
+            sport={presentationSport}
+          />
+          <small className="today-hub-leaderboard__swipe">← SWIPE FOR TODAY’S GAME</small>
+        </div>
       </div>
 
       {presentationSport !== "nba" ? <OwnerTomorrowAverageFanPreviewEntry
@@ -390,7 +491,34 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel: _initia
         onNavigate={navigate}
       /> : null}
 
-      {sport === "nba_preview" ? <p className="play-v2__muted">Private owner test · no public championship points.</p> : null}
+      <div className="today-hub__pager" aria-label="Today’s Challenge carousel controls">
+        <button
+          className={panel === "challenge" ? "is-active" : ""}
+          type="button"
+          aria-label="Show today’s game"
+          aria-pressed={panel === "challenge"}
+          onClick={() => showPanel("challenge")}
+        >
+          <span>GAME</span>
+        </button>
+        <button
+          className={panel === "leaderboard" ? "is-active" : ""}
+          type="button"
+          aria-label="Show today’s leaderboard"
+          aria-pressed={panel === "leaderboard"}
+          onClick={() => showPanel("leaderboard")}
+        >
+          <span>LEADERBOARD</span>
+        </button>
+      </div>
+
+      {sport === "nba_preview" ? <p className="play-v2__muted">Private owner test · no public championship points.</p> : (
+        <button className="home-weekly-games-row" type="button"
+          onClick={() => navigate(sport === "nba" ? "/championship/nba?tab=play" : "/championship/" + sport + "?tab=play")}
+          aria-label="Open Championship Play standings">
+          <span className="home-weekly-games-row__copy"><small>PLAY LEADERBOARD</small><strong>Daily + Featured · Season standings</strong></span><b>VIEW →</b>
+        </button>
+      )}
     </section>
   );
 }

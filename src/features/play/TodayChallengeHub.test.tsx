@@ -152,7 +152,7 @@ describe("generalized Today’s Challenge hub", () => {
     });
 
     render(<TodayChallengeHub />);
-    expect(screen.getAllByRole("heading", { name: title })).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { name: title })).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: new RegExp(title, "i") }));
     expect(navigate).toHaveBeenCalledWith(route);
   });
@@ -204,10 +204,16 @@ describe("generalized Today’s Challenge hub", () => {
     expect(navigate).toHaveBeenCalledWith("/football/today");
   });
 
-  it("does not link to competitive Play standings", () => {
-    useTodayChallengeRuntime.mockReturnValue({projection: projection("blind_resume"),loading:false,error:null});
+  it("opens unified Play Championship standings without old Daily-win titles", () => {
+    useTodayChallengeRuntime.mockReturnValue({
+      projection: projection("blind_resume"),
+      loading: false, error: null, busy: false, configured: true,
+      advance: vi.fn(), refresh: vi.fn(),
+    });
     render(<TodayChallengeHub />);
-    expect(screen.queryByRole("button", {name:"Open Championship Play standings"})).not.toBeInTheDocument();
+    expect(screen.queryByText("2 WEEKLY TITLES")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open Championship Play standings" }));
+    expect(navigate).toHaveBeenCalledWith("/championship/ufc?tab=play");
   });
 
   it("keeps today’s leaderboard inside the swipeable challenge card and guarded until completion", () => {
@@ -224,12 +230,14 @@ describe("generalized Today’s Challenge hub", () => {
     render(<TodayChallengeHub />);
 
     const carousel = document.querySelector(".today-hub__carousel");
-    expect(carousel?.children).toHaveLength(1);
+    expect(carousel?.children).toHaveLength(2);
     expect(carousel?.children[0]).toHaveTextContent("Blind Resume");
+    expect(carousel?.children[1]).toHaveTextContent("TODAY’S LEADERBOARD");
     expect(screen.queryByText("Across devices")).not.toBeInTheDocument();
     expect(screen.queryByText("NEW")).not.toBeInTheDocument();
 
-    expect(screen.queryByRole("button", { name: "Show today’s leaderboard" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show today’s leaderboard" }));
+    expect(screen.getByText(/finish today’s official game/i)).toBeInTheDocument();
     expect(screen.queryByText("hidden-rating-99")).not.toBeInTheDocument();
   });
 
@@ -260,7 +268,7 @@ describe("generalized Today’s Challenge hub", () => {
 
     render(<TodayChallengeHub />);
 
-    expect(document.querySelectorAll(".today-hub-leaderboard__row")).toHaveLength(0);
-    expect(screen.queryByText("Player 10")).not.toBeInTheDocument();
+    expect(document.querySelectorAll(".today-hub-leaderboard__row")).toHaveLength(entries.length);
+    expect(screen.getByText("Player 10").closest(".today-hub-leaderboard__row")).toHaveTextContent("91");
   });
 });
