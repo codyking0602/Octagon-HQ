@@ -23,7 +23,7 @@ const espnGame = (completed: boolean, homeScore: unknown = "24", awayScore: unkn
 
 describe("Football Picks ingestion", () => {
   it("normalizes ESPN identity and The Odds API ATS into the shared draft shape", () => {
-    const event = normalizeFootballEvent(espnGame(false), [{ home_team: "Philadelphia Eagles", away_team: "Dallas Cowboys", bookmakers: [{ last_update: "2026-09-09T12:00:00Z", markets: [{ key: "spreads", outcomes: [{ name: "Philadelphia Eagles", point: -3.5 }, { name: "Dallas Cowboys", point: 3.5 }] }] }] }], "nfl");
+    const event = normalizeFootballEvent(espnGame(false), [{ commence_time: "2026-09-10T00:20:00Z", home_team: "Philadelphia Eagles", away_team: "Dallas Cowboys", bookmakers: [{ last_update: "2026-09-09T12:00:00Z", markets: [{ key: "spreads", outcomes: [{ name: "Philadelphia Eagles", point: -3.5 }, { name: "Dallas Cowboys", point: 3.5 }] }] }] }], "nfl");
     expect(event).toMatchObject({ source_event_key: "espn:401", sport: "football", league: "nfl", locks_at: "2026-09-10T00:20:00.000Z" });
     expect(event.bouts[0]).toMatchObject({ home_team_slug: "philadelphia-eagles", away_team_slug: "dallas-cowboys", spread_home: -3.5, spread_source: "the-odds-api" });
   });

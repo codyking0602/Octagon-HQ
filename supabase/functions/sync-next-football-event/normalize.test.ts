@@ -63,6 +63,23 @@ describe("Football ATS provider matching", () => {
     expect(normalizeFootballEvent(event, [odds], "nfl").bouts[0].spread_home).toBe(-3.5);
   });
 
+  it("matches a neutral-site game with reversed provider sides and uses the ESPN home spread", () => {
+    const event = espnGame({ home: "UCLA Bruins", homeAbbreviation: "UCLA", away: "Indiana Hoosiers", awayAbbreviation: "IU" });
+    const odds = oddsGame({ home: "Indiana Hoosiers", away: "UCLA Bruins", point: -13.5 });
+    const result = normalizeFootballEvent(event, [odds], "college-football").bouts[0];
+    expect(result.home_team_slug).toBe("ucla-bruins");
+    expect(result.away_team_slug).toBe("indiana-hoosiers");
+    expect(result.spread_home).toBe(13.5);
+  });
+
+  it("rejects reversed matches at the wrong kickoff and ambiguous provider matches", () => {
+    const event = espnGame({ home: "UCLA Bruins", homeAbbreviation: "UCLA", away: "Indiana Hoosiers", awayAbbreviation: "IU" });
+    const reversed = oddsGame({ home: "Indiana Hoosiers", away: "UCLA Bruins", point: -13.5 });
+    const wrongTime = { ...reversed, commence_time: "2026-09-13T19:30:00.000Z" };
+    expect(() => normalizeFootballEvent(event, [wrongTime], "college-football")).toThrow("no matching event");
+    expect(() => normalizeFootballEvent(event, [reversed, { ...reversed }], "college-football")).toThrow("no matching event");
+  });
+
   it("uses the same kickoff plus one exact team to resolve a provider alias without changing the ESPN team identity", () => {
     const normalized = normalizeFootballEvent(espnGame(), [oddsGame()], "college-football");
 
