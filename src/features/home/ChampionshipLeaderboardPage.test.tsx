@@ -26,7 +26,7 @@ const player = (id: string, name: string, rank: number, rating: number, picks: n
   play_rating: play, picks_rank: picks === 95 ? 1 : 2, play_rank: play === 97 ? 1 : 2,
   daily_rank: 1, featured_rank: 1, picks_played: 4, daily_played: 7, featured_played: 1,
   event_results: [{
-    type: "daily", date: "2026-10-08", label: "Who Am I", rank: 2, points: 92, played: true, raw_score: 95,
+    type: "picks", date: "2026-10-08", label: "Football Picks", rank: 2, points: 92, played: true, raw_score: 95,
   }],
 });
 const entries = [
@@ -60,57 +60,24 @@ describe("Unified Championship leaderboard", () => {
     });
   });
 
-  it("shows one overall table and switches to Picks/Play standings", async () => {
-    open();
+  it("shows Picks standings only, even when a legacy Play tab is requested", async () => {
+    open("/championship/football?tab=play");
     expect(await screen.findByText("CODY")).toBeInTheDocument();
-    const table = screen.getByRole("tabpanel", { name: "overall Championship standings" });
-    expect(within(table).getByText("91.5")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Play" }));
-    const playTable = screen.getByRole("tabpanel", { name: "play Championship standings" });
-    expect(within(playTable).getByText("TYLER")).toBeInTheDocument();
-    expect(within(playTable).getByText("97.0")).toBeInTheDocument();
+    const table = screen.getByRole("tabpanel", { name: "picks Championship standings" });
+    expect(within(table).getByText("95.0")).toBeInTheDocument();
+    expect(within(table).getByText("83.0")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Play" })).not.toBeInTheDocument();
     expect(screen.getByText(/Missing an event earns last-place points/)).toBeInTheDocument();
-  });
-
-  it("renders the UFC monthly champion without a new weekly award", async () => {
-    mocked.load.mockResolvedValueOnce({
-      sport: "ufc", season: 2026, field_size: 2, entries, own: entries[0],
-      weights: { picks: 60, daily: 40, featured: 0 },
-      event_counts: { picks: 3, daily: 15, featured: 0 },
-    });
-    const month = {
-      month_start: "2026-11-01", month_end: "2026-11-30",
-      winner: entries[0], entries,
-      weights: { picks: 60, daily: 40, featured: 0 },
-      event_counts: { picks: 3, daily: 15, featured: 0 },
-    };
-    mocked.monthly.mockResolvedValueOnce({
-      sport: "ufc", season: 2026, latest: month, months: [month],
-    });
-    open("/championship/ufc");
-    expect(await screen.findByText("CHAMPION OF THE MONTH")).toBeInTheDocument();
-    expect(screen.getByText("91.5 MONTHLY SCORE")).toBeInTheDocument();
-    expect(screen.queryByText("CHAMPION OF THE WEEK")).not.toBeInTheDocument();
-    expect(mocked.monthly).toHaveBeenCalledWith(2026);
-  });
-
-  it("shows the correct first-month release explanation before November's board closes", async () => {
-    mocked.load.mockResolvedValueOnce({
-      sport: "ufc", season: 2026, field_size: 2, entries, own: entries[0],
-      weights: { picks: 60, daily: 40, featured: 0 },
-      event_counts: { picks: 0, daily: 0, featured: 0 },
-    });
-    open("/championship/ufc");
-    expect(await screen.findByText("UFC MONTHLY CHAMPIONSHIP")).toBeInTheDocument();
-    expect(screen.getByText(/November 30–December 1 Daily board closes on December 2/)).toBeInTheDocument();
+    expect(mocked.weekly).not.toHaveBeenCalled();
+    expect(mocked.monthly).not.toHaveBeenCalled();
   });
 
   it("expands another competitor to show transparent event placements", async () => {
     open("/championship/football?tab=picks");
     await screen.findByText("TYLER");
     fireEvent.click(screen.getByRole("button", { name: /TYLER/ }));
-    expect(screen.getByText("Game-by-game finishes")).toBeInTheDocument();
-    expect(screen.getByText("Who Am I")).toBeInTheDocument();
+    expect(screen.getByText("Picks event finishes")).toBeInTheDocument();
+    expect(screen.getByText("Football Picks")).toBeInTheDocument();
     expect(screen.getByText("2026-10-08 · Played")).toBeInTheDocument();
   });
 });

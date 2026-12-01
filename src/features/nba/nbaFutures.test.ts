@@ -42,7 +42,7 @@ describe("2026 NBA futures immutable contract",()=>{
     expect(page).toContain("nba-futures-group-entry--mine");
   });
   it("has the approved season weights and 100 Futures points",()=>{
-    expect(NBA_CHAMPIONSHIP_WEIGHTS).toEqual({futures:15,cup:10,playoffs:55,games:20});
+    expect(NBA_CHAMPIONSHIP_WEIGHTS).toEqual({futures:18.75,cup:12.5,playoffs:68.75});
     expect(NBA_FUTURES_MAX).toBe(100);
     expect(NBA_FUTURES_SELECTIONS).toBe(55);
   });

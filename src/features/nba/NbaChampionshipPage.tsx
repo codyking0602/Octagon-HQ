@@ -18,7 +18,7 @@ export default function NbaChampionshipPage(){
   },[identity.profile?.id]);
   return <div className="page nba-hq-page" data-sport="nba">
     <header className="nba-hq-hero"><p className="eyebrow">BASKETBALL HQ · 2026–27</p>
-      <h1>Basketball Championship</h1><p>One season champion. Futures are locked, NBA Cup Picks and games are here, and Playoff Picks arrive in April.</p>
+      <h1>Basketball Championship</h1><p>One season champion. Futures are locked, NBA Cup Picks are here, and Playoff Picks arrive in April.</p>
     </header>
     <section className="surface-card nba-hq-championship">
       <h2>Season scoring</h2><div className="nba-hq-weightline">
