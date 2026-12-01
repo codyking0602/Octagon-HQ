@@ -26,7 +26,7 @@ export const NBA_TEAMS: readonly NbaTeam[] = [
   ["UTA","Utah Jazz","West",37.5],["WAS","Washington Wizards","East",34.5],
 ].map(([id,name,conference,line])=>({id:id as string,name:name as string,conference:conference as Conference,line:line as number}));
 export const NBA_TEAM_BY_ID = new Map(NBA_TEAMS.map(team => [team.id, team]));
-export const NBA_CHAMPIONSHIP_WEIGHTS = { futures: 15, cup: 10, playoffs: 55, games: 20 } as const;
+export const NBA_CHAMPIONSHIP_WEIGHTS = { futures: 18.75, cup: 12.5, playoffs: 68.75 } as const;
 export const NBA_FUTURES_POINTS = {
   winTotals: 30, playoffs: 16, conferenceFinalists: 12, finals: 12,
   champion: 20, mvp: 7, dpoy: 3,

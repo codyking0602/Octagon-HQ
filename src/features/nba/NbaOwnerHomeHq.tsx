@@ -62,7 +62,6 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
   const ownLeaderboardEntry = dailyOverview.leaderboard?.unlocked
     ? dailyOverview.leaderboard.entries.find(entry => entry.isCurrentUser)
     : null;
-  const rank = ownLeaderboardEntry?.rank ?? null;
   const score = dailyOfficialDisplayScore(daily.projection, ownLeaderboardEntry?.normalizedScore);
   const hasSaved = !hasCompleted && Boolean(daily.projection?.progressRevision);
   const dailyLink = dailyEnabled ? "/nba/today" : "/nba";
@@ -95,7 +94,7 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
             <strong>{dailyLabel}</strong>
             <small>{!dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "Regular-season Daily complete" : "Official NBA Daily begins October 29"
               : !signedIn ? "Sign in to track today's score and standing."
-              : hasCompleted ? rank != null ? `#${rank} today` : "Official score locked"
+              : hasCompleted ? "Your result is saved."
               : hasSaved ? "Pick up where you left off."
               : dailyState === "UNAVAILABLE" ? "Today’s challenge is unavailable."
               : "Ready when you are."}</small>
