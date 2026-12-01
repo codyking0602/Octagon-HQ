@@ -19,7 +19,7 @@ describe("NBA owner-test latency and score visibility regressions", () => {
     expect(handler).toContain('(await loadWhoAmIAdvanceRuntime()).advanceCanonicalWhoAmIDailyRuntime(context, action)');
     expect(edge).toContain('import("./who-am-i-advance.generated.mjs")');
     expect(edge).toContain('import("./nba-who-am-i-publication.generated.mjs")');
-    expect(edge).toContain('(await loadNbaWhoAmIPublicationRuntime()).buildNbaWhoAmIDailyLeanPublication(day, scheduleVersion, gameType)');
+    expect(edge).toContain('(await loadNbaWhoAmIPublicationRuntime()).buildNbaWhoAmIDailyLeanPublication(contentDay, contentScheduleVersion, gameType)');
     expect(bundler).toContain('fileName: "nba-who-am-i-publication.generated.mjs"');
     expect(deployment).toContain("test -f supabase/functions/daily-challenge-runtime/nba-who-am-i-publication.generated.mjs");
     expect(bundler).toContain('fileName: "who-am-i-advance.generated.mjs"');

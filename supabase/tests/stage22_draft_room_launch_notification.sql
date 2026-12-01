@@ -1,5 +1,8 @@
 begin;
 
+-- Exercise the historical producer/delivery contract in this rolled-back fixture only.
+update private.play_notification_policy set enabled=true where singleton;
+
 select set_config('request.jwt.claim.role', 'service_role', true);
 
 -- Keep the fresh-database proof local while preserving the real production trigger.
