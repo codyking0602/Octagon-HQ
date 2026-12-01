@@ -22,8 +22,8 @@ describe("October 13 Football Weekly GM rollover", () => {
   it("preserves full Auction finals in the Auction Center while GM has its own closed-week history", () => {
     expect(center).toContain("repository.loadHistory()");
     expect(center).toContain("<FootballWeeklyNflTeamSeasonFinalResult");
-    expect(gm).toContain("repository.history()");
-    expect(gm).toContain("PAST GM CHAMPIONSHIPS");
+    expect(gm).not.toContain("repository.history()");
+    expect(gm).not.toContain("PAST GM CHAMPIONSHIPS");
     expect(gm).toContain("FootballGmFranchiseReport");
     expect(gm).not.toContain("showAuctionReveal");
   });

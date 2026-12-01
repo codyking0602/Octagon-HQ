@@ -86,14 +86,14 @@ describe("public Football/UFC Play 2.0 release", () => {
     preview("football");
     const hub = screen.getByTestId("play-v2-hub");
     // Weekly Football is permanently the two-franchise GM championship.
-    expect(within(hub).getByRole("region", { name: "Weekly Featured Championship" }))
-      .toHaveTextContent("NFL GM CHAMPIONSHIP");
-    expect(within(hub).getByRole("link", { name: /play this week/i }))
+    expect(within(hub).getByRole("region", { name: "Monthly NFL GM Challenge" }))
+      .toHaveTextContent("NFL GM CHALLENGE");
+    expect(within(hub).getByRole("link", { name: /play this month/i }))
       .toHaveAttribute("href", "/football/weekly-gm");
     expect(within(hub).getByRole("region", { name: "Today's Challenge" })).toHaveTextContent("Sports Feud");
     expect(within(hub).getByText("DAILY AVERAGE")).toBeInTheDocument();
     expect(within(hub).getByText("81.3")).toBeInTheDocument();
-    expect(within(hub).getByRole("link", { name: /full stats/i })).toHaveAttribute("href", "/football/play-stats");
+
     const casual = within(hub).getByRole("button", { name: /casual games/i });
     expect(casual).toHaveAttribute("aria-expanded", "false");
     expect(within(hub).queryByRole("button", { name: /wheel of football/i })).not.toBeInTheDocument();
@@ -107,12 +107,8 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(within(hub).getByRole("button", { name: /who am i/i })).toBeInTheDocument();
     expect(within(hub).getByRole("button", { name: /higher or lower/i })).toBeInTheDocument();
     expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
-    fireEvent.click(within(hub).getByRole("button", { name: /today's standings/i }));
-    expect(within(hub).getByText("SHANE")).toBeInTheDocument();
-    fireEvent.click(within(hub).getByRole("button", { name: /view shane\x27s official daily result/i }));
-    expect(screen.getByRole("dialog", { name: /shane official daily result/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /back to standings/i }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(within(hub).queryByRole("button", { name: /today's standings/i })).not.toBeInTheDocument();
+    expect(within(hub).queryByText("DAILY WINS")).not.toBeInTheDocument();
   });
 
   it("opens the UFC-specific Higher or Lower Official Daily rather than the NBA route", () => {
@@ -181,7 +177,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(daily).toHaveTextContent("Who Wants to Be a Millionaire?");
     expect(daily).toHaveTextContent("83");
     expect(within(daily).getByRole("button", { name: /view result/i })).toBeInTheDocument();
-    expect(within(daily).getByRole("button", { name: /today's standings/i })).toBeInTheDocument();
+    expect(within(daily).queryByRole("button", { name: /today's standings/i })).not.toBeInTheDocument();
   });
 
   it.each([
@@ -292,9 +288,9 @@ describe("public Football/UFC Play 2.0 release", () => {
     mocked.history.mockReturnValue({ performance: { count: 0, average: null, recent: [] },
       loading: false, error: null, refresh: vi.fn() });
     preview("ufc");
-    expect(screen.queryByRole("region", { name: "Weekly Featured Championship" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Monthly NFL GM Challenge" })).not.toBeInTheDocument();
     expect(screen.getByText(/No completed official dailies yet/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /full stats/i })).toHaveAttribute("href", "/play/stats");
+
     const casual = screen.getByRole("button", { name: /casual games/i });
     expect(casual).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(casual);
@@ -349,7 +345,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(within(hub).getByRole("region", { name: "Your Matchups" })).toBeInTheDocument();
     expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
     expect(within(hub).queryByText(/College/)).not.toBeInTheDocument();
-    expect(within(hub).getByRole("link", { name: /full stats/i })).toHaveAttribute("href", "/football/play-stats");
+
   });
 
   it("shows signed-out visitors the public Game Room without leaking member-specific data", () => {
@@ -359,7 +355,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     const hub = screen.getByTestId("play-v2-hub");
     expect(within(hub).getByRole("region", { name: "Game Room" })).toBeInTheDocument();
     expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
-    expect(within(hub).getByText(/Sign in to compete in official Dailies/)).toBeInTheDocument();
+    expect(within(hub).getByText(/Sign in to save your challenge progress/)).toBeInTheDocument();
     expect(within(hub).queryByRole("region", { name: "Your Play Performance" })).not.toBeInTheDocument();
     expect(within(hub).queryByRole("region", { name: "Your Matchups" })).not.toBeInTheDocument();
     fireEvent.click(within(hub).getByRole("button", { name: /sign in or join/i }));
