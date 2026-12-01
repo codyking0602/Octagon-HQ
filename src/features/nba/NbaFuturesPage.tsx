@@ -282,7 +282,7 @@ export default function NbaFuturesPage() {
         <summary><strong className="hq-picks-disclosure__title">SCORING &amp; GRADING</strong><span className="hq-picks-disclosure__chevron" aria-hidden="true">⌄</span></summary>
         <div className="nba-picks__scoring-body">
           <p>Basketball Championship weights: Season Futures 15% · NBA Cup 10% · Playoffs 55% · Games 20%.</p>
-          <p>The NBA Cup is worth 100 points: six group winners (30), quarterfinals (20), semifinals (20), and champion (30).</p>
+          <p>The NBA Cup has 100 base points: six group winners (30), quarterfinals (20), semifinals (20), and champion (30). A picked team that qualifies as a wildcard instead of winning its group earns a 2-point bonus; eliminated teams earn 0.</p>
           <Link to="/championship/nba">VIEW BASKETBALL CHAMPIONSHIP ↗</Link>
         </div>
       </details>

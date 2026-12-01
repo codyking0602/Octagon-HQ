@@ -22,6 +22,23 @@ export function cupPickCount(picks:CupGroupPicks) {
 }
 /** League-confirmed final standings: https://www.nba.com/news/emirates-nba-cup-2026-clinching-scenarios */
 export const CUP_GROUP_WINNERS:Readonly<Record<CupGroupId,string>>={EA:"DET",EB:"PHI",EC:"ATL",WA:"DAL",WB:"MEM",WC:"POR"};
+/** The two official wild cards earn a bonus, not a group-winner credit. */
+export const CUP_WILDCARDS:Partial<Record<CupGroupId,string>>={EC:"BOS",WC:"SAS"};
+export const CUP_WILDCARD_BONUS=2;
+export function cupGroupOutcome(group:CupGroupId,team?:string):"winner"|"wildcard"|"eliminated"|"missing"{
+  if(!team)return "missing";
+  return team===CUP_GROUP_WINNERS[group]?"winner":team===CUP_WILDCARDS[group]?"wildcard":"eliminated";
+}
+export function cupWildcardCount(picks:CupGroupPicks){
+  return CUP_GROUPS.filter(g=>cupGroupOutcome(g.id,picks[g.id])==="wildcard").length;
+}
+export function cupGroupPoints(picks:CupGroupPicks){
+  return cupCorrectGroups(picks)*5+cupWildcardCount(picks)*CUP_WILDCARD_BONUS;
+}
+export function cupRankLabel(points:number,all:readonly number[]){
+  const rank=1+all.filter(score=>score>points).length;
+  return (all.filter(score=>score===points).length>1?"T-":"")+rank;
+}
 export const CUP_GROUP_FINAL_AT=Date.parse("2026-11-29T03:04:00Z");
 export function cupGroupsFinal(now=Date.now()){return now>=CUP_GROUP_FINAL_AT;}
 export function cupCorrectGroups(picks:CupGroupPicks){
@@ -33,6 +50,8 @@ export const CUP_QUARTERFINALS=[
   {id:"W1",away:"SAS",home:"DAL",startAt:"2026-12-05T02:30:00Z"},
   {id:"W2",away:"MEM",home:"POR",startAt:"2026-12-06T03:00:00Z"},
 ] as const;
+/** Display order only; preserve stable saved slot IDs and dependency order. */
+export const CUP_BRACKET_DISPLAY_SLOTS:readonly CupBracketSlot[]=["E2","W1","E1","W2","ES","WS","F"];
 export const CUP_BRACKET_LOCK_AT=Date.parse("2026-12-05T00:00:00Z");
 export type CupBracketSlot="E1"|"E2"|"W1"|"W2"|"ES"|"WS"|"F";
 export type CupBracketPicks=Partial<Record<CupBracketSlot,string>>;
