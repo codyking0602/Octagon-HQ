@@ -86,9 +86,9 @@ describe("public Football/UFC Play 2.0 release", () => {
     preview("football");
     const hub = screen.getByTestId("play-v2-hub");
     // Weekly Football is permanently the two-franchise GM championship.
-    expect(within(hub).getByRole("region", { name: "Weekly Featured Championship" }))
-      .toHaveTextContent("NFL GM CHAMPIONSHIP");
-    expect(within(hub).getByRole("link", { name: /play this week/i }))
+    expect(within(hub).getByRole("region", { name: "Monthly NFL GM Challenge" }))
+      .toHaveTextContent("NFL GM CHALLENGE");
+    expect(within(hub).getByRole("link", { name: /play this month/i }))
       .toHaveAttribute("href", "/football/weekly-gm");
     expect(within(hub).getByRole("region", { name: "Today's Challenge" })).toHaveTextContent("Sports Feud");
     expect(within(hub).getByText("DAILY AVERAGE")).toBeInTheDocument();
@@ -292,7 +292,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     mocked.history.mockReturnValue({ performance: { count: 0, average: null, recent: [] },
       loading: false, error: null, refresh: vi.fn() });
     preview("ufc");
-    expect(screen.queryByRole("region", { name: "Weekly Featured Championship" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Monthly NFL GM Challenge" })).not.toBeInTheDocument();
     expect(screen.getByText(/No completed official dailies yet/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /full stats/i })).toHaveAttribute("href", "/play/stats");
     const casual = screen.getByRole("button", { name: /casual games/i });

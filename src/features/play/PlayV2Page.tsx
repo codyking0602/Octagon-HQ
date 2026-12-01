@@ -11,7 +11,6 @@ import { MemberMiniAvatar } from "../members/MemberMiniAvatar";
 import { isDailyRankKeepCombo } from "./DailyRankKeepComboStatus";
 import { dailyOfficialDisplayScore } from "./DailyTwoGameStatus";
 import { WeeklyOverallChampionBanner } from "./WeeklyOverallChampionBanner";
-import { WeeklyGmChampionAnnouncement } from "./WeeklyGmChampionAnnouncement";
 import { playLandingDestination, playLandingGameIds } from "./PlayLandingPresentation";
 import { playGameDefinition, type PlaySport } from "./playRegistry";
 import { todayChallengeAdapter } from "./todaysChallengeAdapters";
@@ -369,13 +368,13 @@ export function MatchupsCompact({ sport }: { sport: PlaySport | "nba" }) {
 
 function WeeklyCurrent({}: Record<string, never>) {
   return (
-    <section className="play-v2__weekly play-v2__weekly--compact" aria-label="Weekly Featured Championship">
+    <section className="play-v2__weekly play-v2__weekly--compact" aria-label="Monthly NFL GM Challenge">
       <Link className="play-v2__weekly-link" to="/football/weekly-gm">
         <span className="play-v2__weekly-copy">
-          <small>🏆 WEEKLY FEATURED · FOOTBALL</small>
-          <strong>NFL GM CHAMPIONSHIP</strong>
+          <small>MONTHLY FEATURED · FOOTBALL</small>
+          <strong>NFL GM CHALLENGE</strong>
         </span>
-        <b>PLAY THIS WEEK →</b>
+        <b>PLAY THIS MONTH →</b>
       </Link>
     </section>
   );
@@ -412,7 +411,6 @@ export default function PlayV2Page({ sport }: { sport: PlaySport }) {
   return (
     <div className="page play-v2" data-sport={sport} data-testid="play-v2-hub">
       {profileId ? <WeeklyOverallChampionBanner sport={sport} /> : null}
-      {profileId && sport === "football" ? <WeeklyGmChampionAnnouncement profileId={profileId} /> : null}
       <header className="play-v2__heading">
         <div><span>{sport === "football" ? "FOOTBALL" : "UFC"} PLAY</span><h1>Play</h1></div>
       </header>
