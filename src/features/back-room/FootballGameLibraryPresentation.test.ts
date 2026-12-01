@@ -84,7 +84,7 @@ describe("Football HQ game library presentation", () => {
     expect(playV2Source).toContain('<DailyCompact sport={sport} profileId={profileId} />');
     expect(playV2Source).toContain('useTodayChallengeRuntime({ profileId, enabled: true, sport })');
     expect(playV2Source).toContain('useTodayChallengeOverview({');
-    expect(playV2Source).toContain('DailyAnswerDetail');
+    expect(playV2Source).not.toContain('DailyAnswerDetail');
     expect(footballHomeSource).not.toContain("football-daily-hq");
     expect(footballHomeSource).not.toContain("useTodayChallengeRuntime");
     expect(footballHomeSource).not.toContain("useTodayChallengeOverview");

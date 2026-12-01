@@ -17,7 +17,7 @@ describe("October 20 official Weekly GM rollover", () => {
     expect(page).toContain('quarterback: "Jaxson Dart"');
     expect(page).toContain("formatWeek(state.week_start)");
     expect(page).toContain("new Date(state.closes_at)");
-    expect(page).toContain("repository.archivedResult(archive.week_start");
+    expect(page).toContain("repository.result(null, scenario)");
   });
 
   it("prefills the exact week-specific starting QB and never changes other weeks", () => {
@@ -33,9 +33,9 @@ describe("October 20 official Weekly GM rollover", () => {
 
   it("keeps October 20 history while routing the featured Football game permanently to GM", () => {
     expect(playHome).toContain('to="/football/weekly-gm"');
-    expect(playHome).toContain("NFL GM CHAMPIONSHIP");
+    expect(playHome).toContain("NFL GM CHALLENGE");
     expect(playHome).not.toContain('Date.parse("2026-11-10T06:00:00Z")');
-    expect(playHome).toContain("PLAY THIS WEEK →");
+    expect(playHome).toContain("PLAY THIS MONTH →");
     expect(playHome).not.toContain("PLAY STANDINGS ↗");
     expect(auctionCenter).toContain('return now.getTime() >= Date.parse("2026-10-13T05:00:00Z");');
   });

@@ -21,8 +21,8 @@ describe("October 13 Football Weekly Auction to GM rollover", () => {
     expect(center).toContain("repository.loadHistory()");
     expect(center).toContain("<FootballWeeklyNflTeamSeasonFinalResult");
     expect(center).toContain("← ALL RESULTS");
-    expect(gmPage).toContain("PAST GM CHAMPIONSHIPS");
-    expect(gmPage).toContain("repository.archivedResult");
+    expect(gmPage).not.toContain("PAST GM CHAMPIONSHIPS");
+    expect(gmPage).toContain("repository.result(null, scenario)");
     expect(gmPage).not.toContain("FINAL AUCTION RESULTS");
   });
 
