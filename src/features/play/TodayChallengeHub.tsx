@@ -385,7 +385,7 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel = "chall
         <div>
           <p className="eyebrow">WEEKLY CHALLENGE</p>
           <h2>The official game did not load.</h2>
-          <p>{runtime.error instanceof Error ? runtime.error.message : "Refresh the official daily connection and try again."}</p>
+          <p>{runtime.error instanceof Error ? runtime.error.message : "Refresh the official challenge connection and try again."}</p>
         </div>
         <button type="button" onClick={() => void runtime.refresh()}>TRY AGAIN</button>
       </section>

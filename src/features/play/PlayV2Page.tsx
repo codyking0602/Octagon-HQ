@@ -116,10 +116,10 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
           <div className="play-v2__daily-row" data-daily-gate="weekly-auction">
             <div className="play-v2__daily-title">
               <h2>{title}</h2>
-              <span>Today's Football Daily is published and ready.</span>
+              <span>The Football challenge is published and ready.</span>
             </div>
           </div>
-          <p className="play-v2__muted">Submit today's Weekly Auction bids first to unlock your official Daily attempt.</p>
+          <p className="play-v2__muted">Submit your Weekly Auction bids first to unlock your official challenge attempt.</p>
           <div className="play-v2__daily-actions">
             <button type="button" onClick={() => navigate("/football/today")}>COMPLETE WEEKLY BIDS →</button>
           </div>

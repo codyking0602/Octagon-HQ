@@ -92,7 +92,7 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
           <div>
             <span>{"NBA WEEKLY CHALLENGE"} <small>{dailyState}</small></span>
             <strong>{dailyLabel}</strong>
-            <small>{!dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "Regular-season challenges complete" : "Official NBA Daily begins October 29"
+            <small>{!dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "Regular-season challenges complete" : "Official NBA Challenge begins October 29"
               : !signedIn ? "Sign in to track today's score and standing."
               : hasCompleted ? "Your result is saved."
               : hasSaved ? "Pick up where you left off."

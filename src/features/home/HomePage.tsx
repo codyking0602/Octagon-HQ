@@ -407,7 +407,7 @@ export default function HomePage() {
 
           {!identity.profile ? (
             <div className="hq-card__grid" aria-label="Your HQ profile stats">
-              <article className="hq-stat"><strong>—</strong><span>HQ Daily streak</span><small>UFC OR FOOTBALL CHALLENGE</small></article>
+              <article className="hq-stat"><strong>—</strong><span>Challenge streak</span><small>UFC OR FOOTBALL CHALLENGE</small></article>
               <article className="hq-stat"><strong>—</strong><span>Football Picks</span><small>SIGN IN TO TRACK</small></article>
               <article className="hq-stat"><strong>—</strong><span>UFC Picks</span><small>SIGN IN TO TRACK</small></article>
             </div>
@@ -415,7 +415,7 @@ export default function HomePage() {
             <div className="hq-card__grid">
               <article className={`hq-stat${hqStreakError ? " is-unavailable" : ""}`}>
                 <strong>{hqDailyStreak.loading ? "…" : hqStreakError ? "—" : hqDailyStreak.streak.currentStreak}</strong>
-                <span>HQ Daily streak</span>
+                <span>Challenge streak</span>
                 <small>{hqStreakError ? "UNAVAILABLE" : "UFC OR FOOTBALL CHALLENGE"}</small>
               </article>
 

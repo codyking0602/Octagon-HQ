@@ -246,8 +246,8 @@ describe("Home Your HQ", () => {
     renderHome();
     fireEvent.change(screen.getByRole("combobox", { name: "Home sport" }), { target: { value: "all" } });
 
-    const ufcCard = screen.getByRole("link", { name: /Open UFC Today’s Challenge/i });
-    const footballCard = screen.getByRole("link", { name: /Open Football Today’s Challenge/i });
+    const ufcCard = screen.getByRole("link", { name: /Open UFC Weekly Challenge/i });
+    const footballCard = screen.getByRole("link", { name: /Open Football Weekly Challenge/i });
     expect(ufcCard).toHaveAttribute("href", "/play/blind-resume?mode=daily");
     expect(within(ufcCard).getByRole("heading", { name: "Blind Resume" })).toBeInTheDocument();
     expect(within(ufcCard).getAllByText("IN PROGRESS").length).toBeGreaterThan(0);
@@ -290,7 +290,7 @@ describe("Home Your HQ", () => {
 
     renderHome();
 
-    const footballCard = screen.getByRole("link", { name: /Open Football Today’s Challenge/i });
+    const footballCard = screen.getByRole("link", { name: /Open Football Weekly Challenge/i });
     expect(footballCard).toHaveAttribute("href", "/football/today");
     expect(within(footballCard).getByRole("heading", { name: "Find the Leader" })).toBeInTheDocument();
     expect(within(footballCard).getByText("READY")).toBeInTheDocument();
@@ -475,7 +475,7 @@ describe("Home Your HQ", () => {
     renderHome();
 
     fireEvent.change(screen.getByRole("combobox", { name: "Home sport" }), { target: { value: "all" } });
-    expect(screen.getByText("7 DAY DAILY STREAK")).toBeInTheDocument();
+    expect(screen.queryByText("7 DAY DAILY STREAK")).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Championship standings" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Football HQ" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "UFC HQ" })).toBeInTheDocument();
