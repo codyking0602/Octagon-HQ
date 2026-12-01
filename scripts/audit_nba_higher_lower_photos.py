@@ -34,7 +34,10 @@ def fetch_image(entry):
         try:
             is_wiki = "wikimedia.org" in url
             request = urllib.request.Request(url, headers={
-                "User-Agent": "OctagonHQ-photo-integrity-audit/1.0 (https://octagon.hq-app.workers.dev)",
+                # Commons needs a descriptive client; retain the established
+                # browser-compatible request for NBA and editorial CDNs.
+                "User-Agent": ("OctagonHQ-photo-integrity-audit/1.0 (https://octagon.hq-app.workers.dev)"
+                               if is_wiki else "Mozilla/5.0 (compatible; OctagonHQ-photo-integrity-audit/1.0)"),
                 "Accept": "image/webp,image/png,image/jpeg,image/*",
             })
             def download():
