@@ -38,3 +38,11 @@ it("maps the first picked image to front and the second to back",()=>{
  expect(orderedArtworkPair(["front"])).toBeNull();
  expect(orderedArtworkPair(["a","b","c"])).toBeNull();
 });
+
+it("keeps retired subjects out of upload choices without deleting their records",()=>{
+  const retired = {...data.cards[0]!,retired_at:"2026-12-02T00:00:00Z"};
+  const snapshot = {...data,cards:[retired,...data.cards.slice(1)]};
+  expect(artworkCards(snapshot).map(c=>c.id)).not.toContain(retired.id);
+  expect(artworkTarget(snapshot,retired.subject_id,retired.id,"standard")).toBeNull();
+  expect(snapshot.cards[0]).toEqual(retired);
+});

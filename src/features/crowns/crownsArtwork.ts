@@ -2,7 +2,7 @@ import type { CrownsCard, CrownsData, CrownsVariant } from "./crownsData";
 
 export type ArtworkSelection = "standard" | number | null;
 export function artworkCards(data:CrownsData) {
-  return data.cards.filter(c=>c.release_year!=null && c.subject_number!=null && c.series_slug!=null);
+  return data.cards.filter(c=>c.release_year!=null && !c.retired_at && c.subject_number!=null && c.series_slug!=null);
 }
 export function artworkTarget(data:CrownsData, subjectId:number|null, cardId:number|null, edition:ArtworkSelection):
   {kind:"cards";row:CrownsCard}|{kind:"variants";row:CrownsVariant}|null {

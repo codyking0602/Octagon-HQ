@@ -24,6 +24,8 @@ export interface CrownsCard {
   subject_number?: number | null;
   subject_match?: boolean;
   personal_release?: boolean;
+  retired_at?: string | null;
+  retirement_reason?: string | null;
 }
 export interface CrownsVariant {
   id: number; card_id: number; name: string; variant_kind: string;
@@ -140,7 +142,7 @@ export function crownsSubjectNumber(card: CrownsCard) {
 }
 
 export function officialCrownsCatalog(data: CrownsData): CrownsData {
-  const cards = data.cards.filter(c => c.release_year != null);
+  const cards = data.cards.filter(c => c.release_year != null && !c.retired_at);
   const ids = new Set(cards.map(c => c.id));
   return { ...data, cards, variants: data.variants.filter(v => ids.has(v.card_id)),
     copies: data.copies.filter(c => ids.has(c.card_id)) };
@@ -151,4 +153,9 @@ export function crownsCardFaces(card: CrownsCard, variants: CrownsVariant[]) {
   if (card.front_path || card.back_path) return card;
   const artwork = variants.find(v => v.card_id === card.id && (v.front_path || v.back_path));
   return artwork ? { ...card, front_path: artwork.front_path, back_path: artwork.back_path } : card;
+}
+
+/** Preserve the stable database value while presenting the approved collector-facing tier. */
+export function crownsRarityLabel(rarity:string):string {
+  return rarity === "standard" ? "Base" : humanize(rarity);
 }
