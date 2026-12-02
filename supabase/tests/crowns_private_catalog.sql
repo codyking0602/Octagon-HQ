@@ -90,36 +90,7 @@ begin
 ('lunar',3,'Amanda Nunes','Shane',1,false,false),
 ('lunar',4,'Anthony Hill Jr.',null,1,true,false),
 ('lunar',5,'Cameron Hanes','Shane',1,false,false),
-('lunar',6,'$uicideboy and subject_number=12 and title='Earl Thomas' and subject_match) then
-    raise exception 'Earl Thomas official Subject Match missing'; end if;
-  if exists (select 1 from public.crowns_cards where (series_slug='nova-base' and subject_number=1) or (series_slug='best-in-the-world' and subject_number=6 and subject_match)) then
-    raise exception 'Reserved or unapproved Subject Match was assigned'; end if;
-  if not exists (select 1 from public.crowns_series where slug='poster-collection' and rarity='signature') then
-    raise exception 'Poster Collection must be signature rarity'; end if;
-  if not exists (select 1 from storage.buckets where id = 'crowns-card-assets' and public = false) then
-    raise exception 'CROWNS assets bucket must be private'; end if;
-  if not (select relrowsecurity from pg_class where oid = 'public.crowns_cards'::regclass) then
-    raise exception 'CROWNS cards must have row-level security'; end if;
-
-  perform set_config('request.jwt.claim.role','anon',true);
-  perform set_config('request.jwt.claim.sub','',true);
-  if (public.crowns_access()->>'can_view')::boolean then
-    raise exception 'Anonymous visitors can view CROWNS'; end if;
-
-  if v_test is not null then
-    perform set_config('request.jwt.claim.role','authenticated',true);
-    perform set_config('request.jwt.claim.sub',v_test::text,true);
-    if (public.crowns_access()->>'can_view')::boolean then
-      raise exception 'TEST account can view CROWNS'; end if;
-  end if;
-
-  perform set_config('request.jwt.claim.role','authenticated',true);
-  perform set_config('request.jwt.claim.sub',v_owner::text,true);
-  if not (public.crowns_access()->>'is_owner')::boolean then
-    raise exception 'CODY cannot view the owner-only CROWNS preview'; end if;
-end $$;
-rollback;
-,'Tyler',1,false,false),
+('lunar',6,'$uicideboy$','Tyler',1,false,false),
 ('lunar',12,'Earl Thomas',null,1,true,true),
 ('crown-jewel',1,'Jon Jones','Shane',1,false,false),
 ('nova-base',3,'Avatar','Shane',1,false,false),
@@ -176,6 +147,20 @@ rollback;
     raise exception 'Reserved or unapproved Subject Match was assigned'; end if;
   if not exists (select 1 from public.crowns_series where slug='poster-collection' and rarity='signature') then
     raise exception 'Poster Collection must be signature rarity'; end if;
+  if exists (
+    with expected(slug,rarity) as (values
+      ('classic-base','standard'),('eclipse-base','standard'),('nova-base','standard'),
+      ('showcase','signature'),('supersonic','signature'),('poster-collection','signature'),('guest-edition','signature'),
+      ('immortalized','premium'),('dreamscape','premium'),('best-in-the-world','premium'),('lunar','premium'),
+      ('crown-jewel','ultra-rare'),('the-one-the-only','ultra-rare')
+    )
+    select 1 from expected e left join public.crowns_series s on s.slug=e.slug
+      where s.rarity is distinct from e.rarity
+  ) then raise exception 'CROWNS approved rarity hierarchy mismatch'; end if;
+  if (select count(*) from public.crowns_cards where release_year=2026 and retired_at is null and requested_by='Shane') <> 45
+     or (select count(*) from public.crowns_cards where release_year=2026 and retired_at is null and requested_by='Tyler') <> 6
+     or (select count(*) from public.crowns_cards where release_year=2026 and retired_at is null and requested_by='Personal') <> 4
+  then raise exception 'Christmas allocation mismatch'; end if;
   if not exists (select 1 from storage.buckets where id = 'crowns-card-assets' and public = false) then
     raise exception 'CROWNS assets bucket must be private'; end if;
   if not (select relrowsecurity from pg_class where oid = 'public.crowns_cards'::regclass) then
