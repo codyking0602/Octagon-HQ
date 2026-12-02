@@ -22,7 +22,7 @@ begin
   if (select count(*) from public.crowns_cards where release_year=2026 and retired_at is null) <> 100
     or (select sum(intended_print_qty) from public.crowns_cards where release_year=2026 and retired_at is null) <> 103
     or (select count(*) from public.crowns_cards where release_year=2026 and retired_at is null and subject_match) <> 8
-    or (select count(*) from public.crowns_cards where release_year=2026 and retired_at is null and requested_by is not null) <> 54
+    or (select count(*) from public.crowns_cards where release_year=2026 and retired_at is null and requested_by is not null) <> 55
     or (select count(*) from public.crowns_cards where release_year=2026 and retired_at is null and personal_release) <> 49 then
     raise exception 'Official 2026 checklist totals do not reconcile'; end if;
   -- Exact corrected workbook rows, including recipient, quantity and match flags.
@@ -155,7 +155,7 @@ rollback;
 ('poster-collection',8,'Alex Honnold','Shane',1,false,false),
 ('poster-collection',10,'UFC 275: Glover vs. Jiří','Shane',1,false,false),
 ('poster-collection',11,'The Other Guys','Shane',1,false,false),
-('guest-edition',1,'Dak Prescott',null,1,false,false),
+('guest-edition',1,'Dak Prescott','Tyler',1,false,false),
 ('guest-edition',2,'D''Onta Foreman',null,1,true,false)
     ), actual as (
       select series_slug,subject_number,title,requested_by,intended_print_qty,personal_release,subject_match
