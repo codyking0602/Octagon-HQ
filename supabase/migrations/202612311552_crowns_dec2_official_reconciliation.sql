@@ -42,4 +42,6 @@ where not exists(select 1 from public.crowns_cards c where c.series_slug='guest-
 -- The approved 2002 Season Legacy back and workbook agree.
 update public.crowns_cards set legacy=true,legacy_reason='2002 Season',updated_at=now()
 where release_year=2026 and series_slug='classic-base' and subject_number=3 and title='Alex Rodriguez';
+-- Approved four-tier hierarchy; standard remains the stable internal key for Base.
+update public.crowns_series set rarity='premium' where slug in ('lunar','best-in-the-world');
 notify pgrst,'reload schema';
