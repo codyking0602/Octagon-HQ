@@ -1,8 +1,0 @@
-{
-  "fighter_name": "Kyler Phillips",
-  "source_url": "https://a.espncdn.com/combiner/i?img=%2Fi%2Fheadshots%2Fmma%2Fplayers%2Ffull%2F4237015.png",
-  "kind": "thumb",
-  "destination": "public/assets/fighters/kyler-phillips-thumb.webp",
-  "official_headshot_reviewed": true,
-  "verified_espn_athlete_id": "4237015"
-}
