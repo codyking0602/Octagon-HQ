@@ -154,3 +154,8 @@ export function crownsCardFaces(card: CrownsCard, variants: CrownsVariant[]) {
   const artwork = variants.find(v => v.card_id === card.id && (v.front_path || v.back_path));
   return artwork ? { ...card, front_path: artwork.front_path, back_path: artwork.back_path } : card;
 }
+
+/** Preserve the stable database value while presenting the approved collector-facing tier. */
+export function crownsRarityLabel(rarity:string):string {
+  return rarity === "standard" ? "Base" : humanize(rarity);
+}
