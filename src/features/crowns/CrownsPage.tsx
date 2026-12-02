@@ -10,7 +10,7 @@ import {
 import { crownsRoute, filterCrownsCatalog } from "./crownsCatalog";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces,
+  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel,
 } from "./crownsData";
 import "../../styles/crowns.css";
 
@@ -214,7 +214,7 @@ export default function CrownsPage() {
                     <option value="all">All sports / categories</option>{sports.map(s=><option key={s} value={s}>{s}</option>)}
                   </select>
                   <select aria-label="Filter rarity" value={rarity} onChange={e=>setRarity(e.target.value)}>
-                    <option value="all">All rarity tiers</option>{["standard","signature","premium","ultra-rare"].map(s=><option key={s} value={s}>{humanize(s)}</option>)}
+                    <option value="all">All rarity tiers</option>{["standard","signature","premium","ultra-rare"].map(s=><option key={s} value={s}>{crownsRarityLabel(s)}</option>)}
                   </select>
 
                   </>}
@@ -263,7 +263,7 @@ export default function CrownsPage() {
                     ["05","PARALLELS","Alternate color, border or pattern treatments of a card."],
                     ["06","COLOR MATCH","A parallel whose colors match the subject’s team."],
                     ["07","NUMBERED EDITIONS","Limited physical copies. A 1/1 represents one unique edition."],
-                    ["08","RARITY","Standard, signature, premium and ultra-rare reflect series selectivity. Physical print limits determine edition scarcity."],
+                    ["08","RARITY","Base, Signature, Premium and Ultra Rare describe series selectivity. Numbered editions describe physical scarcity."],
                     ["09","LEGACY","Recognizes historic achievements and career-defining moments."],
                   ].map(([num,title,desc], index) =>
                     <details className="crowns-guide-item" key={num} open={index===0 ? true : undefined}>
@@ -300,7 +300,7 @@ export default function CrownsPage() {
               <h2>{cardLabel(selectedCard,data.subjects)}</h2>
               <p>{[crownsSubjectNumber(selectedCard),selectedCard.release_year,selectedCard.classification,humanize(selectedVariant?.status ?? selectedCard.status)].filter(Boolean).join(" · ")}</p>
               {selectedCard.subject_match && <div className="crowns-special-pill">SUBJECT MATCH — permanent checklist number matches the jersey.</div>}
-              <p>{data.series.find(s=>s.slug===selectedCard.series_slug)?.rarity ? humanize(data.series.find(s=>s.slug===selectedCard.series_slug)!.rarity) + " series · " : ""}{selectedCard.intended_print_qty} planned physical print(s)</p>
+              <p>{data.series.find(s=>s.slug===selectedCard.series_slug)?.rarity ? crownsRarityLabel(data.series.find(s=>s.slug===selectedCard.series_slug)!.rarity) + " series · " : ""}{selectedCard.intended_print_qty} planned physical print(s)</p>
               {selectedCard.legacy && <div className="crowns-special-pill">LEGACY {selectedCard.legacy_reason ? `— ${selectedCard.legacy_reason}` : ""}</div>}
               {access.is_owner && <Link className="crowns-action crowns-action--outline" to={`/crowns/studio?card=${selectedCard.id}`} onClick={()=>setSelectedId(null)}>UPLOAD ARTWORK</Link>}
               {data.variants.some(v=>v.card_id===selectedCard.id) && <h3>PARALLELS & EDITIONS</h3>}
