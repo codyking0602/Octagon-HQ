@@ -33,10 +33,13 @@ $crowns_dec2$;
 
 insert into public.crowns_subjects(name,subject_kind,sport) values ('Dak Prescott','athlete','NFL')
 on conflict(name) do nothing;
-insert into public.crowns_cards(subject_id,series_slug,title,source_sheet,classification,status,intended_print_qty,release_year,subject_number,subject_match,personal_release,notes)
-select s.id,'guest-edition',s.name,'2026 Checklist','NFL','designing',1,2026,g.ordinal,false,g.personal,g.notes
-from (values ('Dak Prescott',1,false,'Tyler guest; separate from locked Christmas allocation; planned print only.'),
- ('D''Onta Foreman',2,true,'Personal guest adaptation; separate from locked Christmas allocation; planned print only.')) g(name,ordinal,personal,notes)
+insert into public.crowns_cards(subject_id,series_slug,title,source_sheet,classification,status,intended_print_qty,release_year,subject_number,subject_match,personal_release,notes,requested_by)
+select s.id,'guest-edition',s.name,'2026 Checklist','NFL','designing',1,2026,g.ordinal,false,g.personal,g.notes,g.recipient
+from (values ('Dak Prescott',1,false,'Tyler Christmas guest; planned print only.','Tyler'),
+ ('D''Onta Foreman',2,true,'Personal guest adaptation; separate from Christmas allocation; planned print only.',null)) g(name,ordinal,personal,notes,recipient)
 join public.crowns_subjects s on s.name=g.name
 where not exists(select 1 from public.crowns_cards c where c.series_slug='guest-edition' and c.subject_number=g.ordinal);
+-- The approved 2002 Season Legacy back and workbook agree.
+update public.crowns_cards set legacy=true,legacy_reason='2002 Season',updated_at=now()
+where release_year=2026 and series_slug='classic-base' and subject_number=3 and title='Alex Rodriguez';
 notify pgrst,'reload schema';
