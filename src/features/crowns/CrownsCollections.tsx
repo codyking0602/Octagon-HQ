@@ -136,7 +136,7 @@ export function CrownsSeriesDetail({
     <>
       <section className="crowns-series-heading">
         <Link className="crowns-breadcrumb" to={`/crowns/family/${series.family}`}>‹ {CROWNS_FAMILIES[series.family]?.label ?? "COLLECTIONS"}</Link>
-        <span className="crowns-eyebrow">{series.series_kind.toUpperCase()} · {seriecrownsRarityLabel(s.rarity).toUpperCase()}</span>
+        <span className="crowns-eyebrow">{series.series_kind.toUpperCase()} · {crownsRarityLabel(series.rarity).toUpperCase()}</span>
         <h1>{series.name}</h1>
         <p>{series.description || "An original CROWNS design series."}</p>
       </section>
@@ -148,7 +148,7 @@ export function CrownsSeriesDetail({
           
           <div className="crowns-design-facts">
             <span>TYPE <strong>{series.series_kind.toUpperCase()}</strong></span>
-            <span>RARITY <strong>{seriecrownsRarityLabel(s.rarity).toUpperCase()}</strong></span>
+            <span>RARITY <strong>{crownsRarityLabel(series.rarity).toUpperCase()}</strong></span>
             <span>ASSIGNED <strong>{assigned.length}</strong></span>
           </div>
           <Link className="crowns-action crowns-action--outline" to={crownsGalleryUrl(slug)}>VIEW SERIES CHECKLIST ↗</Link>
