@@ -24,6 +24,8 @@ export interface CrownsCard {
   subject_number?: number | null;
   subject_match?: boolean;
   personal_release?: boolean;
+  retired_at?: string | null;
+  retirement_reason?: string | null;
 }
 export interface CrownsVariant {
   id: number; card_id: number; name: string; variant_kind: string;
@@ -140,7 +142,7 @@ export function crownsSubjectNumber(card: CrownsCard) {
 }
 
 export function officialCrownsCatalog(data: CrownsData): CrownsData {
-  const cards = data.cards.filter(c => c.release_year != null);
+  const cards = data.cards.filter(c => c.release_year != null && !c.retired_at);
   const ids = new Set(cards.map(c => c.id));
   return { ...data, cards, variants: data.variants.filter(v => ids.has(v.card_id)),
     copies: data.copies.filter(c => ids.has(c.card_id)) };
