@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   crownsGalleryUrl, crownsRoute, crownsSeriesPreview, filterCrownsCatalog,
 } from "./crownsCatalog";
-import { crownsSubjectNumber, officialCrownsCatalog } from "./crownsData";
+import { crownsSubjectNumber, officialCrownsCatalog, crownsRarityLabel } from "./crownsData";
 import type { CrownsCard, CrownsSeries, CrownsSubject, CrownsData, CrownsVariant } from "./crownsData";
 
 const subjects = [
@@ -62,4 +62,8 @@ describe("official CROWNS release",()=>{
     expect(filterCrownsCatalog(data.cards,subjects,series,{...all,special:"one-of-one"},[edition])).toEqual([matched]);
     expect(filterCrownsCatalog([{...matched,subject_match:false}],subjects,series,{...all,special:"subject-match"},[edition])).toEqual([]);
   });
+});
+
+it("presents the stable standard key as Base and preserves higher tiers",()=>{
+  expect(["standard","signature","premium","ultra-rare"].map(crownsRarityLabel)).toEqual(["Base","Signature","Premium","Ultra Rare"]);
 });
