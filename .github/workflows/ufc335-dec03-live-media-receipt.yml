@@ -1,4 +1,4 @@
-name: UFC 335 live media receipt (isolated audit)
+name: UFC 335 exact output alpha audit (isolated)
 on:
   push:
     branches: [audit/ufc335-dec03-live-media-receipt]
@@ -11,60 +11,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 4cc44090f4b9d63bff227407959ca0861a96a498
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check Pillow
-      - name: Verify public original media, identity and alpha (no asset processing)
+      - name: Composite exact candidate files on opaque neutral background
         run: |
           python - <<'PY'
-          import json,base64,io,re
-          from urllib.request import Request,urlopen
-          from urllib.parse import quote
-          from concurrent.futures import ThreadPoolExecutor
           from PIL import Image
-          from html.parser import HTMLParser
-          def fetch(url, limit=20*1024*1024):
-              with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 OctagonHQAssetIngest/1.0'}),timeout=18) as r:
-                  return r.read(limit),r.status
-          def inspect(entry):
-              key,url=entry
+          import base64,io,json
+          from pathlib import Path
+          for name in ['charles-oliveira-spotlight','diego-lopes-spotlight','ethyn-ewing-thumb','chris-padilla-thumb','chris-gutierrez-thumb','cody-haddon-thumb','kyler-phillips-thumb']:
+              im=Image.open(Path('public/assets/fighters')/(name+'.webp')).convert('RGBA')
+              w,h=im.size
+              probes=[(int(w*x),int(h*y)) for x,y in [(0.95,.05),(.95,.15),(.95,.25),(.95,.35),(.95,.45),(.95,.55),(.95,.65),(.90,.30)]]
+              print('PIXEL_AUDIT '+json.dumps({'name':name,'size':im.size,'pixels':[(p,im.getpixel(p)) for p in probes]}))
+              bg=Image.new('RGBA',im.size,(38,48,63,255));bg.alpha_composite(im)
+              bg.thumbnail((320,400));b=io.BytesIO();bg.convert('RGB').save(b,'JPEG',quality=83)
+              print('COMPOSITE '+name+' '+base64.b64encode(b.getvalue()).decode())
+          PY
+      - name: Discover exact Ewert ESPN identity
+        run: |
+          python - <<'PY'
+          import json,re
+          from urllib.request import Request,urlopen
+          from concurrent.futures import ThreadPoolExecutor
+          def get(url):
               try:
-                  raw,status=fetch(url); im=Image.open(io.BytesIO(raw)); rgba=im.convert('RGBA')
-                  alpha=rgba.getchannel('A'); meta={'key':key,'url':url,'status':status,'format':im.format,'size':im.size,'alpha_extrema':alpha.getextrema(),'visible_bbox':alpha.getbbox()}
-                  rgba.thumbnail((230,350)); b=io.BytesIO(); rgba.save(b,format='WEBP',quality=85)
-                  return meta,base64.b64encode(b.getvalue()).decode()
-              except Exception as e: return {'key':key,'url':url,'error':str(e)},None
-          sources=[('oliveira-current','https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-03/OLIVEIRA_CHARLES_L_BMFMOCK.png?itok=Up-QPLgQ'),('lopes-current','https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-06/LOPES_DIEGO_L_06-14.png?itok=UQIuHbZC')]
-          ids={'ewing':'4917037','padilla':'3163772','gutierrez':'3961293','haddon':'5001014'}
-          for n,i in ids.items():
-              p='/i/headshots/mma/players/full/'+i+'.png'
-              sources.extend([(n+'-direct','https://a.espncdn.com'+p),(n+'-combiner','https://a.espncdn.com/combiner/i?img='+quote(p,safe=''))])
-          with ThreadPoolExecutor(max_workers=8) as e:
-              for meta,preview in e.map(inspect,sources):
-                  print('ORIGINAL_META '+json.dumps(meta))
-                  if preview: print('ORIGINAL_PREVIEW '+meta['key']+' '+preview)
-          def identity(pair):
-              n,i=pair
-              url='https://sports.core.api.espn.com/v2/sports/mma/athletes/'+i+'?lang=en&region=us'
-              try:
-                  raw,status=fetch(url,2*1024*1024); d=json.loads(raw)
-                  return {'key':n,'id':d.get('id'),'displayName':d.get('displayName'),'fullName':d.get('fullName'),'url':url}
-              except Exception as e: return {'key':n,'url':url,'error':str(e)}
+                  with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=12) as r: return r.read(4*1024*1024).decode('utf-8','replace')
+              except Exception as e: return str(e)
+          urls=['https://site.api.espn.com/apis/site/v2/sports/mma/ufc/summary?event=600055020','https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600055020?lang=en&region=us','https://www.espn.com/mma/fightcenter/_/id/600055020/league/ufc','https://www.ufc.com/event/dwcs-season-9-week-1']
           with ThreadPoolExecutor(max_workers=4) as e:
-              for v in e.map(identity,ids.items()): print('ESPN_IDENTITY '+json.dumps(v))
-          class Text(HTMLParser):
-              def __init__(self): super().__init__(); self.s=[]; self.skip=0
-              def handle_starttag(self, tag, attrs):
-                  if tag in ('script','style'): self.skip+=1
-              def handle_endtag(self,tag):
-                  if tag in ('script','style') and self.skip: self.skip-=1
-              def handle_data(self,data):
-                  if not self.skip and data.strip(): self.s.append(data.strip())
-          try:
-              raw,status=fetch('https://www.ufc.com/event/ufc-335',5*1024*1024); t=Text(); t.feed(raw.decode('utf-8','replace'))
-              terms=['Main Card','Prelims','Early Prelims','Charles Oliveira','Diego Lopes','Alex Pereira','Sergei Pavlovich','Brandon Moreno','Charles Johnson','Damian Pinas','Christopher Ewert','Chris Ewert','Baisangur Susurkaev','Kyler Phillips','Ethyn Ewing','Chase Hooper','Chris Padilla','Chris Gutierrez','Cody Haddon','Jacqueline Cavalcanti','Michelle Montague','Quentin Pasley','Junior Tafa','Roque Conceicao','Nilson Rojas']
-              print('OFFICIAL_EVENT_TERMS '+json.dumps([x for x in t.s if x in terms][:100]))
-          except Exception as e: print('OFFICIAL_EVENT_ERROR '+str(e))
+              for url,s in zip(urls,e.map(get,urls)):
+                  print('EWERT_SOURCE '+url+' '+str(len(s)))
+                  for m in list(re.finditer('Ewert',s,re.I))[:8]: print('EWERT_MATCH '+s[max(0,m.start()-230):m.end()+230].replace('\n',' '))
           PY
