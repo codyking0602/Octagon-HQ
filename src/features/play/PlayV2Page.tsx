@@ -10,6 +10,7 @@ import { isDailyRankKeepCombo } from "./DailyRankKeepComboStatus";
 import { dailyOfficialDisplayScore } from "./DailyTwoGameStatus";
 import { playLandingDestination, playLandingGameIds } from "./PlayLandingPresentation";
 import { playGameDefinition, type PlaySport } from "./playRegistry";
+import { challengeCadenceNote } from "./challengeCadencePresentation";
 import { todayChallengeAdapter } from "./todaysChallengeAdapters";
 import { TodayChallengeRepositoryError } from "./todayChallengeRepository";
 import { FootballSpecialDailyHubMark, footballSpecialDailyStyle, footballSpecialDailyThemeForDay } from "./footballSpecialDailyTheme";
@@ -98,6 +99,7 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
   const completed = Boolean(projection?.officialAttempt);
   const saved = !completed && Boolean(projection?.progressRevision);
   const weekly = projection?.scheduleVersion?.endsWith("-weekly-v1") === true;
+  const cadenceNote = challengeCadenceNote(projection?.centralDay, projection?.scheduleVersion);
   const dailyRoute = sport === "football" ? "/football/today" : adapter?.dailyRoute ?? "/play";
   const ownLeaderboardEntry = overview.leaderboard?.entries.find((entry) => entry.isCurrentUser);
   const officialDailyScore = dailyOfficialDisplayScore(projection, ownLeaderboardEntry?.normalizedScore);
@@ -146,6 +148,7 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
               <span className="play-v2__daily-arrow" aria-hidden="true">↗</span>
             )}
           </div>
+          {cadenceNote ? <p className="play-v2__muted">{cadenceNote}</p> : null}
           <CurrentChallengeActions key={projection.id} projection={projection} leaderboard={overview.leaderboard}
             loading={overview.leaderboardLoading} sport={sport} controlsId="play-v2-daily-leaders">
             <button type="button" onClick={() => navigate(dailyRoute)}>

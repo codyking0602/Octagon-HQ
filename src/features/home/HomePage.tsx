@@ -20,6 +20,7 @@ import {
   type TodayChallengeLeaderboard,
   type TodayChallengeProjection,
 } from "../play/todayChallengeRepository";
+import { challengeCadenceNote } from "../play/challengeCadencePresentation";
 import { todayChallengeAdapter } from "../play/todaysChallengeAdapters";
 import { dailyOfficialDisplayScore } from "../play/DailyTwoGameStatus";
 import { FootballSpecialDailyHubMark, footballSpecialDailyThemeForDay, footballSpecialDailyThemeForCentralToday, footballSpecialDailyStyle } from "../play/footballSpecialDailyTheme";
@@ -96,6 +97,7 @@ function TodayChallengeCard({
               : projection
                 ? "NOT PLAYED"
                 : "UNAVAILABLE";
+  const cadenceNote = challengeCadenceNote(projection?.centralDay, projection?.scheduleVersion);
   const sportLabel = sport === "ufc" ? "UFC" : "FOOTBALL";
   const specialTheme = sport === "football"
     ? projection ? footballSpecialDailyThemeForDay(projection.centralDay) : footballSpecialDailyThemeForCentralToday()
@@ -132,6 +134,7 @@ function TodayChallengeCard({
         ) : (
           <p>{error || "Weekly Challenge is unavailable."}</p>
         )}
+        {cadenceNote ? <p>{cadenceNote}</p> : null}
       </div>
       <div className="home-challenge-card__result">
         {attempt ? (

@@ -116,6 +116,17 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(within(hub).queryByText("DAILY WINS")).not.toBeInTheDocument();
   });
 
+  it("explains the December transition even after a completed challenge", () => {
+    mocked.runtime.mockReturnValue({
+      projection: { centralDay: "2026-12-02", scheduleVersion: "football-daily-v22", gameType: "sports_feud",
+        progressRevision: 4, officialAttempt: { normalizedScore: 80 }, publicState: {} },
+      loading: false, error: null, refresh: vi.fn(),
+    });
+    preview("football");
+    expect(screen.getByRole("region", { name: "Weekly Challenge" })).toHaveTextContent("Previous rotation ends Dec 6 · weekly starts Dec 7");
+    expect(screen.getByRole("button", {name: /view result/i})).toBeInTheDocument();
+  });
+
   it("opens the UFC-specific Higher or Lower Official Daily rather than the NBA route", () => {
     mocked.runtime.mockReturnValue({
       projection: {
