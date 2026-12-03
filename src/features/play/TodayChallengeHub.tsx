@@ -17,6 +17,7 @@ import {
 import { OfficialTodayChallengeContent } from "./OfficialTodayChallengePage";
 import OwnerTomorrowAverageFanPreviewEntry from "./OwnerTomorrowAverageFanPreviewEntry";
 import type { TodayChallengeSport } from "./todayChallengeRepository";
+import { challengeCadenceNote, challengePeriodLabel } from "./challengeCadencePresentation";
 import { todayChallengeAdapter } from "./todaysChallengeAdapters";
 import {
   TodayChallengeRepositoryError,
@@ -313,6 +314,7 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel = "chall
   });
   const projection = runtime.projection;
   const weekly = projection?.scheduleVersion?.endsWith("-weekly-v1") === true;
+  const cadenceNote = sport === "nba_preview" ? null : challengeCadenceNote(projection?.centralDay, projection?.scheduleVersion);
   useEffect(() => {
     if (initialPanel !== "leaderboard" || !projection?.id || !carouselRef.current) return;
     carouselRef.current.scrollLeft = carouselRef.current.clientWidth;
@@ -428,7 +430,7 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel = "chall
         <button className={specialTheme ? "today-hub-card is-special-daily" : "today-hub-card"} type="button" onClick={() => navigate(dailyRoute)}>
           <div className="today-hub-card__topline">
             <span>{sport === "nba_preview" ? "NBA OWNER TEST" : "WEEKLY CHALLENGE"}</span>
-            <b>{dayLabel(projection.centralDay).toUpperCase()}</b>
+            <b>{challengePeriodLabel(projection.centralDay, projection.scheduleVersion).toUpperCase()}</b>
           </div>
           {specialTheme ? <FootballSpecialDailyHubMark theme={specialTheme} /> : null}
           <div className="today-hub-card__body">
@@ -441,6 +443,7 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel = "chall
             </small>
             <h2>{title}</h2>
             <p>{instructions}</p>
+            {cadenceNote ? <small>{cadenceNote}</small> : null}
           </div>
           <em>{completed ? "VIEW SAVED RESULT" : projection.progressRevision > 0 ? "CONTINUE GAME" : weekly ? "PLAY THIS WEEK" : cta} →</em>
           <span className="today-hub-card__swipe">SWIPE FOR STANDINGS →</span>
