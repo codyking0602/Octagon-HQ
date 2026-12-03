@@ -1,4 +1,4 @@
-name: UFC 335 final official-source checks (isolated)
+name: UFC 335 production six-media receipt (isolated)
 on:
   push:
     branches: [audit/ufc335-dec03-live-media-receipt]
@@ -7,53 +7,29 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 6
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
         with:
-          python-version: '3.12'
-      - run: python -m pip install --disable-pip-version-check Pillow
-      - name: Inspect exact ESPN Contender Series athlete identities and official event art
+          ref: ba955f6dd9174e51b58bfa6e8b2db41d657ca7f4
+          persist-credentials: false
+      - name: Independently verify exact production bytes
+        shell: bash
         run: |
-          python - <<'PY'
-          import json,re,io,base64
-          from urllib.request import Request,urlopen
-          from concurrent.futures import ThreadPoolExecutor
-          from html.parser import HTMLParser
-          from PIL import Image
-          def get(u):
-              try:
-                  with urlopen(Request(u.replace('http://sports.core.api.espn.com','https://sports.core.api.espn.com'),headers={'User-Agent':'Mozilla/5.0'}),timeout=12) as r: return r.read(12*1024*1024)
-              except Exception as e: print('FETCH_ERROR',u,str(e));return b''
-          def j(u):
-              try: return json.loads(get(u))
-              except: return {}
-          root=j('https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600055020?lang=en&region=us')
-          print('EVENT',root.get('name'),root.get('date'),'COMPETITIONS',len(root.get('competitions',[])))
-          cs=root.get('competitions',[])
-          def comp(c):
-              d=j(c['$ref']) if '$ref' in c and not c.get('competitors') else c
-              return d.get('competitors',[])
-          with ThreadPoolExecutor(max_workers=8) as e: competitors=[c for group in e.map(comp,cs) for c in group]
-          refs=[]
-          for c in competitors:
-              a=c.get('athlete',{})
-              if a.get('$ref'): refs.append(a['$ref'])
-          with ThreadPoolExecutor(max_workers=8) as e:
-              for a in e.map(j,refs):
-                  print('ATHLETE',a.get('id'),a.get('displayName'),a.get('fullName'))
-                  if 'ewert' in str(a.get('displayName','')).lower() or 'ewert' in str(a.get('fullName','')).lower():
-                      i=str(a['id']); u='https://a.espncdn.com/i/headshots/mma/players/full/'+i+'.png'
-                      try:
-                          im=Image.open(io.BytesIO(get(u))).convert('RGBA'); print('EWERT_ORIGINAL',u,im.size,im.getchannel('A').getextrema())
-                          bg=Image.new('RGBA',im.size,(38,48,63,255));bg.alpha_composite(im);bg.thumbnail((320,400));b=io.BytesIO();bg.convert('RGB').save(b,'JPEG');print('EWERT_PREVIEW',base64.b64encode(b.getvalue()).decode())
-                      except Exception as ex: print('EWERT_NO_IMAGE',str(ex))
-          class Meta(HTMLParser):
-              def __init__(self):super().__init__();self.meta={}
-              def handle_starttag(self,tag,attrs):
-                  if tag=='meta':
-                      d=dict(attrs);k=d.get('property',d.get('name',''))
-                      if k.startswith('og:'): self.meta[k]=d.get('content','')
-          p=Meta();p.feed(get('https://www.ufc.com/event/ufc-335').decode('utf-8','replace'))
-          print('UFC_EVENT_META',json.dumps(p.meta))
-          PY
+          set -euo pipefail
+          files=(charles-oliveira-spotlight diego-lopes-spotlight ethyn-ewing-thumb chris-padilla-thumb chris-gutierrez-thumb cody-haddon-thumb)
+          for attempt in $(seq 1 20); do
+            all=1
+            for f in "${files[@]}"; do
+              if curl -fsSL --max-time 10 "https://octagon.hq-app.workers.dev/assets/fighters/$f.webp?sha=ba955f6dd9174e51b58bfa6e8b2db41d657ca7f4&check=$attempt" -o "/tmp/$f.webp" && cmp -s "public/assets/fighters/$f.webp" "/tmp/$f.webp"; then
+                echo "LIVE_BYTE_MATCH $f $(sha256sum "/tmp/$f.webp" | cut -d' ' -f1)"
+              else all=0; fi
+            done
+            if [ "$all" = 1 ]; then
+              curl -fsSL --max-time 10 "https://octagon.hq-app.workers.dev/deployment.json?verify=$attempt"
+              echo "ALL_SIX_LIVE"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
