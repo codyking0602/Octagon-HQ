@@ -7,45 +7,64 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify exact deployed Phillips WebP
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --location --max-time 20 'https://octagon.hq-app.workers.dev/assets/fighters/kyler-phillips-thumb.webp?sha=1b19e23255ac9df35a33618425b7eb7579f24ea2' -o /tmp/phillips-live.webp
-          cmp public/assets/fighters/kyler-phillips-thumb.webp /tmp/phillips-live.webp
-          echo 'LIVE_PHILLIPS_BYTES_MATCH'
-          sha256sum public/assets/fighters/kyler-phillips-thumb.webp /tmp/phillips-live.webp
-      - name: Inspect public official source URLs (read only)
-        if: always()
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check Pillow
+      - name: Verify public original media, identity and alpha (no asset processing)
         run: |
           python - <<'PY'
-          import re, json
+          import json,base64,io,re
           from urllib.request import Request,urlopen
-          from urllib.parse import urljoin
-          from html.parser import HTMLParser
+          from urllib.parse import quote
           from concurrent.futures import ThreadPoolExecutor
-          class P(HTMLParser):
-              def __init__(self): super().__init__(); self.matches=[]
-              def handle_starttag(self, tag, attrs):
-                  if tag != 'img': return
-                  a=dict(attrs)
-                  self.matches.append({k:a[k] for k in ('alt','src','data-src','data-original','srcset','data-srcset') if a.get(k)})
-          def load(url):
-              with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 OctagonHQAssetIngest/1.0'}),timeout=15) as res:
-                  return res.read(5*1024*1024),res.status
-          def inspect(args):
-              slug,name=args
-              u='https://www.ufc.com/athlete/'+slug
+          from PIL import Image
+          from html.parser import HTMLParser
+          def fetch(url, limit=20*1024*1024):
+              with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 OctagonHQAssetIngest/1.0'}),timeout=18) as r:
+                  return r.read(limit),r.status
+          def inspect(entry):
+              key,url=entry
               try:
-                  raw,status=load(u); p=P(); p.feed(raw.decode('utf-8','replace'))
-                  matched=[a for a in p.matches if name.lower() in (a.get('alt') or '').lower() and any('athlete_bio_full_body' in str(v) or 'event_results_athlete_headshot' in str(v) for v in a.values())]
-                  return {'profile':u,'status':status,'images':matched[:8]}
-              except Exception as e: return {'profile':u,'error':str(e)}
-          with ThreadPoolExecutor(max_workers=6) as ex:
-              for item in ex.map(inspect,[('charles-oliveira','Charles Oliveira'),('diego-lopes','Diego Lopes'),('ethyn-ewing','Ethyn Ewing'),('christopher-ewert','Chris Ewert'),('chris-padilla','Chris Padilla'),('chris-gutierrez','Chris Gutierrez'),('cody-haddon','Cody Haddon')]):
-                  print('SOURCE_DISCOVERY '+json.dumps(item))
+                  raw,status=fetch(url); im=Image.open(io.BytesIO(raw)); rgba=im.convert('RGBA')
+                  alpha=rgba.getchannel('A'); meta={'key':key,'url':url,'status':status,'format':im.format,'size':im.size,'alpha_extrema':alpha.getextrema(),'visible_bbox':alpha.getbbox()}
+                  rgba.thumbnail((230,350)); b=io.BytesIO(); rgba.save(b,format='WEBP',quality=85)
+                  return meta,base64.b64encode(b.getvalue()).decode()
+              except Exception as e: return {'key':key,'url':url,'error':str(e)},None
+          sources=[('oliveira-current','https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-03/OLIVEIRA_CHARLES_L_BMFMOCK.png?itok=Up-QPLgQ'),('lopes-current','https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-06/LOPES_DIEGO_L_06-14.png?itok=UQIuHbZC')]
+          ids={'ewing':'4917037','padilla':'3163772','gutierrez':'3961293','haddon':'5001014'}
+          for n,i in ids.items():
+              p='/i/headshots/mma/players/full/'+i+'.png'
+              sources.extend([(n+'-direct','https://a.espncdn.com'+p),(n+'-combiner','https://a.espncdn.com/combiner/i?img='+quote(p,safe=''))])
+          with ThreadPoolExecutor(max_workers=8) as e:
+              for meta,preview in e.map(inspect,sources):
+                  print('ORIGINAL_META '+json.dumps(meta))
+                  if preview: print('ORIGINAL_PREVIEW '+meta['key']+' '+preview)
+          def identity(pair):
+              n,i=pair
+              url='https://sports.core.api.espn.com/v2/sports/mma/athletes/'+i+'?lang=en&region=us'
+              try:
+                  raw,status=fetch(url,2*1024*1024); d=json.loads(raw)
+                  return {'key':n,'id':d.get('id'),'displayName':d.get('displayName'),'fullName':d.get('fullName'),'url':url}
+              except Exception as e: return {'key':n,'url':url,'error':str(e)}
+          with ThreadPoolExecutor(max_workers=4) as e:
+              for v in e.map(identity,ids.items()): print('ESPN_IDENTITY '+json.dumps(v))
+          class Text(HTMLParser):
+              def __init__(self): super().__init__(); self.s=[]; self.skip=0
+              def handle_starttag(self, tag, attrs):
+                  if tag in ('script','style'): self.skip+=1
+              def handle_endtag(self,tag):
+                  if tag in ('script','style') and self.skip: self.skip-=1
+              def handle_data(self,data):
+                  if not self.skip and data.strip(): self.s.append(data.strip())
+          try:
+              raw,status=fetch('https://www.ufc.com/event/ufc-335',5*1024*1024); t=Text(); t.feed(raw.decode('utf-8','replace'))
+              terms=['Main Card','Prelims','Early Prelims','Charles Oliveira','Diego Lopes','Alex Pereira','Sergei Pavlovich','Brandon Moreno','Charles Johnson','Damian Pinas','Christopher Ewert','Chris Ewert','Baisangur Susurkaev','Kyler Phillips','Ethyn Ewing','Chase Hooper','Chris Padilla','Chris Gutierrez','Cody Haddon','Jacqueline Cavalcanti','Michelle Montague','Quentin Pasley','Junior Tafa','Roque Conceicao','Nilson Rojas']
+              print('OFFICIAL_EVENT_TERMS '+json.dumps([x for x in t.s if x in terms][:100]))
+          except Exception as e: print('OFFICIAL_EVENT_ERROR '+str(e))
           PY
