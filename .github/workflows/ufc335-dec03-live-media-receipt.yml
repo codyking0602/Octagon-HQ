@@ -1,4 +1,4 @@
-name: UFC 335 production six-media receipt (isolated)
+name: UFC 335 Ewert exact-output alpha audit (isolated)
 on:
   push:
     branches: [audit/ufc335-dec03-live-media-receipt]
@@ -7,29 +7,26 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ba955f6dd9174e51b58bfa6e8b2db41d657ca7f4
+          ref: 3619f99bd6db5e1136468d8feb0a9891ff983436
           persist-credentials: false
-      - name: Independently verify exact production bytes
-        shell: bash
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check Pillow
+      - name: Composite exact Ewert WebP on opaque neutral background
         run: |
-          set -euo pipefail
-          files=(charles-oliveira-spotlight diego-lopes-spotlight ethyn-ewing-thumb chris-padilla-thumb chris-gutierrez-thumb cody-haddon-thumb)
-          for attempt in $(seq 1 20); do
-            all=1
-            for f in "${files[@]}"; do
-              if curl -fsSL --max-time 10 "https://octagon.hq-app.workers.dev/assets/fighters/$f.webp?sha=ba955f6dd9174e51b58bfa6e8b2db41d657ca7f4&check=$attempt" -o "/tmp/$f.webp" && cmp -s "public/assets/fighters/$f.webp" "/tmp/$f.webp"; then
-                echo "LIVE_BYTE_MATCH $f $(sha256sum "/tmp/$f.webp" | cut -d' ' -f1)"
-              else all=0; fi
-            done
-            if [ "$all" = 1 ]; then
-              curl -fsSL --max-time 10 "https://octagon.hq-app.workers.dev/deployment.json?verify=$attempt"
-              echo "ALL_SIX_LIVE"
-              exit 0
-            fi
-            sleep 10
-          done
-          exit 1
+          python - <<'PY'
+          from PIL import Image
+          import base64,io,json
+          im=Image.open('public/assets/fighters/christopher-ewert-thumb.webp').convert('RGBA')
+          w,h=im.size
+          probes=[(int(w*x),int(h*y)) for x,y in [(0.95,.05),(.95,.15),(.95,.25),(.95,.35),(.95,.45),(.95,.55),(.95,.65),(.90,.30)]]
+          print('EWERT_PIXELS '+json.dumps({'size':im.size,'pixels':[(p,im.getpixel(p)) for p in probes]}))
+          bg=Image.new('RGBA',im.size,(38,48,63,255));bg.alpha_composite(im)
+          b=io.BytesIO();bg.convert('RGB').save(b,'JPEG',quality=85)
+          print('EWERT_COMPOSITE '+base64.b64encode(b.getvalue()).decode())
+          PY
