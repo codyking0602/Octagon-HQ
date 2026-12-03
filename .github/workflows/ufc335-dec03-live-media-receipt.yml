@@ -1,4 +1,4 @@
-name: UFC 335 exact output alpha audit (isolated)
+name: UFC 335 final official-source checks (isolated)
 on:
   push:
     branches: [audit/ufc335-dec03-live-media-receipt]
@@ -9,42 +9,51 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 4cc44090f4b9d63bff227407959ca0861a96a498
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check Pillow
-      - name: Composite exact candidate files on opaque neutral background
+      - name: Inspect exact ESPN Contender Series athlete identities and official event art
         run: |
           python - <<'PY'
-          from PIL import Image
-          import base64,io,json
-          from pathlib import Path
-          for name in ['charles-oliveira-spotlight','diego-lopes-spotlight','ethyn-ewing-thumb','chris-padilla-thumb','chris-gutierrez-thumb','cody-haddon-thumb','kyler-phillips-thumb']:
-              im=Image.open(Path('public/assets/fighters')/(name+'.webp')).convert('RGBA')
-              w,h=im.size
-              probes=[(int(w*x),int(h*y)) for x,y in [(0.95,.05),(.95,.15),(.95,.25),(.95,.35),(.95,.45),(.95,.55),(.95,.65),(.90,.30)]]
-              print('PIXEL_AUDIT '+json.dumps({'name':name,'size':im.size,'pixels':[(p,im.getpixel(p)) for p in probes]}))
-              bg=Image.new('RGBA',im.size,(38,48,63,255));bg.alpha_composite(im)
-              bg.thumbnail((320,400));b=io.BytesIO();bg.convert('RGB').save(b,'JPEG',quality=83)
-              print('COMPOSITE '+name+' '+base64.b64encode(b.getvalue()).decode())
-          PY
-      - name: Discover exact Ewert ESPN identity
-        run: |
-          python - <<'PY'
-          import json,re
+          import json,re,io,base64
           from urllib.request import Request,urlopen
           from concurrent.futures import ThreadPoolExecutor
-          def get(url):
+          from html.parser import HTMLParser
+          from PIL import Image
+          def get(u):
               try:
-                  with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=12) as r: return r.read(4*1024*1024).decode('utf-8','replace')
-              except Exception as e: return str(e)
-          urls=['https://site.api.espn.com/apis/site/v2/sports/mma/ufc/summary?event=600055020','https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600055020?lang=en&region=us','https://www.espn.com/mma/fightcenter/_/id/600055020/league/ufc','https://www.ufc.com/event/dwcs-season-9-week-1']
-          with ThreadPoolExecutor(max_workers=4) as e:
-              for url,s in zip(urls,e.map(get,urls)):
-                  print('EWERT_SOURCE '+url+' '+str(len(s)))
-                  for m in list(re.finditer('Ewert',s,re.I))[:8]: print('EWERT_MATCH '+s[max(0,m.start()-230):m.end()+230].replace('\n',' '))
+                  with urlopen(Request(u.replace('http://sports.core.api.espn.com','https://sports.core.api.espn.com'),headers={'User-Agent':'Mozilla/5.0'}),timeout=12) as r: return r.read(12*1024*1024)
+              except Exception as e: print('FETCH_ERROR',u,str(e));return b''
+          def j(u):
+              try: return json.loads(get(u))
+              except: return {}
+          root=j('https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600055020?lang=en&region=us')
+          print('EVENT',root.get('name'),root.get('date'),'COMPETITIONS',len(root.get('competitions',[])))
+          cs=root.get('competitions',[])
+          def comp(c):
+              d=j(c['$ref']) if '$ref' in c and not c.get('competitors') else c
+              return d.get('competitors',[])
+          with ThreadPoolExecutor(max_workers=8) as e: competitors=[c for group in e.map(comp,cs) for c in group]
+          refs=[]
+          for c in competitors:
+              a=c.get('athlete',{})
+              if a.get('$ref'): refs.append(a['$ref'])
+          with ThreadPoolExecutor(max_workers=8) as e:
+              for a in e.map(j,refs):
+                  print('ATHLETE',a.get('id'),a.get('displayName'),a.get('fullName'))
+                  if 'ewert' in str(a.get('displayName','')).lower() or 'ewert' in str(a.get('fullName','')).lower():
+                      i=str(a['id']); u='https://a.espncdn.com/i/headshots/mma/players/full/'+i+'.png'
+                      try:
+                          im=Image.open(io.BytesIO(get(u))).convert('RGBA'); print('EWERT_ORIGINAL',u,im.size,im.getchannel('A').getextrema())
+                          bg=Image.new('RGBA',im.size,(38,48,63,255));bg.alpha_composite(im);bg.thumbnail((320,400));b=io.BytesIO();bg.convert('RGB').save(b,'JPEG');print('EWERT_PREVIEW',base64.b64encode(b.getvalue()).decode())
+                      except Exception as ex: print('EWERT_NO_IMAGE',str(ex))
+          class Meta(HTMLParser):
+              def __init__(self):super().__init__();self.meta={}
+              def handle_starttag(self,tag,attrs):
+                  if tag=='meta':
+                      d=dict(attrs);k=d.get('property',d.get('name',''))
+                      if k.startswith('og:'): self.meta[k]=d.get('content','')
+          p=Meta();p.feed(get('https://www.ufc.com/event/ufc-335').decode('utf-8','replace'))
+          print('UFC_EVENT_META',json.dumps(p.meta))
           PY
