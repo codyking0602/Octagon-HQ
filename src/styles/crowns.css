@@ -589,7 +589,7 @@
 }
 /* 16px prevents Safari's automatic form-focus magnification; manual pinch zoom remains available. */
 @media(max-width:650px){
- .crowns-filters input,.crowns-filters select,.crowns-release-picker select,.crowns-page .crowns-studio input:not([type="file"]),.crowns-page .crowns-studio select {font-size:16px;}
+ .crowns-page .crowns-filters input,.crowns-page .crowns-filters select,.crowns-page .crowns-release-picker select,.crowns-page .crowns-studio input:not([type="file"]),.crowns-page .crowns-studio select {font-size:16px;}
 }
 .crowns-pair-picker {padding:12px;background:#24262a;border:1px solid var(--c-line);border-radius:9px;margin:12px 0!important;}
 .crowns-pair-picker strong {color:var(--c-gold);}
