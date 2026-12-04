@@ -35,12 +35,14 @@ begin
     v_sql:=pg_get_functiondef(v_sig::regprocedure);
     v_today:=case when v_sig like '%save_daily%' then 'private.daily_challenge_central_day(now())' else 'v_today' end;
     v_marker:='  if not ('||chr(10)||'    (v_daily.schedule_version in (''ufc-weekly-v1'',''football-weekly-v1'',''nba-weekly-v1'')';
-    v_end:='  ) then'||chr(10)||'    raise exception ''official daily ';
+    v_end:='  ) then'||chr(10)||case when v_sig like '%save_daily%' then
+      '    raise exception ''official daily progress is writable only for the current Central-time day'';'
+      else '    raise exception ''official daily submissions are accepted only for the current Central-time day'';' end;
     if position(v_marker in v_sql)=0 or position(v_end in v_sql)=0 then raise exception 'Official write window contract changed: %',v_sig; end if;
     if (length(v_sql)-length(replace(v_sql,v_end,'')))/length(v_end)<>1 then raise exception 'Ambiguous official write window: %',v_sig; end if;
     v_sql:=replace(v_sql,v_marker,'  if not coalesce(private.daily_challenge_bridge_write_allowed('||v_today||',v_daily.central_day,v_daily.schedule_version), ('||chr(10)||
       '    (v_daily.schedule_version in (''ufc-weekly-v1'',''football-weekly-v1'',''nba-weekly-v1'')');
-    execute replace(v_sql,v_end,'  )) then'||chr(10)||'    raise exception ''official daily ');
+    execute replace(v_sql,v_end,'  )) then'||substring(v_end from length('  ) then')+1));
   end loop;
   v_sql:=pg_get_functiondef('public.get_daily_challenge_materialization_request(timestamptz)'::regprocedure);
   v_marker:='if v_day >= date ''2026-12-07'' then v_day := private.daily_challenge_active_day(v_day,''ufc''); end if;';
