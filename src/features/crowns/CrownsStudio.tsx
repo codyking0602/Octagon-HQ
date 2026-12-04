@@ -8,7 +8,7 @@ import { artworkCards, artworkTarget, orderedArtworkPair, type ArtworkSelection 
 export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }: {
   data: CrownsData; refresh: () => Promise<void>; urls: Record<string,string>; initialCardId?: number;
 }) {
-  const initial = data.cards.find(c => c.id === initialCardId && c.release_year != null);
+  const initial = artworkCards(data).find(c => c.id === initialCardId);
   const [query,setQuery] = useState("");
   const [subjectId,setSubjectId] = useState<number|null>(initial?.subject_id ?? null);
   const [cardId,setCardId] = useState<number|null>(initial?.id ?? null);
@@ -33,7 +33,7 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
   const card = choices.find(c=>c.id===cardId) ?? null;
   const variants = data.variants.filter(v=>v.card_id===card?.id);
   const series = (c:CrownsCard) => data.series.find(s=>s.slug===c.series_slug)?.name ?? c.series_slug;
-  const label = (c:CrownsCard) => [cardLabel(c,data.subjects),series(c),crownsSubjectNumber(c)].filter(Boolean).join(" · ");
+  const label = (c:CrownsCard) => [c.release_year,cardLabel(c,data.subjects),series(c),crownsSubjectNumber(c)].filter(Boolean).join(" · ");
   const resetMessages=()=>{setFailure("");setMessage("");};
   const resetSelection=()=>{setPair(null);resetMessages();};
   const chooseCard=(id:number|null)=>{
@@ -110,7 +110,7 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
       {card && variants.length>0 && <label>EDITION<select aria-label="Select artwork edition" value={effectiveEdition??""} disabled={busy} onChange={e=>{setEdition(e.target.value==="standard"?"standard":e.target.value?Number(e.target.value):null);resetSelection();}}>
         <option value="">Choose an edition</option><option value="standard">Standard artwork</option>{variants.map(v=><option key={v.id} value={v.id}>{v.name}{v.signature_one_of_one?" · 1/1":""}</option>)}
       </select></label>}
-      {card && <div className="crowns-upload-target"><strong>{cardLabel(card,data.subjects)}</strong><span>{series(card)} · {crownsSubjectNumber(card)}{card.subject_match?" · SUBJECT MATCH":""}</span>{resolved?.kind==="variants"&&<span>{(resolved.row as CrownsVariant).name}</span>}</div>}
+      {card && <div className="crowns-upload-target"><strong>{cardLabel(card,data.subjects)}</strong><span>{card.release_year} · {series(card)} · {crownsSubjectNumber(card)}{card.subject_match?" · SUBJECT MATCH":""}</span>{resolved?.kind==="variants"&&<span>{(resolved.row as CrownsVariant).name}</span>}</div>}
       {resolved && <>
         <label className="crowns-pair-picker"><strong>UPLOAD BOTH SIDES</strong><small>Select the front first, then the back.</small>
           <input type="file" multiple aria-label="Choose front and back together" accept="image/png,image/jpeg,image/webp,image/avif" disabled={busy}

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   crownsGalleryUrl, crownsRoute, crownsSeriesPreview, filterCrownsCatalog,
 } from "./crownsCatalog";
-import { crownsSubjectNumber, officialCrownsCatalog, crownsRarityLabel } from "./crownsData";
+import { crownsSubjectNumber, officialCrownsCatalog, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsReleaseCounts, crownsOfficialName } from "./crownsData";
 import type { CrownsCard, CrownsSeries, CrownsSubject, CrownsData, CrownsVariant } from "./crownsData";
 
 const subjects = [
@@ -66,4 +66,28 @@ describe("official CROWNS release",()=>{
 
 it("presents the stable standard key as Base and preserves higher tiers",()=>{
   expect(["standard","signature","premium","ultra-rare"].map(crownsRarityLabel)).toEqual(["Base","Signature","Premium","Ultra Rare"]);
+});
+
+describe("annual releases and collector names",()=>{
+  const original={...cards[2]!,release_year:2026,subject_number:1,standard_serial_limit:1};
+  const next={...original,id:4,release_year:2027,series_slug:"focus",standard_serial_limit:null};
+  const retired={...original,id:5,retired_at:"2026-12-03"};
+  const second={...original,id:6,subject_id:1,series_slug:"classic-base",standard_serial_limit:null};
+  const data={subjects,series:[...series,{slug:"focus",family:"eclipse",name:"FOCUS",series_kind:"insert"}],cards:[original,next,retired,second],variants:[],copies:[],templates:[]} as CrownsData;
+  it("isolates annual designs and archived cards",()=>{
+    expect(crownsReleaseYears(data)).toEqual(["2026","2027"]);
+    const release=crownsReleaseCatalog(data,"2026");
+    expect(release.cards.map(c=>c.id)).toEqual([3,6]);
+    expect(release.series.map(s=>s.slug)).toEqual(["classic-base","crown-jewel"]);
+    expect(crownsReleaseCounts(release)).toEqual({cards:2,designs:2,subjects:2});
+    expect(crownsReleaseCounts(crownsReleaseCatalog(data,"all"))).toEqual({cards:3,designs:3,subjects:2});
+    expect(crownsReleaseCatalog(data,"2027").cards).toEqual([next]);
+  });
+  it("uses verified serials without confusing subject numbers or print quantities",()=>{
+    expect(crownsOfficialName(original,data)).toBe("2026 CROWNS Eclipse CROWN JEWEL Jon Jones 1/1");
+    expect(crownsOfficialName(next,data)).toBe("2027 CROWNS Eclipse FOCUS Jon Jones");
+    const variant={name:"Blue Moon",signature_one_of_one:true,serial_limit:1} as CrownsVariant;
+    expect(crownsOfficialName(next,data,variant)).toBe("2027 CROWNS Eclipse FOCUS Jon Jones Blue Moon 1/1");
+    expect(crownsOfficialName(next,data,{...variant,name:"Gold",signature_one_of_one:false,serial_limit:null})).toBe("2027 CROWNS Eclipse FOCUS Jon Jones Gold");
+  });
 });

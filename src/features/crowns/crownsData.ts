@@ -26,6 +26,7 @@ export interface CrownsCard {
   personal_release?: boolean;
   retired_at?: string | null;
   retirement_reason?: string | null;
+  standard_serial_limit?: number | null;
 }
 export interface CrownsVariant {
   id: number; card_id: number; name: string; variant_kind: string;
@@ -55,7 +56,7 @@ export async function loadCrowns(): Promise<CrownsData> {
     client.from("crowns_subjects").select("*").order("name"),
     client.from("crowns_series").select("*").order("sort_order"),
     client.from("crowns_templates").select("*").order("id"),
-    client.from("crowns_cards").select("*").order("id"),
+    client.from("crowns_cards").select("*").not("release_year","is",null).is("retired_at",null).order("id"),
     client.from("crowns_variants").select("*").order("id"),
     client.from("crowns_copies").select("*").order("id"),
   ]);
@@ -158,4 +159,31 @@ export function crownsCardFaces(card: CrownsCard, variants: CrownsVariant[]) {
 /** Preserve the stable database value while presenting the approved collector-facing tier. */
 export function crownsRarityLabel(rarity:string):string {
   return rarity === "standard" ? "Base" : humanize(rarity);
+}
+
+/** Annual release selection is independent of the subject ordinal and artwork status. */
+export function crownsReleaseYears(data: CrownsData): string[] {
+  return [...new Set(officialCrownsCatalog(data).cards.map(c => String(c.release_year)))].sort();
+}
+export function crownsReleaseCatalog(data: CrownsData, year: string): CrownsData {
+  const official = officialCrownsCatalog(data);
+  const cards = official.cards.filter(c => year === "all" || String(c.release_year) === year);
+  const ids = new Set(cards.map(c => c.id));
+  const designs = new Set(cards.map(c => c.series_slug));
+  return { ...official, cards, series: official.series.filter(s => designs.has(s.slug)),
+    variants: official.variants.filter(v => ids.has(v.card_id)), copies: official.copies.filter(c => ids.has(c.card_id)) };
+}
+export function crownsReleaseCounts(data: CrownsData) {
+  return { cards: data.cards.length, designs: new Set(data.cards.map(c=>c.series_slug).filter(Boolean)).size,
+    subjects: new Set(data.cards.map(c=>c.subject_id)).size };
+}
+/** Collector-facing name. Never treat a subject ordinal or an unconfirmed print quantity as a serial. */
+export function crownsOfficialName(card: CrownsCard, data: CrownsData, variant?: CrownsVariant): string {
+  const design = data.series.find(s=>s.slug===card.series_slug);
+  const family = design && design.family !== "independent" ? humanize(design.family) : "";
+  const series = design?.series_kind === "base" ? "Base" : design?.name;
+  const limit = variant ? (variant.signature_one_of_one ? 1 : variant.serial_limit) : card.standard_serial_limit;
+  const serial = limit === 1 ? "1/1" : limit && limit > 1 ? `/${limit}` : "";
+  const legacy = card.legacy || variant?.legacy ? ["Legacy",card.legacy_reason].filter(Boolean).join(" ") : "";
+  return [card.release_year,"CROWNS",family,series,cardLabel(card,data.subjects),variant?.name,legacy,serial].filter(Boolean).join(" ");
 }
