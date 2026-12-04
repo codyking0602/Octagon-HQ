@@ -145,7 +145,13 @@ do $$
 declare
   v_user constant uuid := '72000000-0000-4000-8000-000000000001';
   v_today date := private.daily_challenge_central_day(now());
-  v_schedule constant text := 'test-who-am-i-two-round-submit-v1';
+  -- During the short bridge, the submission contract only permits the
+  -- retained canonical board. Outside it the original isolated fixture works.
+  v_bridge_day date := private.daily_challenge_bridge_day(v_today,'ufc');
+  v_board_day date := coalesce(v_bridge_day,v_today);
+  v_schedule text := case when v_bridge_day is not null
+    then private.daily_challenge_schedule_for_day(v_board_day,'ufc')
+    else 'test-who-am-i-two-round-submit-v1' end;
   v_setup uuid;
   v_daily uuid;
   v_result jsonb;
@@ -261,7 +267,7 @@ begin
     published_at
   )
   values (
-    v_today,
+    v_board_day,
     v_schedule,
     'who_am_i',
     v_setup,

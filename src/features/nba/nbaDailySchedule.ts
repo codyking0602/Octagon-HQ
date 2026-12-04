@@ -172,6 +172,10 @@ export function nbaCanAccessReleasedGames(day: string) {
 
 /** Actual public weekly window. Keep the old daily content cursor intact for Edge generation. */
 export function nbaPublicChallengeSlot(day: string): NbaDailyScheduleSlot | null {
+  if (day >= "2026-12-03" && day < "2026-12-07") {
+    const bridge = nbaRegularSeasonDaily("2026-12-03");
+    return bridge ? { ...bridge, nextDay: "2026-12-07", isPublicationDay: day === "2026-12-03" } : null;
+  }
   if (day < "2026-12-07" || day > NBA_REGULAR_SEASON_LAST_DAY) return nbaRegularSeasonDaily(day);
   const start = ordinal("2026-12-07");
   const target = ordinal(day);
