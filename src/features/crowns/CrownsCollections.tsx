@@ -44,6 +44,7 @@ export function CrownsFamilyPortal({
   if (!info) return null;
   const familySeries = data.series.filter(s => s.family === id && s.active);
   const heroSeries = familySeries[0];
+  if (familySeries.length === 0) return null;
   return (
     <Link to={`/crowns/family/${id}`} className={`crowns-family-portal crowns-family-portal--${id}${compact ? " crowns-family-portal--compact" : ""}`}>
       <div className="crowns-family-portal__visual" aria-hidden="true">
@@ -100,6 +101,7 @@ export function CrownsFamilyDetail({
       <div className="crowns-section-head crowns-section-head--tight">
         <h2>{family === "independent" ? "The collections" : "Base & inserts"}</h2>
       </div>
+      {series.length === 0 && <div className="crowns-compact-empty">No designs have been released in this family for the selected year.</div>}
       <div className="crowns-family-series-list">
         {series.map(s => {
           const count = data.cards.filter(c => c.series_slug === s.slug).length;
@@ -129,7 +131,7 @@ export function CrownsSeriesDetail({
   slug, data, urls, owner,
 }: { slug: string; data: CrownsData; urls: Record<string, string>; owner: boolean }) {
   const series = data.series.find(s => s.slug === slug);
-  if (!series) return <div className="crowns-empty">Design not found. <Link to="/crowns/collections">Back to collections ↗</Link></div>;
+  if (!series) return <div className="crowns-empty">Design not available in this release. <Link to="/crowns/collections">Back to collections ↗</Link></div>;
   const assigned = data.cards.filter(c => c.series_slug === slug);
   const completed = assigned.filter(c => c.front_path);
   return (

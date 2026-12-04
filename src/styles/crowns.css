@@ -571,3 +571,12 @@
 .crowns-pair-picker small {color:var(--c-muted);font-size:11px;letter-spacing:normal;}
 .crowns-pair-actions {display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
 .crowns-pair-review .crowns-simple-face small {overflow-wrap:anywhere;}
+
+/* Release selector remains compact on phones and independent of gallery filters. */
+.crowns-release-picker { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--c-line); }
+.crowns-release-picker label { font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--c-muted); }
+.crowns-release-picker select { max-width:60%;min-width:108px;background:#191b1e;color:var(--c-white);border:1px solid var(--c-line);border-radius:7px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700; }
+.crowns-official-name { display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--c-line);border-radius:8px;overflow-wrap:anywhere; }
+.crowns-official-name strong { font-size:14px;line-height:1.45; }
+.crowns-official-name small:empty { display:none; }
+.crowns-series-visual--focus { background:linear-gradient(132deg,#44484e,#181a1d 55%,#090a0c); }
