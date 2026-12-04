@@ -17,7 +17,7 @@ import {
 import { OfficialTodayChallengeContent } from "./OfficialTodayChallengePage";
 import OwnerTomorrowAverageFanPreviewEntry from "./OwnerTomorrowAverageFanPreviewEntry";
 import type { TodayChallengeSport } from "./todayChallengeRepository";
-import { challengeCadenceNote, challengePeriodLabel } from "./challengeCadencePresentation";
+import { challengeCadenceNote, challengePeriodLabel, isWeeklyChallengePeriod } from "./challengeCadencePresentation";
 import { todayChallengeAdapter } from "./todaysChallengeAdapters";
 import {
   TodayChallengeRepositoryError,
@@ -313,7 +313,7 @@ export default function TodayChallengeHub({ sport = "ufc", initialPanel = "chall
     sport,
   });
   const projection = runtime.projection;
-  const weekly = projection?.scheduleVersion?.endsWith("-weekly-v1") === true;
+  const weekly = isWeeklyChallengePeriod(projection?.centralDay, projection?.scheduleVersion);
   const cadenceNote = sport === "nba_preview" ? null : challengeCadenceNote(projection?.centralDay, projection?.scheduleVersion);
   useEffect(() => {
     if (initialPanel !== "leaderboard" || !projection?.id || !carouselRef.current) return;

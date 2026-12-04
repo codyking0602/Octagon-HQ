@@ -10,7 +10,7 @@ import { isDailyRankKeepCombo } from "./DailyRankKeepComboStatus";
 import { dailyOfficialDisplayScore } from "./DailyTwoGameStatus";
 import { playLandingDestination, playLandingGameIds } from "./PlayLandingPresentation";
 import { playGameDefinition, type PlaySport } from "./playRegistry";
-import { challengeCadenceNote } from "./challengeCadencePresentation";
+import { challengeCadenceNote, isWeeklyChallengePeriod } from "./challengeCadencePresentation";
 import { todayChallengeAdapter } from "./todaysChallengeAdapters";
 import { TodayChallengeRepositoryError } from "./todayChallengeRepository";
 import { FootballSpecialDailyHubMark, footballSpecialDailyStyle, footballSpecialDailyThemeForDay } from "./footballSpecialDailyTheme";
@@ -98,7 +98,7 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
     ? "Blind Rank + Keep/Cut" : adapter?.title ?? gatedAdapter?.title ?? "Weekly Challenge";
   const completed = Boolean(projection?.officialAttempt);
   const saved = !completed && Boolean(projection?.progressRevision);
-  const weekly = projection?.scheduleVersion?.endsWith("-weekly-v1") === true;
+  const weekly = isWeeklyChallengePeriod(projection?.centralDay, projection?.scheduleVersion);
   const cadenceNote = challengeCadenceNote(projection?.centralDay, projection?.scheduleVersion);
   const dailyRoute = sport === "football" ? "/football/today" : adapter?.dailyRoute ?? "/play";
   const ownLeaderboardEntry = overview.leaderboard?.entries.find((entry) => entry.isCurrentUser);
@@ -109,7 +109,7 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
       style={specialTheme ? footballSpecialDailyStyle(specialTheme) : undefined}>
       <div className="play-v2__section-top">
         <span>WEEKLY CHALLENGE</span>
-        <span className="play-v2__daily-status">{completed ? "COMPLETE" : saved ? "IN PROGRESS" : weeklyAuctionGate ? "WEEKLY FIRST" : weekly ? "OFFICIAL WEEKLY" : "WEEKLY STARTS DEC 7"}</span>
+        <span className="play-v2__daily-status">{completed ? "COMPLETE" : saved ? "IN PROGRESS" : weeklyAuctionGate ? "WEEKLY FIRST" : weekly ? "OFFICIAL WEEKLY" : "OFFICIAL CHALLENGE"}</span>
       </div>
       {runtime.loading && !projection ? (
         <p className="play-v2__muted" role="status">Loading the official game…</p>
