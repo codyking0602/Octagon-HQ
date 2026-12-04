@@ -118,12 +118,12 @@ describe("public Football/UFC Play 2.0 release", () => {
 
   it("explains the December transition even after a completed challenge", () => {
     mocked.runtime.mockReturnValue({
-      projection: { centralDay: "2026-12-02", scheduleVersion: "football-daily-v22", gameType: "sports_feud",
+      projection: { centralDay: "2026-12-03", scheduleVersion: "football-daily-v22-higher-lower-oct27", gameType: "sports_feud",
         progressRevision: 4, officialAttempt: { normalizedScore: 80 }, publicState: {} },
       loading: false, error: null, refresh: vi.fn(),
     });
     preview("football");
-    expect(screen.getByRole("region", { name: "Weekly Challenge" })).toHaveTextContent("Previous rotation ends Dec 6 · weekly starts Dec 7");
+    expect(screen.getByRole("region", { name: "Weekly Challenge" })).toHaveTextContent("Play through Sunday · new challenge Monday, Dec 7");
     expect(screen.getByRole("button", {name: /view result/i})).toBeInTheDocument();
   });
 

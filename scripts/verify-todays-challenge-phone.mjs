@@ -227,16 +227,22 @@ try {
       if (await evaluate(expression)) return;
       await new Promise(resolve=>setTimeout(resolve,100));
     }
-    throw new Error("CROWNS fixture condition timed out: "+expression);
+    const state = await evaluate('({dialog:document.querySelector("dialog")?.outerHTML.slice(0,350),scale:visualViewport.scale,trace:window.__crownsTouchTrace})');
+    throw new Error("CROWNS fixture condition timed out: "+expression+"; state "+JSON.stringify(state));
   };
   await client.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:2});
   for (const width of [320,390,430]) {
     await client.send("Emulation.setDeviceMetricsOverride",{width,height:844,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:844});
     await client.send("Page.navigate",{url:`http://127.0.0.1:${vitePort}/scripts/crowns-viewer-phone/index.html?width=${width}`});
     await waitFor('Boolean(document.querySelector("[data-crowns-viewer-fixture]"))');
+    await evaluate('(()=>{window.__crownsTouchTrace=[];for(const type of ["pointerdown","pointerup","pointercancel","click"])document.addEventListener(type,e=>{window.__crownsTouchTrace.push([type,e.target.getAttribute("aria-label")||e.target.className||e.target.tagName]);if(window.__crownsTouchTrace.length>16)window.__crownsTouchTrace.shift()},true);return true})()');
+    const settle = (ms) => new Promise(resolve=>setTimeout(resolve,ms));
     const tap=async selector=>{
-      const point=await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
-      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+      await settle(350);
+      const point=await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)}),r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:el.contains(document.elementFromPoint(x,y))}})()`);
+      if(!point.hit)throw new Error("CROWNS tap target obstructed: "+selector+" "+JSON.stringify(point));
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:point.x,y:point.y}]});
+      await settle(70);
       await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     };
     const assertFits=async()=>{
@@ -252,8 +258,13 @@ try {
     await tap(".crowns-full-artwork__sides button:nth-child(2)");
     await waitFor('document.querySelector(".crowns-full-artwork__sides button:nth-child(2)")?.getAttribute("aria-pressed")==="true"');
     const p=await evaluate('(()=>{const r=document.querySelector(".crowns-full-artwork__stage").getBoundingClientRect();return {x:r.left+r.width*.75,y:r.top+r.height*.5}})()');
+    await settle(350);
     await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[p]});
-    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:p.x-100,y:p.y}]});
+    for (const dx of [20,50,100]) {
+      await settle(40);
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:p.x-dx,y:p.y}]});
+    }
+    await settle(60);
     await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     await waitFor('document.querySelector(".crowns-full-artwork__sides button:first-child")?.getAttribute("aria-pressed")==="true"');
     await assertFits();

@@ -87,6 +87,7 @@ export function CrownsViewer({ title, face, src, preview, children, onFaceChange
               const start = swipe.current;
               swipe.current = null;
               if (!start || start.id !== e.pointerId) return;
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
               const dx = e.clientX - start.x;
               const dy = e.clientY - start.y;
               if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.4) flip();

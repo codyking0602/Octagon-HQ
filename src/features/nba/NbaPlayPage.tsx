@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
 import { CurrentChallengeActions, MatchupsCompact } from "../play/PlayV2Page";
-import { challengeCadenceNote } from "../play/challengeCadencePresentation";
+import { challengeCadenceNote, isWeeklyChallengePeriod } from "../play/challengeCadencePresentation";
 import { dailyOfficialDisplayScore } from "../play/DailyTwoGameStatus";
 import { useTodayChallengeOverview } from "../play/useTodayChallengeOverview";
 import { useTodayChallengeRuntime } from "../play/useTodayChallengeRuntime";
@@ -84,8 +84,8 @@ export default function NbaPlayPage() {
   const dailyRoute = ownerTest ? "/nba/today?mode=owner-test" : "/nba/today";
   const ownStanding = overview.leaderboard?.entries.find(entry => entry.isCurrentUser);
   const dailyScore = dailyOfficialDisplayScore(dailyProjection, ownStanding?.normalizedScore);
-  const weekly = dailyProjection?.scheduleVersion?.endsWith("-weekly-v1") === true || (!dailyProjection && day >= "2026-12-07");
-  const cadenceNote = ownerTest ? null : challengeCadenceNote(dailyProjection?.centralDay ?? day, dailyProjection?.scheduleVersion);
+  const weekly = isWeeklyChallengePeriod(dailyProjection?.centralDay, dailyProjection?.scheduleVersion) || (!dailyProjection && day >= "2026-12-03");
+  const cadenceNote = ownerTest ? null : challengeCadenceNote(dailyProjection?.centralDay ?? slot?.day, dailyProjection?.scheduleVersion ?? (day >= "2026-12-03" && day < "2026-12-07" ? "nba-daily-regular-v3-oct30-public" : undefined));
 
   return <div className="page play-v2 nba-games-hub" data-sport="nba" data-testid="nba-play-v2-hub">
     <header className="play-v2__heading">
@@ -95,7 +95,7 @@ export default function NbaPlayPage() {
     <section className="play-v2__daily" aria-label={"Weekly Challenge"} data-sport="nba">
       <div className="play-v2__section-top">
         <span>WEEKLY CHALLENGE</span>
-        <span className="play-v2__daily-status">{ownerTest ? "PRIVATE OWNER TEST" : !published && day > NBA_REGULAR_SEASON_LAST_DAY ? "SEASON COMPLETE" : !published && casualPublic ? "STARTS OCT 30" : dailyCompleted ? "COMPLETE" : dailySaved ? "IN PROGRESS" : published ? weekly ? "OFFICIAL WEEKLY" : "WEEKLY STARTS DEC 7" : "STARTS OCT 30"}</span>
+        <span className="play-v2__daily-status">{ownerTest ? "PRIVATE OWNER TEST" : !published && day > NBA_REGULAR_SEASON_LAST_DAY ? "SEASON COMPLETE" : !published && casualPublic ? "STARTS OCT 30" : dailyCompleted ? "COMPLETE" : dailySaved ? "IN PROGRESS" : published ? weekly ? "OFFICIAL WEEKLY" : "OFFICIAL CHALLENGE" : "STARTS OCT 30"}</span>
       </div>
       {dailyEnabled && runtime.loading && !dailyProjection ? (
         <p className="play-v2__muted" role="status">Loading the NBA challenge…</p>
@@ -119,7 +119,7 @@ export default function NbaPlayPage() {
             ? <div className="play-v2__daily-score"><strong>{dailyScore}</strong><span>/100</span></div>
             : <span className="play-v2__daily-arrow" aria-hidden="true">↗</span>}
         </div>
-        {cadenceNote && !weekly ? <p className="play-v2__muted">{cadenceNote}</p> : null}
+        {cadenceNote && !dailyProjection?.scheduleVersion?.endsWith("-weekly-v1") ? <p className="play-v2__muted">{cadenceNote}</p> : null}
         {dailyProjection && profile ? <CurrentChallengeActions key={dailyProjection.id} projection={dailyProjection}
           leaderboard={overview.leaderboard} loading={overview.leaderboardLoading} sport={dailySport} controlsId="nba-play-daily-leaders">
           <button type="button" onClick={() => navigate(dailyRoute)}>
