@@ -220,6 +220,53 @@ try {
     writeFileSync(screenshotPath, Buffer.from(captured.data, "base64"));
     console.log(`PASS: ${game} rendered at 390x844 without horizontal overflow (${screenshotPath}).`);
   }
+  // Real CROWNS component, including the long collector name that exposed iOS overflow.
+  const evaluate = async (expression) => (await client.send("Runtime.evaluate", { expression, returnByValue: true })).result.value;
+  const waitFor = async (expression) => {
+    for (let attempt=0;attempt<120;attempt++) {
+      if (await evaluate(expression)) return;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    throw new Error("CROWNS fixture condition timed out: "+expression);
+  };
+  await client.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:2});
+  for (const width of [320,390,430]) {
+    await client.send("Emulation.setDeviceMetricsOverride",{width,height:844,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:844});
+    await client.send("Page.navigate",{url:`http://127.0.0.1:${vitePort}/scripts/crowns-viewer-phone/index.html?width=${width}`});
+    await waitFor('Boolean(document.querySelector("[data-crowns-viewer-fixture]"))');
+    const tap=async selector=>{
+      const point=await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    };
+    const assertFits=async()=>{
+      const result=await evaluate(`(()=>{const d=document.querySelector("dialog[open]"),r=d?.getBoundingClientRect(),s=d?.querySelector(".crowns-viewer__scroll");return {scale:visualViewport.scale,width:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,left:r?.left,right:r?.right,scroll:s?.hidden?0:s?.scrollWidth,client:s?.hidden?0:s?.clientWidth}})()`);
+      if(Math.abs(result.scale-1)>0.01 || result.width!==width || result.doc>width || result.body>width || (result.left!=null && (result.left<-.5||result.right>width+.5)) || result.scroll>result.client+1) throw new Error("CROWNS overflow/zoom at "+width+": "+JSON.stringify(result));
+    };
+    await tap(".crowns-checklist-row__main");
+    await waitFor('Boolean(document.querySelector("dialog[open]"))');
+    await assertFits();
+    await tap(".crowns-artwork-expand");
+    await waitFor('Boolean(document.querySelector(".crowns-viewer--expanded"))');
+    await assertFits();
+    await tap(".crowns-full-artwork__sides button:nth-child(2)");
+    await waitFor('document.querySelector(".crowns-full-artwork__sides button:nth-child(2)")?.getAttribute("aria-pressed")==="true"');
+    const p=await evaluate('(()=>{const r=document.querySelector(".crowns-full-artwork__stage").getBoundingClientRect();return {x:r.left+r.width*.75,y:r.top+r.height*.5}})()');
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[p]});
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:p.x-100,y:p.y}]});
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await waitFor('document.querySelector(".crowns-full-artwork__sides button:first-child")?.getAttribute("aria-pressed")==="true"');
+    await assertFits();
+    const captured=await client.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+    writeFileSync(join(proofDir,`crowns-fullscreen-${width}.png`),Buffer.from(captured.data,"base64"));
+    await tap('[aria-label="Back to card details"]');
+    await waitFor('Boolean(document.querySelector("dialog[open]:not(.crowns-viewer--expanded)"))');
+    await assertFits();
+    await tap('[aria-label="Close card details"]');
+    await waitFor('!document.querySelector("dialog[open]")');
+    await assertFits();
+    console.log(`PASS: CROWNS ${width}px details, full-screen artwork, flip button, swipe, back and close without overflow or zoom.`);
+  }
 } catch (error) {
   throw new Error(`${error instanceof Error ? error.message : String(error)}\nVite:\n${viteLog}\nChrome:\n${browserLog}`);
 } finally {
