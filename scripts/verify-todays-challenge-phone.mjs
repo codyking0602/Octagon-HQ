@@ -220,6 +220,64 @@ try {
     writeFileSync(screenshotPath, Buffer.from(captured.data, "base64"));
     console.log(`PASS: ${game} rendered at 390x844 without horizontal overflow (${screenshotPath}).`);
   }
+  // Real CROWNS component, including the long collector name that exposed iOS overflow.
+  const evaluate = async (expression) => (await client.send("Runtime.evaluate", { expression, returnByValue: true })).result.value;
+  const waitFor = async (expression) => {
+    for (let attempt=0;attempt<120;attempt++) {
+      if (await evaluate(expression)) return;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    const state = await evaluate('({dialog:document.querySelector("dialog")?.outerHTML.slice(0,350),scale:visualViewport.scale,trace:window.__crownsTouchTrace})');
+    throw new Error("CROWNS fixture condition timed out: "+expression+"; state "+JSON.stringify(state));
+  };
+  await client.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:2});
+  for (const width of [320,390,430]) {
+    await client.send("Emulation.setDeviceMetricsOverride",{width,height:844,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:844});
+    await client.send("Page.navigate",{url:`http://127.0.0.1:${vitePort}/scripts/crowns-viewer-phone/index.html?width=${width}`});
+    await waitFor('Boolean(document.querySelector("[data-crowns-viewer-fixture]"))');
+    await evaluate('(()=>{window.__crownsTouchTrace=[];for(const type of ["pointerdown","pointerup","pointercancel","click"])document.addEventListener(type,e=>{window.__crownsTouchTrace.push([type,e.target.getAttribute("aria-label")||e.target.className||e.target.tagName]);if(window.__crownsTouchTrace.length>16)window.__crownsTouchTrace.shift()},true);return true})()');
+    const settle = (ms) => new Promise(resolve=>setTimeout(resolve,ms));
+    const tap=async selector=>{
+      await settle(350);
+      const point=await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)}),r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:el.contains(document.elementFromPoint(x,y))}})()`);
+      if(!point.hit)throw new Error("CROWNS tap target obstructed: "+selector+" "+JSON.stringify(point));
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:point.x,y:point.y}]});
+      await settle(70);
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    };
+    const assertFits=async()=>{
+      const result=await evaluate(`(()=>{const d=document.querySelector("dialog[open]"),r=d?.getBoundingClientRect(),s=d?.querySelector(".crowns-viewer__scroll");return {scale:visualViewport.scale,width:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,left:r?.left,right:r?.right,scroll:s?.hidden?0:s?.scrollWidth,client:s?.hidden?0:s?.clientWidth}})()`);
+      if(Math.abs(result.scale-1)>0.01 || result.width!==width || result.doc>width || result.body>width || (result.left!=null && (result.left<-.5||result.right>width+.5)) || result.scroll>result.client+1) throw new Error("CROWNS overflow/zoom at "+width+": "+JSON.stringify(result));
+    };
+    await tap(".crowns-checklist-row__main");
+    await waitFor('Boolean(document.querySelector("dialog[open]"))');
+    await assertFits();
+    await tap(".crowns-artwork-expand");
+    await waitFor('Boolean(document.querySelector(".crowns-viewer--expanded"))');
+    await assertFits();
+    await tap(".crowns-full-artwork__sides button:nth-child(2)");
+    await waitFor('document.querySelector(".crowns-full-artwork__sides button:nth-child(2)")?.getAttribute("aria-pressed")==="true"');
+    const p=await evaluate('(()=>{const r=document.querySelector(".crowns-full-artwork__stage").getBoundingClientRect();return {x:r.left+r.width*.75,y:r.top+r.height*.5}})()');
+    await settle(350);
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[p]});
+    for (const dx of [20,50,100]) {
+      await settle(40);
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:p.x-dx,y:p.y}]});
+    }
+    await settle(60);
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await waitFor('document.querySelector(".crowns-full-artwork__sides button:first-child")?.getAttribute("aria-pressed")==="true"');
+    await assertFits();
+    const captured=await client.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+    writeFileSync(join(proofDir,`crowns-fullscreen-${width}.png`),Buffer.from(captured.data,"base64"));
+    await tap('[aria-label="Back to card details"]');
+    await waitFor('Boolean(document.querySelector("dialog[open]:not(.crowns-viewer--expanded)"))');
+    await assertFits();
+    await tap('[aria-label="Close card details"]');
+    await waitFor('!document.querySelector("dialog[open]")');
+    await assertFits();
+    console.log(`PASS: CROWNS ${width}px details, full-screen artwork, flip button, swipe, back and close without overflow or zoom.`);
+  }
 } catch (error) {
   throw new Error(`${error instanceof Error ? error.message : String(error)}\nVite:\n${viteLog}\nChrome:\n${browserLog}`);
 } finally {

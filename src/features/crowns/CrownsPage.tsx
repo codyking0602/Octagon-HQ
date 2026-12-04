@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
 import CrownsStudio from "./CrownsStudio";
 import { CrownsChecklist } from "./CrownsChecklist";
+import { CrownsViewer } from "./CrownsViewer";
 import {
   CROWNS_FAMILIES, CrownsCollectionDirectory, CrownsFamilyDetail,
   CrownsSeriesDetail,
@@ -75,7 +76,6 @@ export default function CrownsPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [face, setFace] = useState<"front" | "back">("front");
   const [search, setSearch] = useState("");
   const [family, setFamily] = useState("all");
@@ -116,17 +116,7 @@ export default function CrownsPage() {
   const selectedFaces = selectedCard && data ? selectedVariant
     ? { ...selectedCard, front_path:selectedVariant.front_path, back_path:selectedVariant.back_path }
     : selectedCard : null;
-  // Native modal top layer keeps the viewer above the fixed HQ header and footer.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!selectedId || !dialog) return;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (!dialog.open) dialog.showModal();
-    return () => {
-      if (dialog.open) dialog.close();
-      opener?.focus({preventScroll:true});
-    };
-  }, [selectedId]);
+  const selectedPath = selectedFaces ? (face === "front" ? selectedFaces.front_path : selectedFaces.back_path) : null;
   const activeSeries = params.get("series") || "all";
   const sports = [...new Set(data?.cards.map(c=>data.subjects.find(s=>s.id===c.subject_id)?.sport || c.classification).filter((s):s is string=>Boolean(s)) ?? [])].sort();
   const filtered = useMemo(
@@ -302,19 +292,10 @@ export default function CrownsPage() {
         )}
 
       {selectedCard && data && (
-        <dialog ref={dialogRef} className="crowns-viewer" aria-label={cardLabel(selectedCard,data.subjects)}
-          onCancel={e=>{e.preventDefault();setSelectedId(null);}}
-          onClick={e=>{if(e.target===e.currentTarget)setSelectedId(null);}}>
-          <div className="crowns-viewer__frame">
-            <header className="crowns-viewer__bar">
-              <button type="button" onClick={()=>setSelectedId(null)} aria-label="Close card details">‹ Back</button>
-              <strong>{cardLabel(selectedCard,data.subjects)}</strong>
-              <button type="button" onClick={()=>setSelectedId(null)} aria-label="Close viewer">×</button>
-            </header>
-            <div className="crowns-viewer__scroll">
-            <div className="crowns-modal__image"><CardArtwork card={selectedFaces ?? selectedCard} series={data.series} urls={urls} face={face}/>
-              <div className="crowns-flip"><button type="button" onClick={()=>setFace(face==="front"?"back":"front")}>↻ SHOW {face==="front"?"BACK":"FRONT"}</button></div>
-            </div>
+        <CrownsViewer key={selectedCard.id} title={cardLabel(selectedCard,data.subjects)} face={face}
+          src={selectedPath ? urls[selectedPath] : undefined}
+          preview={<CardArtwork card={selectedFaces ?? selectedCard} series={data.series} urls={urls} face={face}/>}
+          onFaceChange={setFace} onClose={()=>setSelectedId(null)}>
             <div className="crowns-modal__copy">
               <span className="crowns-eyebrow">{seriesName(selectedCard.series_slug)}</span>
               <h2>{cardLabel(selectedCard,data.subjects)}</h2>
@@ -332,9 +313,7 @@ export default function CrownsPage() {
               ))}
               {selectedCard.notes && <><h3>COLLECTION NOTES</h3><p>{selectedCard.notes}</p></>}
             </div>
-            </div>
-          </div>
-        </dialog>
+        </CrownsViewer>
       )}
     </div>
   );
