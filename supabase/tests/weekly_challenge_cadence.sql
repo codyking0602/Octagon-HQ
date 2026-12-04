@@ -11,7 +11,7 @@ begin
     if d->>'expected_game' is distinct from private.daily_challenge_expected_game(d->>'content_schedule_version',(d->>'content_day')::date) then raise exception 'Weekly content cursor mismatch for %',s; end if;
   end loop;
 end $$;
-do $
+do $$
 declare s text; frozen date; v text; d date; r jsonb;
 begin
   foreach s in array array['ufc','football','nba'] loop
@@ -29,5 +29,5 @@ begin
       or private.daily_challenge_active_day(date '2026-12-07',s) is distinct from date '2026-12-07' then raise exception 'Monday cutover mismatch for %',s; end if;
   end loop;
   if private.daily_challenge_active_day(date '2026-12-02','football') is distinct from date '2026-12-02' then raise exception 'Historical board changed'; end if;
-end $;
+end $$;
 rollback;
