@@ -1,5 +1,5 @@
 import {CUP_GAMES} from "../src/features/nba/nbaCupTracker";
-import type {CupBracketPicks} from "../src/features/nba/nbaCup2026";
+import {normalizeCupKnockoutResults,type CupBracketPicks} from "../src/features/nba/nbaCup2026";
 import {fetchOfficialNbaCupData} from "./nbaCupNbaSchedule";
 /**
  * Read-only ESPN NBA scoreboard adapter for the seven *official* 2026 Cup nights.
@@ -98,6 +98,19 @@ export const VERIFIED_CUP_OPENING_NIGHT:NbaCupScoreEvent[]=[
   status:"final" as const,detail:"Final",
 }));
 
+/** Verified 2026 Cup quarterfinal finals, used only when the live NBA feed omits a result.
+ * Dec 4: ATL 107–98 PHI, SAS 129–122 DAL.
+ * https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4
+ * Dec 5: BOS 117–103 DET.
+ * https://www.nba.com/news/emirates-nba-cup-quarterfinals-celtics-pistons-grizzlies-blazers-live-updates
+ * Dec 5: MEM 102–88 POR.
+ * https://www.nba.com/game/mem-vs-por-0022601204
+ */
+export const VERIFIED_CUP_KNOCKOUT:Readonly<CupBracketPicks>={E1:"BOS",E2:"ATL",W1:"SAS",W2:"MEM"};
+export function mergeCupKnockoutResults(official:CupBracketPicks):CupBracketPicks{
+  return normalizeCupKnockoutResults({...VERIFIED_CUP_KNOCKOUT,...official});
+}
+
 const CUP_FIXTURES=new Set(CUP_GAMES.map(game=>game.id));
 function confirmedFixture(event:NbaCupScoreEvent){
   return CUP_FIXTURES.has(event.id)
@@ -160,7 +173,7 @@ export async function serveNbaCupScoreboard(requestUrl:URL):Promise<Response>{
       status:502,headers:{...jsonHeaders,"Cache-Control":"no-store"},
     });
   return new Response(JSON.stringify({
-    date:day||null,source:"NBA+ESPN",events,knockoutResults,refreshedAt:new Date().toISOString(),
+    date:day||null,source:"NBA+ESPN",events,knockoutResults:mergeCupKnockoutResults(knockoutResults),refreshedAt:new Date().toISOString(),
   }),{
     status:200,headers:{...jsonHeaders,"Cache-Control":"public, max-age=75, stale-while-revalidate=180"},
   });
