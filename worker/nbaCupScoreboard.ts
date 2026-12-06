@@ -103,9 +103,10 @@ export const VERIFIED_CUP_OPENING_NIGHT:NbaCupScoreEvent[]=[
  * https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4
  * Dec 5: BOS 117–103 DET.
  * https://www.nba.com/news/emirates-nba-cup-quarterfinals-celtics-pistons-grizzlies-blazers-live-updates
- * MEM/POR remains unsettled until officially final.
+ * Dec 5: MEM 102–88 POR.
+ * https://www.nba.com/game/mem-vs-por-0022601204
  */
-export const VERIFIED_CUP_KNOCKOUT:Readonly<CupBracketPicks>={E1:"BOS",E2:"ATL",W1:"SAS"};
+export const VERIFIED_CUP_KNOCKOUT:Readonly<CupBracketPicks>={E1:"BOS",E2:"ATL",W1:"SAS",W2:"MEM"};
 export function mergeCupKnockoutResults(official:CupBracketPicks):CupBracketPicks{
   return normalizeCupKnockoutResults({...VERIFIED_CUP_KNOCKOUT,...official});
 }
