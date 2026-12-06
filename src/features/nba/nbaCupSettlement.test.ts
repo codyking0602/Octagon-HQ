@@ -44,3 +44,12 @@ it("awards two points only for an official wildcard, preserves five for group wi
   expect(cupRankLabel(2,[14,14,2])).toBe("3");
   expect(CUP_BRACKET_DISPLAY_SLOTS).toEqual(["E2","W1","E1","W2","ES","WS","F"]);
 });
+
+import {mergeCupKnockoutResults} from "../../../worker/nbaCupScoreboard";
+it("preserves three verified quarterfinal finals when the NBA feed is incomplete without settling live games",()=>{
+  expect(mergeCupKnockoutResults({})).toEqual({E1:"BOS",E2:"ATL",W1:"SAS"});
+  expect(mergeCupKnockoutResults({W2:"MEM"})).toEqual({E1:"BOS",E2:"ATL",W1:"SAS",W2:"MEM"});
+  expect(mergeCupKnockoutResults({E1:"DET"}).E1).toBe("DET");
+  expect(mergeCupKnockoutResults({WS:"SAS"}).WS).toBeUndefined();
+  expect(cupBracketPoints({E1:"BOS",E2:"ATL",W1:"SAS",W2:"POR"},mergeCupKnockoutResults({}))).toBe(15);
+});
