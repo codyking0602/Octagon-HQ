@@ -1,0 +1,51 @@
+{
+  "weekStart": "2026-11-30",
+  "weekEnd": "2026-12-06",
+  "publishedAt": "2026-12-07T18:59:42.713Z",
+  "player": {
+    "name": "Victor Wembanyama",
+    "team": "San Antonio Spurs",
+    "teamId": "SA",
+    "position": "F",
+    "gamesPlayed": 2,
+    "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/5104157.png",
+    "profileUrl": "https://www.basketball-reference.com/search/search.fcgi?search=Victor%20Wembanyama",
+    "highlightUrl": "https://www.youtube.com/watch?v=YnqHfi-apZ4",
+    "highlightSourceChannelId": "UCWJ2lWNubArHWmf3FIHbfcQ",
+    "channelUrl": "https://www.youtube.com/@NBA",
+    "stats": [
+      {
+        "label": "PPG",
+        "value": "37.0"
+      },
+      {
+        "label": "APG",
+        "value": "3.5"
+      },
+      {
+        "label": "RPG",
+        "value": "8.5"
+      },
+      {
+        "label": "FG%",
+        "value": "60.0"
+      }
+    ]
+  },
+  "team": {
+    "name": "Boston Celtics",
+    "teamId": "BOS",
+    "logoUrl": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bos.png",
+    "profileUrl": "https://www.basketball-reference.com/teams/BOS/2027.html",
+    "record": "3-0",
+    "ppg": "115.7",
+    "oppPpg": "101.0",
+    "netMargin": "+14.7",
+    "fgPct": "51.2",
+    "threePct": "40.8",
+    "seasonRecord": "15-8",
+    "conference": "EAST",
+    "conferenceSeed": 3,
+    "standingsAsOf": "2026-12-07T18:59:42.922Z"
+  }
+}
