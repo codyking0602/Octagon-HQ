@@ -1,51 +1,51 @@
 {
-  "weekStart": "2026-11-23",
-  "weekEnd": "2026-11-29",
-  "publishedAt": "2026-11-30T15:20:22.693Z",
+  "weekStart": "2026-11-30",
+  "weekEnd": "2026-12-06",
+  "publishedAt": "2026-12-07T18:59:42.713Z",
   "player": {
-    "name": "Cooper Flagg",
-    "team": "Dallas Mavericks",
-    "teamId": "DAL",
+    "name": "Victor Wembanyama",
+    "team": "San Antonio Spurs",
+    "teamId": "SA",
     "position": "F",
     "gamesPlayed": 2,
-    "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/5041939.png",
-    "profileUrl": "https://www.basketball-reference.com/search/search.fcgi?search=Cooper%20Flagg",
-    "highlightUrl": "https://www.youtube.com/watch?v=V7pQhEmTQHM",
+    "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/5104157.png",
+    "profileUrl": "https://www.basketball-reference.com/search/search.fcgi?search=Victor%20Wembanyama",
+    "highlightUrl": "https://www.youtube.com/watch?v=YnqHfi-apZ4",
     "highlightSourceChannelId": "UCWJ2lWNubArHWmf3FIHbfcQ",
     "channelUrl": "https://www.youtube.com/@NBA",
     "stats": [
       {
         "label": "PPG",
-        "value": "29.0"
+        "value": "37.0"
       },
       {
         "label": "APG",
-        "value": "10.0"
+        "value": "3.5"
       },
       {
         "label": "RPG",
-        "value": "6.5"
+        "value": "8.5"
       },
       {
         "label": "FG%",
-        "value": "47.7"
+        "value": "60.0"
       }
     ]
   },
   "team": {
-    "name": "Houston Rockets",
-    "teamId": "HOU",
-    "logoUrl": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/hou.png",
-    "profileUrl": "https://www.basketball-reference.com/teams/HOU/2027.html",
+    "name": "Boston Celtics",
+    "teamId": "BOS",
+    "logoUrl": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bos.png",
+    "profileUrl": "https://www.basketball-reference.com/teams/BOS/2027.html",
     "record": "3-0",
-    "ppg": "121.0",
-    "oppPpg": "100.3",
-    "netMargin": "+20.7",
-    "fgPct": "53.0",
-    "threePct": "40.2",
-    "seasonRecord": "15-5",
-    "conference": "WEST",
+    "ppg": "115.7",
+    "oppPpg": "101.0",
+    "netMargin": "+14.7",
+    "fgPct": "51.2",
+    "threePct": "40.8",
+    "seasonRecord": "15-8",
+    "conference": "EAST",
     "conferenceSeed": 3,
-    "standingsAsOf": "2026-11-30T15:20:22.812Z"
+    "standingsAsOf": "2026-12-07T18:59:42.922Z"
   }
 }
