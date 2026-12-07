@@ -16,8 +16,26 @@ export function nbaWeeklyGate(now = new Date(), event = "schedule") {
     || (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].includes(day) && hour >= 8);
   return { run: true, publish };
 }
+/** Hold the last pre-release Monday run across 8 AM rather than relying on
+ * another GitHub trigger. Only the final hour waits; manual repairs never wait. */
+export function nbaWeeklyReleaseDelay(now = new Date(), event = "schedule") {
+  if (!["schedule", "workflow_run"].includes(event)) return 0;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Chicago", weekday: "short", hour: "2-digit",
+    minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(now);
+  const field = name => parts.find(p => p.type === name)?.value;
+  if (field("weekday") !== "Mon" || Number(field("hour")) !== 7) return 0;
+  return (3600 - Number(field("minute")) * 60 - Number(field("second"))) * 1000 - now.getUTCMilliseconds() + 1000;
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const gate = nbaWeeklyGate(new Date(), process.env.GITHUB_EVENT_NAME ?? "schedule");
+  const event = process.env.GITHUB_EVENT_NAME ?? "schedule";
+  const delay = nbaWeeklyReleaseDelay(new Date(), event);
+  if (delay > 0) {
+    console.log(`Holding Monday NBA publication until 8 AM Central (${Math.ceil(delay / 60000)} minutes)`);
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
+  const gate = nbaWeeklyGate(new Date(), event);
   if (!process.env.GITHUB_OUTPUT) throw Error("Missing GITHUB_OUTPUT");
   fs.appendFileSync(process.env.GITHUB_OUTPUT,
     `run=${gate.run}\npublish=${gate.publish}\n`);
