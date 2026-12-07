@@ -216,7 +216,7 @@ Deno.serve(async (request) => {
       try { ats = await refreshPendingFootballAts(admin); } catch { console.warn("Football pending ATS retry unavailable"); }
       let postseason;
       try { postseason = await settleCfbPostseason(admin, (date) => fetchEspnScoreboardDate("football/college-football", "&groups=80", "college-football", date)); } catch (error) { console.warn("CFB postseason settlement unavailable", error); postseason = { error: "postseason settlement failed" }; }
-      return json({ ...result, pending_ats: ats, postseason }, result.failed ? 502 : 200);
+      return json({ ...result, pending_ats: ats, postseason }, result.failed || "error" in postseason ? 502 : 200);
     } catch (error) {
       return json({ error: error instanceof Error ? error.message : "football final sync failed" }, 502);
     }
@@ -305,6 +305,9 @@ Deno.serve(async (request) => {
       header.competitions[0].odds = summary.pickcenter;
     }
     const event = normalizeFootballEvent(header, oddsEvents, league);
+    if (league === "college-football" && Date.parse(event.starts_at) >= Date.parse("2026-12-08T05:00:00Z") && Date.parse(event.starts_at) < Date.parse("2027-02-02T05:00:00Z")) {
+      return json({ error: "College postseason matchups belong to Bowl Mania or the CFP bracket, not the weekly ATS slate." }, 409);
+    }
     if (mode === "preview") return json({ event_preview: event });
     await cacheFootballTeamAssets(admin, [event]);
     const draftId = await stageFootballEvents(admin, [event]);

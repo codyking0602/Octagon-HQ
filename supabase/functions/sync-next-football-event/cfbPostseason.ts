@@ -18,10 +18,15 @@ export async function settleCfbPostseason(admin:any,fetchDate:(date:string)=>Pro
   const a=row.team_a??byId.get(row.from_a??"")?.winner;
   const b=row.team_b??byId.get(row.from_b??"")?.winner;
   if(!a||!b)continue;
-  const date=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(kickoff)).replaceAll("-","");
-  if(!dates.has(date))dates.set(date,await fetchDate(date));
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(kickoff));
+  const part=(type:string)=>parts.find(p=>p.type===type)?.value??"";
+  const localDate=part("year")+part("month")+part("day");
+  const utcDate=new Date(kickoff).toISOString().slice(0,10).replaceAll("-","");
+  const queries=[...new Set([localDate,utcDate])];
+  for(const date of queries)if(!dates.has(date))dates.set(date,await fetchDate(date));
+  const events=[...new Map(queries.flatMap(date=>dates.get(date)??[]).map(event=>[String(event.id),event])).values()];
   checked++;
-  const matches=(dates.get(date)??[]).flatMap(e=>{
+  const matches=events.flatMap(e=>{
    try{
     const result=normalizeFootballFinalResult(e,"college-football");
     if(!result||Date.parse(result.starts_at)!==kickoff)return [];

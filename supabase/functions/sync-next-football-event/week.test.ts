@@ -63,6 +63,15 @@ describe("Football weekly owner discovery", () => {
     expect(source).not.toContain("limit=1000");
   });
 
+  it("keeps NFL weekly picks while excluding 2026 CFB postseason matchups", () => {
+    const preview=buildFootballWeekPreview("2026-12-15",[
+      event("501","2026-12-20T18:00:00Z",null,null)
+    ],[event("502","2026-12-19T20:30:00Z",5,12,3)]);
+    expect(preview.nfl_games.map(game=>game.espn_event_id)).toEqual(["501"]);
+    expect(preview.college_games).toEqual([]);
+    expect(preview.college_candidates).toEqual([]);
+    expect(preview.recommended_college_count).toBe(0);
+  });
   it("keeps every eligible NFL game and excludes preseason games", () => {
     const games = summarizeFootballWeekEvents([
       event("101", "2026-09-10T00:00:00Z", null, null),

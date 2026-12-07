@@ -35,6 +35,7 @@ export function CfbPostseason(){
  const locked=now>=CFP_LOCK_AT;
  const picks=tab==="cfp"&&!locked?draft:snapshot?.picks??{};
  const bracketDirty=games.some(g=>draft[g.id]!==snapshot?.picks[g.id]);
+ const bracketSaved=tab==="cfp"&&completeBracket(games,snapshot?.picks??{});
  const standings=snapshot?.standings.filter(s=>s.contest===tab)??[];
  return <section className="surface-card cfb-postseason" aria-label="2026 college football postseason">
   <header><p className="eyebrow">SPECIAL PICKS EVENTS</p><h2>COLLEGE FOOTBALL POSTSEASON</h2></header>
@@ -47,7 +48,8 @@ export function CfbPostseason(){
   {error?<p role="alert">{error}</p>:null}
   {profileId&&!snapshot&&!error?<p role="status">Loading postseason…</p>:null}
   {snapshot?<><div className="cfb-postseason__summary"><strong>{games.filter(g=>picks[g.id]).length}/{games.length} {tab==="cfp"&&bracketDirty&&!locked?"SELECTED · UNSAVED":"PICKS"}</strong><strong>{postseasonPoints(games,snapshot.picks)} PTS</strong></div>
-   <details><summary>GROUP STANDINGS</summary>{standings.length?<ol>{standings.map(s=><li key={s.profile_id}>{s.display_name} · {s.points} pts</li>)}</ol>:<p>Standings appear as picks lock.</p>}</details>
+   <details><summary>GROUP STANDINGS</summary>{standings.length?<ul>{standings.map(s=>{const rank=1+standings.filter(other=>other.points>s.points).length;const tied=standings.filter(other=>other.points===s.points).length>1;return <li key={s.profile_id}>{tied?"T-":""}{rank} · {s.display_name} · {s.points} pts</li>;})}</ul>:<p>Standings appear as picks lock.</p>}</details>
+   <details className="cfb-postseason__matchups" key={tab}><summary>{tab==="bowl"?"VIEW ALL BOWL MATCHUPS":"VIEW FULL PLAYOFF BRACKET"}</summary>
    {games.map(g=>{
     const disabled=saving||(tab==="cfp"?locked:now>=Date.parse(g.kickoff_at));
     const options=postseasonOptions(g,picks);
@@ -56,7 +58,8 @@ export function CfbPostseason(){
     <div className="cfb-postseason__teams">{options.map(team=><button key={team} type="button" disabled={disabled} aria-pressed={picks[g.id]===team} onClick={()=>tab==="bowl"?void save("bowl",{[g.id]:team}):setDraft(prev=>changeBracket(games,prev,g.id,team))}>{team}{picks[g.id]===team?" ✓":""}</button>)}</div>
     {!options.length?<small>Choose the previous winners first.</small>:null}{g.winner?<small>WINNER · {g.winner}</small>:null}</div>;
    })}
-   {tab==="cfp"&&!locked?<button type="button" className="primary-action" disabled={saving||!bracketDirty||!completeBracket(games,draft)} onClick={()=>void save("cfp",Object.fromEntries(games.map(g=>[g.id,draft[g.id]])))}>{saving?"SAVING…":bracketDirty?"SAVE BRACKET":"BRACKET SAVED"}</button>:null}
+   {tab==="cfp"&&!locked?<button type="button" className="primary-action" disabled={saving||!bracketDirty||!completeBracket(games,draft)} onClick={()=>void save("cfp",Object.fromEntries(games.map(g=>[g.id,draft[g.id]])))}>{saving?"SAVING…":bracketSaved&&!bracketDirty?"BRACKET SAVED":"SAVE BRACKET"}</button>:null}
+   </details>
   </>:null}
  </section>;
 }
