@@ -304,7 +304,7 @@ export default function FootballPicksSetupPage({ repository: suppliedRepository 
                           </button>
                         );
                       })}
-                      {!collegeChoices.length ? <p>No college games found for this week.</p> : null}
+                      {!collegeChoices.length ? <p>{weekPreview.weekStart >= "2026-12-08" && weekPreview.weekStart <= "2027-01-26" ? "College postseason picks are in Bowl Mania and the CFP bracket. This weekly slate is NFL only." : "No college games found for this week."}</p> : null}
                     </div>
                     {weekPreview.collegeGames.length > weekPreview.collegeCandidates.length ? (
                       <button

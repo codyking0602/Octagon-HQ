@@ -142,7 +142,8 @@ export function rankCollegeFootballCandidates(events: Json[], limit = 20) {
 export function buildFootballWeekPreview(weekStart: string, nflEvents: Json[], collegeEvents: Json[]): FootballWeekPreview {
   const range = footballWeekRange(weekStart);
   const nflWeekEvents = eventsInsideFootballWeek(weekStart, nflEvents);
-  const collegeWeekEvents = eventsInsideFootballWeek(weekStart, collegeEvents);
+  // 2026 postseason belongs exclusively to the special events; keep NFL unchanged.
+  const collegeWeekEvents = weekStart >= "2026-12-08" && weekStart <= "2027-01-26" ? [] : eventsInsideFootballWeek(weekStart, collegeEvents);
   const collegeGames = summarizeFootballWeekEvents(collegeWeekEvents, "college-football");
   const collegeCandidates = rankCollegeFootballCandidates(collegeWeekEvents, 20);
   return {

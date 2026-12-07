@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
+import { CfbPostseason } from "./CfbPostseason";
 import { FootballFuturesCard } from "./FootballFuturesCard";
 import { FootballMatchupBreakdowns } from "./FootballMatchupBreakdowns";
 import { footballLockAllowance, gradeFootballAts, type AtsOutcome } from "./footballPicksScoring";
@@ -257,6 +258,7 @@ export default function FootballPicksPage() {
 
   return (
     <div className={`page football-picks-page${poster ? " has-event-atmosphere" : ""}`} style={visualStyle}>
+      <CfbPostseason key={identity.profile?.id ?? "guest"} />
       {picks.loading && !event ? <section className="surface-card football-picks-state">Loading this week’s slate…</section> : null}
       {!picks.loading && !event ? (
         <section className="surface-card football-picks-state">
