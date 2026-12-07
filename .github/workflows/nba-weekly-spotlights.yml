@@ -5,11 +5,15 @@ on:
     # GitHub drops/delays top-of-hour cron runs. Offset from :00 and add recovery slots.
     # Eligibility still follows the actual Central day/hour; duplicate runs are idempotent.
     - cron: '7 13,14,16,19 * * *'
+    # Staggered Monday-only retries outside the daily collection schedule.
+    - cron: '23 15,17,20,22 * * 1'
+    - cron: '37 14,16,18 * * 1'
   # Independent, already-running production monitors provide a second path if cron is missed.
   workflow_run:
     workflows:
       - Monitor Three-Sport Daily Playability
       - Sync Canonical What's New Models
+      - Football Editorial Recovery
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -18,6 +22,8 @@ on:
       - '.github/workflows/nba-weekly-spotlights.yml'
       - 'scripts/generate-nba-weekly-spotlight.mjs'
       - 'scripts/generate-nba-weekly-spotlight.fixtures.mjs'
+      - 'scripts/nba-weekly-clock.mjs'
+      - 'scripts/nba-weekly-clock.fixtures.mjs'
   push:
     branches: [main]
     paths:
@@ -40,7 +46,7 @@ jobs:
   research-validate-publish:
     if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180 # Includes at most one hour holding for the Monday release.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -185,18 +191,37 @@ jobs:
           done
           echo "::error::Main kept advancing; leave NBA weekly PR open and fail rather than merging an unverified head."
           exit 1
-      - name: Dispatch Cloudflare deployment for the exact merged commit
-        if: steps.propose.outputs.created == 'true'
+      - name: Deploy exact current package and verify live delivery
+        if: steps.clock.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ steps.propose.outputs.pr }}
+          CREATED: ${{ steps.propose.outputs.created }}
         run: |
           set -euo pipefail
-          merged=$(gh pr view "$PR_URL" --json mergeCommit --jq .mergeCommit.oid)
+          verify_live() {
+            curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "https://octagon.hq-app.workers.dev/nba-weekly/active.json?verify=$GITHUB_RUN_ID-$(date +%s)" |
+              node -e 'const fs=require("node:fs"), u=require("node:util"); try { const live=JSON.parse(fs.readFileSync(0,"utf8")), expected=JSON.parse(fs.readFileSync("public/nba-weekly/active.json","utf8")); if (!u.isDeepStrictEqual(live,expected)) { console.error("Live NBA week differs:",live.weekEnd,expected.weekEnd); process.exit(1); } console.log("Production NBA weekly package matches",live.weekEnd,live.player.name,live.team.name); } catch (e) { console.error("Invalid live NBA package:",e.message); process.exit(1); }'
+          }
           main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          if [[ -z "$merged" || "$merged" != "$main_sha" ]]; then
-            echo "::error::Main moved before exact deployment; no unverified claims."
-            exit 1
+          if [[ "$CREATED" == "true" ]]; then
+            merged=$(gh pr view "$PR_URL" --json mergeCommit --jq .mergeCommit.oid)
+            if [[ -z "$merged" || "$merged" != "$main_sha" ]]; then
+              echo "::error::Main moved before exact deployment; no unverified claims."
+              exit 1
+            fi
+          else
+            if verify_live; then
+              echo "Current NBA package already verified live." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            # Repair stale production even when main already contains the current package.
+            git fetch origin main
+            merged=$(git rev-parse origin/main)
+            if [[ "$merged" != "$main_sha" ]] || ! git show "$merged:public/nba-weekly/active.json" | cmp -s - public/nba-weekly/active.json; then
+              echo "::error::Main changed during NBA recovery; retry against fresh main."
+              exit 1
+            fi
           fi
           # GITHUB_TOKEN merges do not trigger regular push workflows.
           gh workflow run deploy-cloudflare.yml --ref main
@@ -211,8 +236,15 @@ jobs:
           for i in $(seq 1 140); do
             result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -r '.status + " " + (.conclusion // "")')
             if [[ "$result" == "completed success" ]]; then
-              echo "Deployed and verified NBA weekly content at $merged" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+              for probe in $(seq 1 12); do
+                if verify_live; then
+                  echo "Deployed and verified NBA weekly content at $merged" >> "$GITHUB_STEP_SUMMARY"
+                  exit 0
+                fi
+                sleep 10
+              done
+              echo "::error::Deployment succeeded but the live NBA weekly package is stale or unavailable."
+              exit 1
             fi
             if [[ "$result" == completed* ]]; then echo "::error::Cloudflare deployment: $result"; exit 1; fi
             sleep 10
