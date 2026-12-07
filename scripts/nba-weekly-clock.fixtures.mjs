@@ -68,6 +68,10 @@ test("Monday has staggered retries and successful no-op runs must verify product
   assert.ok(workflow.includes("cron: '37 14,16,18 * * 1'"));
   assert.ok(workflow.includes("Football Editorial Recovery"));
   assert.ok(workflow.includes("verify_live()"));
+  assert.ok(workflow.includes("https://the.hq-app.workers.dev/nba-weekly/active.json"));
+  assert.ok(!workflow.includes("https://octagon.hq-app.workers.dev/nba-weekly/active.json"));
+  assert.ok(workflow.includes("curl -fsSL --max-redirs 3"));
+  assert.ok(workflow.includes("nba-weekly-probe-{0}"));
   assert.ok(workflow.includes("Production NBA weekly package matches"));
   assert.ok(workflow.includes("Repair stale production even when main already contains the current package"));
 });
