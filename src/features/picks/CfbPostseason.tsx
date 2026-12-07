@@ -4,6 +4,7 @@ import {CFP_LOCK_AT,changeBracket,completeBracket,postseasonOptions,postseasonPo
 import {loadPostseason,savePostseason,type PostseasonSnapshot} from "./cfbPostseasonRepository";
 import "./cfbPostseason.css";
 
+const CFP_SEEDS:Record<string,number>={"Georgia Bulldogs":1,"Utah Utes":2,"Notre Dame Fighting Irish":3,"Wake Forest Demon Deacons":4,"Texas Longhorns":5,"Tennessee Volunteers":6,"Miami Hurricanes":7,"BYU Cougars":8,"Indiana Hoosiers":9,"Texas Tech Red Raiders":10,"Iowa Hawkeyes":11,"Boise State Broncos":12};
 export function CfbPostseason(){
  const identity=useIdentity();
  const profileId=identity.profile?.id;
@@ -55,8 +56,8 @@ export function CfbPostseason(){
     const options=postseasonOptions(g,picks);
     const heading=tab==="cfp"&&[1,5,9,11].includes(g.position)?({1:"FIRST ROUND",5:"QUARTERFINALS",9:"SEMIFINALS",11:"CHAMPIONSHIP"} as Record<number,string>)[g.position]:null;
     return <div key={g.id} className="cfb-postseason__game">{heading?<h3>{heading} · {g.points} PT{g.points===1?"":"S"}</h3>:null}<header><strong>{g.label}</strong><small>{new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(g.kickoff_at))} CT · {g.winner?"FINAL":disabled&&!saving?"LOCKED":"OPEN"}</small></header>
-    <div className="cfb-postseason__teams">{options.map(team=><button key={team} type="button" disabled={disabled} aria-pressed={picks[g.id]===team} onClick={()=>tab==="bowl"?void save("bowl",{[g.id]:team}):setDraft(prev=>changeBracket(games,prev,g.id,team))}>{team}{picks[g.id]===team?" ✓":""}</button>)}</div>
-    {!options.length?<small>Choose the previous winners first.</small>:null}{g.winner?<small>WINNER · {g.winner}</small>:null}</div>;
+    <div className="cfb-postseason__teams">{options.map(team=><button key={team} type="button" disabled={disabled} aria-pressed={picks[g.id]===team} onClick={()=>tab==="bowl"?void save("bowl",{[g.id]:team}):setDraft(prev=>changeBracket(games,prev,g.id,team))}>{snapshot.logos?.[team]?<span className="football-pick-team-mark" aria-hidden="true"><img src={snapshot.logos[team]} alt="" loading="lazy" onError={event=>event.currentTarget.remove()}/></span>:null}<span>{tab==="cfp"&&CFP_SEEDS[team]?<small>#{CFP_SEEDS[team]} </small>:null}{team}</span><b aria-hidden="true">{picks[g.id]===team?"✓":"○"}</b></button>)}</div>
+    {options.length<2&&tab==="cfp"?<small>{locked?"No complete saved prediction for this matchup.":"Choose the preceding winners first."}</small>:null}{g.winner?<small>WINNER · {g.winner}</small>:null}</div>;
    })}
    {tab==="cfp"&&!locked?<button type="button" className="primary-action" disabled={saving||!bracketDirty||!completeBracket(games,draft)} onClick={()=>void save("cfp",Object.fromEntries(games.map(g=>[g.id,draft[g.id]])))}>{saving?"SAVING…":bracketSaved&&!bracketDirty?"BRACKET SAVED":"SAVE BRACKET"}</button>:null}
    </details>

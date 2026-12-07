@@ -75,6 +75,7 @@ begin
  if v_profile is null or not exists(select 1 from public.profiles where id=v_profile) then raise exception 'sign_in_required'; end if;
  return jsonb_build_object(
  'games',(select jsonb_agg(to_jsonb(g) order by contest,position) from public.cfb_postseason_games_2026 g),
+ 'logos',coalesce((select jsonb_object_agg(a.team_name,a.logo_url) from public.football_team_assets a where a.league='college-football' and exists(select 1 from public.cfb_postseason_games_2026 g where public.slugify_pick_text(g.team_a)=a.team_slug or public.slugify_pick_text(g.team_b)=a.team_slug)),'{}'::jsonb),
  'picks',coalesce((select jsonb_object_agg(game_id,team) from public.cfb_postseason_picks_2026 where profile_id=v_profile),'{}'::jsonb),
  'server_now',now(),
  'standings',coalesce((select jsonb_agg(to_jsonb(s) order by s.contest,s.points desc,s.display_name) from (
