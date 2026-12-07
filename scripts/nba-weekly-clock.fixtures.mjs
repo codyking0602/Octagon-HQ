@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { nbaWeeklyGate } from "./nba-weekly-clock.mjs";
+import { nbaWeeklyGate, nbaWeeklyReleaseDelay } from "./nba-weekly-clock.mjs";
 
 test("late Monday GitHub schedule remains eligible to publish", () => {
   assert.deepEqual(nbaWeeklyGate(new Date("2026-11-02T16:41:19Z"), "schedule"),
@@ -41,4 +41,33 @@ test("publisher has off-hour cron plus independent existing monitor fallbacks", 
   assert.ok(workflow.includes("Monitor Three-Sport Daily Playability"));
   assert.ok(workflow.includes("Sync Canonical What's New Models"));
   assert.ok(workflow.includes("github.event.workflow_run.conclusion == 'success'"));
+});
+
+test("Monday 7:12 AM Central recovery stays alive through release, including DST", () => {
+  for (const [early, release] of [
+    ["2026-12-07T13:12:31.553Z", "2026-12-07T14:00:01.000Z"],
+    ["2026-10-26T12:12:31.553Z", "2026-10-26T13:00:01.000Z"],
+  ]) {
+    for (const event of ["schedule", "workflow_run"]) {
+      const start = new Date(early);
+      const delay = nbaWeeklyReleaseDelay(start, event);
+      assert.ok(delay > 0 && delay <= 3601000);
+      assert.equal(new Date(+start + delay).toISOString(), release);
+      assert.equal(nbaWeeklyGate(new Date(+start + delay), event).publish, true);
+    }
+    assert.equal(nbaWeeklyReleaseDelay(new Date(early), "workflow_dispatch"), 0);
+    assert.equal(nbaWeeklyReleaseDelay(new Date(early), "push"), 0);
+    assert.equal(nbaWeeklyReleaseDelay(new Date(release)), 0);
+  }
+  assert.equal(nbaWeeklyReleaseDelay(new Date("2026-12-06T13:12:31Z")), 0);
+  assert.equal(nbaWeeklyReleaseDelay(new Date("2026-12-07T12:59:59Z")), 0);
+});
+test("Monday has staggered retries and successful no-op runs must verify production", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/nba-weekly-spotlights.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("cron: '23 15,17,20,22 * * 1'"));
+  assert.ok(workflow.includes("cron: '37 14,16,18 * * 1'"));
+  assert.ok(workflow.includes("Football Editorial Recovery"));
+  assert.ok(workflow.includes("verify_live()"));
+  assert.ok(workflow.includes("Production NBA weekly package matches"));
+  assert.ok(workflow.includes("Repair stale production even when main already contains the current package"));
 });
