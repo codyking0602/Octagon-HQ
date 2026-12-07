@@ -1,3 +1,4 @@
+import { settleCfbPostseason } from "./cfbPostseason.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.110.7";
 import {
   footballSlateUnavailableMessage,
@@ -213,7 +214,9 @@ Deno.serve(async (request) => {
       // Pending draft odds must not delay or mark the established finals job failed.
       let ats = { checked: 0, resolved: 0 };
       try { ats = await refreshPendingFootballAts(admin); } catch { console.warn("Football pending ATS retry unavailable"); }
-      return json({ ...result, pending_ats: ats }, result.failed ? 502 : 200);
+      let postseason;
+      try { postseason = await settleCfbPostseason(admin, (date) => fetchEspnScoreboardDate("football/college-football", "&groups=80", "college-football", date)); } catch (error) { console.warn("CFB postseason settlement unavailable", error); postseason = { error: "postseason settlement failed" }; }
+      return json({ ...result, pending_ats: ats, postseason }, result.failed ? 502 : 200);
     } catch (error) {
       return json({ error: error instanceof Error ? error.message : "football final sync failed" }, 502);
     }
