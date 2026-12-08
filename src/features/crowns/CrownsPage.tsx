@@ -11,7 +11,7 @@ import {
 import { crownsRoute, filterCrownsCatalog } from "./crownsCatalog";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsReleaseCounts, crownsOfficialName,
+  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsPlanningCards, crownsPotentialYear, crownsReleaseCounts, crownsOfficialName,
 } from "./crownsData";
 import "../../styles/crowns.css";
 
@@ -71,6 +71,7 @@ export default function CrownsPage() {
   const year = preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;
+  const planning = allData && access.is_owner ? crownsPlanningCards(allData,year) : [];
   const [copyFeedback,setCopyFeedback] = useState("");
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -251,6 +252,14 @@ export default function CrownsPage() {
                     <button type="button" onClick={()=>{clearGalleryFilters();setGalleryMode("checklist");}}>SHOW ALL CARDS</button>
                   </div>
                 )}
+                {planning.length > 0 && <details className="crowns-guide-item">
+                  <summary><strong>Planning pool ({planning.length})</strong><b aria-hidden="true">+</b></summary>
+                  <p>Private potential subjects and unnumbered design drafts. These are not part of the official numbered checklist.</p>
+                  <ul>{planning.map(c=><li key={c.id}>
+                    <strong>{cardLabel(c,data.subjects)}</strong> · {crownsPotentialYear(c) ? "Design TBD" : "Design development"}
+                    {c.series_slug && <> · <Link to={`/crowns/studio?card=${c.id}`}>Upload artwork</Link></>}
+                  </li>)}</ul>
+                </details>}
                 {anyGalleryFilters && filtered.length > 0 && (
                   <div className="crowns-gallery-clear">
                     <button type="button" onClick={clearGalleryFilters}>CLEAR FILTERS</button>
