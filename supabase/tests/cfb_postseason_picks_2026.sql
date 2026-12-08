@@ -43,6 +43,19 @@ begin
  end;
  if not blocked then raise exception 'Post-kickoff pick accepted'; end if;
  if not exists(select 1 from jsonb_array_elements(public.get_cfb_postseason_2026()->'standings') x where x->>'profile_id'=a::text and x->>'points'='1') then raise exception 'Settlement not scored'; end if;
+ -- Another member sees only server-locked bowl picks, not upcoming picks.
+ update public.cfb_postseason_games_2026 set kickoff_at=clock_timestamp()+interval '1 day' where id='b2';
+ perform public.save_cfb_postseason_2026('bowl','{"b2":"North Texas Mean Green"}');
+ insert into public.cfb_postseason_picks_2026(profile_id,game_id,team) values(a,'r1','Texas Longhorns');
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ snapshot:=public.get_cfb_postseason_2026();
+ if snapshot->'picks'<>'{}'::jsonb then raise exception 'Viewer private picks contaminated'; end if;
+ if not exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='bowl' and x->'revealed_picks'='{"b1":"Kennesaw State Owls"}'::jsonb) then raise exception 'Bowl reveal leaked future picks or omitted locked picks'; end if;
+ if now()<'2026-12-19T01:00:00Z' then
+  if exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='cfp') then raise exception 'CFP predictions revealed before bracket lock'; end if;
+ else
+  if not exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='cfp' and x->'revealed_picks'->>'r1'='Texas Longhorns') then raise exception 'CFP predictions missing after bracket lock'; end if;
+ end if;
 end;
 $proof$;
 

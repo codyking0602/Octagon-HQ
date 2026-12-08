@@ -66,3 +66,17 @@
 .cfb-postseason__hero--owner{padding:0;min-height:0;aspect-ratio:16/9;display:block}
 .cfb-postseason__hero--owner.is-bowl:before,.cfb-postseason__hero--owner.is-cfp:before{display:none}
 .cfb-postseason__hero--owner .cfb-postseason__owner-art{position:static;display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%;z-index:auto}
+
+/* Match the existing weekly group comparison, without a second nested card. */
+.cfb-postseason__standings>summary{display:flex;align-items:center;gap:7px;list-style:none;min-height:25px}
+.cfb-postseason__standings>summary::-webkit-details-marker{display:none}
+.cfb-postseason__standings>summary:before{content:"▸";color:#9da8b2}
+.cfb-postseason__standings[open]>summary:before{content:"▾"}
+.cfb-postseason__standings>summary>strong{margin-left:auto;color:#b7d7f1;font-size:.7rem}
+.cfb-postseason__group-members{padding:4px 0 0;min-width:0}
+.cfb-postseason__group-members .picks-group-progress__member>button{min-height:44px}
+.cfb-postseason__group-members .picks-group-progress__comparison{min-width:0}
+.cfb-postseason__group-members .picks-group-progress__choices strong{white-space:normal;overflow-wrap:anywhere}
+.cfb-postseason__group-result{display:flex;justify-content:space-between;gap:5px;font-size:.62rem;padding:3px 0;color:#aab5be}
+.cfb-postseason__group-result .is-correct{color:#8fd1a6}
+.cfb-postseason__group-result .is-incorrect{color:#d5a1a1}
