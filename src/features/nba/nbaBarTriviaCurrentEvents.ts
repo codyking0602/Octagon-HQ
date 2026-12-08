@@ -6,6 +6,30 @@ import { barTriviaQuestion, type BarTriviaQuestion } from "../games/barTriviaEng
  * Each story has a short explicit window. Expired stories are never playable.
  */
 export const NBA_BAR_TRIVIA_CURRENT_EVENTS: readonly BarTriviaQuestion[] = [
+  // December 8 editorial review: officially verified story.
+  barTriviaQuestion({
+    "id": "nba-current-2026-12-03-thompson-three-point-milestone",
+    "league": "nba",
+    "round": "round1",
+    "difficulty": "easy",
+    "category": "Career Milestones",
+    "prompt": "Which NBA player passed Ray Allen for third place on the career three-pointers made list on December 3, 2026?",
+    "choices": [
+      "Klay Thompson",
+      "Damian Lillard",
+      "Paul George",
+      "Buddy Hield"
+    ],
+    "answer": "Klay Thompson",
+    "explanation": "Klay Thompson made his 2,974th career three-pointer on December 3, passing Ray Allen for third on the NBA's all-time list.",
+    "contentType": "current-event",
+    "activeFrom": "2026-12-08T00:00:00-06:00",
+    "expiresAt": "2026-12-25T23:59:59-06:00",
+    "sourceId": "nba-current-2026-12-03-thompson-three-point-milestone",
+    "sourceUrl": "https://www.nba.com/news/klay-thompson-passes-ray-allen-3-pointers-made",
+    "verifiedAt": "2026-12-08"
+  }),
+
   // November 24 editorial review: officially verified stories.
   barTriviaQuestion({
     "id": "nba-current-2026-11-20-harden-50-point-milestone",
