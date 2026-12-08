@@ -23,7 +23,7 @@ export function ChampionshipMarket({odds,now,eligible}:{odds?:ChampionshipOdds|n
 }
 export function PostseasonPreviewCard({game,teams,published}:{game:PostseasonGame;teams:readonly (string|null)[];published?:PublishedFootballSport|null}){
  const p=game.preview_snapshot;
- const approved=published&&Date.parse(published.game.kickoff_at)===Date.parse(game.kickoff_at)&&teams.every(Boolean)&&[published.game.away_team,published.game.home_team].every(name=>teams.some(t=>t&&(t===name||school(t)===name)));
+ const approved=published?.game&&published.breakdown&&Date.parse(published.game.kickoff_at)===Date.parse(game.kickoff_at)&&teams.every(Boolean)&&[published.game.away_team,published.game.home_team].every(name=>teams.some(t=>t&&(t===name||school(t)===name)));
  const verified=p&&p.source==="espn"&&matches(p.team_a,p.team_b,teams)&&/^\d+$/.test(p.event_id);
  if(!verified&&!approved)return null;
  return <details className="postseason-market__preview"><summary>MATCHUP PREVIEW</summary>{verified?<div><strong>{school(p.team_a)} {p.record_a&&"("+p.record_a+")"} vs {school(p.team_b)} {p.record_b&&"("+p.record_b+")"}</strong>{p.venue?<p>{p.venue}{p.neutral_site?" · Neutral site":""}</p>:null}<a href={`https://www.espn.com/college-football/game/_/gameId/${p.event_id}`} target="_blank" rel="noreferrer">ESPN matchup information ↗</a></div>:null}{approved?<div><strong>HQ · GAME OF THE WEEK</strong>{published.breakdown.setup.map((line,i)=><p key={i}>{line}</p>)}{published.breakdown.things.map((thing,i)=><p key={i}><b>{thing.title}</b> · {thing.body}</p>)}{"bottom_line" in published.breakdown?<p>{published.breakdown.bottom_line}</p>:null}</div>:null}</details>;
