@@ -1,0 +1,30 @@
+import {describe,it,expect} from "vitest";
+import {matchupOdds,championshipOdds,matchupPreview,type FeedGame} from "../../../supabase/functions/sync-next-football-event/cfbPostseasonFeed";
+import {americanOdds,impliedWin} from "./PostseasonMarket";
+const start="2026-12-19T01:00:00Z",now=Date.parse("2026-12-08T01:00:00Z"),updated=new Date(now).toISOString();
+const g:FeedGame={id:"r1",contest:"cfp",kickoff_at:start,team_a:"Texas Longhorns",team_b:"Boise State Broncos",from_a:null,from_b:null,winner:null};
+const event={id:"odds-1",commence_time:start,home_team:g.team_b,away_team:g.team_a,bookmakers:[{key:"draftkings",title:"DraftKings",last_update:updated,markets:[{key:"h2h",outcomes:[{name:g.team_b,price:175},{name:g.team_a,price:-210}]},{key:"spreads",outcomes:[{name:g.team_b,point:4.5},{name:g.team_a,point:-4.5}]}]}]};
+describe("CFB postseason information",()=>{
+ it("matches both teams and preserves the side at neutral venues",()=>{
+  expect(matchupOdds(g,[g],[event],now)).toMatchObject({moneyline_a:-210,moneyline_b:175,spread_a:-4.5,spread_b:4.5});
+  expect(matchupOdds(g,[g],[{...event,home_team:"Other School"}],now)).toBeNull();
+  expect(matchupOdds(g,[g],[event,event],now)).toBeNull();
+  expect(matchupOdds(g,[g],[event],Date.parse(start))).toBeNull();
+  expect(impliedWin(-200)).toBe(67);expect(impliedWin(200)).toBe(33);expect(americanOdds(150)).toBe("+150");
+ });
+ it("never shows odds for a hypothetical advancement",()=>{
+  const q={...g,id:"q1",team_a:null,from_a:"r1"};
+  expect(matchupOdds(q,[g,q],[event],now)).toBeNull();
+ });
+ it("uses only the championship event and eligible teams",()=>{
+  const final={...g,id:"f",team_a:null,team_b:null};
+  const futures={...event,bookmakers:[{...event.bookmakers[0],markets:[{key:"outrights",outcomes:[{name:g.team_a,price:200},{name:g.team_b,price:450},{name:"Other School",price:100}]}]}]};
+  expect(championshipOdds([g,final],[futures],now)?.offers.map(o=>o.team)).toEqual([g.team_a,g.team_b]);
+  expect(championshipOdds([g,final],[{...futures,commence_time:"2027-01-01T00:00:00Z"}],now)).toBeNull();
+ });
+ it("requires exact ESPN game timing and both team identities for previews",()=>{
+  const espn={id:"123",competitions:[{date:start,venue:{fullName:"Stadium"},competitors:[{team:{displayName:g.team_a},records:[{type:"total",summary:"10-2"}]},{team:{displayName:g.team_b}}]}]};
+  expect(matchupPreview(g,[g],[espn])).toMatchObject({event_id:"123",record_a:"10-2",record_b:null,venue:"Stadium"});
+  expect(matchupPreview(g,[g],[{...espn,id:"wrong"}])).toBeNull();
+ });
+});

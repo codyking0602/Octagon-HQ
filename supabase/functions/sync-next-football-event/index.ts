@@ -1,4 +1,5 @@
 import { settleCfbPostseason } from "./cfbPostseason.ts";
+import { refreshCfbPostseasonFeed } from "./cfbPostseasonFeed.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.110.7";
 import {
   footballSlateUnavailableMessage,
@@ -216,7 +217,11 @@ Deno.serve(async (request) => {
       try { ats = await refreshPendingFootballAts(admin); } catch { console.warn("Football pending ATS retry unavailable"); }
       let postseason;
       try { postseason = await settleCfbPostseason(admin, (date) => fetchEspnScoreboardDate("football/college-football", "&groups=80", "college-football", date)); } catch (error) { console.warn("CFB postseason settlement unavailable", error); postseason = { error: "postseason settlement failed" }; }
-      return json({ ...result, pending_ats: ats, postseason }, result.failed || "error" in postseason ? 502 : 200);
+      let postseasonFeed;
+      try { postseasonFeed=await refreshCfbPostseasonFeed(admin,fetchPostseasonMarkets,(date)=>fetchEspnScoreboardDate("football/college-football","&groups=80","college-football",date)); } catch { console.warn("CFB postseason informational feed deferred"); postseasonFeed={error:"feed unavailable"}; }
+      let postseasonNotices;
+      try { const notices=await admin.rpc("dispatch_cfb_postseason_notifications_2026");if(notices.error)throw notices.error;postseasonNotices=notices.data; } catch {console.warn("CFB postseason reminders deferred");}
+      return json({ ...result, pending_ats: ats, postseason, postseason_feed:postseasonFeed, postseason_notices:postseasonNotices }, result.failed || "error" in postseason ? 502 : 200);
     } catch (error) {
       return json({ error: error instanceof Error ? error.message : "football final sync failed" }, 502);
     }
@@ -331,4 +336,11 @@ async function fetchSpreadEvents(oddsSport: "americanfootball_nfl" | "americanfo
   }
   console.warn("Football primary odds unavailable; using exact ESPN contest fallback");
   return [];
+}
+async function fetchPostseasonMarkets(sport:string,markets:string){
+ const key=Deno.env.get("THE_ODDS_API_KEY");if(!key)throw new Error("Odds provider unavailable");
+ const response=await fetch(`https://api.the-odds-api.com/v4/sports/${sport}/odds/?apiKey=${encodeURIComponent(key)}&regions=us&markets=${markets}&oddsFormat=american`,{signal:AbortSignal.timeout(8000)});
+ if(!response.ok)throw new Error("Postseason market unavailable");
+ const payload=await response.json();if(!Array.isArray(payload))throw new Error("Invalid odds response");
+ return payload as Json[];
 }

@@ -9,6 +9,7 @@ import { footballTeamAssets } from "../back-room/footballSubjectAssets";
 import type { FootballMatchupBreakdown } from "../picks/footballMatchupBreakdowns";
 import { footballMatchupBreakdownsForEvent } from "../picks/footballMatchupBreakdowns";
 import { footballPublishedSpotlight, mergeFootballWeeklyMatchupBreakdowns, publishedFootballMatchupsForEvent, usePublishedFootballWeek, type PublishedFootballWeek } from "./footballWeeklyPublication";
+import "../picks/cfbPostseason.css";
 import { footballDateTimeLabel } from "../picks/footballTime";
 import { footballSpotlightForDisplay } from "./footballSpotlightPresentation";
 import { footballTeamSportsReferenceUrl } from "./footballTeamSportsReference";
@@ -660,6 +661,10 @@ export function FootballHq({
         )}
       </section>
 
+      {spotlightNow.valueOf()>=Date.parse("2026-12-07T00:00:00Z")&&spotlightNow.valueOf()<Date.parse("2027-01-26T12:00:00Z")?<section className="surface-card football-hq-postseason" aria-label="College football postseason">
+        <header><small>COLLEGE FOOTBALL · POSTSEASON</small><strong>THE ROAD TO THE TITLE</strong></header>
+        <div><Link to="/football/picks?competition=bowl"><b>Bowl Mania</b><small>36 games · Pick winners</small></Link><Link to="/football/picks?competition=cfp"><b>CFP Bracket</b><small>12 teams · 4 rounds</small></Link></div>
+      </section>:null}
       {dailyChallenge}
 
       <div style={{ opacity: published === undefined && !memorial ? 0 : 1 }}>

@@ -4,12 +4,14 @@ import {CFP_ROUNDS,CFP_SEEDS,cfpInitialRound,cfpRoundGames,cfpValidPick,cfpSlots
 import {postseasonTeamBrand} from "./cfbPostseasonBranding";
 import {PostseasonTeamButton,PostseasonTeamMark} from "./PostseasonTeamButton";
 import "./cfpBracket.css";
+import {PostseasonMarket,PostseasonPreviewCard} from "./PostseasonMarket";
+import type {PublishedFootballSport} from "../home/footballWeeklyPublication";
 
-type Props={games:PostseasonGame[];picks:PostseasonPicks;saved:PostseasonPicks;logos?:Record<string,string>;locked:boolean;saving:boolean;visible:boolean;onPick:(id:string,team:string)=>void;onSave:()=>void};
+type Props={games:PostseasonGame[];picks:PostseasonPicks;saved:PostseasonPicks;logos?:Record<string,string>;now?:number;published?:PublishedFootballSport|null;locked:boolean;saving:boolean;visible:boolean;onPick:(id:string,team:string)=>void;onSave:()=>void};
 const formatTime=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 const name=(team:string)=>postseasonTeamBrand(team).school;
 
-export function CfpBracket({games,picks,saved,logos,locked,saving,visible,onPick,onSave}:Props){
+export function CfpBracket({games,picks,saved,logos,now=Date.now(),published,locked,saving,visible,onPick,onSave}:Props){
  const [round,setRound]=useState<CfpRoundId>(()=>cfpInitialRound(games,picks,locked));
  const panelId=useId();
  const navRef=useRef<HTMLDivElement>(null);
@@ -51,6 +53,8 @@ export function CfpBracket({games,picks,saved,logos,locked,saving,visible,onPick
       </div>)}
      </div>
      {locked&&actualDiffers?<div className="cfp-bracket__actual">Actual matchup: {slots.map(s=>name(s.actualTeam!)).join(" vs ")}</div>:null}
+     <PostseasonMarket game={game} teams={slots.map(s=>s.actualTeam)} now={now}/>
+     <PostseasonPreviewCard game={game} teams={slots.map(s=>s.actualTeam)} published={published}/>
      {game.winner?<div className="cfp-bracket__result"><span>WINNER · {name(game.winner)}</span>{selected?<b className={game.winner===selected?"is-correct":"is-incorrect"}>{game.winner===selected?`+${game.points} PTS`:"MISSED"}</b>:null}</div>:<div className="cfp-bracket__advance"><span>WINNER ADVANCES TO</span><b>{cfpAdvanceLabel(game,games)}</b></div>}
     </article>;
    })}
