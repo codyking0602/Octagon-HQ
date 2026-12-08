@@ -101,7 +101,7 @@ describe("public Football weekly release projection", () => {
     expect(unknown.teams.map((team) => team.rank)).toEqual([undefined, undefined]);
     expect(unknown.teams.map((team) => team.record)).toEqual([undefined, undefined]);
     const sourced = publishedFootballMatchup("cfb", {
-      ...nextWeek, game: { ...nextWeek.game,
+      ...nextWeek, game: { ...nextWeek.game!,
         away_rank: 4, home_rank: null, away_record: "6-1", home_record: "4-3",
         ranking_source: "AP",
       },
@@ -122,14 +122,14 @@ describe("public Football weekly release projection", () => {
     expect(game.compact?.rankingSource).toBeUndefined();
     for (const other of [
       { ...week, week_of: "2026-12-01" },
-      { ...week, game: { ...week.game, kickoff_at: "2026-11-29T19:20:00-06:00" } },
-      { ...week, game: { ...week.game, home_team: "Kansas City Chiefs", away_team: "Buffalo Bills" } },
-      { ...week, game: { ...week.game, away_team: "Miami Dolphins" } },
+      { ...week, game: { ...week.game!, kickoff_at: "2026-11-29T19:20:00-06:00" } },
+      { ...week, game: { ...week.game!, home_team: "Kansas City Chiefs", away_team: "Buffalo Bills" } },
+      { ...week, game: { ...week.game!, away_team: "Miami Dolphins" } },
     ]) {
       expect(publishedFootballMatchup("nfl", other).teams.map(team => team.record)).toEqual([undefined, undefined]);
     }
     const sourced = parsePublishedFootballWeek({ cfb: null, nfl: {
-      ...week, week_of: "2026-12-01", game: { ...week.game, away_record: "8-2-1", home_record: "10-1" },
+      ...week, week_of: "2026-12-01", game: { ...week.game!, away_record: "8-2-1", home_record: "10-1" },
     } }).nfl!;
     expect(publishedFootballMatchup("nfl", sourced).teams.map(team => team.record)).toEqual(["8-2-1", "10-1"]);
   });
@@ -240,7 +240,7 @@ describe("public Football weekly release projection", () => {
     const cfb = publishedFootballMatchup("cfb", item.cfb!);
     const nfl = publishedFootballMatchup("nfl", {
       ...item.cfb!,
-      game: { ...item.cfb!.game, away_team: "Chicago Bears", home_team: "Seattle Seahawks" },
+      game: { ...item.cfb!.game!, away_team: "Chicago Bears", home_team: "Seattle Seahawks" },
     });
     const approvedNfl = { ...nfl, id: "2026-approved-bears-seahawks" };
     const published = [cfb, nfl];
@@ -248,6 +248,19 @@ describe("public Football weekly release projection", () => {
     expect(footballGotwNotificationMatchupId("cfb", published, merged)).toBe(cfb.id);
     expect(footballGotwNotificationMatchupId("nfl", published, merged)).toBe(approvedNfl.id);
     expect(footballGotwNotificationMatchupId("nfl", [cfb], [cfb, approvedNfl])).toBeNull();
+  });
+
+  it("accepts a CFB Spotlight-only week without fabricating a game or suppressing NFL", () => {
+    const only = { ...sport, week_of: "2026-12-08", game: null, breakdown: null };
+    const next = parsePublishedFootballWeek({ cfb: only, nfl: sport });
+    expect(footballPublishedSpotlight(next.cfb!).name).toBe(sport.spotlight.name);
+    const event = { sport: "football", startsAt: sport.game.kickoff_at, bouts: [{
+      homeTeamSlug: "byu", awayTeamSlug: "notre-dame", redFighterName: "BYU", blueFighterName: "Notre Dame",
+      locksAt: sport.game.kickoff_at,
+    }] } as unknown as PickEvent;
+    expect(publishedFootballMatchupsForEvent(event, next).map(game => game.compact?.leagueLabel)).toEqual(["NFL"]);
+    expect(() => parsePublishedFootballWeek({ cfb: null, nfl: only })).toThrow();
+    expect(() => parsePublishedFootballWeek({ cfb: { ...only, breakdown: sport.breakdown }, nfl: sport })).toThrow();
   });
 
   it("rejects incomplete or unexpected live Spotlight and editorial contracts", () => {

@@ -51,13 +51,15 @@ export async function handleFootballHandoff(req: Request) {
       !isObject(data.candidates) ||
       Object.keys(data.candidates).sort().join(",") !== "games,players" ||
       !Array.isArray(data.candidates.players) || data.candidates.players.length !== 5 ||
-      !Array.isArray(data.candidates.games) || data.candidates.games.length !== 5) {
+      !Array.isArray(data.candidates.games) || (data.candidates.games.length !== 5 &&
+        !(data.sport === "cfb" && String(data.week_of) >= "2026-12-08" && data.candidates.games.length === 0))) {
     return respond({ error: "Invalid five-plus-five Football manifest" }, 400);
   }
+  const spotlightOnly = data.sport === "cfb" && String(data.week_of) >= "2026-12-08" && data.candidates.games.length === 0;
   const selection = data.selection;
   if (selection !== undefined && (!isObject(selection) ||
       Object.keys(selection).sort().join(",") !== "game_id,player_id" ||
-      typeof selection.player_id !== "string" || typeof selection.game_id !== "string")) {
+      typeof selection.player_id !== "string" || (spotlightOnly ? selection.game_id !== null : typeof selection.game_id !== "string"))) {
     return respond({ error: "Selection must have exact staged IDs" }, 400);
   }
   if ((selection || data.preparation) && (String(claims.actor_id) !== ownerActorId ||
@@ -68,7 +70,7 @@ export async function handleFootballHandoff(req: Request) {
   if (preparation !== undefined && (!selection ||
       !isObject(preparation) ||
       Object.keys(preparation).sort().join(",") !== "editorial,game,spotlight" ||
-      !isObject(preparation.spotlight) || !isObject(preparation.game) ||
+      !isObject(preparation.spotlight) || (spotlightOnly ? preparation.game !== null : !isObject(preparation.game)) ||
       !isObject(preparation.editorial))) {
     return respond({ error: "Preparation requires explicit owner selection and full editorial" }, 400);
   }
@@ -98,9 +100,9 @@ export async function handleFootballHandoff(req: Request) {
   const choices = isObject(saved.choices) ? saved.choices : {};
   const staged = isObject(proposals[String(data.sport)]);
   const choice = isObject(choices[String(data.sport)]) ? choices[String(data.sport)] as Payload : null;
-  const selected = choice && isObject(choice.player) && isObject(choice.game) &&
+  const selected = choice && isObject(choice.player) &&
     choice.player.id === (isObject(selection) ? selection.player_id : undefined) &&
-    choice.game.id === (isObject(selection) ? selection.game_id : undefined);
+    (spotlightOnly ? choice.game === null : isObject(choice.game) && choice.game.id === (isObject(selection) ? selection.game_id : undefined));
   if (!staged || (selection && !selected)) {
     return respond({ error: "Post-write canonical verification failed" }, 503);
   }
@@ -127,7 +129,7 @@ export async function handleFootballHandoff(req: Request) {
   }
   return respond({
     status: "verified", week_of: data.week_of, sport: data.sport,
-    staged_players: 5, staged_games: 5,
+    staged_players: 5, staged_games: data.candidates.games.length,
     selection_recorded: Boolean(selection && selected),
     preparation_recorded: prepared,
     source_sha: String(claims.sha),

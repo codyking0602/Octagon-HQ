@@ -22,6 +22,16 @@ describe("Football weekly release media inspection", () => {
     expect(receipt.spotlight_url).toContain("/cfb/spotlight.webp");
     expect(receipt.deployed_sha).toHaveLength(40);
   });
+  it("checks only the verified Spotlight for an explicit no-game week", async () => {
+    const load = vi.fn(async () => {});
+    const noGame = { ...content, week_of: "2026-12-08",
+      cfb_spotlight: { photo_asset_path: "/assets/football/weekly/2026-12-08/cfb/spotlight.webp" },
+      cfb_game_of_week: null, choices: { cfb: { game: null } }, production: { cfb: { game_id: null, breakdown: null } },
+    } as unknown as FootballWeeklyContentPackage;
+    const receipt = await verifyFootballWeeklyMedia(noGame, "cfb", load, async () => "a".repeat(40));
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(receipt.header_url).toBeUndefined();
+  });
   it("blocks a bad uploaded path, missing art, or incorrect deployment marker", async () => {
     const check = vi.fn(async () => {});
     await expect(verifyFootballWeeklyMedia({

@@ -49,8 +49,8 @@ export default function FootballWeeklyEditorialControl({
       setContent(next);
       setError("");
       setSelections({
-        cfb: { playerId: next?.choices.cfb?.player.id ?? "", gameId: next?.choices.cfb?.game.id ?? "" },
-        nfl: { playerId: next?.choices.nfl?.player.id ?? "", gameId: next?.choices.nfl?.game.id ?? "" },
+        cfb: { playerId: next?.choices.cfb?.player.id ?? "", gameId: next?.choices.cfb?.game?.id ?? "" },
+        nfl: { playerId: next?.choices.nfl?.player.id ?? "", gameId: next?.choices.nfl?.game?.id ?? "" },
       });
     }).catch((nextError) => {
       if (active) setError(errorText(nextError));
@@ -63,12 +63,13 @@ export default function FootballWeeklyEditorialControl({
   async function approve(sport: Sport) {
     if (!repository || busy) return;
     const { playerId, gameId } = selections[sport];
-    if (!playerId || !gameId) return;
+    const spotlightOnly = sport === "cfb" && content?.proposals.cfb?.games.length === 0;
+    if (!playerId || (!gameId && !spotlightOnly)) return;
     setBusy(sport);
     setError("");
     setNotice("");
     try {
-      const next = await repository.selectChoices(weekOf, sport, playerId, gameId);
+      const next = await repository.selectChoices(weekOf, sport, playerId, gameId || null);
       setContent(next);
       setNotice(sport.toUpperCase() + " selections saved for " + weekOf + ".");
     } catch (nextError) {
@@ -87,7 +88,7 @@ export default function FootballWeeklyEditorialControl({
       const verification = await verifyFootballWeeklyMedia(content, sport);
       const next = await repository.armEditorial(weekOf, sport, verification);
       setContent(next);
-      setNotice(sport.toUpperCase() + " verified and armed for Tuesday 8 AM or the next valid publication check.");
+      setNotice(sport.toUpperCase() + " verified and armed for Tuesday 6 AM or the next valid publication check.");
     } catch (nextError) {
       setError(errorText(nextError));
     } finally {
@@ -101,12 +102,12 @@ export default function FootballWeeklyEditorialControl({
         <div>
           <p className="eyebrow">FOOTBALL WEEKLY EDITORIAL</p>
           <h2>Approve featured content</h2>
-          <p>Week of {weekOf} · Tuesday 8 AM Central target</p>
+          <p>Week of {weekOf} · Tuesday 6 AM Central target</p>
         </div>
         <span className="football-editorial__status">{content?.production.cfb?.published_at || content?.production.nfl?.published_at ? "LIVE THIS WEEK" : "EDITORIAL STATUS"}</span>
       </div>
       <p className="football-editorial__explain">
-        Choose one featured player and one Game of the Week for each sport.
+        Choose one featured player and one Game of the Week for each sport, or a college Spotlight only when no games are staged.
         Your selections are saved for production, not published early.
       </p>
       {loading ? <p role="status">Loading editorial selections…</p> : null}
@@ -145,6 +146,7 @@ export default function FootballWeeklyEditorialControl({
                 <fieldset className="football-editorial__group" disabled={Boolean(busy) || content?.status !== "draft" || Boolean(content?.production[sport]?.ready_at)}>
                   <legend>Game of the Week</legend>
                   <div className="football-editorial__options">
+                    {sport === "cfb" && candidates.games.length === 0 ? <p>No Game of the Week this week.</p> : null}
                     {candidates.games.map((candidate) => (
                       <label className={chosen.gameId === candidate.id ? "football-editorial__option is-selected" : "football-editorial__option"} key={candidate.id}>
                         <input
@@ -163,17 +165,17 @@ export default function FootballWeeklyEditorialControl({
                 <button
                   className="primary-action football-editorial__save"
                   type="button"
-                  disabled={Boolean(busy) || content?.status !== "draft" || Boolean(content?.production[sport]?.ready_at) || !chosen.playerId || !chosen.gameId}
+                  disabled={Boolean(busy) || content?.status !== "draft" || Boolean(content?.production[sport]?.ready_at) || !chosen.playerId || (!chosen.gameId && !(sport === "cfb" && candidates.games.length === 0))}
                   onClick={() => void approve(sport)}
                 >
                   {busy === sport ? "SAVING…" : saved ? "UPDATE " + sport.toUpperCase() + " PICKS" : "SAVE " + sport.toUpperCase() + " PICKS"}
                 </button>
-                {saved ? <p className="football-editorial__saved">Saved: {saved.player.name} · {saved.game.away_team} at {saved.game.home_team}</p> : null}
+                {saved ? <p className="football-editorial__saved">Saved: {saved.player.name} · {saved.game ? `${saved.game.away_team} at ${saved.game.home_team}` : "No Game of the Week"}</p> : null}
                 {content?.production[sport] ? (
                   <>
                     <p className="football-editorial__saved">
                       {content.production[sport]?.ready_at
-                        ? "Prepared art verified. Publishes at 8 AM Central or when ready afterward."
+                        ? "Prepared art verified. Publishes at 6 AM Central or when ready afterward."
                         : "Editorial prepared. Artwork verification and safe publishing remain pending."}
                     </p>
                     {!content.production[sport]?.ready_at ? (

@@ -17,12 +17,14 @@ const publishedSport = z.object({
   week_of: z.iso.date(),
   release_at: z.iso.datetime({ offset: true }),
   spotlight: footballWeeklyPreparedSpotlightSchema,
-  game: footballWeeklyPreparedGameSchema,
-  breakdown: footballWeeklyEditorialProofSchema.shape.breakdown,
+  game: footballWeeklyPreparedGameSchema.nullable(),
+  breakdown: footballWeeklyEditorialProofSchema.shape.breakdown.nullable(),
 });
+const fullPublishedSport = publishedSport.refine((item) => item.game !== null && item.breakdown !== null, "Published matchup is incomplete");
 const publishedSchema = z.object({
-  cfb: publishedSport.nullable(),
-  nfl: publishedSport.nullable(),
+  cfb: publishedSport.refine((item) => (item.game !== null && item.breakdown !== null) ||
+    (item.week_of >= "2026-12-08" && item.game === null && item.breakdown === null), "Invalid CFB Spotlight-only release").nullable(),
+  nfl: fullPublishedSport.nullable(),
 });
 
 export type PublishedFootballWeek = z.infer<typeof publishedSchema>;
@@ -74,6 +76,7 @@ export function publishedFootballMatchup(
   sport: FootballSpotlightKind,
   item: PublishedFootballSport,
 ): FootballMatchupBreakdown {
+  if (!item.game || !item.breakdown) throw new Error("No Game of the Week for this Spotlight-only week");
   const away = item.game.away_team;
   const home = item.game.home_team;
   const proof = item.breakdown;
@@ -166,7 +169,7 @@ export function publishedFootballMatchupsForEvent(
   const output: FootballMatchupBreakdown[] = [];
   for (const sport of ["cfb", "nfl"] as const) {
     const week = published[sport];
-    if (!week) continue;
+    if (!week?.game || !week.breakdown) continue;
     const home = normTeam(week.game.home_team);
     const away = normTeam(week.game.away_team);
     const kickoff = Date.parse(week.game.kickoff_at);
