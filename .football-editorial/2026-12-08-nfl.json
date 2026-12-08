@@ -1,0 +1,84 @@
+{
+  "week_of": "2026-12-08",
+  "sport": "nfl",
+  "candidates": {
+    "players": [
+      {
+        "id": "justin-jefferson",
+        "name": "Justin Jefferson",
+        "team": "Minnesota Vikings",
+        "position": "WR",
+        "summary": "13 catches, 219 receiving yards and a TD in the 30-17 win over Carolina. Source: https://www.vikings.com/news/justin-jefferson-gets-juice-back-rack-up-499-yards-panthers"
+      },
+      {
+        "id": "brock-purdy",
+        "name": "Brock Purdy",
+        "team": "San Francisco 49ers",
+        "position": "QB",
+        "summary": "308 passing yards against the Giants. Source: https://www.pro-football-reference.com/years/2026/week_13.htm"
+      },
+      {
+        "id": "carnell-tate",
+        "name": "Carnell Tate",
+        "team": "Tennessee Titans",
+        "position": "WR",
+        "summary": "Six catches for 187 yards and a TD against Washington. Source: https://www.pro-football-reference.com/years/2026/week_13.htm"
+      },
+      {
+        "id": "tyler-allgeier",
+        "name": "Tyler Allgeier",
+        "team": "Arizona Cardinals",
+        "position": "RB",
+        "summary": "29 carries for 141 yards and a TD. Source: https://www.pro-football-reference.com/years/2026/week_13.htm"
+      },
+      {
+        "id": "bo-nix",
+        "name": "Bo Nix",
+        "team": "Denver Broncos",
+        "position": "QB",
+        "summary": "258 passing yards in Week 13. Source: https://www.pro-football-reference.com/years/2026/week_13.htm"
+      }
+    ],
+    "games": [
+      {
+        "id": "bills-at-packers",
+        "away_team": "Buffalo Bills",
+        "home_team": "Green Bay Packers",
+        "kickoff_at": "2026-12-13T19:20:00-06:00",
+        "summary": "Sunday Night Football at Lambeau Field. Source: https://amp.nfl.com/news/week-14-schedule-change"
+      },
+      {
+        "id": "chiefs-at-bengals",
+        "away_team": "Kansas City Chiefs",
+        "home_team": "Cincinnati Bengals",
+        "kickoff_at": "2026-12-13T12:00:00-06:00",
+        "summary": "AFC matchup moved to the early Sunday window by the December 1 schedule change. Source: https://amp.nfl.com/news/week-14-schedule-change"
+      },
+      {
+        "id": "rams-at-49ers",
+        "away_team": "Los Angeles Rams",
+        "home_team": "San Francisco 49ers",
+        "kickoff_at": "2026-12-13T15:25:00-06:00",
+        "summary": "NFC West divisional matchup at Levi's Stadium. Source: https://amp.nfl.com/news/week-14-schedule-change"
+      },
+      {
+        "id": "vikings-at-patriots",
+        "away_team": "Minnesota Vikings",
+        "home_team": "New England Patriots",
+        "kickoff_at": "2026-12-10T19:15:00-06:00",
+        "summary": "Thursday Night Football at Gillette Stadium. Source: https://amp.nfl.com/news/week-14-schedule-change"
+      },
+      {
+        "id": "steelers-at-jaguars",
+        "away_team": "Pittsburgh Steelers",
+        "home_team": "Jacksonville Jaguars",
+        "kickoff_at": "2026-12-14T19:15:00-06:00",
+        "summary": "Monday Night Football AFC matchup at EverBank Stadium. Source: https://amp.nfl.com/news/week-14-schedule-change"
+      }
+    ]
+  },
+  "selection": {
+    "player_id": "justin-jefferson",
+    "game_id": "bills-at-packers"
+  }
+}
