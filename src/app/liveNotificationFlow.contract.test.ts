@@ -13,6 +13,18 @@ describe("live notification flow proof", () => {
     expect(workflow).toContain("actions: read");
   });
 
+  it("accepts manual deployment evidence only for a PR against exact main with verified artifact and live shell steps", () => {
+    expect(proof).toContain("hasPushDeployment || !isPullRequest");
+    expect(proof).toContain('requireSuccessfulRun(runs, "Deploy Cloudflare Frontend", "workflow_dispatch")');
+    expect(proof).toContain('manualRun.head_branch !== "main"');
+    expect(proof).toContain('item.conclusion === "success"');
+    expect(proof).toContain('step.conclusion === "success"');
+    expect(proof).toContain('"Verify exact checked-out SHA"');
+    expect(proof).toContain('"Verify downloaded artifact SHA"');
+    expect(proof).toContain('"Verify exact live shell delivery"');
+    expect(proof.indexOf("const liveDelivery = await verifyLiveFrontendDelivery")).toBeGreaterThan(proof.indexOf("requireSteps("));
+  });
+
   it("allows only the explicit same-repository PR head as an alternate live deployment", () => {
     expect(workflow).toContain("EXPECTED_SYNC_SOURCE_SHA: ${{ github.event.pull_request.head.sha || '' }}");
     expect(proof).toContain('process.env.GITHUB_EVENT_NAME === "pull_request"');
