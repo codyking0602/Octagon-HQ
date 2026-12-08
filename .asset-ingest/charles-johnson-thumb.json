@@ -1,8 +1,0 @@
-{
-  "kind": "thumb",
-  "fighter_name": "Charles Johnson",
-  "source_page_url": "https://www.ufc.com/athlete/charles-johnson",
-  "destination": "public/assets/fighters/charles-johnson-thumb.webp",
-  "replace_existing": true,
-  "replacement_reason": "Owner rejected current stretched/poorly framed Charles Johnson thumbnail on UFC 335 Picks, Dec 8; require new official headshot and visual review."
-}
