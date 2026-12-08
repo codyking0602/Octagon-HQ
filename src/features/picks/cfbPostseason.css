@@ -61,3 +61,8 @@
 .cfb-postseason__line{min-height:25px;border:1px solid #292e33;border-radius:6px;background:#101315;padding:5px 8px;margin-top:4px;gap:8px}
 .cfb-postseason__line small{font-size:.54rem}.cfb-postseason__line strong{font-size:.73rem;color:#e1e6eb}
 .cfb-postseason__retry{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.72rem;color:#b5bdc5}.cfb-postseason__retry button{font:inherit;color:#b9d9f2;background:#172430;border:1px solid #42617a;border-radius:6px;padding:6px 10px}
+
+/* Owner-supplied artwork is the event header, not a background for duplicate copy. */
+.cfb-postseason__hero--owner{padding:0;min-height:0;aspect-ratio:16/9;display:block}
+.cfb-postseason__hero--owner.is-bowl:before,.cfb-postseason__hero--owner.is-cfp:before{display:none}
+.cfb-postseason__hero--owner .cfb-postseason__owner-art{position:static;display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%;z-index:auto}

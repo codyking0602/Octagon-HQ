@@ -75,11 +75,8 @@ export function CfbPostseason({tab,visible=true,published}:{tab:Contest;visible?
   </article>;
  };
  return <section className="cfb-postseason" aria-label={tab==="bowl"?"2026 Bowl Mania":"2026–27 CFP Bracket Challenge"}>
-  <header className={`cfb-postseason__hero is-${tab}`}>
-    <img key={tab} className="cfb-postseason__owner-art" src={tab==="bowl"?"https://imgproxy.divecdn.com/s028b8O8Q28tXCIbRPvI4rQIZwNH0WYNzujmS4zCCcw/g:nowe:0:102/c:3000:1694/rs:fill:1200:675:1/Z3M6Ly9kaXZlc2l0ZS1zdG9yYWdlL2RpdmVpbWFnZS9SVFNTUk5ORC5KUEc=.webp":"https://library.sportingnews.com/styles/crop_style_16_9_desktop_webp/s3/2025-08/CFP-FTR_0.jpg.webp?itok=Cg3x7UIa"} alt="" onError={event=>{event.currentTarget.style.display="none";}}/>
-    <p className="cfb-postseason__kicker">THE HQ · COLLEGE FOOTBALL</p>
-    <h2>{tab==="bowl"?<>BOWL<br/>MANIA</>:<>CFP<br/>BRACKET</>}</h2>
-    <p className="cfb-postseason__season">{tab==="bowl"?"2026 · BOWL SEASON":"2026–27 · PLAYOFF CHALLENGE"}</p>
+  <header className={`cfb-postseason__hero cfb-postseason__hero--owner is-${tab}`}>
+    <img key={tab} className="cfb-postseason__owner-art" src={tab==="bowl"?"/assets/football/postseason/2026/bowl-mania-owner.jpeg":"/assets/football/postseason/2026/cfp-owner.webp"} alt={tab==="bowl"?"Bowl Mania — Pop-Tarts Bowl mascot atop the giant toaster":"CFP Bracket — 2026 championship trophy"} />
   </header>
   <p className="cfb-postseason__rules">{tab==="bowl"?"Pick outright winners. 1 point per win · Each game locks at kickoff.":"Pick all 11 winners by Dec 18, 7 PM CT · Round points 1 / 2 / 4 / 8."}</p>
   {!profileId?<button className="primary-action" type="button" onClick={identity.openDialog}>SIGN IN TO PICK</button>:null}

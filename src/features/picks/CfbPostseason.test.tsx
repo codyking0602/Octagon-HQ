@@ -13,6 +13,7 @@ describe("Postseason loading and confirmed saving",()=>{
   expect(await screen.findByText("Could not load postseason.")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button",{name:"RETRY"}));
   expect(await screen.findByText("Tulsa -7")).toBeInTheDocument();
+  expect(screen.getByRole("img",{name:/Bowl Mania/})).toHaveAttribute("src","/assets/football/postseason/2026/bowl-mania-owner.jpeg");
   expect(screen.queryByText("Could not load postseason.")).not.toBeInTheDocument();
   expect(screen.queryByText("ML · IMPLIED")).not.toBeInTheDocument();
   expect(screen.queryByText("MATCHUP PREVIEW")).not.toBeInTheDocument();
