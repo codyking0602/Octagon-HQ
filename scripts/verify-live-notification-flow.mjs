@@ -124,10 +124,31 @@ const workflowRuns = await githubRequest(
   `/repos/${repository}/actions/runs?head_sha=${expectedMainSha}&per_page=100`,
 );
 const runs = Array.isArray(workflowRuns.body?.workflow_runs) ? workflowRuns.body.workflow_runs : [];
-const deployRun = requireSuccessfulRun(runs, "Deploy Cloudflare Frontend", "push");
-const deliveryRun = requireSuccessfulRun(runs, "Verify Live Frontend Delivery", "workflow_run");
-if (new Date(deliveryRun.created_at).getTime() < new Date(deployRun.updated_at).getTime()) {
-  throw new Error("Verify Live Frontend Delivery completed before the exact frontend deployment it should prove.");
+// A GitHub App merge can require a trusted manual production deployment rather
+// than a push-triggered run. Preserve the regular independent proof for pushes;
+// for a PR against a manually deployed main, require the exact successful
+// artifact and live-shell steps from that deployment, then re-prove delivery below.
+const hasPushDeployment = runs.some((run) => run.name === "Deploy Cloudflare Frontend"
+  && run.head_sha?.toLowerCase() === expectedMainSha && run.event === "push");
+if (hasPushDeployment || !isPullRequest) {
+  const deployRun = requireSuccessfulRun(runs, "Deploy Cloudflare Frontend", "push");
+  const deliveryRun = requireSuccessfulRun(runs, "Verify Live Frontend Delivery", "workflow_run");
+  if (new Date(deliveryRun.created_at).getTime() < new Date(deployRun.updated_at).getTime()) {
+    throw new Error("Verify Live Frontend Delivery completed before the exact frontend deployment it should prove.");
+  }
+} else {
+  const manualRun = requireSuccessfulRun(runs, "Deploy Cloudflare Frontend", "workflow_dispatch");
+  if (manualRun.head_branch !== "main") throw new Error("Manual deployment must be from main.");
+  const result = await githubRequest(`/repos/${repository}/actions/runs/${manualRun.id}/jobs?filter=latest&per_page=100`);
+  const jobs = Array.isArray(result.body?.jobs) ? result.body.jobs : [];
+  const requireSteps = (jobName, requiredSteps) => {
+    const job = jobs.find((item) => item.name === jobName && item.conclusion === "success");
+    if (!job || !requiredSteps.every((name) => job.steps?.some((step) => step.name === name && step.conclusion === "success"))) {
+      throw new Error(`Manual deployment lacks exact successful ${jobName} evidence.`);
+    }
+  };
+  requireSteps("build-production-artifact", ["Verify exact checked-out SHA", "Stamp exact deployment SHA", "Upload exact production artifact"]);
+  requireSteps("deploy-production-artifact", ["Verify trusted deployment configuration source", "Verify downloaded artifact SHA", "Deploy exact artifact with trusted configuration", "Verify exact live shell delivery"]);
 }
 
 const liveDelivery = await verifyLiveFrontendDelivery({
