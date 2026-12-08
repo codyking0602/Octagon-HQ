@@ -39,7 +39,7 @@ Direct source hosts remain restricted to ESPN/ESPN CDN and UFC. For `source_page
 
 Destinations are restricted to `public/assets/fighters/` and must end in `-thumb.webp` or `-spotlight.webp`. Thumbs are exactly 320×320; Spotlights are exactly 626×800. Approved ESPN/UFC source imagery may be opaque. When needed, the ingest processor removes the source background and must still produce real visible transparency in the finished WebP. If background removal cannot produce valid transparency, the job fails closed rather than inventing or substituting imagery.
 
-For UFC **new thumbnails only**, the source original must already be genuinely transparent and clean. Background removal is not allowed for thumbnail processing; Spotlight photos follow their separate cutout rules. Existing HQ fighter photos are not reprocessed or reaudited when reused on a new card.
+For UFC **new thumbnails only**, the source original must already be genuinely transparent and clean. Background removal is not allowed for thumbnail processing; Spotlight photos follow their separate cutout rules. Existing HQ fighter photos are not reprocessed or reaudited for provenance when reused on a new card, but the final production tile must be visually checked; explicit rejection overrides reuse.
 
 This is a transport/processing primitive, not a provenance bypass. Sport-specific source rules still apply.
 
