@@ -1,0 +1,44 @@
+{
+  "week_of": "2026-12-08",
+  "sport": "cfb",
+  "candidates": {
+    "players": [
+      {
+        "id": "devon-dampier",
+        "name": "Devon Dampier",
+        "team": "Utah",
+        "position": "QB",
+        "summary": "401 passing yards, 94 rushing yards, four passing TDs and one rushing TD in a 34-33 Big 12 title win over Texas Tech; championship highlights: https://www.youtube.com/watch?v=4q3iT5VgsS4. Source: https://utahutes.com/news/2026/12/4/utah-football-wins-big-12-championship"
+      },
+      {
+        "id": "braden-pegan",
+        "name": "Braden Pegan",
+        "team": "Utah",
+        "position": "WR",
+        "summary": "10 catches for 244 yards and two touchdowns in the Big 12 title game. Source: https://utahutes.com/news/2026/12/4/utah-football-wins-big-12-championship"
+      },
+      {
+        "id": "gio-lopez",
+        "name": "Gio Lopez",
+        "team": "Wake Forest",
+        "position": "QB",
+        "summary": "Led Wake Forest to a 34-31 ACC title victory against Miami, including a 37-yard TD pass and 12-yard TD run. Source: https://godeacs.com/news/2026/12/5/football-acc-champions-no-7-wake-forest-secures-third-acc-title-with-34-31-win-over-no-6-miami"
+      },
+      {
+        "id": "braylon-johnson",
+        "name": "Braylon Johnson",
+        "team": "Wake Forest",
+        "position": "DB",
+        "summary": "ACC Championship record 16 tackles, nine solo and 1.5 tackles for loss. Source: https://godeacs.com/news/2026/12/5/football-acc-champions-no-7-wake-forest-secures-third-acc-title-with-34-31-win-over-no-6-miami"
+      },
+      {
+        "id": "owen-mccown",
+        "name": "Owen McCown",
+        "team": "UTSA",
+        "position": "QB",
+        "summary": "Caught a 67-yard touchdown pass and threw the overtime winning two-point conversion in a 39-38 AAC title victory over North Texas. Source: https://goutsa.com/news/2026/12/06/roadrunners-capture-american-conference-championship-in-saturday-night-thriller"
+      }
+    ],
+    "games": []
+  }
+}
