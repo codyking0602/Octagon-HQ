@@ -88,7 +88,7 @@ export default function FootballWeeklyEditorialControl({
       const verification = await verifyFootballWeeklyMedia(content, sport);
       const next = await repository.armEditorial(weekOf, sport, verification);
       setContent(next);
-      setNotice(sport.toUpperCase() + " verified and armed for Tuesday 8 AM or the next valid publication check.");
+      setNotice(sport.toUpperCase() + " verified and armed for Tuesday 6 AM or the next valid publication check.");
     } catch (nextError) {
       setError(errorText(nextError));
     } finally {
@@ -102,7 +102,7 @@ export default function FootballWeeklyEditorialControl({
         <div>
           <p className="eyebrow">FOOTBALL WEEKLY EDITORIAL</p>
           <h2>Approve featured content</h2>
-          <p>Week of {weekOf} · Tuesday 8 AM Central target</p>
+          <p>Week of {weekOf} · Tuesday 6 AM Central target</p>
         </div>
         <span className="football-editorial__status">{content?.production.cfb?.published_at || content?.production.nfl?.published_at ? "LIVE THIS WEEK" : "EDITORIAL STATUS"}</span>
       </div>
@@ -175,7 +175,7 @@ export default function FootballWeeklyEditorialControl({
                   <>
                     <p className="football-editorial__saved">
                       {content.production[sport]?.ready_at
-                        ? "Prepared art verified. Publishes at 8 AM Central or when ready afterward."
+                        ? "Prepared art verified. Publishes at 6 AM Central or when ready afterward."
                         : "Editorial prepared. Artwork verification and safe publishing remain pending."}
                     </p>
                     {!content.production[sport]?.ready_at ? (

@@ -81,7 +81,7 @@ export const footballWeeklyCandidateSetSchema = z.strictObject({
 
 const candidateLists = z.strictObject({
   cfb: footballWeeklyCandidateSetSchema.optional(),
-  nfl: footballWeeklyCandidateSetSchema.optional(),
+  nfl: footballWeeklyCandidateSetSchema.refine((item) => item.games.length === 5, "NFL requires five games").optional(),
 }).default({});
 const choice = z.strictObject({
   player: footballWeeklyPlayerCandidateSchema,
@@ -102,7 +102,7 @@ const choice = z.strictObject({
     context.addIssue({ code: "custom", message: "Owner selection must have exactly one verifiable identity source" });
   }
 });
-const choiceLists = z.strictObject({ cfb: choice.optional(), nfl: choice.optional() }).default({});
+const choiceLists = z.strictObject({ cfb: choice.optional(), nfl: choice.refine((item) => item.game !== null, "NFL requires a game selection").optional() }).default({});
 
 // The upcoming content week is always the NEXT local Tuesday, even on Tuesday.
 export function nextFootballEditorialTuesday(now = new Date()): string {
@@ -178,7 +178,7 @@ const preparedEditorial = footballWeeklyEditorialProofSchema.extend({
 });
 const editorialProductions = z.strictObject({
   cfb: preparedEditorial.optional(),
-  nfl: preparedEditorial.optional(),
+  nfl: preparedEditorial.refine((item) => item.game_id !== null && item.breakdown !== null, "NFL requires a full matchup").optional(),
 }).default({});
 
 export const footballWeeklyPreparedSpotlightSchema = footballWeeklySpotlightSchema.safeExtend({
@@ -231,7 +231,7 @@ export interface FootballWeeklyContentRepository {
   saveDraft: (weekOf: string, patch: FootballWeeklyDraftPatch) => Promise<FootballWeeklyContentPackage>;
   stageCandidates: (weekOf: string, sport: "cfb" | "nfl", candidates: z.infer<typeof footballWeeklyCandidateSetSchema>) => Promise<FootballWeeklyContentPackage>;
   selectChoices: (weekOf: string, sport: "cfb" | "nfl", playerId: string, gameId: string | null) => Promise<FootballWeeklyContentPackage>;
-  prepareEditorial: (weekOf: string, sport: "cfb" | "nfl", spotlight: z.infer<typeof footballWeeklyPreparedSpotlightSchema>, game: z.infer<typeof footballWeeklyPreparedGameSchema>, editorial: z.infer<typeof footballWeeklyEditorialProofSchema>) => Promise<FootballWeeklyContentPackage>;
+  prepareEditorial: (weekOf: string, sport: "cfb" | "nfl", spotlight: z.infer<typeof footballWeeklyPreparedSpotlightSchema>, game: z.infer<typeof footballWeeklyPreparedGameSchema> | null, editorial: Omit<z.infer<typeof footballWeeklyEditorialProofSchema>, "breakdown"> & { breakdown: z.infer<typeof footballWeeklyEditorialProofSchema>["breakdown"] | null }) => Promise<FootballWeeklyContentPackage>;
   armEditorial: (weekOf: string, sport: "cfb" | "nfl", verified: z.infer<typeof footballWeeklyMediaVerificationSchema>) => Promise<FootballWeeklyContentPackage>;
 }
 
@@ -279,8 +279,8 @@ export function createFootballWeeklyContentRepository(): FootballWeeklyContentRe
         p_week_of: footballEditorialTuesdaySchema.parse(weekOf),
         p_sport: sport,
         p_spotlight: footballWeeklyPreparedSpotlightSchema.parse(spotlight),
-        p_game: footballWeeklyPreparedGameSchema.parse(game),
-        p_editorial: footballWeeklyEditorialProofSchema.parse(editorial),
+        p_game: footballWeeklyPreparedGameSchema.nullable().parse(game),
+        p_editorial: footballWeeklyEditorialProofSchema.extend({ breakdown: footballWeeklyEditorialProofSchema.shape.breakdown.nullable() }).parse(editorial),
       });
       if (error) throw new Error(error.message);
       return footballWeeklyContentPackageSchema.parse(data);

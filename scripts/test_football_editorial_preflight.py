@@ -33,6 +33,21 @@ class Preflight(unittest.TestCase):
     def test_owner_header(self):
         self.data["preparation"]["game"]["header_asset_path"]="/bogus"
         with self.assertRaises(ValueError): self.check(self.data)
+    def test_spotlight_only_cfb(self):
+        self.data["week_of"]="2026-12-08"
+        self.data["candidates"]["games"]=[]
+        self.data["selection"]["game_id"]=None
+        prep=self.data["preparation"]
+        prep["spotlight"]["photo_asset_path"]="/assets/football/weekly/2026-12-08/cfb/spotlight.webp"
+        prep["game"]=None
+        prep["editorial"]["breakdown"]=None
+        validate(self.data,"2026-12-08-cfb.json")
+        for key,value in [("game",{}),("editorial",{"source_urls":prep["editorial"]["source_urls"],"breakdown":{}})]:
+            bad=copy.deepcopy(self.data)
+            bad["preparation"][key]=value
+            with self.assertRaises(ValueError): validate(bad,"2026-12-08-cfb.json")
+        self.data["sport"]="nfl"
+        with self.assertRaises(ValueError): validate(self.data,"2026-12-08-nfl.json")
     def test_not_direct_video(self):
         self.data["preparation"]["spotlight"]["highlight_url"]="https://www.youtube.com/results?search_query=player"
         with self.assertRaises(ValueError): self.check(self.data)

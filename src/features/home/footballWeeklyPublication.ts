@@ -20,9 +20,11 @@ const publishedSport = z.object({
   game: footballWeeklyPreparedGameSchema.nullable(),
   breakdown: footballWeeklyEditorialProofSchema.shape.breakdown.nullable(),
 });
+const fullPublishedSport = publishedSport.refine((item) => item.game !== null && item.breakdown !== null, "Published matchup is incomplete");
 const publishedSchema = z.object({
-  cfb: publishedSport.nullable(),
-  nfl: publishedSport.nullable(),
+  cfb: publishedSport.refine((item) => (item.game !== null && item.breakdown !== null) ||
+    (item.week_of >= "2026-12-08" && item.game === null && item.breakdown === null), "Invalid CFB Spotlight-only release").nullable(),
+  nfl: fullPublishedSport.nullable(),
 });
 
 export type PublishedFootballWeek = z.infer<typeof publishedSchema>;
