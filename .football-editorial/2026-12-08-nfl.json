@@ -80,5 +80,73 @@
   "selection": {
     "player_id": "justin-jefferson",
     "game_id": "bills-at-packers"
+  },
+  "preparation": {
+    "spotlight": {
+      "name": "Justin Jefferson",
+      "team": "Minnesota Vikings",
+      "position": "WR",
+      "stats": [
+        {
+          "label": "REC",
+          "value": "13"
+        },
+        {
+          "label": "REC YDS",
+          "value": "219"
+        },
+        {
+          "label": "REC TD",
+          "value": "1"
+        },
+        {
+          "label": "LONG",
+          "value": "64"
+        }
+      ],
+      "result": "W 30–17 vs Carolina",
+      "measurements": "6 ft 1 in · 195 lbs",
+      "team_color": "#4F2683",
+      "highlight_url": "https://youtu.be/ygYECgk_lXY?is=cNIb1a19TsBAVOMt",
+      "photo_source": "https://a.espncdn.com/i/headshots/nfl/players/full/4262921.png",
+      "photo_asset_path": "/assets/football/weekly/2026-12-08/nfl/spotlight.webp",
+      "photo_kind": "portrait"
+    },
+    "game": {
+      "away_team": "Buffalo Bills",
+      "home_team": "Green Bay Packers",
+      "kickoff_at": "2026-12-13T19:20:00-06:00",
+      "away_record": "10-2",
+      "home_record": "7-5"
+    },
+    "editorial": {
+      "source_urls": [
+        "https://www.vikings.com/news/justin-jefferson-gets-juice-back-rack-up-499-yards-panthers",
+        "https://www.vikings.com/team/players-roster/justin-jefferson/logs/",
+        "https://www.nfl.com/games/bills-at-packers-2026-reg-14?tab=preview",
+        "https://www.nfl.com/schedules/2026/by-team/buffalo-bills",
+        "https://www.covers.com/sport/football/nfl/matchup/380117"
+      ],
+      "breakdown": {
+        "setup": [
+          "Buffalo heads to Lambeau Field at 10–2 after a two-point loss to New England, while Green Bay improved to 7–5 with a win at New Orleans. Sunday night offers the Bills a chance to regain momentum and the Packers an opportunity to strengthen their playoff position."
+        ],
+        "things": [
+          {
+            "title": "Buffalo's scoring pressure",
+            "body": "The Bills average 29.2 points per game, third in the NFL, compared with Green Bay's 22.7. The Packers must force difficult third downs and make Buffalo settle for field goals."
+          },
+          {
+            "title": "Controlling possession",
+            "body": "Buffalo averages 31:47 of possession per game, compared with Green Bay's 27:54. Sustained Packers drives can reduce the number of possessions available to Josh Allen."
+          },
+          {
+            "title": "Green Bay's home-field response",
+            "body": "Buffalo has won five of six road games, so Lambeau Field alone is not enough. Green Bay needs to build on its 33-point performance against New Orleans and avoid giving Buffalo short fields."
+          }
+        ],
+        "bottom_line": "Buffalo has the stronger season-long offensive profile, but Green Bay can keep this close by sustaining drives and finishing in the red zone. The team that converts its scoring chances is positioned to control Sunday night."
+      }
+    }
   }
 }
