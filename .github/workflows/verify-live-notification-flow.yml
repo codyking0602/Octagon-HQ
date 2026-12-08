@@ -103,7 +103,7 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.56.1
           npx playwright install --with-deps webkit
 
-      - name: Prove one real notification end to end
+      - name: Prove active notification delivery and retired Play suppression
         shell: bash
         env:
           NOTIFICATION_E2E_SCREENSHOT_PATH: ${{ runner.temp }}/notification-e2e.png
@@ -167,17 +167,17 @@ jobs:
             echo "### Live notification flow verified"
             echo "- Current main remained at exact SHA: \`$EXPECTED_LIVE_MAIN_SHA\`"
             if [ -n "$EXPECTED_SYNC_SOURCE_SHA" ]; then
-              echo "- Exact authorized PR deployment verified: \`$EXPECTED_SYNC_SOURCE_SHA\`"
+              echo "- Authorized alternate PR SHA (actual live SHA recorded in proof log): \`$EXPECTED_SYNC_SOURCE_SHA\`"
             else
               echo "- Exact production main deployment verified: \`$EXPECTED_LIVE_MAIN_SHA\`"
             fi
             echo "- The live shell loaded fingerprinted JavaScript and CSS containing the exact verified deployment SHA"
-            echo "- The canonical Find the Leader challenge transition persisted one unread recipient notification"
+            echo "- The canonical football kickoff publisher persisted exactly one isolated unread recipient notification after duplicate publication"
             echo "- The live Notification Center rendered the correct account, copy, and route"
-            echo "- Opening the notification marked it read, opened the exact challenge destination, and produced the creator acceptance notification"
+            echo "- Opening the notification marked it read and opened the exact CFP Picks destination; retired Play challenge creation, acceptance, and publishing remained suppressed"
             echo "- Temporary proof profiles and their dependent data were removed"
             if [ "${{ github.event_name }}" != "pull_request" ]; then
-              echo "- Auction prepared, sent, accepted, progressed, completed, scored, notified, push-authorized, deep-linked, and shared through the existing owners"
+              echo "- Auction prepared, sent, accepted, progressed, completed, scored, deep-linked, and shared through existing owners; retired Auction notices remained suppressed"
               echo "- Two participants and one unrelated signed-in profile proved the complete privacy boundary"
               echo "- Completed-only rich preview and winner-or-true-tie output were verified"
               echo "- Temporary Auction profiles, challenge, notifications, and dependent rows were removed"
