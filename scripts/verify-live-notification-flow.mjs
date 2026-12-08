@@ -126,11 +126,11 @@ const workflowRuns = await githubRequest(
 const runs = Array.isArray(workflowRuns.body?.workflow_runs) ? workflowRuns.body.workflow_runs : [];
 // A GitHub App merge can require a trusted manual production deployment rather
 // than a push-triggered run. Preserve the regular independent proof for pushes;
-// for a PR against a manually deployed main, require the exact successful
+// for a manually deployed main, require the exact successful
 // artifact and live-shell steps from that deployment, then re-prove delivery below.
 const hasPushDeployment = runs.some((run) => run.name === "Deploy Cloudflare Frontend"
   && run.head_sha?.toLowerCase() === expectedMainSha && run.event === "push");
-if (hasPushDeployment || !isPullRequest) {
+if (hasPushDeployment) {
   const deployRun = requireSuccessfulRun(runs, "Deploy Cloudflare Frontend", "push");
   const deliveryRun = requireSuccessfulRun(runs, "Verify Live Frontend Delivery", "workflow_run");
   if (new Date(deliveryRun.created_at).getTime() < new Date(deployRun.updated_at).getTime()) {
@@ -273,25 +273,60 @@ try {
     throw new Error(`Challenge creation returned an invalid code: ${code || "missing"}.`);
   }
 
-  const expectedRoute = `/play/find-leader?challenge=${code}`;
-  const recipientSnapshot = await waitForSnapshot(
-    recipientToken,
-    publishableKey,
-    (snapshot) => Array.isArray(snapshot?.items) && snapshot.items.some((item) => (
-      item?.kind === "game_challenge_received"
-      && item?.title === "You were challenged"
-      && item?.route === expectedRoute
-      && item?.is_read === false
-    )),
-    "Recipient notification persistence",
-  );
-  const received = recipientSnapshot.items.find((item) => item?.kind === "game_challenge_received");
-  if (received?.summary !== `${creatorName} challenged you to Find the Leader.`) {
-    throw new Error(`Recipient notification summary mismatch: ${received?.summary ?? "missing"}.`);
+  const retiredRoute = `/play/find-leader?challenge=${code}`;
+  await request("Open retired Play challenge", `${supabaseOrigin}/rest/v1/rpc/open_play_challenge`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${recipientToken}`, apikey: publishableKey, "Content-Type": "application/json", Origin: productionOrigin },
+    body: JSON.stringify({ p_code: code }),
+  });
+  const expectedRoute = "/football/picks?competition=cfp";
+  const proofKey = `live-notification-proof:${suffix}`;
+  const proofTitle = "CFP kickoff proof";
+  const proofSummary = "A playoff game kicks off in under one hour.";
+  const occurredAt = new Date().toISOString();
+  async function publish(kind, route, key, title, summary, action) {
+    const result = await request("Publish through canonical notification RPC", `${supabaseOrigin}/rest/v1/rpc/publish_notification`, {
+      method: "POST",
+      headers: serviceHeaders,
+      body: JSON.stringify({
+        p_recipient_profile_id: recipientId, p_source_key: key, p_aggregation_key: key,
+        p_kind: kind, p_title: title, p_summary: summary, p_route: route,
+        p_action_label: action, p_occurred_at: occurredAt,
+      }),
+    });
+    return result.body;
   }
-  if (Number(recipientSnapshot.unread_count) !== 1) {
-    throw new Error(`Recipient unread count should be 1, received ${recipientSnapshot.unread_count}.`);
+  const suppressed = await publish("game_challenge_received", retiredRoute, proofKey + ":retired", "Retired challenge proof", "Must remain suppressed", "VIEW CHALLENGE");
+  if (suppressed?.suppressed !== true || suppressed?.created !== false || suppressed?.id !== null) {
+    throw new Error("Retired Play publisher did not explicitly suppress the notification.");
   }
+  const published = await publish("football_gotw_starting", expectedRoute, proofKey, proofTitle, proofSummary, "VIEW PICKS");
+  const repeated = await publish("football_gotw_starting", expectedRoute, proofKey, proofTitle, proofSummary, "VIEW PICKS");
+  if (published?.created !== true || !published?.id || repeated?.created !== false || repeated?.id !== published.id || Number(repeated.aggregate_count) !== 1) {
+    throw new Error("Canonical football notification persistence/deduplication receipt was incorrect.");
+  }
+  const matchesProof = (item) => item?.id === published.id && item?.aggregation_key === proofKey;
+  const assertRetiredSuppressed = (snapshot) => {
+    if (!Array.isArray(snapshot?.items) || snapshot.items.some((item) =>
+      item.route === retiredRoute || item.aggregation_key === proofKey + ":retired" ||
+      ["game_challenge_received", "game_challenge_accepted"].includes(item.kind))) {
+      throw new Error("Retired Play notification unexpectedly visible.");
+    }
+  };
+  const recipientSnapshot = await waitForSnapshot(recipientToken, publishableKey,
+    (snapshot) => snapshot?.items?.some((item) => matchesProof(item) && item.is_read === false),
+    "Recipient football notification persistence");
+  const received = recipientSnapshot.items.filter(matchesProof);
+  if (received.length !== 1 || received[0].kind !== "football_gotw_starting" ||
+      received[0].title !== proofTitle || received[0].summary !== proofSummary ||
+      received[0].route !== expectedRoute || received[0].action_label !== "VIEW PICKS" ||
+      Number(received[0].aggregate_count) !== 1 || Number(recipientSnapshot.unread_count) < 1) {
+    throw new Error("Recipient notification copy, route, deduplication or unread state was incorrect.");
+  }
+  assertRetiredSuppressed(recipientSnapshot);
+  const creatorSnapshot = await loadSnapshot(creatorToken, publishableKey);
+  assertRetiredSuppressed(creatorSnapshot);
+  if (creatorSnapshot.items.some(matchesProof)) throw new Error("Football notification leaked to another profile.");
 
   browser = await webkit.launch({ headless: true });
   const context = await browser.newContext({
@@ -328,17 +363,17 @@ try {
   });
   await page.waitForURL((url) => url.pathname === "/notifications", { timeout: 15_000 });
 
-  const notification = page.locator("article.notification-item").filter({ hasText: "You were challenged" }).first();
+  const notification = page.locator("article.notification-item").filter({ hasText: proofTitle }).first();
   try {
     await notification.waitFor({ state: "visible", timeout: 15_000 });
   } catch {
     throw new Error([
-      "Live Notification Center did not render the persisted challenge notification.",
+      "Live Notification Center did not render the persisted football kickoff notification.",
       ...diagnostics,
     ].join("\n"));
   }
   const visibleNotification = (await notification.innerText()).replace(/\s+/g, " ").trim();
-  for (const expected of [creatorName, "Find the Leader", "VIEW CHALLENGE", "NEW"]) {
+  for (const expected of [proofTitle, proofSummary, "VIEW PICKS", "NEW"]) {
     if (!visibleNotification.includes(expected)) {
       throw new Error(`Live notification is missing ${expected}: ${visibleNotification}`);
     }
@@ -351,32 +386,20 @@ try {
   const notificationLink = notification.locator("a.notification-item__main");
   await notificationLink.click();
   await page.waitForURL((url) => (
-    url.pathname === "/play/find-leader" && url.searchParams.get("challenge") === code
+    url.pathname === "/football/picks" && url.searchParams.get("competition") === "cfp"
   ), { timeout: 15_000 });
-  await page.getByText("Find the Leader", { exact: true }).first().waitFor({ state: "visible", timeout: 15_000 });
 
-  await waitForSnapshot(
-    recipientToken,
-    publishableKey,
-    (snapshot) => Array.isArray(snapshot?.items) && snapshot.items.some((item) => (
-      item?.kind === "game_challenge_received" && item?.is_read === true
-    )),
-    "Notification read state after deep-link open",
-  );
-  await waitForSnapshot(
-    creatorToken,
-    publishableKey,
-    (snapshot) => Array.isArray(snapshot?.items) && snapshot.items.some((item) => (
-      item?.kind === "game_challenge_accepted"
-      && item?.title === "Your challenge was accepted"
-      && item?.route === expectedRoute
-      && item?.is_read === false
-    )),
-    "Challenge acceptance notification after deep-link open",
-  );
+
+  const readSnapshot = await waitForSnapshot(recipientToken, publishableKey,
+    (snapshot) => snapshot?.items?.some((item) => matchesProof(item) && item.is_read === true),
+    "Notification read state after deep-link open");
+  assertRetiredSuppressed(readSnapshot);
+  const otherSnapshot = await loadSnapshot(creatorToken, publishableKey);
+  assertRetiredSuppressed(otherSnapshot);
+  if (otherSnapshot.items.some(matchesProof)) throw new Error("Football notification leaked after opening.");
 
   console.log(
-    `PASS: current main ${expectedMainSha} retained successful frontend deploy and live-delivery workflows; the exact live deployment ${liveDelivery.expectedSha} loads ${liveDelivery.javascriptAssets} JavaScript and ${liveDelivery.stylesheetAssets} CSS assets; canonical challenge ${code} created the correct unread notification for ${recipientName}; Notification Center rendered it and opened ${expectedRoute}; the open marked it read and created the creator acceptance notification.`,
+    `PASS: current main ${expectedMainSha}; exact live deployment ${liveDelivery.expectedSha} loads ${liveDelivery.javascriptAssets} JavaScript and ${liveDelivery.stylesheetAssets} CSS assets; canonical football notification published once, isolated to recipient, rendered, deep-linked to ${expectedRoute}, and marked read; retired Play challenge creation, opening, and direct publishing remained suppressed.`,
   );
 } finally {
   if (browser) await browser.close().catch(() => undefined);
