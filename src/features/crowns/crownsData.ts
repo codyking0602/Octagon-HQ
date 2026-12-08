@@ -1,5 +1,5 @@
 import { getSupabaseClient } from "../../lib/supabase";
-import { artworkProgress } from "./crownsArtwork";
+import { artworkProgress, artworkDraftYear } from "./crownsArtwork";
 
 export type CardStatus = "planned" | "designing" | "finished" | "printed";
 export interface CrownsSubject {
@@ -56,7 +56,7 @@ export async function loadCrowns(): Promise<CrownsData> {
     client.from("crowns_subjects").select("*").order("name"),
     client.from("crowns_series").select("*").order("sort_order"),
     client.from("crowns_templates").select("*").order("id"),
-    client.from("crowns_cards").select("*").not("release_year","is",null).is("retired_at",null).order("id"),
+    client.from("crowns_cards").select("*").is("retired_at",null).order("id"),
     client.from("crowns_variants").select("*").order("id"),
     client.from("crowns_copies").select("*").order("id"),
   ]);
@@ -67,7 +67,7 @@ export async function loadCrowns(): Promise<CrownsData> {
     subjects: (subjects.data ?? []) as CrownsSubject[],
     series: (series.data ?? []) as CrownsSeries[],
     templates: (templates.data ?? []) as CrownsTemplate[],
-    cards: (cards.data ?? []) as CrownsCard[],
+    cards: ((cards.data ?? []) as CrownsCard[]).filter(c => c.release_year != null || artworkDraftYear(c) != null),
     variants: (variants.data ?? []) as CrownsVariant[],
     copies: (copies.data ?? []) as CrownsCopy[],
   };
@@ -170,8 +170,17 @@ export function crownsReleaseCatalog(data: CrownsData, year: string): CrownsData
   const cards = official.cards.filter(c => year === "all" || String(c.release_year) === year);
   const ids = new Set(cards.map(c => c.id));
   const designs = new Set(cards.map(c => c.series_slug));
-  return { ...official, cards, series: official.series.filter(s => designs.has(s.slug)),
+  const lineup2027 = new Set(["classic-base","best-in-the-world","immortalized","eclipse-base","lunar","four-nations","nova-base","dreamscape","focus","poster-collection","guest-edition"]);
+  const visibleSeries = official.series.filter(s => year === "2027" ? lineup2027.has(s.slug) : designs.has(s.slug) || (year === "all" && lineup2027.has(s.slug)));
+  return { ...official, cards, series: visibleSeries,
     variants: official.variants.filter(v => ids.has(v.card_id)), copies: official.copies.filter(c => ids.has(c.card_id)) };
+}
+/** Private artwork development is separate from the official numbered checklist. */
+export function crownsStudioCatalog(all: CrownsData, release: CrownsData, year: string): CrownsData {
+  const drafts = all.cards.filter(c => artworkDraftYear(c) != null && (year === "all" || artworkDraftYear(c) === year));
+  const cards = [...release.cards, ...drafts];
+  const ids = new Set(cards.map(c => c.id));
+  return { ...release, cards, series: all.series, variants: all.variants.filter(v => ids.has(v.card_id)), copies: all.copies.filter(c => ids.has(c.card_id)) };
 }
 export function crownsReleaseCounts(data: CrownsData) {
   return { cards: data.cards.length, designs: new Set(data.cards.map(c=>c.series_slug).filter(Boolean)).size,
