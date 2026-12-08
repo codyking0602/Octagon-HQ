@@ -109,3 +109,20 @@ describe("2027 design directory and private development",()=>{
     expect(crownsStudioCatalog(data,upcoming,"2026").cards).toEqual([]);
   });
 });
+
+describe("annual featured collection artwork",()=>{
+  it("honors only a valid featured card for the selected release and series",()=>{
+    const a={...cards[2]!,id:60,release_year:2026,series_slug:"classic-base",front_path:"first.png"};
+    const b={...a,id:61,front_path:"chosen.png"};
+    const c={...a,id:62,release_year:2027,front_path:"next.png"};
+    const d={...a,id:63,series_slug:"lunar"};
+    const retired={...a,id:64,retired_at:"2026-12-08"};
+    const unready={...a,id:65,front_path:null,back_path:null};
+    const all=[a,b,c,d,retired,unready];
+    expect(crownsSeriesPreview(all,"classic-base",{"2026":61},"2026")?.id).toBe(61);
+    expect(crownsSeriesPreview(all,"classic-base",{"2026":62},"2026")?.id).toBe(60);
+    for(const invalid of [63,64,65]) expect(crownsSeriesPreview(all,"classic-base",{"2026":invalid},"2026")?.id).toBe(60);
+    expect(crownsSeriesPreview(all,"classic-base",{"2026":61,"2027":62},"all")?.id).toBe(62);
+    expect(crownsSeriesPreview(all,"classic-base",{"2026":61},"2028")).toBeNull();
+  });
+});
