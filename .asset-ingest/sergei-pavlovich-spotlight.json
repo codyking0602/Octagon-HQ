@@ -1,0 +1,8 @@
+{
+  "kind": "spotlight",
+  "fighter_name": "Sergei Pavlovich",
+  "source_page_url": "https://www.ufc.com/athlete/sergei-pavlovich",
+  "verified_source_url": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-05/PAVLOVICH_SERGEI_L_05-30.png?itok=4VRfER2s",
+  "official_ufc_three_quarter_reviewed": true,
+  "destination": "public/assets/fighters/sergei-pavlovich-spotlight.webp"
+}
