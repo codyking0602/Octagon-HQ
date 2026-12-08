@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   crownsGalleryUrl, crownsRoute, crownsSeriesPreview, filterCrownsCatalog,
 } from "./crownsCatalog";
-import { crownsSubjectNumber, officialCrownsCatalog, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsReleaseCounts, crownsOfficialName } from "./crownsData";
+import { crownsSubjectNumber, officialCrownsCatalog, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsReleaseCounts, crownsOfficialName } from "./crownsData";
 import type { CrownsCard, CrownsSeries, CrownsSubject, CrownsData, CrownsVariant } from "./crownsData";
 
 const subjects = [
@@ -89,5 +89,23 @@ describe("annual releases and collector names",()=>{
     const variant={name:"Blue Moon",signature_one_of_one:true,serial_limit:1} as CrownsVariant;
     expect(crownsOfficialName(next,data,variant)).toBe("2027 CROWNS Eclipse FOCUS Jon Jones Blue Moon 1/1");
     expect(crownsOfficialName(next,data,{...variant,name:"Gold",signature_one_of_one:false,serial_limit:null})).toBe("2027 CROWNS Eclipse FOCUS Jon Jones Gold");
+  });
+});
+
+
+describe("2027 design directory and private development",()=>{
+  it("includes empty approved lines and excludes resting inserts without losing archive cards",()=>{
+    const slugs=["classic-base","best-in-the-world","immortalized","eclipse-base","lunar","four-nations","nova-base","dreamscape","focus","poster-collection","guest-edition","showcase","supersonic","crown-jewel","the-one-the-only"];
+    const lines=slugs.map(slug=>({slug,active:true} as CrownsSeries));
+    const archived={...cards[2]!,release_year:2026,subject_number:1,series_slug:"showcase"};
+    const candidate={...cards[0]!,id:97,release_year:null,subject_number:null,series_slug:"four-nations",notes:"2027 DESIGN DRAFT: EARTH",is_published:false};
+    const data={subjects,series:lines,cards:[archived,candidate],variants:[],copies:[],templates:[]} as CrownsData;
+    const upcoming=crownsReleaseCatalog(data,"2027");
+    expect(upcoming.series.map(s=>s.slug)).toEqual(slugs.slice(0,11));
+    expect(upcoming.cards).toEqual([]);
+    expect(crownsReleaseCounts(upcoming).designs).toBe(11);
+    expect(crownsReleaseCatalog(data,"2026").series.map(s=>s.slug)).toEqual(["showcase"]);
+    expect(crownsStudioCatalog(data,upcoming,"2027").cards).toEqual([candidate]);
+    expect(crownsStudioCatalog(data,upcoming,"2026").cards).toEqual([]);
   });
 });
