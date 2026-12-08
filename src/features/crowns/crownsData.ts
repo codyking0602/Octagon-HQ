@@ -240,3 +240,10 @@ export async function studioUpdateConfirmed(table:"crowns_series"|"crowns_cards"
   const {data,error}=await crownsClient().from(table).update(patch).eq(key,id).select(key).single();
   if(error||!data) throw new Error(error?.message||"Change was not saved.");
 }
+
+/** Includes retired but reserved subject numbers; never offer one already reserved. */
+export async function studioSuggestedNumber(year:number,slug:string):Promise<number> {
+  const {data,error}=await crownsClient().from("crowns_cards").select("subject_number").eq("release_year",year).eq("series_slug",slug).eq("number_released",false).not("subject_number","is",null).order("subject_number",{ascending:false}).limit(1);
+  if(error)throw new Error(error.message);
+  return 1+(data?.[0]?.subject_number??0);
+}

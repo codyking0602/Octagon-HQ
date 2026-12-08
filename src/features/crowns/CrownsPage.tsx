@@ -10,10 +10,11 @@ import {
 import { crownsRoute, filterCrownsCatalog, crownsSeriesFilterLabel, crownsSeriesFilterOptions } from "./crownsCatalog";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsReleaseCounts, crownsOfficialName,
+  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsPlanningCards, crownsPotentialYear, crownsReleaseCounts, crownsOfficialName,
 } from "./crownsData";
 import { CrownsContextHelp } from "./CrownsCollectorHelp";
 import { CrownsOwnerStudio } from "./CrownsOwnerStudio";
+import { artworkDraftYear } from "./crownsArtwork";
 import "../../styles/crowns.css";
 
 function CrownSymbol({ size = 24 }: { size?: number }) {
@@ -68,7 +69,12 @@ export default function CrownsPage() {
   const [preferredYear,setPreferredYear] = useState(() => {
     try { return localStorage.getItem("crowns-release-year") || "2026"; } catch { return "2026"; }
   });
-  const years = useMemo(() => allData ? crownsReleaseYears(allData) : [], [allData]);
+  const years = useMemo(() => {
+    if(!allData) return [];
+    const official=crownsReleaseYears(allData);
+    if(!access.is_owner || crownsRoute(location.pathname).page!=="studio") return official;
+    return [...new Set([...official,...crownsPlanningCards(allData,"all").map(c=>crownsPotentialYear(c)??artworkDraftYear(c)??"").filter(Boolean)])].sort();
+  }, [allData,access.is_owner,location.pathname]);
   const year = preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;

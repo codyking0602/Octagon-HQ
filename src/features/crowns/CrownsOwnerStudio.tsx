@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import CrownsStudio from "./CrownsStudio";
-import { cardLabel, crownsPlanningCards, crownsPotentialYear, crownsStudioCatalog, studioCreatePotential, studioUpdatePlan, studioUpdateConfirmed, type CrownsCard, type CrownsData, type CrownsSeries } from "./crownsData";
+import { cardLabel, crownsPlanningCards, crownsPotentialYear, crownsStudioCatalog, studioCreatePotential, studioUpdatePlan, studioUpdateConfirmed, studioSuggestedNumber, type CrownsCard, type CrownsData, type CrownsSeries } from "./crownsData";
 import { artworkDraftYear } from "./crownsArtwork";
 import { crownsSeriesFilterLabel } from "./crownsCatalog";
-import { studioHasArtwork, studioNextNumber, studioPlanPatch, studioProduction, studioSeriesOptions, studioYear } from "./crownsManagement";
+import { studioHasArtwork, studioPlanPatch, studioProduction, studioSeriesOptions, studioYear } from "./crownsManagement";
 
 type Props={data:CrownsData;release:CrownsData;year:string;refresh:()=>Promise<void>;urls:Record<string,string>;view:string;cardId:number};
 const link=(view:string)=>"/crowns/studio?view="+view;
@@ -86,6 +86,8 @@ function Assignment({data,card,refresh,close}:{data:CrownsData;card:CrownsCard;r
   const [number,setNumber]=useState("");
   const [match,setMatch]=useState(false);
   const [confirmed,setConfirmed]=useState(false);
+  const [suggesting,setSuggesting]=useState(false);
+  const [numberError,setNumberError]=useState("");
   const locked=studioHasArtwork(data,card);
   const save=useSave(refresh);
   const options=studioSeriesOptions(data.series,year);
@@ -94,16 +96,16 @@ function Assignment({data,card,refresh,close}:{data:CrownsData;card:CrownsCard;r
     const ok=await save.run(()=>studioUpdatePlan(card,studioPlanPatch(data,card,year,slug,number,match,finalize)),finalize?"Permanent checklist assignment saved.":"Private draft saved.");
     if(ok)close();
   }}>
-    <label>Target year<input inputMode="numeric" required pattern="20[0-9]{2}" value={year} disabled={locked} onChange={e=>{setYear(e.target.value);setSlug("");setNumber("");setConfirmed(false);}}/></label>
-    <label>Design<select value={slug} disabled={locked} onChange={e=>{setSlug(e.target.value);setNumber("");setConfirmed(false);}}><option value="">Design TBD</option>{options.map(s=><option key={s.slug} value={s.slug}>{crownsSeriesFilterLabel(s)}</option>)}</select></label>
+    <label>Target year<input inputMode="numeric" required pattern="20[0-9]{2}" value={year} disabled={locked||suggesting} onChange={e=>{setYear(e.target.value);setSlug("");setNumber("");setConfirmed(false);}}/></label>
+    <label>Design<select value={slug} disabled={locked||suggesting} onChange={e=>{setSlug(e.target.value);setNumber("");setConfirmed(false);}}><option value="">Design TBD</option>{options.map(s=><option key={s.slug} value={s.slug}>{crownsSeriesFilterLabel(s)}</option>)}</select></label>
     {locked&&<small>Year and design are locked while this draft has artwork or physical copies.</small>}
     <label className="crowns-owner-check"><input type="checkbox" checked={finalize} disabled={!slug} onChange={e=>{setFinalize(e.target.checked);setConfirmed(false);}}/> Add to official numbered checklist</label>
-    {finalize&&<><label>Permanent subject number<input required inputMode="numeric" pattern="[1-9][0-9]{0,5}" value={number} placeholder={"Suggested "+studioNextNumber(data,year,slug)} onChange={e=>{setNumber(e.target.value);setConfirmed(false);}}/></label>
-      <button type="button" className="crowns-action crowns-action--outline" onClick={()=>{setNumber(String(studioNextNumber(data,year,slug)));setConfirmed(false);}}>Use next number</button>
+    {finalize&&<><label>Permanent subject number<input required inputMode="numeric" pattern="[1-9][0-9]{0,5}" value={number} placeholder="Enter a number" onChange={e=>{setNumber(e.target.value);setConfirmed(false);}}/></label>
+      <button type="button" className="crowns-action crowns-action--outline" disabled={suggesting||save.busy} onClick={async()=>{setSuggesting(true);setNumberError("");try {setNumber(String(await studioSuggestedNumber(studioYear(year),slug)));setConfirmed(false);}catch(e){setNumberError(e instanceof Error?e.message:"Could not find next number.");}finally{setSuggesting(false);}}}>Use next number</button>{numberError&&<small role="alert">{numberError}</small>}
       <label className="crowns-owner-check"><input type="checkbox" checked={match} onChange={e=>{setMatch(e.target.checked);setConfirmed(false);}}/> Subject Match (jersey number)</label>
       <label className="crowns-owner-check"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I confirm this permanent year, series and subject number.</label>
     </>}
-    <button className="crowns-action" disabled={save.busy||(finalize&&!confirmed)}>{finalize?"Confirm official card":"Save planning assignment"}</button>
+    <button className="crowns-action" disabled={save.busy||suggesting||(finalize&&!confirmed)}>{finalize?"Confirm official card":"Save planning assignment"}</button>
     {save.feedback}
   </form>;
 }
@@ -125,9 +127,9 @@ function Production({data,year,refresh}:{data:CrownsData;year:string;refresh:()=
   const [open,setOpen]=useState<number|null>(null);
   const save=useSave(refresh);
   const rows=studioProduction(data,year);
-  const filtered=rows.filter(p=>(filter==="all"||(filter==="missing"?!p.complete:filter==="printed"?p.printed:p.complete&&!p.printed))&&cardLabel(p.card,data.subjects).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const filtered=rows.filter(p=>(filter==="all"||(filter==="missing"?!p.complete&&!p.printed:filter==="printed"?p.printed:p.complete&&!p.printed))&&cardLabel(p.card,data.subjects).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   return <section><div className="crowns-owner-section-title"><h2>Production progress</h2></div>
-    <div className="crowns-gallery-summary"><div><strong>{rows.filter(p=>!p.complete).length}</strong><span>ARTWORK MISSING</span></div><div><strong>{rows.filter(p=>p.complete&&!p.printed).length}</strong><span>READY</span></div><div><strong>{rows.filter(p=>p.printed).length}</strong><span>PRINTED</span></div></div>
+    <div className="crowns-gallery-summary"><div><strong>{rows.filter(p=>!p.complete&&!p.printed).length}</strong><span>ARTWORK MISSING</span></div><div><strong>{rows.filter(p=>p.complete&&!p.printed).length}</strong><span>READY</span></div><div><strong>{rows.filter(p=>p.printed).length}</strong><span>PRINTED</span></div></div>
     <p className="crowns-owner-note">Artwork ready means both faces are uploaded for the same edition. Printed is a manual production confirmation, not a print quantity.</p>
     <div className="crowns-pipeline-filters"><input aria-label="Search production cards" placeholder="Search cards" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter production status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All cards</option><option value="missing">Missing artwork</option><option value="ready">Ready</option><option value="printed">Printed</option></select></div>{save.feedback}
     <div className="crowns-pipeline-list">{filtered.map(p=><div key={p.card.id}><div className="crowns-pipeline-row"><div><strong>{cardLabel(p.card,data.subjects)}</strong><small>{p.card.release_year} · {data.series.find(s=>s.slug===p.card.series_slug)?.name} · {p.printed?"Printed":p.complete?"Artwork ready":"Artwork missing"}</small></div><div className="crowns-owner-row-actions"><Link to={"/crowns/studio?card="+p.card.id}>Upload</Link><button type="button" onClick={()=>setOpen(open===p.card.id?null:p.card.id)}>{open===p.card.id?"Close":"Details"}</button></div></div>
