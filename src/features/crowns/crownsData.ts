@@ -67,7 +67,7 @@ export async function loadCrowns(): Promise<CrownsData> {
     subjects: (subjects.data ?? []) as CrownsSubject[],
     series: (series.data ?? []) as CrownsSeries[],
     templates: (templates.data ?? []) as CrownsTemplate[],
-    cards: ((cards.data ?? []) as CrownsCard[]).filter(c => c.release_year != null || artworkDraftYear(c) != null),
+    cards: ((cards.data ?? []) as CrownsCard[]).filter(c => c.release_year != null || artworkDraftYear(c) != null || crownsPotentialYear(c) != null),
     variants: (variants.data ?? []) as CrownsVariant[],
     copies: (copies.data ?? []) as CrownsCopy[],
   };
@@ -176,6 +176,16 @@ export function crownsReleaseCatalog(data: CrownsData, year: string): CrownsData
     : designs.has(s.slug) || (year === "all" && lineup2027.has(s.slug)) ? [s] : []);
   return { ...official, cards, series: visibleSeries,
     variants: official.variants.filter(v => ids.has(v.card_id)), copies: official.copies.filter(c => ids.has(c.card_id)) };
+}
+export function crownsPotentialYear(c: CrownsCard): string | null {
+  if (c.retired_at || c.release_year != null || c.subject_number != null || c.series_slug || c.is_published) return null;
+  return c.notes?.match(/^(20\d{2}) POTENTIAL SUBJECT: /)?.[1] ?? null;
+}
+export function crownsPlanningCards(data: CrownsData, year: string): CrownsCard[] {
+  return data.cards.filter(c => {
+    const planned = crownsPotentialYear(c) ?? artworkDraftYear(c);
+    return planned != null && (year === "all" || planned === year);
+  }).sort((a,b) => cardLabel(a,data.subjects).localeCompare(cardLabel(b,data.subjects)));
 }
 /** Private artwork development is separate from the official numbered checklist. */
 export function crownsStudioCatalog(all: CrownsData, release: CrownsData, year: string): CrownsData {
