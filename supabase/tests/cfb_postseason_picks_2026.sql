@@ -67,4 +67,12 @@ begin
 end;
 $feed_proof$;
 
+do $preview_proof$
+begin
+ if has_function_privilege('anon','public.claim_cfb_postseason_preview_2026()','EXECUTE')
+ or has_function_privilege('authenticated','public.claim_cfb_postseason_preview_2026()','EXECUTE') then
+ raise exception 'Preview claim must remain service-only'; end if;
+ if not exists(select 1 from information_schema.columns where table_schema='public' and table_name='cfb_postseason_feed_2026' and column_name='preview_checked_at') then raise exception 'Independent preview throttle missing'; end if;
+end;
+$preview_proof$;
 rollback;
