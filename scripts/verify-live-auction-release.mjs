@@ -254,12 +254,37 @@ if (currentMainSha !== expectedMainSha) {
   throw new Error(`Current main moved: expected ${expectedMainSha}, received ${currentMainSha || "missing"}.`);
 }
 
-const frontendRun = await waitForSuccessfulRun("Deploy Cloudflare Frontend", "push");
-const deliveryRun = await waitForSuccessfulRun("Verify Live Frontend Delivery", "workflow_run");
-const backendRun = await waitForSuccessfulRun("Deploy Supabase Backend", "push");
-if (new Date(deliveryRun.created_at).getTime() < new Date(frontendRun.updated_at).getTime()) {
+async function exactDeployment(name, manualJobs) {
+  const result = await githubRequest(`/repos/${repository}/actions/runs?head_sha=${expectedMainSha}&per_page=100`);
+  const runs = result.body?.workflow_runs ?? [];
+  const candidates = runs.filter((run) => run.name === name && run.head_sha?.toLowerCase() === expectedMainSha);
+  if (candidates.some((run) => run.event === "push")) {
+    return { run: await waitForSuccessfulRun(name, "push"), manual: false };
+  }
+  const run = await waitForSuccessfulRun(name, "workflow_dispatch");
+  if (run.head_branch !== "main") throw new Error("Manual deployment must be from main.");
+  const jobsResult = await githubRequest(`/repos/${repository}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`);
+  for (const [jobName, steps] of manualJobs) {
+    const job = jobsResult.body?.jobs?.find((item) => item.name === jobName && item.conclusion === "success");
+    if (!job || !steps.every((name) => job.steps?.some((step) => step.name === name && step.conclusion === "success"))) {
+      throw new Error(`Manual deployment lacks exact successful ${jobName} evidence.`);
+    }
+  }
+  return { run, manual: true };
+}
+const frontend = await exactDeployment("Deploy Cloudflare Frontend", [
+  ["build-production-artifact", ["Verify exact checked-out SHA", "Stamp exact deployment SHA", "Upload exact production artifact"]],
+  ["deploy-production-artifact", ["Verify trusted deployment configuration source", "Verify downloaded artifact SHA", "Deploy exact artifact with trusted configuration", "Verify exact live shell delivery"]],
+]);
+const frontendRun = frontend.run;
+const deliveryRun = frontend.manual ? frontendRun : await waitForSuccessfulRun("Verify Live Frontend Delivery", "workflow_run");
+if (!frontend.manual && new Date(deliveryRun.created_at).getTime() < new Date(frontendRun.updated_at).getTime()) {
   throw new Error("Verify Live Frontend Delivery completed before the exact frontend deployment it proves.");
 }
+const backend = await exactDeployment("Deploy Supabase Backend", [
+  ["deploy", ["Verify exact checked-out SHA", "Apply database migrations", "Deploy Football event sync function when present", "Verify migrations, functions, and production CORS", "Verify exact deployed manual monitoring source and scheduler"]],
+]);
+const backendRun = backend.run;
 const liveDelivery = await verifyLiveFrontendDelivery({
   origin: productionOrigin,
   expectedSha: expectedMainSha,
@@ -354,18 +379,15 @@ try {
   }
 
   const exactRoute = `/play/auction?auction=${auctionId}`;
-  const receivedSnapshot = await waitForSnapshot(
-    participantB.token,
-    publishableKey,
-    (snapshot) => Array.isArray(snapshot?.items) && snapshot.items.some((item) => (
-      item?.kind === "game_challenge_received"
-      && item?.priority === "push_candidate"
-      && item?.route === exactRoute
-      && item?.is_read === false
-    )),
-    "Auction recipient notification",
-  );
-  assertSafeSurface("Received notification", receivedSnapshot);
+  async function assertAuctionNotificationsSuppressed(profile) {
+    const snapshot = await loadSnapshot(profile.token, publishableKey);
+    if (!Array.isArray(snapshot?.items) || snapshot.items.some((item) =>
+      item.route === exactRoute || ["game_challenge_received", "game_challenge_accepted",
+      "auction_action_required", "auction_result_ready"].includes(item.kind))) {
+      throw new Error("Retired Auction notification unexpectedly visible.");
+    }
+  }
+  await assertAuctionNotificationsSuppressed(participantB);
 
   const outsiderSentState = await loadAuction(auctionId, outsider.token, publishableKey);
   if (outsiderSentState !== null) throw new Error("Unrelated profile discovered the sent Auction.");
@@ -388,19 +410,8 @@ try {
     "Accept Auction with first bid",
   );
 
-  const actionSnapshot = await waitForSnapshot(
-    participantA.token,
-    publishableKey,
-    (snapshot) => Array.isArray(snapshot?.items) && snapshot.items.some((item) => (
-      item?.kind === "auction_action_required"
-      && item?.category === "games"
-      && item?.priority === "push_candidate"
-      && item?.route === exactRoute
-      && item?.title === "Auction accepted · bid now"
-    )),
-    "Auction first resolved-round action notification",
-  );
-  assertSafeSurface("Action notification", actionSnapshot);
+  await assertAuctionNotificationsSuppressed(participantA);
+  await assertAuctionNotificationsSuppressed(participantB);
 
   for (let safety = 0; safety < 12; safety += 1) {
     stateA = await loadAuction(auctionId, participantA.token, publishableKey);
@@ -471,53 +482,24 @@ try {
     throw new Error("Unrelated profile discovered the completed participant projection.");
   }
 
-  const resultSnapshots = await Promise.all([
-    waitForSnapshot(participantA.token, publishableKey, (snapshot) => snapshot?.items?.some((item) => (
-      item?.kind === "auction_result_ready" && item?.route === exactRoute
-    )), "Participant A result notification"),
-    waitForSnapshot(participantB.token, publishableKey, (snapshot) => snapshot?.items?.some((item) => (
-      item?.kind === "auction_result_ready" && item?.route === exactRoute
-    )), "Participant B result notification"),
-  ]);
-  for (const [index, snapshot] of resultSnapshots.entries()) {
-    const result = snapshot.items.find((item) => item?.kind === "auction_result_ready" && item?.route === exactRoute);
-    if (!result || result.priority !== "push_candidate" || result.category !== "games") {
-      throw new Error(`Result notification was not push eligible: ${JSON.stringify(result)}`);
-    }
-    assertSafeSurface("Result notification", result);
-    // Newly created PIN profiles have every sport push disabled by default.
-    // Prove that a UFC Auction cannot bypass that preference before opting
-    // these disposable test participants in for the canonical route proof.
-    const mutedClaim = await rpc(
-      "claim_notification_push_delivery",
-      { p_notification_id: result.id },
-      secretKey,
-      secretKey,
-      "Verify muted Auction push",
-    );
-    if (mutedClaim?.notification !== null || !Array.isArray(mutedClaim?.deliveries)
-      || mutedClaim.deliveries.length !== 0) {
-      throw new Error(`Muted UFC push was not suppressed: ${JSON.stringify(mutedClaim)}`);
-    }
-    await rpc(
-      "set_my_notification_push_sports",
+  // Even opting into the sport must not restore the retired Auction notification path.
+  for (const profile of profiles) {
+    await rpc("set_my_notification_push_sports",
       { p_ufc: true, p_football: false, p_mlb: false, p_nba: false },
-      [participantA, participantB][index].token,
-      publishableKey,
-      "Opt disposable Auction participant into UFC pushes",
-    );
-    const claim = await rpc(
-      "claim_notification_push_delivery",
-      { p_notification_id: result.id },
-      secretKey,
-      secretKey,
-      "Claim Auction push delivery",
-    );
-    if (claim?.notification?.kind !== "auction_result_ready" || claim?.notification?.route !== exactRoute) {
-      throw new Error(`Push claim did not preserve the safe canonical destination: ${JSON.stringify(claim)}`);
-    }
-    assertSafeSurface("Push payload", claim?.notification);
+      profile.token, publishableKey, "Opt disposable profile into UFC pushes");
+    await assertAuctionNotificationsSuppressed(profile);
   }
+  const retiredReceipt = await rpc("publish_notification", {
+    p_recipient_profile_id: participantA.id,
+    p_source_key: `auction-retired-proof:${suffix}`,
+    p_aggregation_key: `auction-retired-proof:${suffix}`,
+    p_kind: "auction_result_ready", p_title: "Retired Auction proof",
+    p_summary: "Must remain suppressed", p_route: exactRoute, p_action_label: "VIEW RESULT",
+  }, secretKey, secretKey, "Prove retired Auction publisher suppressed");
+  if (retiredReceipt?.suppressed !== true || retiredReceipt?.created !== false || retiredReceipt?.id !== null) {
+    throw new Error("Retired Auction notification was not suppressed by canonical publisher.");
+  }
+  await assertAuctionNotificationsSuppressed(participantA);
 
   const publicResult = await publicPreview(auctionId, publishableKey);
   const allowedPreviewKeys = [
