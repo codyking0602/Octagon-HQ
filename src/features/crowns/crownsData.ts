@@ -183,7 +183,7 @@ export function crownsStudioCatalog(all: CrownsData, release: CrownsData, year: 
   return { ...release, cards, series: all.series, variants: all.variants.filter(v => ids.has(v.card_id)), copies: all.copies.filter(c => ids.has(c.card_id)) };
 }
 export function crownsReleaseCounts(data: CrownsData) {
-  return { cards: data.cards.length, designs: new Set(data.cards.map(c=>c.series_slug).filter(Boolean)).size,
+  return { cards: data.cards.length, designs: data.series.length,
     subjects: new Set(data.cards.map(c=>c.subject_id)).size };
 }
 /** Collector-facing name. Never treat a subject ordinal or an unconfirmed print quantity as a serial. */
