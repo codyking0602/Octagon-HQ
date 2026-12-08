@@ -11,7 +11,7 @@ import {
 import { crownsRoute, filterCrownsCatalog } from "./crownsCatalog";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsReleaseCounts, crownsOfficialName,
+  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsReleaseCounts, crownsOfficialName,
 } from "./crownsData";
 import "../../styles/crowns.css";
 
@@ -103,7 +103,7 @@ export default function CrownsPage() {
   useEffect(() => {
     if (!allData || !access.is_owner) return;
     let live = true;
-    void signedCrownsImages(officialCrownsCatalog(allData)).then(next => {
+    void signedCrownsImages(crownsStudioCatalog(allData, officialCrownsCatalog(allData), "all")).then(next => {
       if (live) setUrls(next);
     }).catch(() => { if (live) setUrls({}); });
     return () => { live = false; };
@@ -286,7 +286,7 @@ export default function CrownsPage() {
             )}
 
             {page === "studio" && (access.is_owner
-              ? <CrownsStudio key={year + ":" + (params.get("card") || "upload")} data={data} refresh={refresh} urls={urls} initialCardId={Number(params.get("card") || 0)} />
+              ? <CrownsStudio key={year + ":" + (params.get("card") || "upload")} data={allData ? crownsStudioCatalog(allData,data,year) : data} refresh={refresh} urls={urls} initialCardId={Number(params.get("card") || 0)} />
               : <div className="crowns-message">Owner access required.</div>)}
           </>
         )}
