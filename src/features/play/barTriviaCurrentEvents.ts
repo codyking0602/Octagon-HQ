@@ -1,6 +1,30 @@
 import { barTriviaQuestion, type BarTriviaQuestion } from "../games/barTriviaEngine";
 
 export const BAR_TRIVIA_CURRENT_EVENT_QUESTIONS: readonly BarTriviaQuestion[] = [
+  // December 8 editorial review: officially verified story.
+  barTriviaQuestion({
+    "id": "cfb-current-2026-12-04-utah-big12-comeback",
+    "league": "cfb",
+    "round": "round1",
+    "difficulty": "easy",
+    "category": "Conference Championships",
+    "prompt": "Which team erased a 19-point deficit to beat Texas Tech 34–33 in the 2026 Big 12 Championship?",
+    "choices": [
+      "Utah",
+      "BYU",
+      "Arizona State",
+      "Iowa State"
+    ],
+    "answer": "Utah",
+    "explanation": "Utah came back from 19 points down to defeat Texas Tech 34–33 on December 4, winning the Big 12 title and improving to 13–0.",
+    "contentType": "current-event",
+    "activeFrom": "2026-12-08T00:00:00-06:00",
+    "expiresAt": "2026-12-22T23:59:59-06:00",
+    "sourceId": "cfb-current-2026-12-04-utah-big12-comeback",
+    "sourceUrl": "https://utahutes.com/news/2026/12/4/utah-football-wins-big-12-championship",
+    "verifiedAt": "2026-12-08"
+  }),
+
   // November 24 editorial review: officially verified stories.
   barTriviaQuestion({
     "id": "nfl-current-2026-11-23-aiyuk-release",
