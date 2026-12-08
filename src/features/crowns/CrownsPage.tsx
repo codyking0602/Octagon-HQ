@@ -163,7 +163,7 @@ export default function CrownsPage() {
           setPreferredYear(next);
           try { localStorage.setItem("crowns-release-year",next); } catch { /* session state still works */ }
           setSelectedId(null); setEdition(null); setCopyFeedback("");
-          setFamily("all"); setStatus("all"); setSpecial("all"); setRarity("all"); setSport("all"); setParams({});
+          setFamily("all"); setStatus("all"); setSpecial("all"); setRarity("all"); setSport("all"); setParams(page === "studio" && params.get("view") === "planning" ? {view:"planning"} : {});
         }}>
           {years.map(y=><option key={y} value={y}>{y}</option>)}
           <option value="all">All Years</option>
