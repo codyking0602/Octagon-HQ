@@ -13,8 +13,8 @@ describe("live notification flow proof", () => {
     expect(workflow).toContain("actions: read");
   });
 
-  it("accepts manual deployment evidence only for a PR against exact main with verified artifact and live shell steps", () => {
-    expect(proof).toContain("hasPushDeployment || !isPullRequest");
+  it("accepts manual deployment evidence for exact main with verified artifact and live shell steps", () => {
+    expect(proof).toContain("if (hasPushDeployment)");
     expect(proof).toContain('requireSuccessfulRun(runs, "Deploy Cloudflare Frontend", "workflow_dispatch")');
     expect(proof).toContain('manualRun.head_branch !== "main"');
     expect(proof).toContain('item.conclusion === "success"');
@@ -35,34 +35,31 @@ describe("live notification flow proof", () => {
     expect(proof).toContain("exact live deployment ${liveDelivery.expectedSha}");
   });
 
-  it("creates the event only through the canonical challenge transition", () => {
-    expect(proof).toContain('/rest/v1/rpc/create_play_challenge');
-    expect(proof).toContain('p_game_id: "find-leader"');
-    expect(proof).not.toContain("publish_notification_to_profile");
+  it("uses the existing service-owned publisher and proves retired challenge transitions stay suppressed", () => {
+    expect(proof).toContain("/rest/v1/rpc/publish_notification");
+    expect(proof).toContain("/rest/v1/rpc/create_play_challenge");
+    expect(proof).toContain("/rest/v1/rpc/open_play_challenge");
+    expect(proof).toContain('suppressed?.suppressed !== true');
+    expect(proof).toContain("assertRetiredSuppressed");
     expect(proof).not.toContain("notification_groups");
     expect(proof).not.toContain("localStorage");
   });
 
-  it("proves persistence eligibility unread retrieval and the exact deep link", () => {
-    expect(proof).toContain('item?.kind === "game_challenge_received"');
-    expect(proof).toContain('item?.title === "You were challenged"');
-    expect(proof).toContain("item?.is_read === false");
-    expect(proof).toContain('Number(recipientSnapshot.unread_count) !== 1');
+  it("proves active football persistence, recipient isolation, deduplication, and exact routing", () => {
+    expect(proof).toContain('publish("football_gotw_starting"');
+    expect(proof).toContain("repeated?.created !== false");
+    expect(proof).toContain("received.length !== 1");
+    expect(proof).toContain("creatorSnapshot.items.some(matchesProof)");
     expect(proof).toContain('page.locator("article.notification-item")');
-    expect(proof).toContain('url.pathname === "/play/find-leader"');
-    expect(proof).toContain('url.searchParams.get("challenge") === code');
-  });
-
-  it("proves the open action marks read and uses the existing acceptance producer", () => {
-    expect(proof).toContain('item?.kind === "game_challenge_received" && item?.is_read === true');
-    expect(proof).toContain('item?.kind === "game_challenge_accepted"');
-    expect(proof).toContain('item?.title === "Your challenge was accepted"');
-    expect(proof).not.toContain("setInterval");
+    expect(proof).toContain('url.pathname === "/football/picks"');
+    expect(proof).toContain('url.searchParams.get("competition") === "cfp"');
+    expect(proof).toContain("matchesProof(item) && item.is_read === false");
+    expect(proof).toContain("matchesProof(item) && item.is_read === true");
   });
 
   it("runs after exact live delivery and cleans disposable profiles", () => {
     expect(workflow).toContain("Verify Live Frontend Delivery");
-    expect(workflow).toContain("Prove one real notification end to end");
+    expect(workflow).toContain("Prove active notification delivery and retired Play suppression");
     expect(workflow).toContain("live-notification-proof");
     expect(proof).toContain('/auth/v1/admin/users/${userId}');
   });
