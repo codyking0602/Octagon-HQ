@@ -45,5 +45,7 @@
 .cfp-bracket__save-copy small{font-size:.65rem;color:#bdb4a6;line-height:1.15}
 .cfp-bracket__save-dock .cfp-bracket__save{min-height:42px;width:auto;flex:0 1 46%;margin:0;padding:7px 10px;background:#d2b274;color:#161410;border:1px solid #e2c793;border-radius:8px;font-size:.72rem;font-weight:900;line-height:1.1}
 .cfp-bracket__save-dock .cfp-bracket__save:disabled{opacity:.48;cursor:default}
+/* A confirmed save is a success state, not an unavailable action. Override the shell's generic disabled palette only here. */
+.cfp-bracket__save-dock .cfp-bracket__save.is-saved:disabled{opacity:1;cursor:default;background:#183c2b!important;border-color:#55966e!important;color:#c3f2d2!important}
 .cfp-bracket__locked{font-size:.68rem;font-weight:850;letter-spacing:.08em;color:#cbb184}
 @media(max-width:360px){.cfp-bracket__panel{padding:9px}.cfp-bracket__slots{gap:4px}.cfp-bracket__slots .cfb-postseason__team{padding:5px 4px;gap:4px}.cfp-bracket__source{font-size:.51rem}}

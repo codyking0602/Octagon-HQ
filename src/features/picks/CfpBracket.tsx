@@ -64,7 +64,7 @@ export function CfpBracket({games,picks,saved,logos,now=Date.now(),published,loc
   </div>
   {visible?<div className="cfp-bracket__save-dock">
    <div className="cfp-bracket__save-copy" role="status"><strong>{count}/{games.length} PICKS{locked?" LOCKED":""}</strong><small>{locked?`${postseasonPoints(games,saved)}/28 points`:saving?"Saving bracket…":isSaved?"✓ All picks saved":complete?"Ready to submit":`${games.length-count} selections remaining`}</small></div>
-   {!locked?<button type="button" className="primary-action cfp-bracket__save" disabled={saving||!complete||!dirty} onClick={onSave}>{saving?"SAVING…":isSaved?"✓ SAVED":"SAVE BRACKET"}</button>:<span className="cfp-bracket__locked">LOCKED</span>}
+   {!locked?<button type="button" className={`primary-action cfp-bracket__save${isSaved&&!saving?" is-saved":""}`} disabled={saving||!complete||!dirty} onClick={onSave}>{saving?"SAVING…":isSaved?"✓ SAVED":"SAVE BRACKET"}</button>:<span className="cfp-bracket__locked">LOCKED</span>}
   </div>:null}
  </section>;
 }
