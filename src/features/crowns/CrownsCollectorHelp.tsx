@@ -1,8 +1,3 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { cardLabel, crownsPlanningCards, crownsPotentialYear, type CrownsData } from "./crownsData";
-import { artworkDraftYear } from "./crownsArtwork";
-
 const definitions = {
   base: ["Base cards","The core annual designs of Classic, Eclipse and Nova."],
   insert: ["Inserts","Special designs with their own subject checklists."],
@@ -46,37 +41,3 @@ export function CrownsAvatarCycle({year}: {year:string}) {
   </section>;
 }
 
-/** Mounted only inside the owner-authorized Studio branch. Read-only until Studio management PR. */
-export function CrownsPrivatePipeline({data,year}: {data:CrownsData;year:string}) {
-  const [query,setQuery]=useState("");
-  const [kind,setKind]=useState("all");
-  const all=crownsPlanningCards(data,year);
-  const matching=all.filter(c=>{
-    const name=cardLabel(c,data.subjects);
-    const design=data.series.find(s=>s.slug===c.series_slug)?.name ?? "";
-    const potential=Boolean(crownsPotentialYear(c));
-    return (kind==="all" || (kind==="potential" ? potential : !potential)) &&
-      [name,design].some(s=>s.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  });
-  return <section className="crowns-private-pipeline">
-    <header className="crowns-page-intro crowns-page-intro--compact">
-      <span className="crowns-eyebrow">PRIVATE · OWNER ONLY</span>
-      <h1>Subject pipeline</h1>
-      <p>{all.length} planned subjects and design drafts · {year==="all"?"All years":year}</p>
-    </header>
-    <div className="crowns-pipeline-filters">
-      <input type="search" aria-label="Search planning subjects" placeholder="Search subjects or designs" value={query} onChange={e=>setQuery(e.target.value)}/>
-      <select aria-label="Filter planning status" value={kind} onChange={e=>setKind(e.target.value)}>
-        <option value="all">All stages</option><option value="potential">Design TBD</option><option value="draft">Design development</option>
-      </select>
-    </div>
-    <div className="crowns-pipeline-list" aria-label="Private planning subjects">{matching.map(c=>{
-      const design=data.series.find(s=>s.slug===c.series_slug)?.name;
-      return <div className="crowns-pipeline-row" key={c.id}>
-        <div><strong>{cardLabel(c,data.subjects)}</strong><small>{crownsPotentialYear(c) ?? artworkDraftYear(c)} · {design || "Design TBD"}</small></div>
-        {c.series_slug && <Link to={`/crowns/studio?card=${c.id}`}>Upload</Link>}
-      </div>;
-    })}</div>
-    {!matching.length && <p className="crowns-compact-empty">No planning subjects match this selection.</p>}
-  </section>;
-}
