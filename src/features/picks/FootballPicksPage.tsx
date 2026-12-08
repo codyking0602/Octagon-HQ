@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
 import { CfbPostseason } from "./CfbPostseason";
+import type { Contest } from "./cfbPostseason";
 import { FootballFuturesCard } from "./FootballFuturesCard";
 import { FootballMatchupBreakdowns } from "./FootballMatchupBreakdowns";
 import { footballLockAllowance, gradeFootballAts, type AtsOutcome } from "./footballPicksScoring";
@@ -58,6 +59,12 @@ function TeamLogo({ logoUrl }: { logoUrl?: string | null }) {
 
 export default function FootballPicksPage() {
   const identity = useIdentity();
+  const [competition, setCompetition] = useState<"nfl" | Contest>("nfl");
+  const [postseasonTab, setPostseasonTab] = useState<Contest | null>(null);
+  const selectCompetition = (next: "nfl" | Contest) => {
+    setCompetition(next);
+    if (next !== "nfl") setPostseasonTab(next);
+  };
   const published = usePublishedFootballWeek();
   const picks = usePicks();
   const event = picks.event?.sport === "football" ? picks.event : null;
@@ -257,8 +264,14 @@ export default function FootballPicksPage() {
   };
 
   return (
-    <div className={`page football-picks-page${poster ? " has-event-atmosphere" : ""}`} style={visualStyle}>
-      <CfbPostseason key={identity.profile?.id ?? "guest"} />
+    <div className={`page football-picks-page${competition === "nfl" && poster ? " has-event-atmosphere" : ""}`} style={competition === "nfl" ? visualStyle : undefined}>
+      <nav className="football-competition-tabs" aria-label="Football Picks competitions">
+        {([["nfl","NFL Weekly"],["bowl","Bowl Mania"],["cfp","CFP Bracket"]] as const).map(([id,label])=>(
+          <button key={id} type="button" aria-pressed={competition===id} onClick={()=>selectCompetition(id)}>{label}</button>
+        ))}
+      </nav>
+      {postseasonTab ? <div hidden={competition==="nfl"} className="football-postseason-panel"><CfbPostseason key={identity.profile?.id ?? "guest"} tab={postseasonTab} visible={competition!=="nfl"} /></div> : null}
+      {competition === "nfl" ? <>
       {picks.loading && !event ? <section className="surface-card football-picks-state">Loading this week’s slate…</section> : null}
       {!picks.loading && !event ? (
         <section className="surface-card football-picks-state">
@@ -402,6 +415,7 @@ export default function FootballPicksPage() {
           {picks.error ? <p className="picks-error" role="status">{picks.error}</p> : null}
         </>
       ) : null}
+      </> : null}
     </div>
   );
 }
