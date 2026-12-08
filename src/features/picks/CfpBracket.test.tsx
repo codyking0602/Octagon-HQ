@@ -41,6 +41,19 @@ describe("CFP round experience",()=>{
   expect(screen.getByText("8/11 PICKS")).toBeInTheDocument();expect(screen.getByRole("button",{name:"SAVE BRACKET"})).toBeDisabled();
   fireEvent.click(screen.getByRole("button",{name:"Championship"}));expect(screen.getByLabelText("Winner of Orange Bowl pending")).toBeInTheDocument();
  });
+ it("shows a green confirmation state only for the unchanged saved bracket",()=>{
+  render(<Harness initial={full}/>);
+  const saved=screen.getByRole("button",{name:"✓ SAVED"});
+  expect(saved).toBeDisabled();
+  expect(saved).toHaveClass("is-saved");
+  expect(screen.getByText("✓ All picks saved")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button",{name:"Utah Utes — National Championship"}));
+  const save=screen.getByRole("button",{name:"SAVE BRACKET"});
+  expect(save).toBeEnabled();
+  expect(save).not.toHaveClass("is-saved");
+  fireEvent.click(screen.getByRole("button",{name:"Texas Longhorns — National Championship"}));
+  expect(screen.getByRole("button",{name:"✓ SAVED"})).toHaveClass("is-saved");
+ });
  it("preserves saved predictions after lock even when actual advancement differs",()=>{
   const schedule=games.map(g=>g.id==="r1"?{...g,winner:"Boise State Broncos"}:g);
   render(<Harness initial={full} locked schedule={schedule}/>);
