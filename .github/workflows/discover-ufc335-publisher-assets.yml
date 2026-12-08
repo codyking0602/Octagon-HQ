@@ -1,0 +1,35 @@
+name: Discover UFC 335 publisher assets
+on:
+  push:
+    branches: [audit/ufc335-dec08-exact-media]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Inspect official publisher HTML for exact event-results product and poster
+        run: |
+          python - <<'PY'
+          import urllib.request, concurrent.futures, re, html
+          from html.parser import HTMLParser
+          class P(HTMLParser):
+              def handle_starttag(self,tag,attrs):
+                  d=dict(attrs)
+                  if tag=='img' and ('pasley' in str(d).lower() or 'poster' in str(d.get('alt','')).lower()):
+                      print('IMAGE',str(d)[:1800])
+                  if tag=='meta' and str(d.get('property','')).startswith('og:image'):
+                      print('META',d)
+          urls=['https://www.ufc.com/event/ufc-335','https://www.ufc.com/event/ufc-335?page=1','https://www.ufc.com/event/ufc-335?page=2','https://www.ufc.com.br/event/ufc-335','https://www.ufc.com/athlete/quentin-pasley','https://jp.ufc.com/athlete/quentin-pasley','https://www.ufc.com.br/athlete/quentin-pasley','https://www.ufc.com.br/index.php/news/ufc-335-card-completo-horario-onde-assistir-ao-vivo','https://www.mmamania.com/ufc-strikeforce-posters/483686/ai-slop-fight-fans-bemoan-cruel-ufc-335-poster-turned-co-headliner-internet-meme','https://www.mmafighting.com/ufc/519170/ufc-releases-official-poster-for-ufc-335-and-the-charles-oliveira-vs-diego-lopes-bmf-title-fight']
+          def get(u):
+              try:
+                  req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+                  with urllib.request.urlopen(req,timeout=15) as r: body=r.read(5000000).decode('utf-8','replace')
+                  print('PAGE',u,len(body))
+                  p=P();p.feed(body)
+                  for m in re.findall(r'https?[^"<>\s]+',html.unescape(body)):
+                      if 'pasley' in m.lower() and ('png' in m.lower() or 'webp' in m.lower()): print('URL',m[:1000])
+              except Exception as e: print('FAIL',u,e)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as x: list(x.map(get,urls))
+          PY
