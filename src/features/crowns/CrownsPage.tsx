@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
-import CrownsStudio from "./CrownsStudio";
 import { CrownsChecklist } from "./CrownsChecklist";
 import { CrownsViewer } from "./CrownsViewer";
 import {
@@ -11,9 +10,11 @@ import {
 import { crownsRoute, filterCrownsCatalog, crownsSeriesFilterLabel, crownsSeriesFilterOptions } from "./crownsCatalog";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsReleaseCounts, crownsOfficialName,
+  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsPlanningCards, crownsPotentialYear, crownsReleaseCounts, crownsOfficialName,
 } from "./crownsData";
-import { CrownsContextHelp, CrownsPrivatePipeline } from "./CrownsCollectorHelp";
+import { CrownsContextHelp } from "./CrownsCollectorHelp";
+import { CrownsOwnerStudio } from "./CrownsOwnerStudio";
+import { artworkDraftYear } from "./crownsArtwork";
 import "../../styles/crowns.css";
 
 function CrownSymbol({ size = 24 }: { size?: number }) {
@@ -68,7 +69,12 @@ export default function CrownsPage() {
   const [preferredYear,setPreferredYear] = useState(() => {
     try { return localStorage.getItem("crowns-release-year") || "2026"; } catch { return "2026"; }
   });
-  const years = useMemo(() => allData ? crownsReleaseYears(allData) : [], [allData]);
+  const years = useMemo(() => {
+    if(!allData) return [];
+    const official=crownsReleaseYears(allData);
+    if(!access.is_owner || crownsRoute(location.pathname).page!=="studio") return official;
+    return [...new Set([...official,...crownsPlanningCards(allData,"all").map(c=>crownsPotentialYear(c)??artworkDraftYear(c)??"").filter(Boolean)])].sort();
+  }, [allData,access.is_owner,location.pathname]);
   const year = preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;
@@ -151,7 +157,7 @@ export default function CrownsPage() {
           <span><strong>CROWNS</strong><small>CARD COMPANY</small></span>
         </Link>
         <div className="crowns-masthead__aside">
-          {access.is_owner && <Link className="crowns-back crowns-upload-link" to="/crowns/studio">+ UPLOAD</Link>}
+          {access.is_owner && <Link className="crowns-back crowns-upload-link" to="/crowns/studio?view=dashboard">STUDIO</Link>}
           <Link to="/" className="crowns-back">THE HQ ↗</Link>
         </div>
       </header>
@@ -163,7 +169,7 @@ export default function CrownsPage() {
           setPreferredYear(next);
           try { localStorage.setItem("crowns-release-year",next); } catch { /* session state still works */ }
           setSelectedId(null); setEdition(null); setCopyFeedback("");
-          setFamily("all"); setStatus("all"); setSpecial("all"); setRarity("all"); setSport("all"); setParams(page === "studio" && params.get("view") === "planning" ? {view:"planning"} : {});
+          setFamily("all"); setStatus("all"); setSpecial("all"); setRarity("all"); setSport("all"); setParams(page === "studio" && params.get("view") ? {view:params.get("view")!} : {});
         }}>
           {years.map(y=><option key={y} value={y}>{y}</option>)}
           <option value="all">All Years</option>
@@ -265,15 +271,8 @@ export default function CrownsPage() {
             {page === "guide" && <Navigate to="/crowns/collections" replace />}
 
             {page === "studio" && (access.is_owner
-              ? <>
-                <nav className="crowns-studio-switch" aria-label="Private CROWNS Studio">
-                  <Link to="/crowns/studio" className={params.get("view")!=="planning"?"is-current":""}>Artwork uploads</Link>
-                  <Link to="/crowns/studio?view=planning" className={params.get("view")==="planning"?"is-current":""}>Subject pipeline</Link>
-                </nav>
-                {params.get("view")==="planning" && allData
-                  ? <CrownsPrivatePipeline key={year} data={allData} year={year} />
-                  : <CrownsStudio key={year + ":" + (params.get("card") || "upload")} data={allData ? crownsStudioCatalog(allData,data,year) : data} refresh={refresh} urls={urls} initialCardId={Number(params.get("card") || 0)} />}
-              </>
+              ? <CrownsOwnerStudio key={year} data={allData ?? data} release={data} year={year} refresh={refresh} urls={urls}
+                view={params.get("view") || (params.has("card") ? "upload" : "dashboard")} cardId={Number(params.get("card") || 0)} />
               : <div className="crowns-message">Owner access required.</div>)}
           </>
         )}

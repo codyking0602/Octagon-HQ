@@ -208,3 +208,42 @@ export function crownsOfficialName(card: CrownsCard, data: CrownsData, variant?:
   const legacy = card.legacy || variant?.legacy ? ["Legacy",card.legacy_reason].filter(Boolean).join(" ") : "";
   return [card.release_year,"CROWNS",family,series,cardLabel(card,data.subjects),variant?.name,legacy,serial].filter(Boolean).join(" ");
 }
+
+/** Owner-only writes use the existing server-enforced RLS policies, and require a returned row. */
+export async function studioCreatePotential(name:string,kind:string,sport:string,year:number) {
+  const client=crownsClient();
+  const trimmed=name.trim();
+  if(!trimmed || trimmed.length>160 || !Number.isInteger(year) || year<2026 || year>2099) throw new Error("Enter a subject name and a valid planning year.");
+  // Reuse an existing subject identity rather than create a duplicate for another release.
+  const {data:subjects,error:lookup}=await client.from("crowns_subjects").select("id,name,sport").order("id");
+  if(lookup) throw new Error(lookup.message);
+  let subject=(subjects??[]).find(s=>s.name.trim().toLocaleLowerCase()===trimmed.toLocaleLowerCase());
+  if(!subject) {
+    const {data:created,error}=await client.from("crowns_subjects").insert({name:trimmed,subject_kind:kind,sport:sport.trim()||null}).select("id,name,sport").single();
+    if(error||!created) throw new Error(error?.message||"Subject could not be saved.");
+    subject=created;
+  }
+  const {data:existing,error:readError}=await client.from("crowns_cards").select("id,notes,series_slug,release_year,subject_number").eq("subject_id",subject.id).is("retired_at",null);
+  if(readError) throw new Error(readError.message);
+  if((existing??[]).some(c=>c.release_year===year || (c.release_year==null && c.notes?.startsWith(year+" POTENTIAL SUBJECT: ")) || (c.release_year==null&&c.notes?.startsWith(year+" DESIGN DRAFT: ")))) throw new Error("This subject already has a card or planning record for that year. Use the existing record.");
+  const {data:saved,error}=await client.from("crowns_cards").insert({subject_id:subject.id,title:subject.name,classification:subject.sport,notes:year+" POTENTIAL SUBJECT: Design and subject number TBD."}).select("id").single();
+  if(error||!saved) throw new Error(error?.message||"Planning record could not be saved. Retry to reuse the saved subject.");
+  return saved.id as number;
+}
+export async function studioUpdatePlan(card:CrownsCard,patch:Record<string,unknown>) {
+  let query=crownsClient().from("crowns_cards").update(patch).eq("id",card.id).is("release_year",null).is("subject_number",null).is("retired_at",null).eq("is_published",false).eq("updated_at",card.updated_at);
+  query=card.series_slug==null?query.is("series_slug",null):query.eq("series_slug",card.series_slug);
+  const {data,error}=await query.select("id").single();
+  if(error||!data) throw new Error(error?.message||"The planning record changed. Refresh before trying again.");
+}
+export async function studioUpdateConfirmed(table:"crowns_series"|"crowns_cards"|"crowns_variants",key:"slug"|"id",id:string|number,patch:Record<string,unknown>) {
+  const {data,error}=await crownsClient().from(table).update(patch).eq(key,id).select(key).single();
+  if(error||!data) throw new Error(error?.message||"Change was not saved.");
+}
+
+/** Includes retired but reserved subject numbers; never offer one already reserved. */
+export async function studioSuggestedNumber(year:number,slug:string):Promise<number> {
+  const {data,error}=await crownsClient().from("crowns_cards").select("subject_number").eq("release_year",year).eq("series_slug",slug).eq("number_released",false).not("subject_number","is",null).order("subject_number",{ascending:false}).limit(1);
+  if(error)throw new Error(error.message);
+  return 1+(data?.[0]?.subject_number??0);
+}
