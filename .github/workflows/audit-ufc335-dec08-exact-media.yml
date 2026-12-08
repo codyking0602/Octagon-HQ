@@ -1,0 +1,54 @@
+name: Audit UFC 335 exact media
+on:
+  push:
+    branches: [audit/ufc335-dec08-exact-media]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb6560b44d52ee563daf4a8d1173c08bfbd1d621
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check Pillow
+      - name: Composite exact Gordon output and inspect Pasley candidate
+        run: |
+          python - <<'PY'
+          import base64, io, json, urllib.request
+          from PIL import Image
+          def inspect(label, data):
+              im=Image.open(io.BytesIO(data)).convert('RGBA')
+              a=im.getchannel('A')
+              print(label,im.size,'alpha extrema',a.getextrema(),'bbox',a.getbbox())
+              if label=='GORDON':
+                  print('right-panel alpha',a.crop((250,175,319,190)).getextrema())
+              comp=Image.new('RGBA',im.size,(120,125,130,255))
+              comp.alpha_composite(im)
+              comp.thumbnail((320,320))
+              out=io.BytesIO();comp.convert('RGB').save(out,format='JPEG',quality=78)
+              print(label+'_IMAGE:'+base64.b64encode(out.getvalue()).decode())
+          inspect('GORDON',open('public/assets/fighters/jared-gordon-thumb.webp','rb').read())
+          for url in ['https://site.api.espn.com/apis/site/v2/sports/mma/ufc/summary?event=401930356','https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/athletes/5307124?lang=en&region=us']:
+              try:
+                  with urllib.request.urlopen(url,timeout=12) as r: d=json.load(r)
+                  if 'displayName' in d: print('ESPN identity',d.get('id'),d.get('displayName'),d.get('headshot'))
+                  else:
+                      def walk(x):
+                          if isinstance(x,dict):
+                              if 'Pasley' in str(x.get('displayName','')): print('ESPN athlete',x.get('id'),x.get('displayName'),x.get('headshot'))
+                              for v in x.values(): walk(v)
+                          elif isinstance(x,list):
+                              for v in x: walk(v)
+                      walk(d)
+              except Exception as e: print('ESPN identity request:',e)
+          for label,url in [('PASLEY','https://a.espncdn.com/i/headshots/mma/players/full/5307124.png'),('PASLEY_COMBINER','https://a.espncdn.com/combiner/i?img=%2Fi%2Fheadshots%2Fmma%2Fplayers%2Ffull%2F5307124.png')]:
+              try:
+                  with urllib.request.urlopen(url,timeout=12) as r: inspect(label,r.read())
+              except Exception as e: print(label,e)
+          PY
