@@ -6,9 +6,17 @@ const workflow = readFileSync(".github/workflows/verify-live-notification-flow.y
 
 describe("live Auction final-release proof", () => {
   it("requires exact canonical frontend and backend deployments", () => {
-    expect(proof).toContain('waitForSuccessfulRun("Deploy Cloudflare Frontend", "push")');
+    expect(proof).toContain('exactDeployment("Deploy Cloudflare Frontend"');
+    expect(proof).toContain('waitForSuccessfulRun(name, "push")');
+    expect(proof).toContain('waitForSuccessfulRun(name, "workflow_dispatch")');
+    expect(proof).toContain('run.head_branch !== "main"');
+    expect(proof).toContain('step.conclusion === "success"');
+    expect(proof).toContain('"Verify downloaded artifact SHA"');
+    expect(proof).toContain('"Verify exact live shell delivery"');
     expect(proof).toContain('waitForSuccessfulRun("Verify Live Frontend Delivery", "workflow_run")');
-    expect(proof).toContain('waitForSuccessfulRun("Deploy Supabase Backend", "push")');
+    expect(proof).toContain('exactDeployment("Deploy Supabase Backend"');
+    expect(proof).toContain('"Apply database migrations"');
+    expect(proof).toContain('"Verify migrations, functions, and production CORS"');
     expect(proof).toContain("verifyLiveFrontendDelivery");
     expect(proof).toContain("currentMainSha !== expectedMainSha");
   });
@@ -23,7 +31,8 @@ describe("live Auction final-release proof", () => {
       "submit_auction_bid",
       "get_auction_participant_state",
       "get_notification_snapshot",
-      "claim_notification_push_delivery",
+      "set_my_notification_push_sports",
+      "publish_notification",
       "get_rich_preview_data",
     ]) {
       expect(proof).toContain(`"${rpc}"`);
@@ -32,11 +41,14 @@ describe("live Auction final-release proof", () => {
     expect(proof).not.toContain("private.auction");
   });
 
-  it("proves safe lifecycle deep links, completed preview, push, outsider privacy, and cleanup", () => {
+  it("proves safe lifecycle deep links, completed preview, retired notification suppression, outsider privacy, and cleanup", () => {
     expect(proof).toContain('stateA.lifecycle_state !== "prepared"');
     expect(proof).toContain('stateA.lifecycle_state !== "completed"');
-    expect(proof).toContain('item?.kind === "auction_action_required"');
-    expect(proof).toContain('item?.kind === "auction_result_ready"');
+    expect(proof).toContain("assertAuctionNotificationsSuppressed");
+    expect(proof).toContain('"auction_action_required", "auction_result_ready"');
+    expect(proof).toContain('retiredReceipt?.suppressed !== true');
+    expect(proof).toContain('retiredReceipt?.id !== null');
+    expect(proof).toContain("await assertAuctionNotificationsSuppressed(profile)");
     expect(proof).toContain('completedCrawler.kind !== "auction-result"');
     expect(proof).toContain('name: "Sign in to open this Auction"');
     expect(proof).toContain('name: "Auction unavailable"');

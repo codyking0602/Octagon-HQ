@@ -211,6 +211,10 @@ Deno.serve(async (request) => {
     const authorized = await admin.rpc("authorize_pick_monitoring_scheduler", { p_token: schedulerToken });
     if (authorized.error || authorized.data !== true) return json({ error: "scheduled football sync authorization required" }, 401);
     try {
+      // Time-sensitive postseason notifications must not wait on ESPN or odds providers.
+      // Finals detected on this wake are recapped on the next scheduled wake.
+      let postseasonNotices;
+      try { const notices=await admin.rpc("dispatch_cfb_postseason_notifications_2026");if(notices.error)throw notices.error;postseasonNotices=notices.data; } catch {console.warn("CFB postseason reminders deferred");}
       const result = await settleScheduledFootballFinals(admin);
       // Pending draft odds must not delay or mark the established finals job failed.
       let ats = { checked: 0, resolved: 0 };
@@ -219,8 +223,6 @@ Deno.serve(async (request) => {
       try { postseason = await settleCfbPostseason(admin, (date) => fetchEspnScoreboardDate("football/college-football", "&groups=80", "college-football", date)); } catch (error) { console.warn("CFB postseason settlement unavailable", error); postseason = { error: "postseason settlement failed" }; }
       let postseasonFeed;
       try { postseasonFeed=await refreshCfbPostseasonFeed(admin,fetchPostseasonMarkets,(date)=>fetchEspnScoreboardDate("football/college-football","&groups=80","college-football",date)); } catch { console.warn("CFB postseason informational feed deferred"); postseasonFeed={error:"feed unavailable"}; }
-      let postseasonNotices;
-      try { const notices=await admin.rpc("dispatch_cfb_postseason_notifications_2026");if(notices.error)throw notices.error;postseasonNotices=notices.data; } catch {console.warn("CFB postseason reminders deferred");}
       return json({ ...result, pending_ats: ats, postseason, postseason_feed:postseasonFeed, postseason_notices:postseasonNotices }, result.failed || "error" in postseason ? 502 : 200);
     } catch (error) {
       return json({ error: error instanceof Error ? error.message : "football final sync failed" }, 502);
