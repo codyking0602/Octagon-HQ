@@ -1,5 +1,5 @@
-import {describe,it,expect} from "vitest";
-import {matchupOdds,championshipOdds,matchupPreview,type FeedGame} from "../../../supabase/functions/sync-next-football-event/cfbPostseasonFeed";
+import {describe,it,expect,vi} from "vitest";
+import {matchupOdds,championshipOdds,matchupPreview,postseasonPreviewDates,loadPostseasonPreviewEvents,type FeedGame} from "../../../supabase/functions/sync-next-football-event/cfbPostseasonFeed";
 import {americanOdds,impliedWin} from "./PostseasonMarket";
 const start="2026-12-19T01:00:00Z",now=Date.parse("2026-12-08T01:00:00Z"),updated=new Date(now).toISOString();
 const g:FeedGame={id:"r1",contest:"cfp",kickoff_at:start,team_a:"Texas Longhorns",team_b:"Boise State Broncos",from_a:null,from_b:null,winner:null};
@@ -26,5 +26,18 @@ describe("CFB postseason information",()=>{
   const espn={id:"123",competitions:[{date:start,venue:{fullName:"Stadium"},competitors:[{team:{displayName:g.team_a},records:[{type:"total",summary:"10-2"}]},{team:{displayName:g.team_b}}]}]};
   expect(matchupPreview(g,[g],[espn])).toMatchObject({event_id:"123",record_a:"10-2",record_b:null,venue:"Stadium"});
   expect(matchupPreview(g,[g],[{...espn,id:"wrong"}])).toBeNull();
+ });
+});
+
+describe("CFB single-date preview retry",()=>{
+ it("queries actual scheduled dates in both Eastern and UTC and keeps partial successes",async()=>{
+  const second={...g,id:"r2",kickoff_at:"2026-12-19T19:30:00Z"};
+  const far={...g,id:"q1",kickoff_at:"2027-01-03T01:00:00Z"};
+  const unknown={...g,id:"q2",team_a:null,from_a:"r1"};
+  expect(postseasonPreviewDates([g,second,far,unknown],now)).toEqual(["20261218","20261219"]);
+  const fetchDate=vi.fn(async(date:string)=>{if(date==="20261218")throw new Error("provider unavailable");return [{id:"123"}];});
+  const result=await loadPostseasonPreviewEvents([g,second,far,unknown],now,fetchDate);
+  expect(result).toEqual({events:[{id:"123"}],attempted:2,failed:1});
+  expect(fetchDate.mock.calls.map(x=>x[0])).toEqual(["20261218","20261219"]);
  });
 });
