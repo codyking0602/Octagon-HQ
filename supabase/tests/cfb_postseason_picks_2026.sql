@@ -45,4 +45,26 @@ begin
  if not exists(select 1 from jsonb_array_elements(public.get_cfb_postseason_2026()->'standings') x where x->>'profile_id'=a::text and x->>'points'='1') then raise exception 'Settlement not scored'; end if;
 end;
 $proof$;
+
+-- Verify role restrictions and idempotency without dispatching real messages.
+do $feed_proof$
+declare a uuid:=extensions.gen_random_uuid(); notice_count integer;
+begin
+ if has_function_privilege('anon','public.claim_cfb_postseason_feed_2026()','EXECUTE')
+ or has_function_privilege('authenticated','public.dispatch_cfb_postseason_notifications_2026(timestamptz)','EXECUTE')
+ or has_table_privilege('authenticated','public.cfb_postseason_feed_2026','UPDATE') then raise exception 'Feed is not service-only'; end if;
+ perform set_config('request.jwt.claim.role','service_role',true);
+ insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,created_at,updated_at,raw_user_meta_data)
+ values(a,'00000000-0000-0000-0000-000000000000','authenticated','authenticated','cfb-feed-proof@login.octagon-hq.app','',now(),now(),now(),'{}');
+ perform public.register_unclaimed_pin_profile(a,'CFB Feed Proof','FP');
+ insert into private.profile_pin_credentials(profile_id,internal_email,pin_hash,failed_attempts,pin_updated_at) values(a,'cfb-feed-proof@login.octagon-hq.app','test-hash',0,now());
+ perform public.dispatch_cfb_postseason_notifications_2026('2026-12-08T14:00:00Z');
+ perform public.dispatch_cfb_postseason_notifications_2026('2026-12-08T14:05:00Z');
+ select count(*) into notice_count from private.notification_events where recipient_profile_id=a and source_key='cfb-postseason-2026:launch';
+ if notice_count<>1 then raise exception 'Postseason notification was not idempotent'; end if;
+ if not exists(select 1 from private.notification_groups where recipient_profile_id=a and route='/football/picks?competition=bowl') then raise exception 'Postseason launch deep link missing'; end if;
+ if private.notification_push_scope('football_picks_open','/football/picks?competition=bowl','','')<>array['football']::text[] then raise exception 'Incorrect push scope'; end if;
+end;
+$feed_proof$;
+
 rollback;

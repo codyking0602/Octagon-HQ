@@ -59,8 +59,11 @@ function TeamLogo({ logoUrl }: { logoUrl?: string | null }) {
 
 export default function FootballPicksPage() {
   const identity = useIdentity();
-  const [competition, setCompetition] = useState<"nfl" | Contest>("nfl");
-  const [postseasonTab, setPostseasonTab] = useState<Contest | null>(null);
+  const requestedCompetition = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("competition");
+  const initialCompetition = requestedCompetition === "bowl" || requestedCompetition === "cfp" ? requestedCompetition : "nfl";
+  const [competition, setCompetition] = useState<"nfl" | Contest>(initialCompetition);
+  const [postseasonTab, setPostseasonTab] = useState<Contest | null>(initialCompetition==="nfl"?null:initialCompetition);
+  useEffect(()=>{if(requestedCompetition==="bowl"||requestedCompetition==="cfp"){setCompetition(requestedCompetition);setPostseasonTab(requestedCompetition);}},[requestedCompetition]);
   const selectCompetition = (next: "nfl" | Contest) => {
     setCompetition(next);
     if (next !== "nfl") setPostseasonTab(next);
@@ -270,7 +273,7 @@ export default function FootballPicksPage() {
           <button key={id} type="button" aria-pressed={competition===id} onClick={()=>selectCompetition(id)}>{label}</button>
         ))}
       </nav>
-      {postseasonTab ? <div hidden={competition==="nfl"} className="football-postseason-panel"><CfbPostseason key={identity.profile?.id ?? "guest"} tab={postseasonTab} visible={competition!=="nfl"} /></div> : null}
+      {postseasonTab ? <div hidden={competition==="nfl"} className="football-postseason-panel"><CfbPostseason key={identity.profile?.id ?? "guest"} tab={postseasonTab} visible={competition!=="nfl"} published={published?.cfb} /></div> : null}
       {competition === "nfl" ? <>
       {picks.loading && !event ? <section className="surface-card football-picks-state">Loading this week’s slate…</section> : null}
       {!picks.loading && !event ? (

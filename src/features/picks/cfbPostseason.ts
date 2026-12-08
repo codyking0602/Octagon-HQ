@@ -1,6 +1,9 @@
+export type PostseasonOdds={source:string;book:string;observed_at:string;event_id:string;team_a:string;team_b:string;moneyline_a:number|null;moneyline_b:number|null;spread_a:number|null;spread_b:number|null};
+export type ChampionshipOdds={source:string;book:string;observed_at:string;offers:{team:string;moneyline:number}[]};
+export type PostseasonPreview={source:string;event_id:string;team_a:string;team_b:string;record_a:string|null;record_b:string|null;venue:string|null;neutral_site:boolean;url:string};
 export type Contest = "bowl" | "cfp";
 export type PostseasonPicks = Record<string,string>;
-export type PostseasonGame = {id:string;contest:Contest;position:number;label:string;kickoff_at:string;team_a:string|null;team_b:string|null;from_a:string|null;from_b:string|null;points:number;winner:string|null};
+export type PostseasonGame = {id:string;contest:Contest;position:number;label:string;kickoff_at:string;team_a:string|null;team_b:string|null;from_a:string|null;from_b:string|null;points:number;winner:string|null;odds_snapshot?:PostseasonOdds|null;preview_snapshot?:PostseasonPreview|null};
 export const CFP_LOCK_AT = Date.parse("2026-12-19T01:00:00Z");
 export function postseasonOptions(game:PostseasonGame,picks:PostseasonPicks):string[]{
  return [game.team_a??picks[game.from_a??""],game.team_b??picks[game.from_b??""]].filter((team):team is string=>!!team);

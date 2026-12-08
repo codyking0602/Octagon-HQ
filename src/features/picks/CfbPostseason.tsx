@@ -8,7 +8,9 @@ import "./cfbPostseason.css";
 
 import {CfpBracket} from "./CfpBracket";
 import {PostseasonTeamButton} from "./PostseasonTeamButton";
-export function CfbPostseason({tab,visible=true}:{tab:Contest;visible?:boolean}){
+import {PostseasonMarket,PostseasonPreviewCard,ChampionshipMarket} from "./PostseasonMarket";
+import type {PublishedFootballSport} from "../home/footballWeeklyPublication";
+export function CfbPostseason({tab,visible=true,published}:{tab:Contest;visible?:boolean;published?:PublishedFootballSport|null}){
  const identity=useIdentity();
  const profileId=identity.profile?.id;
  const [snapshot,setSnapshot]=useState<PostseasonSnapshot|null>(null);
@@ -48,6 +50,8 @@ export function CfbPostseason({tab,visible=true}:{tab:Contest;visible?:boolean})
   return <article key={g.id} className="cfb-postseason__game">
     <header><strong>{g.label}</strong><small>{time} CT{g.winner?" · FINAL":deadlinePassed?" · LOCKED":""}</small></header>
     <div className="cfb-postseason__teams">{postseasonOptions(g,picks).map((team,i)=><PostseasonTeamButton key={team} team={team} side={i===0?"away":"home"} selected={picks[g.id]===team} disabled={saving||deadlinePassed} label={`${team} — ${g.label}`} cachedLogo={snapshot?.logos?.[team]} onClick={()=>void save("bowl",{[g.id]:team})}/>)}</div>
+    <PostseasonMarket game={g} teams={[g.team_a,g.team_b]} now={now}/>
+    <PostseasonPreviewCard game={g} teams={[g.team_a,g.team_b]} published={published}/>
     {g.winner?<small className="cfb-postseason__result">WINNER · {postseasonTeamBrand(g.winner).school}</small>:null}
   </article>;
  };
@@ -69,7 +73,8 @@ export function CfbPostseason({tab,visible=true}:{tab:Contest;visible?:boolean})
    <div className="cfb-postseason__track" role="progressbar" aria-label="Postseason picks completed" aria-valuemin={0} aria-valuemax={total} aria-valuenow={count}><span style={{width:`${total?count/total*100:0}%`}}/></div>
    <details className="cfb-postseason__standings"><summary>GROUP STANDINGS</summary>{standings.length?<ul>{standings.map(s=>{const rank=1+standings.filter(other=>other.points>s.points).length;const tied=standings.filter(other=>other.points===s.points).length>1;return <li key={s.profile_id}>{tied?"T-":""}{rank} · {s.display_name} · {s.points} pts</li>;})}</ul>:<p>Standings appear as picks lock.</p>}</details>
   </div>
-  {tab==="bowl"?<div className="cfb-postseason__dates">{postseasonDateGroups(games).map(group=><section key={group.date} className="surface-card cfb-postseason__date" aria-label={group.date}><header><h3>{group.date}</h3><small>{group.games.filter(g=>picks[g.id]).length}/{group.games.length} PICKED</small></header>{group.games.map(renderGame)}</section>)}</div>:<CfpBracket games={games} picks={picks} saved={snapshot.picks} logos={snapshot.logos} locked={locked} saving={saving} visible={visible} onPick={(id,team)=>setDraft(prev=>changeBracket(games,prev,id,team))} onSave={()=>void save("cfp",Object.fromEntries(games.map(g=>[g.id,draft[g.id]])))}/>}
+  {tab==="cfp"?<ChampionshipMarket odds={snapshot.championship_odds} now={now} eligible={[...new Set(games.flatMap(g=>[g.team_a,g.team_b]).filter((t):t is string=>!!t))].filter(t=>!games.some(g=>g.winner&&g.winner!==t&&[g.team_a??games.find(x=>x.id===g.from_a)?.winner,g.team_b??games.find(x=>x.id===g.from_b)?.winner].includes(t)))}/>:null}
+  {tab==="bowl"?<div className="cfb-postseason__dates">{postseasonDateGroups(games).map(group=><section key={group.date} className="surface-card cfb-postseason__date" aria-label={group.date}><header><h3>{group.date}</h3><small>{group.games.filter(g=>picks[g.id]).length}/{group.games.length} PICKED</small></header>{group.games.map(renderGame)}</section>)}</div>:<CfpBracket games={games} picks={picks} saved={snapshot.picks} logos={snapshot.logos} now={now} published={published} locked={locked} saving={saving} visible={visible} onPick={(id,team)=>setDraft(prev=>changeBracket(games,prev,id,team))} onSave={()=>void save("cfp",Object.fromEntries(games.map(g=>[g.id,draft[g.id]])))}/>}
    {tab==="bowl"&&visible?<div className="cfb-postseason__floating" role="status"><span><b>{count}/{total}</b> PICKS SAVED</span><span>{saving?"SAVING…":`${points} PTS`}</span></div>:null}
   </>:null}
  </section>;
