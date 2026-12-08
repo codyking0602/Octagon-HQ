@@ -69,6 +69,19 @@ describe("FootballPicksPage", () => {
     expect(screen.getByText("Who has picked")).toBeInTheDocument();
   });
 
+  it("switches exclusively between weekly football and both postseason events", () => {
+    render(<FootballPicksPage />);
+    expect(screen.getByLabelText("This week’s football games")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button",{name:"Bowl Mania"}));
+    expect(screen.getByRole("region",{name:"2026 Bowl Mania"})).toBeInTheDocument();
+    expect(screen.queryByLabelText("This week’s football games")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button",{name:"CFP Bracket"}));
+    expect(screen.getByRole("region",{name:"2026–27 CFP Bracket Challenge"})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button",{name:"NFL Weekly"}));
+    expect(screen.getByLabelText("This week’s football games")).toBeInTheDocument();
+    expect(screen.queryByRole("region",{name:"2026–27 CFP Bracket Challenge"})).not.toBeInTheDocument();
+  });
+
   it("names the away team when the stored home spread makes the visitor the favorite", () => {
     const awayFavoriteEvent = { ...event, bouts: [{ ...event.bouts[0], frozenSpreadHome: 2.5 }] };
     vi.mocked(usePicks).mockReturnValue(runtime({ event: awayFavoriteEvent }) as never);

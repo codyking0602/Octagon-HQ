@@ -1,2 +1,47 @@
-.cfb-postseason{display:grid;gap:12px;margin-bottom:16px;padding:16px}.cfb-postseason h2,.cfb-postseason h3,.cfb-postseason p{margin:0}.cfb-postseason__tabs,.cfb-postseason__teams,.cfb-postseason__summary{display:flex;gap:8px;justify-content:space-between}.cfb-postseason__tabs button,.cfb-postseason__teams button{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:10px;border:1px solid #727982;border-radius:8px;background:transparent;color:inherit;font:inherit}.cfb-postseason button[aria-pressed=true]{border-color:#a3e635;background:rgba(163,230,53,.14);font-weight:700}.cfb-postseason__game{display:grid;gap:6px;border-top:1px solid rgba(128,128,128,.35);padding-top:10px}.cfb-postseason__game header{display:flex;gap:4px;flex-wrap:wrap;justify-content:space-between}.cfb-postseason__game small{opacity:.85}.cfb-postseason details summary{cursor:pointer;font-weight:700}.cfb-postseason__game h3{font-size:.85rem;letter-spacing:.05em}
-.cfb-postseason__teams button{display:flex;align-items:center;gap:7px;text-align:left}.cfb-postseason__teams button>span:not(.football-pick-team-mark){flex:1;min-width:0}.cfb-postseason__teams .football-pick-team-mark{flex:0 0 30px;width:30px;height:30px}.cfb-postseason__teams button b{flex:none}.cfb-postseason__matchups>summary{padding:8px 0}.cfb-postseason__matchups[open]{display:grid;gap:10px}.cfb-postseason__matchups .primary-action{width:100%;margin-top:10px}
+/* Football postseason presentation, reusing Football Picks selection and logo backplates. */
+.football-competition-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;border:1px solid #30363c;border-radius:12px;background:#111416}
+.football-competition-tabs button{min-width:0;min-height:42px;border:1px solid transparent;border-radius:8px;background:transparent;color:#a2abb4;font:inherit;font-size:clamp(.65rem,2.8vw,.84rem);font-weight:800;white-space:normal;line-height:1.1;cursor:pointer}
+.football-competition-tabs button[aria-pressed=true]{background:#233544;border-color:#597d9a;color:#dcefff}
+.football-postseason-panel[hidden]{display:none!important}
+.football-postseason-panel{min-width:0}
+.cfb-postseason{display:grid;gap:10px;min-width:0;padding-bottom:52px}
+.cfb-postseason h2,.cfb-postseason h3,.cfb-postseason p{margin:0}
+.cfb-postseason__hero{--event-accent:#8ebce6;position:relative;isolation:isolate;overflow:hidden;min-height:142px;display:grid;align-content:center;gap:6px;padding:18px 20px;border:1px solid #40576d;border-radius:15px;background:linear-gradient(115deg,#0a1017 12%,#13283d 65%,#233e50);color:#f5f7fa}
+.cfb-postseason__hero.is-cfp{--event-accent:#d2b274;border-color:#66563b;background:linear-gradient(115deg,#101114 15%,#27231c 65%,#423a27)}
+.cfb-postseason__hero::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(126deg,transparent 0 21px,rgba(255,255,255,.035) 22px 23px);pointer-events:none}
+.cfb-postseason__hero-art{position:absolute;right:0;top:0;width:55%;height:100%;color:var(--event-accent);opacity:.63;z-index:-1}
+.cfb-postseason__kicker,.cfb-postseason__season{font-size:.62rem;font-weight:900;letter-spacing:.11em;color:var(--event-accent)}
+.cfb-postseason__hero h2{font-size:clamp(1.9rem,8vw,3.1rem);font-weight:950;line-height:.88;letter-spacing:-.025em}
+.cfb-postseason__rules{color:#a5afb7;font-size:.75rem;line-height:1.4;padding:0 3px}
+.cfb-postseason__overview{display:grid;gap:9px;padding:12px;min-height:0}
+.cfb-postseason__summary,.cfb-postseason__date>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cfb-postseason__summary{font-size:.76rem;letter-spacing:.035em}
+.cfb-postseason__track{height:4px;background:#30373e;border-radius:5px;overflow:hidden}
+.cfb-postseason__track span{display:block;height:100%;background:#8ebce6;transition:width .2s}
+.cfb-postseason__standings{border-top:1px solid #30363c;padding-top:8px;font-size:.72rem}
+.cfb-postseason__standings summary{cursor:pointer;font-weight:850;letter-spacing:.04em}
+.cfb-postseason__standings p{color:#a5afb7;margin-top:6px}
+.cfb-postseason__dates{display:grid;gap:10px}
+.cfb-postseason__date,.cfb-postseason__bracket{min-width:0;display:grid;gap:9px;padding:10px 11px;border-radius:13px}
+.cfb-postseason__date>header{padding:0 0 5px;border-bottom:1px solid #3a4148}
+.cfb-postseason__date>header h3{text-transform:uppercase;font-size:.8rem;letter-spacing:.06em;color:#8ebce6}
+.cfb-postseason__date>header small{font-size:.62rem;color:#a4adb7;font-weight:800;white-space:nowrap}
+.cfb-postseason__game{min-width:0;display:grid;gap:5px}
+.cfb-postseason__game+.cfb-postseason__game{padding-top:8px;border-top:1px solid #30363a}
+.cfb-postseason__game header{display:flex;align-items:baseline;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
+.cfb-postseason__game header strong{font-size:.76rem;line-height:1.2;font-weight:800}
+.cfb-postseason__game header small{font-size:.66rem;color:#a1aab3;white-space:nowrap}
+.cfb-postseason__teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
+.cfb-postseason__teams .cfb-postseason__team{min-width:0;min-height:48px;display:flex;flex-direction:row;align-items:center;text-align:left;gap:6px;padding:6px;border:1px solid #41484f;border-radius:8px;background:#15191c}
+.cfb-postseason__teams .cfb-postseason__team.is-selected{border-color:color-mix(in srgb,var(--football-pick-team-color) 55%,#c3c8ce);background:color-mix(in srgb,var(--football-pick-team-color) 34%,#111415);box-shadow:inset 0 -2px color-mix(in srgb,var(--football-pick-team-color) 70%,white);opacity:1}
+.cfb-postseason__team .football-pick-team-mark{flex:0 0 30px;width:30px;height:30px}
+.cfb-postseason__team .football-pick-team-copy{flex:1;min-width:0}
+.cfb-postseason__team .football-pick-team-copy strong{display:block;font-size:clamp(.69rem,2.85vw,.87rem);line-height:1.15;white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal;-webkit-line-clamp:unset}
+.cfb-postseason__seed{color:#c1c8ce;font-size:.64rem;white-space:nowrap}
+.cfb-postseason__check{font-size:.82rem;color:#89939e;flex:none}
+.cfb-postseason__team.is-selected .cfb-postseason__check{color:white}
+.cfb-postseason__result{color:#b4cddd;font-size:.65rem;font-weight:700}
+.cfb-postseason__round{color:#d2b274;font-size:.78rem;letter-spacing:.055em;padding:4px 0}
+.cfb-postseason__bracket .primary-action{width:100%}
+.cfb-postseason__floating{position:fixed;z-index:25;bottom:calc(var(--bottom-nav-height,72px) + env(safe-area-inset-bottom,0px) + 5px);left:50%;transform:translateX(-50%);width:min(calc(100% - 32px),560px);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:7px 12px;border:1px solid #587a98;border-radius:10px;background:#182634;color:#cde4f9;box-shadow:0 4px 20px #0009;font-size:.66rem;font-weight:800;letter-spacing:.03em;pointer-events:none}
+@media(max-width:360px){.cfb-postseason__team .football-pick-team-mark{width:25px;height:25px;flex-basis:25px}.cfb-postseason__teams .cfb-postseason__team{gap:4px;padding:5px}.cfb-postseason__team .football-pick-team-copy strong{font-size:.69rem}}
