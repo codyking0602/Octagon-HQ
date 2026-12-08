@@ -86,7 +86,7 @@ Prepare a full Fight Spotlight editorial package for **every main-card fight**, 
 - up to three meaningful matchup edges for each fighter
 - optional Watch Spotlight URLs
 
-All selected main-card bouts must have their own researched preview/tale-of-the-tape/edges in the prep record; an accurate main-event-only preview is **1 of 6**, not a complete six-fight editorial package. Only the main-event **pair of 626×800 fighter images** is required by default. All other main-card fighter Spotlight photos are optional unless a second title bout or explicitly approved featured fight requires them. Never report all 12 Spotlight photos as mandatory for an ordinary Fight Night.
+All selected main-card bouts must have their own researched preview/tale-of-the-tape/edges in the prep record; an accurate main-event-only preview is **1 of 6**, not a complete six-fight editorial package. Fight Nights require the main-event **pair of 626×800 fighter images** by default; numbered events prepare both headliner and co-main pairs (four photos when both bouts exist). Other featured fights require their own verified pair whenever a Spotlight is attached. Never report all 12 Spotlight photos as mandatory for an ordinary Fight Night.
 
 The main-event package is automatically attached when the verified card is staged. Other prepared main-card packages remain one-tap choices inside Event Setup.
 
@@ -116,7 +116,7 @@ Top-level row fields own event identity, scope, start time, status, and timestam
 
 Status meanings:
 
-- `ready`: card sources agree enough to prepare safely, every selected main-card fight has a verified researched preview, and all required main-event photos and assets are visually approved and deployed.
+- `ready`: card sources agree enough to prepare safely, every selected main-card fight has a verified researched preview, and all included fighters have approved thumbnails, all required featured-fight photos are visually approved and deployed, and unresolved odds or actual rendering defects are explicitly flagged.
 - `review-needed`: prep is usable but at least one card/odds/asset signal deserves owner review or required media/editorial remains pending.
 - `blocked`: event identity or card scope cannot be established safely.
 
@@ -135,11 +135,13 @@ After staging, the existing Picks monitoring system remains the live change owne
 
 ## Asset batch recovery and visual review
 
+- Before calling a staged or published card complete, visually inspect every actual Picks tile (including reused media) and open each attached Fight Spotlight on the production layout. This is a rendering/quality check, not a repeat provenance audit. Mark explicitly rejected images pending; never approve a placeholder, a stretched portrait, or a fallback action photo as a finished Spotlight. Verify both sides of every included bout have current pre-lock, bookmaker-attributed odds; if the normal feed omits a market, record the gap and use only a separately verified, explicitly attributed fallback through the existing guarded odds path. Never fabricate provider snapshots. Keep a card with unresolved defects review-needed; never describe it as complete.
+
 - A daily prep refresh must distinguish **existing production-ready media**, **newly generated but unmerged media**, **visually rejected media**, and **no approved official source found**. A generated GitHub file, a passing technical test, or an open PR does not make production `thumb_ready` or `spotlight_ready` true.
 - Use the existing official UFC/ESPN asset-ingest pipeline; never reuse an obsolete image from a rejected PR without confirming the fighter, cutout, crop, and source. Reprocess a bad fighter independently, not the entire batch. Failed source/processing manifests must produce a per-fighter error while valid batchmates continue to the review PR.
 - For each generated PR, inspect **every** actual WebP in addition to dimensions, alpha, silhouette, upper-body framing, and absence of leftover rectangular backgrounds. The automated gate catches obvious defects but cannot certify identity or visually perfect cutouts. Do **not** waive the human/photo visual gate solely to raise the prep count.
 - After review, verify exact PR head green; merge/deploy only on explicit authorization, then verify actual public media URLs and update the living preproduction package. When told not to touch main, **leave the PR and the prep database unchanged** unless separately authorized.
-- The setup display shows **thumbs ready**, **required main-event photos out of 2**, and **editorial previews out of main-card bouts**, with optional main-card Spotlight photos shown separately. Missing bookmaker-attributed odds and poster availability remain separate warning signals.
+- The setup display shows **thumbs ready**, **required featured-fight photos (2 Fight Night, 4 numbered)**, and **editorial previews out of main-card bouts**, with optional main-card Spotlight photos shown separately. Missing bookmaker-attributed odds and poster availability remain separate warning signals.
 
 ## Locked concise editorial automation standard (October 27, 2026)
 

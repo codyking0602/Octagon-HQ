@@ -78,9 +78,9 @@ describe("UFC Picks prep", () => {
       thumbReady: 4,
       thumbTotal: 4,
       requiredSpotlightReady: 2,
-      requiredSpotlightTotal: 2,
+      requiredSpotlightTotal: 4,
       optionalSpotlightReady: 0,
-      optionalSpotlightTotal: 2,
+      optionalSpotlightTotal: 0,
       previewReady: 1,
       previewTotal: 2,
     });
@@ -95,7 +95,7 @@ describe("UFC Picks prep", () => {
     };
     expect(prepAssetSummary(mapUfcPickPrep(value))).toMatchObject({
       requiredSpotlightReady: 0,
-      requiredSpotlightTotal: 2,
+      requiredSpotlightTotal: 4,
       previewReady: 0,
       previewTotal: 2,
     });
@@ -112,7 +112,12 @@ describe("UFC Picks prep", () => {
         blue: { ...prepPayload.spotlights[0].blue, fighter_slug: "delta" },
       }),
     };
-    expect(effectiveUfcPrepStatus(mapUfcPickPrep(complete))).toBe("ready");
+    expect(effectiveUfcPrepStatus(mapUfcPickPrep(complete))).toBe("review-needed");
+    const withPhotos = { ...complete, assets: complete.assets.map(asset => ({ ...asset, spotlight_ready: true, spotlight_path: `/assets/fighters/${asset.fighter_slug}-spotlight.webp` })) };
+    expect(effectiveUfcPrepStatus(mapUfcPickPrep(withPhotos))).toBe("ready");
+    expect(effectiveUfcPrepStatus(mapUfcPickPrep({ ...withPhotos, assets: withPhotos.assets.slice(0, 3) }))).toBe("review-needed");
+    expect(effectiveUfcPrepStatus(mapUfcPickPrep({ ...withPhotos, assets: withPhotos.assets.map((asset, index) => index === 2 ? { ...asset, thumb_path: null } : asset) }))).toBe("review-needed");
+    expect(effectiveUfcPrepStatus(mapUfcPickPrep({ ...complete, event_kind: "fight-night" }))).toBe("ready");
     expect(effectiveUfcPrepStatus(mapUfcPickPrep({ ...complete, status: "blocked" }))).toBe("blocked");
   });
 

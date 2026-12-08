@@ -2,6 +2,7 @@
 import hashlib
 
 VISUALLY_REJECTED_THUMB_BLOBS = {
+    "9ebb2e28083c6672ec382aa903028f90f1df14db",  # Charles Johnson: owner rejected poor framing on UFC 335, Dec 8
     "64f29f5a3427f390edc15bc07e68b5064768ac36",  # first reviewed official source
     "e6ec8d8e3c9572856bd48bdc5eab3fd2ee3bc117",  # second reviewed official source
     # UFC 334 direct ESPN headshots, 2026-11-05, visually rejected in PR #2458.
