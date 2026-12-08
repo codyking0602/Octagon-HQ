@@ -11,7 +11,7 @@ import {
 import { crownsRoute, filterCrownsCatalog } from "./crownsCatalog";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsReleaseCounts, crownsOfficialName,
+  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsPlanningCards, crownsPotentialYear, crownsReleaseCounts, crownsOfficialName,
 } from "./crownsData";
 import "../../styles/crowns.css";
 
@@ -71,6 +71,7 @@ export default function CrownsPage() {
   const year = preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;
+  const planning = allData && access.is_owner ? crownsPlanningCards(allData,year) : [];
   const [copyFeedback,setCopyFeedback] = useState("");
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -103,7 +104,7 @@ export default function CrownsPage() {
   useEffect(() => {
     if (!allData || !access.is_owner) return;
     let live = true;
-    void signedCrownsImages(officialCrownsCatalog(allData)).then(next => {
+    void signedCrownsImages(crownsStudioCatalog(allData, officialCrownsCatalog(allData), "all")).then(next => {
       if (live) setUrls(next);
     }).catch(() => { if (live) setUrls({}); });
     return () => { live = false; };
@@ -251,6 +252,14 @@ export default function CrownsPage() {
                     <button type="button" onClick={()=>{clearGalleryFilters();setGalleryMode("checklist");}}>SHOW ALL CARDS</button>
                   </div>
                 )}
+                {planning.length > 0 && <details className="crowns-guide-item">
+                  <summary><strong>Planning pool ({planning.length})</strong><b aria-hidden="true">+</b></summary>
+                  <p>Private potential subjects and unnumbered design drafts. These are not part of the official numbered checklist.</p>
+                  <ul>{planning.map(c=><li key={c.id}>
+                    <strong>{cardLabel(c,data.subjects)}</strong> · {crownsPotentialYear(c) ? "Design TBD" : "Design development"}
+                    {c.series_slug && <> · <Link to={`/crowns/studio?card=${c.id}`}>Upload artwork</Link></>}
+                  </li>)}</ul>
+                </details>}
                 {anyGalleryFilters && filtered.length > 0 && (
                   <div className="crowns-gallery-clear">
                     <button type="button" onClick={clearGalleryFilters}>CLEAR FILTERS</button>
@@ -275,6 +284,7 @@ export default function CrownsPage() {
                     ["07","NUMBERED EDITIONS","Limited physical copies. A 1/1 represents one unique edition."],
                     ["08","RARITY","Base, Signature, Premium and Ultra Rare describe series selectivity. Numbered editions describe physical scarcity."],
                     ["09","LEGACY","Recognizes historic achievements and career-defining moments."],
+                    ["10","THE FOUR NATIONS",allData?.series.find(s=>s.slug==="four-nations")?.description || "The Avatar Cycle honors five distinct athletes for the preceding calendar year."],
                   ].map(([num,title,desc], index) =>
                     <details className="crowns-guide-item" key={num} open={index===0 ? true : undefined}>
                       <summary><span>{num}</span><strong>{title}</strong><b aria-hidden="true">+</b></summary>
@@ -286,7 +296,7 @@ export default function CrownsPage() {
             )}
 
             {page === "studio" && (access.is_owner
-              ? <CrownsStudio key={year + ":" + (params.get("card") || "upload")} data={data} refresh={refresh} urls={urls} initialCardId={Number(params.get("card") || 0)} />
+              ? <CrownsStudio key={year + ":" + (params.get("card") || "upload")} data={allData ? crownsStudioCatalog(allData,data,year) : data} refresh={refresh} urls={urls} initialCardId={Number(params.get("card") || 0)} />
               : <div className="crowns-message">Owner access required.</div>)}
           </>
         )}
