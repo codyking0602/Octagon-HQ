@@ -1,0 +1,49 @@
+/* CFP-only round navigator. Keep the global Football Picks tab and logo treatment. */
+.cfp-bracket{display:grid;gap:10px;min-width:0;padding-bottom:24px;--cfp-gold:#d2b274}
+.cfp-bracket__champion{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:13px 15px;background:linear-gradient(110deg,#17191c,#28251e);border:1px solid #66563b;border-radius:13px}
+.cfp-bracket__champion-copy{display:grid;gap:4px;min-width:0}
+.cfp-bracket__champion-copy small{color:var(--cfp-gold);font-size:.6rem;font-weight:900;letter-spacing:.09em}
+.cfp-bracket__champion-copy strong{font-size:clamp(1.05rem,4.3vw,1.45rem);line-height:1.12;overflow-wrap:normal}
+.cfp-bracket__champion-copy span{font-size:.66rem;color:#a9adb2}
+.cfp-bracket__champion-copy .cfp-bracket__actual-champion{color:var(--cfp-gold)}
+.cfp-bracket__champion .football-pick-team-mark{width:54px;height:54px;flex-basis:54px}
+.cfp-bracket__trophy{width:43px;height:51px;color:var(--cfp-gold);flex:none;opacity:.8}
+.cfp-bracket__round-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px;background:#101315;border:1px solid #35383b;border-radius:12px;min-width:0}
+.cfp-bracket__round-nav button{display:grid;place-content:center;gap:4px;min-width:0;min-height:48px;padding:5px 2px;border:1px solid transparent;border-radius:8px;background:transparent;color:#b1b7be;font:inherit;font-size:clamp(.65rem,2.7vw,.8rem);font-weight:800;line-height:1.1;cursor:pointer}
+.cfp-bracket__round-nav button small{font-size:.63rem;font-weight:750;color:#9da3aa}
+.cfp-bracket__round-nav button[aria-pressed=true]{color:#f4e4c1;border-color:#8b754e;background:#342d20}
+.cfp-bracket__round-nav button[aria-pressed=true] small{color:#e4c58b}
+.cfp-bracket__panel{min-width:0;display:grid;gap:10px;padding:12px;border-radius:14px}
+.cfp-bracket__round-header,.cfp-bracket__game>header,.cfp-bracket__advance,.cfp-bracket__result,.cfp-bracket__navigation{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.cfp-bracket__round-header{padding:0 0 8px;border-bottom:1px solid #414039}
+.cfp-bracket__round-header h3{font-size:1rem;color:#f1e2c6}
+.cfp-bracket__round-header small,.cfp-bracket__round-header>strong{font-size:.61rem;font-weight:850;letter-spacing:.045em;color:#cbb184}
+.cfp-bracket__game{display:grid;gap:5px;min-width:0}
+.cfp-bracket__game+.cfp-bracket__game{padding-top:10px;border-top:1px solid #30363a}
+.cfp-bracket__game>header strong{font-size:.79rem;color:#f0f1f3}
+.cfp-bracket__game>header small{font-size:.65rem;color:#a1aab3;white-space:nowrap}
+.cfp-bracket__slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:6px;min-width:0}
+.cfp-bracket__slot{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cfp-bracket__source{font-size:.55rem;font-weight:800;text-transform:uppercase;letter-spacing:.025em;color:#a7a9ad;min-height:13px;line-height:1.2}
+.cfp-bracket__slots .cfb-postseason__team{flex:1;width:100%;min-width:0;min-height:54px;display:flex;flex-direction:row;text-align:left;align-items:center;gap:5px;padding:7px 6px;background:#15191c;border:1px solid #42474c;border-radius:8px}
+.cfp-bracket__slots .cfb-postseason__team.is-selected{opacity:1;border-color:color-mix(in srgb,var(--football-pick-team-color) 55%,#c3c8ce);background:color-mix(in srgb,var(--football-pick-team-color) 34%,#111415);box-shadow:inset 0 -2px color-mix(in srgb,var(--football-pick-team-color) 70%,white)}
+.cfp-bracket__slots .cfb-postseason__team.is-correct{border-color:#73b98d}.cfp-bracket__slots .cfb-postseason__team.is-incorrect{border-color:#b76e6e}
+.cfp-bracket__placeholder{display:flex;align-items:center;gap:7px;min-height:54px;flex:1;padding:7px 6px;border:1px dashed #535961;border-radius:8px;color:#a7afb6;background:#131619;font-size:.69rem;line-height:1.15;min-width:0}
+.cfp-bracket__empty-mark{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border:1px solid #50545a;border-radius:50%;color:#adb3ba;font-weight:850}
+.cfp-bracket__advance{font-size:.58rem;color:#9da4aa;min-height:16px}
+.cfp-bracket__advance b{color:#ccb584;font-size:.65rem}
+.cfp-bracket__actual,.cfp-bracket__result,.cfp-bracket__notice{font-size:.68rem;color:#b6c1c9;line-height:1.3}
+.cfp-bracket__result b.is-correct{color:#9bdbac}.cfp-bracket__result b.is-incorrect{color:#e4a1a1}
+.cfp-bracket__navigation{border-top:1px solid #393c3e;padding-top:9px}
+.cfp-bracket__navigation button{min-height:38px;padding:7px 10px;background:#1c2126;border:1px solid #41474d;border-radius:8px;color:#e0e5e9;font:inherit;font-size:.72rem;font-weight:750;cursor:pointer}
+.cfp-bracket__navigation button:disabled{opacity:.35;cursor:default}
+.cfp-bracket__navigation .cfp-bracket__next{border-color:#8b754e;color:#e6c98f;background:#2c261c}
+.cfp-bracket__navigation span{font-size:.67rem;color:#cbb184}
+.cfp-bracket__save-dock{position:fixed;z-index:25;bottom:calc(var(--bottom-nav-height,72px) + env(safe-area-inset-bottom,0px) + 5px);left:50%;transform:translateX(-50%);width:min(calc(100% - 32px),560px);min-height:55px;padding:7px 9px 7px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #88734d;border-radius:12px;background:#1e1d1a;box-shadow:0 6px 24px #000b}
+.cfp-bracket__save-copy{display:grid;gap:3px;min-width:0;color:#f5e5c2}
+.cfp-bracket__save-copy strong{font-size:.75rem;letter-spacing:.035em}
+.cfp-bracket__save-copy small{font-size:.65rem;color:#bdb4a6;line-height:1.15}
+.cfp-bracket__save-dock .cfp-bracket__save{min-height:42px;width:auto;flex:0 1 46%;margin:0;padding:7px 10px;background:#d2b274;color:#161410;border:1px solid #e2c793;border-radius:8px;font-size:.72rem;font-weight:900;line-height:1.1}
+.cfp-bracket__save-dock .cfp-bracket__save:disabled{opacity:.48;cursor:default}
+.cfp-bracket__locked{font-size:.68rem;font-weight:850;letter-spacing:.08em;color:#cbb184}
+@media(max-width:360px){.cfp-bracket__panel{padding:9px}.cfp-bracket__slots{gap:4px}.cfp-bracket__slots .cfb-postseason__team{padding:5px 4px;gap:4px}.cfp-bracket__source{font-size:.51rem}}
