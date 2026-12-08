@@ -7,13 +7,15 @@ export const impliedWin=(n:number)=>Math.round(100*(n>0?100/(n+100):-n/(-n+100))
 const current=(at:string,now:number)=>Number.isFinite(Date.parse(at))&&Date.parse(at)<=now+60_000&&now-Date.parse(at)<=48*3600_000;
 const matches=(a:string,b:string,teams:readonly (string|null)[])=>teams.length===2&&teams.includes(a)&&teams.includes(b)&&a!==b;
 const observed=(at:string)=>new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(at))+" CT";
+export function postseasonLine(game:PostseasonGame,teams:readonly (string|null)[],now:number){
+ const o=game.odds_snapshot,locked=now>=Date.parse(game.kickoff_at);
+ if(!o||!matches(o.team_a,o.team_b,teams)||typeof o.spread_a!=="number"||typeof o.spread_b!=="number"||!Number.isFinite(o.spread_a)||o.spread_a!==-o.spread_b||(!locked&&!current(o.observed_at,now))||Date.parse(o.observed_at)>Date.parse(game.kickoff_at))return null;
+ return o.spread_a===0?"PICK’EM":o.spread_a<0?school(o.team_a)+" "+o.spread_a:school(o.team_b)+" "+o.spread_b;
+}
 export function PostseasonMarket({game,teams,now}:{game:PostseasonGame;teams:readonly (string|null)[];now:number}){
- const o=game.odds_snapshot;const known=teams.every(Boolean)&&teams.length===2;
- if(!known)return <small className="postseason-market__pending">Odds appear when actual opponents are confirmed.</small>;
- if(!o||!matches(o.team_a,o.team_b,teams)||!current(o.observed_at,now))return <small className="postseason-market__pending">Verified odds not available.</small>;
- const money=(v:number|null)=>v==null?"—":americanOdds(v)+" · "+impliedWin(v)+"%";
- const spread=(v:number|null)=>v==null?"—":v===0?"PK":americanOdds(v);
- return <div className="postseason-market" aria-label="Informational pregame odds"><div className="postseason-market__row"><small>TEAM</small><small>ML · IMPLIED</small><small>SPREAD</small></div>{([{team:o.team_a,ml:o.moneyline_a,line:o.spread_a},{team:o.team_b,ml:o.moneyline_b,line:o.spread_b}]).map(item=><div className="postseason-market__row" key={item.team}><span>{school(item.team)}</span><b>{money(item.ml)}</b><b>{spread(item.line)}</b></div>)}<small>{o.book} via The Odds API · {observed(o.observed_at)} · {now>=Date.parse(game.kickoff_at)?"Pregame snapshot":"Informational"}</small></div>;
+ const line=postseasonLine(game,teams,now);
+ if(!line&&!teams.every(Boolean))return null;
+ return <div className="football-pick-game__line cfb-postseason__line"><small>{now>=Date.parse(game.kickoff_at)?"FROZEN LINE":"GAME LINE"}</small><strong>{line??"LINE TBD"}</strong></div>;
 }
 export function ChampionshipMarket({odds,now,eligible}:{odds?:ChampionshipOdds|null;now:number;eligible:readonly string[]}){
  const offers=odds?.offers?.filter(o=>eligible.includes(o.team))??[];
