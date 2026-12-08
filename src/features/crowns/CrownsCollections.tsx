@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { crownsGalleryUrl, crownsSeriesPreview } from "./crownsCatalog";
-import type { CrownsCard, CrownsData, CrownsSeries } from "./crownsData";
-import { crownsRarityLabel } from "./crownsData";
+import { crownsGalleryUrl, crownsSeriesPreview, crownsSeriesLifecycle } from "./crownsCatalog";
+import type { CrownsCard, CrownsData, CrownsSeries, CrownsVariant } from "./crownsData";
+import { crownsRarityLabel, crownsCardFaces, cardLabel, updateCrownsRow } from "./crownsData";
 
 export const CROWNS_FAMILIES: Record<string, { label: string; tagline: string; kicker: string }> = {
   classic: { label: "CROWNS Classic", tagline: "Traditional and timeless.", kicker: "THE FOUNDATION" },
@@ -11,14 +12,14 @@ export const CROWNS_FAMILIES: Record<string, { label: string; tagline: string; k
 };
 
 export function CrownsSeriesVisual({
-  series, cards, urls, compact = false,
+  series, cards, urls, variants = [], year = "all", compact = false,
 }: {
-  series: CrownsSeries; cards: CrownsCard[]; urls: Record<string, string>; compact?: boolean;
+  series: CrownsSeries; cards: CrownsCard[]; urls: Record<string, string>; variants?: CrownsVariant[]; year?: string; compact?: boolean;
 }) {
-  const card = crownsSeriesPreview(cards, series.slug);
+  const card = crownsSeriesPreview(cards, series.slug, series.featured_card_ids, year, variants);
   const photo = card?.front_path ? urls[card.front_path] : null;
   return (
-    <div className={`crowns-series-visual crowns-series-visual--${series.slug}${compact ? " crowns-series-visual--compact" : ""}`}
+    <div className={`crowns-series-visual crowns-series-visual--${series.slug}${photo ? " crowns-series-visual--artwork" : " crowns-series-visual--pending"}${compact ? " crowns-series-visual--compact" : ""}`}
       aria-label={photo ? `${series.name} card artwork` : `${series.name} series artwork preview pending`}>
       {photo ? <img src={photo} alt={`Finished ${series.name} card example`} loading="lazy" /> : (
         <>
@@ -30,7 +31,7 @@ export function CrownsSeriesVisual({
             <strong>{series.name.replace(" Base", "")}</strong>
             <span>{series.series_kind === "base" ? "BASE SERIES" : series.series_kind === "collection" ? "COLLECTION" : "SIGNATURE INSERT"}</span>
           </div>
-          <span className="crowns-series-visual__pending">DESIGN PREVIEW · ARTWORK TO COME</span>
+          <span className="crowns-series-visual__pending">ARTWORK COMING SOON</span>
         </>
       )}
     </div>
@@ -81,9 +82,9 @@ export function CrownsCollectionDirectory({ data }: { data: CrownsData }) {
 }
 
 export function CrownsFamilyDetail({
-  family, data, urls,
+  family, data, urls, year = "all",
 }: {
-  family: string; data: CrownsData; urls: Record<string, string>;
+  family: string; data: CrownsData; urls: Record<string, string>; year?: string;
 }) {
   const info = CROWNS_FAMILIES[family];
   if (!info) return <div className="crowns-empty">Family not found. <Link to="/crowns/collections">Back to collections ↗</Link></div>;
@@ -96,7 +97,7 @@ export function CrownsFamilyDetail({
         <span className="crowns-eyebrow">{info.kicker}</span>
         <h1>{info.label}</h1>
         <p>{info.tagline}</p>
-        <div className="crowns-family-heading__stats"><span><strong>{series.length}</strong> DESIGNS</span><span><strong>{assigned}</strong> CARDS ASSIGNED</span></div>
+        <div className="crowns-family-heading__stats"><span><strong>{series.length}</strong> DESIGNS</span><span><strong>{assigned}</strong> {assigned === 1 ? "CARD" : "CARDS"} ASSIGNED</span></div>
       </section>
       <div className="crowns-section-head crowns-section-head--tight">
         <h2>{family === "independent" ? "The collections" : "Base & inserts"}</h2>
@@ -106,14 +107,14 @@ export function CrownsFamilyDetail({
         {series.map(s => {
           const count = data.cards.filter(c => c.series_slug === s.slug).length;
           return (
-            <Link to={`/crowns/series/${s.slug}`} className="crowns-family-series" key={s.slug}>
-              <CrownsSeriesVisual series={s} cards={data.cards} urls={urls} />
+            <Link to={`/crowns/series/${s.slug}`} className={`crowns-family-series crowns-rarity--${s.rarity}`} key={s.slug}>
+              <CrownsSeriesVisual series={s} cards={data.cards} urls={urls} variants={data.variants} year={year} />
               <div className="crowns-family-series__detail">
-                <span className="crowns-eyebrow">{s.series_kind.toUpperCase()} · {crownsRarityLabel(s.rarity).toUpperCase()}</span>
+                <span className="crowns-eyebrow">{s.series_kind === "base" ? "BASE SERIES" : `${s.series_kind.toUpperCase()} · ${crownsRarityLabel(s.rarity).toUpperCase()}`}{crownsSeriesLifecycle(s.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(s.slug)}</small>}</span>
                 <h3>{s.name}</h3>
                 <p>{s.description}</p>
                 <span className="crowns-family-series__footer">
-                  {count ? `${count} CARDS ASSIGNED` : "CHECKLIST OPEN FOR ASSIGNMENTS"} <b>VIEW DESIGN ↗</b>
+                  {count ? `${count} ${count === 1 ? "CARD" : "CARDS"} ASSIGNED` : "CHECKLIST OPEN FOR ASSIGNMENTS"} <b>VIEW DESIGN ↗</b>
                 </span>
               </div>
             </Link>
@@ -128,22 +129,22 @@ export function CrownsFamilyDetail({
 }
 
 export function CrownsSeriesDetail({
-  slug, data, urls, owner,
-}: { slug: string; data: CrownsData; urls: Record<string, string>; owner: boolean }) {
+  slug, data, urls, owner, year = "all", refresh,
+}: { slug: string; data: CrownsData; urls: Record<string, string>; owner: boolean; year?: string; refresh?: () => Promise<void> }) {
   const series = data.series.find(s => s.slug === slug);
   if (!series) return <div className="crowns-empty">Design not available in this release. <Link to="/crowns/collections">Back to collections ↗</Link></div>;
   const assigned = data.cards.filter(c => c.series_slug === slug);
-  const completed = assigned.filter(c => c.front_path);
+  const completed = assigned.map(c => crownsCardFaces(c,data.variants)).filter(c => c.front_path);
   return (
     <>
       <section className="crowns-series-heading">
         <Link className="crowns-breadcrumb" to={`/crowns/family/${series.family}`}>‹ {CROWNS_FAMILIES[series.family]?.label ?? "COLLECTIONS"}</Link>
-        <span className="crowns-eyebrow">{series.series_kind.toUpperCase()} · {crownsRarityLabel(series.rarity).toUpperCase()}</span>
+        <span className="crowns-eyebrow">{series.series_kind === "base" ? "BASE SERIES" : `${series.series_kind.toUpperCase()} · ${crownsRarityLabel(series.rarity).toUpperCase()}`}{crownsSeriesLifecycle(series.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(series.slug)}</small>}</span>
         <h1>{series.name}</h1>
         <p>{series.description || "An original CROWNS design series."}</p>
       </section>
-      <div className="crowns-design-profile">
-        <CrownsSeriesVisual series={series} cards={data.cards} urls={urls} />
+      <div className={`crowns-design-profile crowns-rarity--${series.rarity}`}>
+        <CrownsSeriesVisual series={series} cards={data.cards} urls={urls} variants={data.variants} year={year} />
         <div className="crowns-design-profile__copy">
           <span className="crowns-eyebrow">SERIES PROFILE</span>
           <h2>{series.name}</h2>
@@ -154,6 +155,7 @@ export function CrownsSeriesDetail({
             <span>ASSIGNED <strong>{assigned.length}</strong></span>
           </div>
           <Link className="crowns-action crowns-action--outline" to={crownsGalleryUrl(slug)}>VIEW SERIES CHECKLIST ↗</Link>
+          {owner && year !== "all" && completed.length > 0 && refresh && <FeaturedExamplePicker key={`${slug}:${year}`} series={series} year={year} cards={completed} data={data} refresh={refresh} />}
         </div>
       </div>
       <section className="crowns-series-bottom">
@@ -175,4 +177,30 @@ export function CrownsSeriesDetail({
       </section>
     </>
   );
+}
+
+function FeaturedExamplePicker({series,year,cards,data,refresh}: {series:CrownsSeries;year:string;cards:CrownsCard[];data:CrownsData;refresh:()=>Promise<void>}) {
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const value = cards.some(c=>c.id===series.featured_card_ids?.[year]) ? String(series.featured_card_ids?.[year]) : "";
+  const change = async (id:string) => {
+    if (busy || (id && !cards.some(c=>String(c.id)===id && String(c.release_year)===year && c.series_slug===series.slug))) return;
+    setBusy(true); setError("");
+    try {
+      const next={...series.featured_card_ids};
+      if(id) next[year]=Number(id); else delete next[year];
+      await updateCrownsRow("crowns_series","slug",series.slug,{featured_card_ids:next});
+      await refresh();
+    } catch(e) { setError(e instanceof Error ? e.message : "Could not save featured example."); }
+    finally { setBusy(false); }
+  };
+  return <div className="crowns-featured-picker">
+    <label htmlFor="crowns-featured-example">Featured example · {year}</label>
+    <select id="crowns-featured-example" value={value} disabled={busy} onChange={e=>void change(e.target.value)}>
+      <option value="">Automatic</option>
+      {cards.map(c=><option key={c.id} value={c.id}>{cardLabel(c,data.subjects)}</option>)}
+    </select>
+    {busy && <small>Saving…</small>}
+    {error && <small role="alert">{error}</small>}
+  </div>;
 }
