@@ -1,58 +1,37 @@
-name: UFC 335 official photo source discovery
+name: UFC 335 exact generated photo visual audit
 on:
   push:
     branches: [audit/ufc335-official-photo-discovery-dec08]
 permissions:
   contents: read
 jobs:
-  discover:
+  audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 90ac61a84972b15e6bef3d9dc2a63c08ff63207b
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pillow rembg onnxruntime
-      - name: Discover and inspect official candidate metadata
+      - run: pip install pillow
+      - name: Inspect actual generated assets on opaque background
         run: |
           python - <<'PY'
-          import sys, re, io, json, base64, urllib.parse
-          sys.path.insert(0, 'scripts')
-          import asset_ingest as a
           from PIL import Image
-          names=[('Alex Pereira','alex-pereira'),('Sergei Pavlovich','sergei-pavlovich'),('Charles Johnson','charles-johnson'),('Quentin Pasley','quentin-pasley')]
-          def preview(url):
-              try:
-                  raw=a.request_bytes(url, a.MAX_BYTES)
-                  im=Image.open(io.BytesIO(raw)).convert('RGBA')
-                  print('SOURCE',url,'SIZE',im.size,'ALPHA',im.getchannel('A').getextrema())
-                  im.thumbnail((230,300))
-                  bg=Image.new('RGBA',im.size,(36,36,36,255));bg.alpha_composite(im)
-                  buf=io.BytesIO();bg.convert('RGB').save(buf,format='JPEG',quality=75)
-                  print('PREVIEW',base64.b64encode(buf.getvalue()).decode())
-              except Exception as e: print('SOURCE_FAILED',url,str(e))
-          for name,slug in names:
-              page='https://www.ufc.com/athlete/'+slug
-              try:
-                  raw=a.request_bytes(page,a.MAX_PAGE_BYTES).decode('utf-8','replace')
-                  parser=a.UfcProfileImageParser(name);parser.feed(raw)
-                  candidates=list(dict.fromkeys(urllib.parse.urljoin(page,x) for x in parser.candidates))
-                  print('PROFILE',name,candidates)
-                  for url in candidates[:3]: preview(url)
-              except Exception as e: print('PROFILE_FAILED',name,str(e))
-          for slug,id in [('charles-johnson','4375156'),('quentin-pasley','5307124')]:
-              try:
-                  data=json.loads(a.request_bytes('https://site.api.espn.com/apis/common/v3/sports/mma/ufc/athletes/'+id,a.MAX_PAGE_BYTES))
-                  athlete=data.get('athlete',data); print('ESPN_IDENTITY',id,athlete.get('displayName'),athlete.get('headshot'))
-              except Exception as e: print('ESPN_METADATA_FAILED',id,str(e))
-              preview('https://a.espncdn.com/i/headshots/mma/players/full/'+id+'.png')
-          for path in ['event/ufc-335','event/dana-whites-contender-series-season-10-week-5']:
-              page='https://www.ufc.com/'+path
-              try:
-                  html=a.request_bytes(page,a.MAX_PAGE_BYTES).decode('utf-8','replace')
-                  for m in re.finditer(r'[^"\s<>]+event_results_athlete_headshot[^"\s<>]+',html,re.I):
-                      if re.search('PASLEY|JOHNSON',m.group(),re.I):
-                          url=urllib.parse.urljoin(page,m.group().replace('&amp;','&'))
-                          print('EVENT_CANDIDATE',url);preview(url)
-              except Exception as e: print('EVENT_FAILED',page,str(e))
+          import io,base64,hashlib
+          from pathlib import Path
+          for name in ['alex-pereira-spotlight','sergei-pavlovich-spotlight','charles-johnson-thumb']:
+              p=Path('public/assets/fighters')/(name+'.webp')
+              raw=p.read_bytes()
+              im=Image.open(io.BytesIO(raw)).convert('RGBA')
+              assert im.size == ((320,320) if name.endswith('thumb') else (626,800))
+              assert im.getchannel('A').getextrema() == (0,255)
+              print('ASSET',name,'SHA256',hashlib.sha256(raw).hexdigest(),'SIZE',im.size)
+              bg=Image.new('RGBA',im.size,(34,34,34,255))
+              bg.alpha_composite(im)
+              bg.thumbnail((350,450))
+              buf=io.BytesIO()
+              bg.convert('RGB').save(buf,format='JPEG',quality=90)
+              print('PREVIEW',base64.b64encode(buf.getvalue()).decode())
           PY
