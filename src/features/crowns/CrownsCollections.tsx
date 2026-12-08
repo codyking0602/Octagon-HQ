@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CrownsAvatarCycle, CrownsContextHelp } from "./CrownsCollectorHelp";
 import { Link } from "react-router-dom";
 import { crownsGalleryUrl, crownsSeriesPreview, crownsSeriesLifecycle } from "./crownsCatalog";
 import type { CrownsCard, CrownsData, CrownsSeries, CrownsVariant } from "./crownsData";
@@ -154,10 +155,12 @@ export function CrownsSeriesDetail({
             <span>RARITY <strong>{crownsRarityLabel(series.rarity).toUpperCase()}</strong></span>
             <span>ASSIGNED <strong>{assigned.length}</strong></span>
           </div>
+          <CrownsContextHelp label="Series terms" terms={[series.series_kind === "base" ? "base" : series.series_kind === "insert" ? "insert" : "collection","rarity"]} />
           <Link className="crowns-action crowns-action--outline" to={crownsGalleryUrl(slug)}>VIEW SERIES CHECKLIST ↗</Link>
           {owner && year !== "all" && completed.length > 0 && refresh && <FeaturedExamplePicker key={`${slug}:${year}`} series={series} year={year} cards={completed} data={data} refresh={refresh} />}
         </div>
       </div>
+      {series.slug === "four-nations" && <CrownsAvatarCycle year={year} />}
       <section className="crowns-series-bottom">
         <div className="crowns-section-head crowns-section-head--tight"><h2>Series gallery</h2></div>
         {completed.length > 0 ? (

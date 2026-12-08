@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  crownsGalleryUrl, crownsRoute, crownsSeriesPreview, filterCrownsCatalog,
+  crownsGalleryUrl, crownsRoute, crownsSeriesPreview, filterCrownsCatalog, crownsSeriesFilterLabel, crownsSeriesFilterOptions,
 } from "./crownsCatalog";
 import { crownsSubjectNumber, officialCrownsCatalog, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsReleaseCounts, crownsOfficialName } from "./crownsData";
 import type { CrownsCard, CrownsSeries, CrownsSubject, CrownsData, CrownsVariant } from "./crownsData";
@@ -124,5 +124,23 @@ describe("annual featured collection artwork",()=>{
     for(const invalid of [63,64,65]) expect(crownsSeriesPreview(all,"classic-base",{"2026":invalid},"2026")?.id).toBe(60);
     expect(crownsSeriesPreview(all,"classic-base",{"2026":61,"2027":62},"all")?.id).toBe(62);
     expect(crownsSeriesPreview(all,"classic-base",{"2026":61},"2028")).toBeNull();
+  });
+});
+
+describe("collector filter display",()=>{
+  it("uses title case and alphabetical order, excludes hiatus designs without deleting assignments",()=>{
+    const lines=[
+      {slug:"nova-base",name:"Nova Base",family:"nova",active:true},
+      {slug:"the-four-nations",name:"THE FOUR NATIONS",family:"eclipse",active:true},
+      {slug:"showcase",name:"SHOWCASE (on hiatus)",family:"classic",active:false},
+      {slug:"best-in-the-world",name:"BEST IN THE WORLD",family:"classic",active:true},
+      {slug:"focus",name:"FOCUS",family:"nova",active:true},
+      {slug:"the-one-the-only",name:"THE ONE, THE ONLY",family:"independent",active:true},
+    ] as CrownsSeries[];
+    expect(crownsSeriesFilterOptions(lines,"all").map(crownsSeriesFilterLabel)).toEqual(["Best in the World","Focus","Nova Base","The Four Nations","The One, the Only"]);
+    expect(crownsSeriesFilterOptions(lines,"nova").map(s=>s.slug)).toEqual(["focus","nova-base"]);
+    expect(lines[3]?.name).toBe("BEST IN THE WORLD");
+    const waiting={...cards[0]!,release_year:2027,series_slug:"showcase",subject_number:1};
+    expect(filterCrownsCatalog([waiting],subjects,lines,all)).toEqual([waiting]);
   });
 });

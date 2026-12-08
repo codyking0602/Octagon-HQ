@@ -81,3 +81,13 @@ export function crownsSeriesLifecycle(slug: string): string | null {
   if (slug === "showcase" || slug === "supersonic") return "2027 hiatus";
   return null;
 }
+
+/** Display-only title case: never change the canonical series name or slug. */
+export function crownsSeriesFilterLabel(series: CrownsSeries): string {
+  const name = series.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  return name.replace(/\b(?:In|Of|And|The|To)\b/g, (word, offset) => offset === 0 ? word : word.toLowerCase());
+}
+export function crownsSeriesFilterOptions(series: CrownsSeries[], family: string): CrownsSeries[] {
+  return series.filter(s => s.active !== false && (family === "all" || s.family === family))
+    .sort((a,b) => crownsSeriesFilterLabel(a).localeCompare(crownsSeriesFilterLabel(b), "en"));
+}
