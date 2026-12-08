@@ -1,8 +1,0 @@
-{
-  "source_page_url": "https://www.ufc.com/athlete/charles-johnson",
-  "fighter_name": "Charles Johnson",
-  "destination": "public/assets/fighters/charles-johnson-thumb.webp",
-  "kind": "thumb",
-  "replace_existing": true,
-  "replacement_reason": "Owner explicitly rejected the existing narrow undersized thumbnail on live UFC 335 Picks; require official clean face-dominant replacement and visual review."
-}
