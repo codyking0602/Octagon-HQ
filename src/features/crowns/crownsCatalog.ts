@@ -1,4 +1,5 @@
 import type { CrownsCard, CrownsSeries, CrownsSubject, CrownsVariant } from "./crownsData";
+import { crownsCardFaces } from "./crownsData";
 
 export type CrownsPageKey = "home" | "collections" | "family" | "series" | "gallery" | "guide" | "studio";
 
@@ -67,6 +68,16 @@ export function crownsGalleryUrl(seriesSlug?: string | null) {
     : "/crowns/gallery";
 }
 
-export function crownsSeriesPreview(cards: CrownsCard[], slug: string): CrownsCard | null {
-  return cards.find(card => card.series_slug === slug && Boolean(card.front_path)) ?? null;
+export function crownsSeriesPreview(cards: CrownsCard[], slug: string, featured: Record<string, number> = {}, year = "all", variants: CrownsVariant[] = []): CrownsCard | null {
+  const eligible = cards.filter(c => c.series_slug === slug && !c.retired_at && (year === "all" || String(c.release_year) === year))
+    .map(c => crownsCardFaces(c, variants)).filter(c => Boolean(c.front_path));
+  const explicit = year === "all"
+    ? Object.keys(featured).sort((a,b) => b.localeCompare(a)).map(y => eligible.find(c => c.id === featured[y] && String(c.release_year) === y)).find(Boolean)
+    : eligible.find(c => c.id === featured[year] && String(c.release_year) === year);
+  return explicit ?? eligible[0] ?? null;
+}
+export function crownsSeriesLifecycle(slug: string): string | null {
+  if (slug === "crown-jewel" || slug === "the-one-the-only") return "Retired";
+  if (slug === "showcase" || slug === "supersonic") return "2027 hiatus";
+  return null;
 }

@@ -605,3 +605,32 @@
 .crowns-official-name strong { font-size:14px;line-height:1.45; }
 .crowns-official-name small:empty { display:none; }
 .crowns-series-visual--focus { background:linear-gradient(132deg,#44484e,#181a1d 55%,#090a0c); }
+
+
+/* Collection polish: compact family introductions, actual artwork remains uncropped. */
+.crowns-family-heading { padding:15px 18px; }
+.crowns-family-heading .crowns-breadcrumb { margin-bottom:8px; }
+.crowns-family-heading h1 { font-size:clamp(27px,4vw,39px); margin:4px 0; }
+.crowns-family-heading__stats { margin-top:10px; padding-top:8px; gap:16px; }
+.crowns-family-heading__stats strong { font-size:14px; }
+.crowns-lifecycle { display:inline-block; margin-left:8px; color:#b2ada3; font-size:.9em; font-weight:650; letter-spacing:.04em; text-transform:uppercase; }
+.crowns-family-series.crowns-rarity--signature, .crowns-design-profile.crowns-rarity--signature { border-color:#77756d; }
+.crowns-family-series.crowns-rarity--premium, .crowns-design-profile.crowns-rarity--premium { border-color:#9d8c70; }
+.crowns-family-series.crowns-rarity--ultra-rare, .crowns-design-profile.crowns-rarity--ultra-rare { border-color:#c8a86c; }
+.crowns-series-visual--artwork::after { display:none; }
+.crowns-series-visual--four-nations { background:linear-gradient(145deg,#283a42,#302c26 44%,#18191b 76%); }
+.crowns-series-visual--four-nations .crowns-series-visual__geometry i:nth-child(2) { border-color:#b4946559; }
+.crowns-featured-picker { width:100%; display:grid; gap:6px; margin-top:5px; padding-top:12px; border-top:1px solid #393b3f; }
+.crowns-featured-picker label { color:var(--c-muted); font-size:10px; letter-spacing:.08em; font-weight:700; text-transform:uppercase; }
+.crowns-featured-picker select { width:100%; min-height:40px; color:var(--c-white); border:1px solid #494b4f; border-radius:7px; background:#141619; padding:8px; font:inherit; font-size:12px; }
+.crowns-featured-picker small { color:var(--c-muted); font-size:11px; }
+.crowns-featured-picker [role=alert] { color:#e7a49b; }
+@media(max-width:520px){
+  .crowns-family-heading { padding:12px 14px; margin-top:8px; }
+  .crowns-family-heading h1 { font-size:27px; }
+  .crowns-family-heading__stats { margin-top:8px; padding-top:7px; }
+  .crowns-family-series:has(>.crowns-series-visual--pending) { min-height:132px; }
+  .crowns-family-series > .crowns-series-visual--pending { min-height:132px; }
+  .crowns-series-visual--pending .crowns-series-visual__type strong { font-size:clamp(13px,3.6vw,17px); }
+  .crowns-series-visual--pending .crowns-series-visual__pending { font-size:6px; }
+}

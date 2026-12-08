@@ -7,7 +7,7 @@ export interface CrownsSubject {
 }
 export interface CrownsSeries {
   slug: string; name: string; family: string; series_kind: string;
-  rarity: string; orientation: "portrait" | "landscape"; description: string; sort_order: number; accent: string | null; active: boolean;
+  rarity: string; orientation: "portrait" | "landscape"; description: string; sort_order: number; accent: string | null; active: boolean; featured_card_ids?: Record<string, number>;
 }
 export interface CrownsTemplate {
   id: number; name: string; series_slug: string | null; canva_reference: string | null; notes: string | null;

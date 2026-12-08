@@ -181,10 +181,10 @@ export default function CrownsPage() {
           <>
             {(page === "home" || page === "collections") && <CrownsCollectionDirectory data={data} />}
             {page === "family" && route.slug && (
-              <CrownsFamilyDetail family={route.slug} data={data} urls={urls} />
+              <CrownsFamilyDetail family={route.slug} data={data} urls={urls} year={year} />
             )}
             {page === "series" && route.slug && (
-              <CrownsSeriesDetail slug={route.slug} data={data} urls={urls} owner={access.is_owner} />
+              <CrownsSeriesDetail slug={route.slug} data={data} urls={urls} owner={access.is_owner} year={year} refresh={refresh} />
             )}
 
             {page === "gallery" && (
@@ -284,7 +284,7 @@ export default function CrownsPage() {
                     ["07","NUMBERED EDITIONS","Limited physical copies. A 1/1 represents one unique edition."],
                     ["08","RARITY","Base, Signature, Premium and Ultra Rare describe series selectivity. Numbered editions describe physical scarcity."],
                     ["09","LEGACY","Recognizes historic achievements and career-defining moments."],
-                    ["10","THE FOUR NATIONS",allData?.series.find(s=>s.slug==="four-nations")?.description || "The Avatar Cycle honors five distinct athletes for the preceding calendar year."],
+                    ["10","THE FOUR NATIONS","The Avatar Cycle honors five distinct athletes for the preceding calendar year: Water (Change), Earth (Substance), Fire (Power), Air (Freedom), and Avatar (Balance and Athlete of the Year). Final selections follow the end of the year."],
                   ].map(([num,title,desc], index) =>
                     <details className="crowns-guide-item" key={num} open={index===0 ? true : undefined}>
                       <summary><span>{num}</span><strong>{title}</strong><b aria-hidden="true">+</b></summary>
