@@ -44,7 +44,7 @@ describe("NBA Bar Trivia semantic duplicates and difficulty calibration", () => 
 
 describe("NBA Bar Trivia current-event editorial publishing", () => {
   it("only stages verified, bounded and sourced NBA current events", () => {
-    expect(NBA_BAR_TRIVIA_CURRENT_EVENTS).toHaveLength(11);
+    expect(NBA_BAR_TRIVIA_CURRENT_EVENTS).toHaveLength(12);
     expect(() => validateNbaBarTriviaCurrentEvents(NBA_BAR_TRIVIA_CURRENT_EVENTS)).not.toThrow();
     for (const q of NBA_BAR_TRIVIA_CURRENT_EVENTS) {
       expect(q.contentType).toBe("current-event");
@@ -75,8 +75,8 @@ describe("NBA Bar Trivia current-event editorial publishing", () => {
       }
     }
     // Two Nov 4–7 stories qualify on Nov 19; two of the three Nov 24
-    // editorial additions qualify on Dec 3. Later boards fall back to evergreen.
-    expect(newsCount).toBe(4);
+    // editorial additions qualify on Dec 3; one Dec 8 addition qualifies on Dec 23.
+    expect(newsCount).toBe(5);
     expect(seen.size).toBe(200);
   });
 
@@ -93,7 +93,7 @@ describe("NBA Bar Trivia current-event editorial publishing", () => {
       }
     }
     expect(seen.size).toBe(200);
-    expect(news.size).toBe(4);
+    expect(news.size).toBe(5);
     expect(news.has("nba-current-2026-11-04-wembanyama-52-24")).toBe(true);
     expect(news.has("nba-current-2026-11-07-warriors-seven-straight")).toBe(true);
     const nov24 = NBA_BAR_TRIVIA_CURRENT_EVENTS.filter(q => q.verifiedAt === "2026-11-24");
@@ -105,6 +105,9 @@ describe("NBA Bar Trivia current-event editorial publishing", () => {
       expect(nov24.some(row => row.id === q.id)).toBe(true);
       expect(isBarTriviaQuestionActive(q, "2026-12-03T18:00:00Z")).toBe(true);
     }
+    const dec23 = buildNbaBarTriviaDailyBoard(2, "2026-12-23").questions.filter(q => q.contentType === "current-event");
+    expect(dec23.map(q => q.id)).toEqual(["nba-current-2026-12-03-thompson-three-point-milestone"]);
+    expect(isBarTriviaQuestionActive(dec23[0]!, "2026-12-23T18:00:00Z")).toBe(true);
     expect(NBA_BAR_TRIVIA_QUESTION_BANK).toHaveLength(200);
   });
 
@@ -125,8 +128,8 @@ describe("NBA Bar Trivia current-event editorial publishing", () => {
     }
     expect(NBA_BAR_TRIVIA_QUESTION_BANK).toHaveLength(200);
     expect([...seenEvergreen].every(id => questions.some(q => q.id === id))).toBe(true);
-    expect(seenEvergreen.size).toBe(196);
-    expect(news.size).toBe(4);
+    expect(seenEvergreen.size).toBe(195);
+    expect(news.size).toBe(5);
     expect(seen.size).toBe(200);
     expect(() => buildNbaBarTriviaDailyBoard(0, "not-a-date")).toThrow();
   });
