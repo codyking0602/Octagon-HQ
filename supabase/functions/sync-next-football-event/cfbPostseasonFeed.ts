@@ -24,7 +24,7 @@ export function matchupOdds(game:FeedGame,rows:readonly FeedGame[],events:Json[]
   const ml=book.markets?.find((m:Json)=>m.key==="h2h"), ats=book.markets?.find((m:Json)=>m.key==="spreads");
   const ma=outcome(ml,a),mb=outcome(ml,b),sa=outcome(ats,a),sb=outcome(ats,b);
   const hasMoney=price(ma?.price)&&price(mb?.price),hasSpread=spread(sa?.point)&&spread(sb?.point)&&sa.point===-sb.point;
-  if(!hasMoney&&!hasSpread)continue;
+  if(!hasSpread)continue;
   return {source:"the-odds-api",book:String(book.title??book.key),observed_at:new Date(book.last_update).toISOString(),event_id:String(e.id),team_a:a,team_b:b,moneyline_a:hasMoney?ma.price:null,moneyline_b:hasMoney?mb.price:null,spread_a:hasSpread?sa.point:null,spread_b:hasSpread?sb.point:null};
  }
  return null;

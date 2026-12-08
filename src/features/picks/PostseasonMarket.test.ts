@@ -1,6 +1,6 @@
 import {describe,it,expect,vi} from "vitest";
 import {matchupOdds,championshipOdds,matchupPreview,postseasonPreviewDates,loadPostseasonPreviewEvents,type FeedGame} from "../../../supabase/functions/sync-next-football-event/cfbPostseasonFeed";
-import {americanOdds,impliedWin} from "./PostseasonMarket";
+import {americanOdds,impliedWin,postseasonLine} from "./PostseasonMarket";
 const start="2026-12-19T01:00:00Z",now=Date.parse("2026-12-08T01:00:00Z"),updated=new Date(now).toISOString();
 const g:FeedGame={id:"r1",contest:"cfp",kickoff_at:start,team_a:"Texas Longhorns",team_b:"Boise State Broncos",from_a:null,from_b:null,winner:null};
 const event={id:"odds-1",commence_time:start,home_team:g.team_b,away_team:g.team_a,bookmakers:[{key:"draftkings",title:"DraftKings",last_update:updated,markets:[{key:"h2h",outcomes:[{name:g.team_b,price:175},{name:g.team_a,price:-210}]},{key:"spreads",outcomes:[{name:g.team_b,point:4.5},{name:g.team_a,point:-4.5}]}]}]};
@@ -39,5 +39,19 @@ describe("CFB single-date preview retry",()=>{
   const result=await loadPostseasonPreviewEvents([g,second,far,unknown],now,fetchDate);
   expect(result).toEqual({events:[{id:"123"}],attempted:2,failed:1});
   expect(fetchDate.mock.calls.map(x=>x[0])).toEqual(["20261218","20261219"]);
+ });
+});
+
+describe("Compact postseason lines",()=>{
+ it("retains the last pregame spread after kickoff and rejects mismatched or stale open lines",()=>{
+  const line=matchupOdds(g,[g],[event],now)!;
+  const game={...g,label:"First round",position:1,points:1,contest:"cfp" as const,odds_snapshot:line};
+  expect(postseasonLine(game,[g.team_a,g.team_b],now)).toBe("Texas -4.5");
+  expect(postseasonLine(game,[g.team_a,g.team_b],Date.parse(start)+86400000*3)).toBe("Texas -4.5");
+  expect(postseasonLine(game,[g.team_a,"Other"],now)).toBeNull();
+  expect(postseasonLine(game,[g.team_a,g.team_b],now+86400000*3)).toBeNull();
+ });
+ it("does not replace a spread with a moneyline-only market",()=>{
+  expect(matchupOdds(g,[g],[{...event,bookmakers:[{...event.bookmakers[0],markets:[event.bookmakers[0].markets[0]]}]}],now)).toBeNull();
  });
 });
