@@ -1,8 +1,0 @@
-{
-  "kind": "spotlight",
-  "fighter_name": "Alex Pereira",
-  "source_page_url": "https://www.ufc.com/athlete/alex-pereira",
-  "verified_source_url": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-03/PEREIRA_ALEX_L.png?itok=AMZ6OfEA",
-  "official_ufc_three_quarter_reviewed": true,
-  "destination": "public/assets/fighters/alex-pereira-spotlight.webp"
-}
