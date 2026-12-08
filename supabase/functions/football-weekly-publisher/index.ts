@@ -119,7 +119,11 @@ Deno.serve(async (request) => {
     const featured = asRecord(pkg[sport + "_spotlight"]);
     const matchup = asRecord(pkg[sport + "_game_of_week"]);
     const spotlight = assetPath(week, sport, "spotlight");
-    if (!featured || !matchup || featured.photo_asset_path !== spotlight) {
+    const choice = asRecord(choices[sport]);
+    const entry = asRecord(production[sport]);
+    const spotlightOnly = sport === "cfb" && week >= "2026-12-08" && choice?.game === null &&
+      entry?.game_id === null && entry?.breakdown === null;
+    if (!featured || (!matchup && !spotlightOnly) || featured.photo_asset_path !== spotlight) {
       deferred.push(sport);
       continue;
     }
