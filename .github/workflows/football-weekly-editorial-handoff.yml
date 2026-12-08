@@ -89,7 +89,7 @@ jobs:
                   # Require both sourced pregame records for every new prepared
                   # weekly matchup. Earlier immutable publications remain replayable.
                   preparation = data.get("preparation")
-                  if preparation is not None and data["week_of"] >= "2026-12-01":
+                  if preparation is not None and data["week_of"] >= "2026-12-01" and preparation.get("game") is not None:
                       game = preparation.get("game", {}) if isinstance(preparation, dict) else {}
                       pattern = r"\d{1,2}-\d{1,2}(?:-\d{1,2})?" if data["sport"] == "nfl" else r"\d{1,2}-\d{1,2}"
                       for side in ("away", "home"):
@@ -111,7 +111,7 @@ jobs:
                               raise RuntimeError("Owner approval not persisted")
                           if bool(data.get("preparation")) != bool(receipt.get("preparation_recorded")):
                               raise RuntimeError("Canonical preparation not persisted")
-                          msg = f"Verified {path} at {receipt['source_sha']}; five players and five games; selected={bool(data.get('selection'))}; prepared={bool(data.get('preparation'))}"
+                          msg = f"Verified {path} at {receipt['source_sha']}; five players and {receipt['staged_games']} games; selected={bool(data.get('selection'))}; prepared={bool(data.get('preparation'))}"
                           print(msg)
                           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
                               summary.write(f"### Football editorial handoff\n{msg}\n")

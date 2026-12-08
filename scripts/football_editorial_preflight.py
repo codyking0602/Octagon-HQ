@@ -29,11 +29,12 @@ def validate(data, filename):
     require(sport in ("cfb","nfl") and filename==f"{week}-{sport}.json", "Manifest path/data mismatch")
     candidates = data.get("candidates")
     require(obj(candidates) and set(candidates)=={"players","games"}, "Exactly two candidate arrays")
+    spotlight_only = sport=="cfb" and week >= "2026-12-08" and candidates["games"] == []
     for kind in ("players","games"):
         rows = candidates[kind]
-        require(isinstance(rows,list) and len(rows)==5 and all(obj(row) for row in rows), f"Exactly five {kind}")
+        require(isinstance(rows,list) and (len(rows)==5 or (spotlight_only and kind=="games" and len(rows)==0)) and all(obj(row) for row in rows), f"Exactly five {kind}")
         require(all(isinstance(row.get("id"),str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}",row["id"]) and nonblank(row.get("summary")) for row in rows), f"Invalid {kind} identity/summary")
-        require(len({row["id"] for row in rows})==5, f"Duplicate {kind}")
+        require(len({row["id"] for row in rows})==len(rows), f"Duplicate {kind}")
         for row in rows:
             fields = ("name","team","position") if kind=="players" else ("away_team","home_team")
             require(all(nonblank(row.get(k)) for k in fields), f"Incomplete {kind} identity")
@@ -45,11 +46,11 @@ def validate(data, filename):
         require(obj(choice) and set(choice)=={"player_id","game_id"}, "Invalid selection shape")
         player = next((r for r in candidates["players"] if r["id"]==choice["player_id"]),None)
         game = next((r for r in candidates["games"] if r["id"]==choice["game_id"]),None)
-        require(player is not None and game is not None, "Selection must match staged IDs")
+        require(player is not None and (game is not None or (spotlight_only and choice["game_id"] is None)), "Selection must match staged IDs")
     prep = data.get("preparation")
     if prep is None:
         return
-    require(choice is not None and obj(prep) and set(prep)=={"spotlight","game","editorial"} and all(obj(v) for v in prep.values()), "Preparation requires exact selected content")
+    require(choice is not None and obj(prep) and set(prep)=={"spotlight","game","editorial"} and obj(prep["spotlight"]) and obj(prep["editorial"]) and (obj(prep["game"]) or (spotlight_only and prep["game"] is None)), "Preparation requires exact selected content")
     if week < "2026-10-27":
         return  # Preserve historical editorial contract.
     spot, matchup, editorial = prep["spotlight"],prep["game"],prep["editorial"]
@@ -67,6 +68,11 @@ def validate(data, filename):
     stats=spot.get("stats")
     require(isinstance(stats,list) and len(stats)==4 and all(obj(s) and nonblank(s.get("label")) and nonblank(s.get("value")) for s in stats),"Exactly four nonblank stats")
     require(len({s["label"].strip().upper() for s in stats})==4,"Duplicate Spotlight stat labels")
+    if spotlight_only:
+        require(matchup is None and editorial.get("breakdown", False) is None, "Spotlight-only must not include matchup or breakdown")
+        sources=editorial.get("source_urls")
+        require(isinstance(sources,list) and len(set(s for s in sources if https(s)))>=2 and all(https(s) for s in sources),"Two distinct secure source URLs required")
+        return
     require(all(matchup.get(k)==game[k] for k in ("away_team","home_team")) and kickoff(matchup.get("kickoff_at"))==kickoff(game["kickoff_at"]),"GOTW differs from owner choice")
     require(not set(matchup)&{"header_asset_path","header_photo_sources","header_storage_path"},"GOTW art is owner-only")
     if week >= "2026-12-01":

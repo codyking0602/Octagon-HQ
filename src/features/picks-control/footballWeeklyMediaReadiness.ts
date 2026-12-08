@@ -44,19 +44,21 @@ export async function verifyFootballWeeklyMedia(
   const spotlight = sport === "cfb" ? content.cfb_spotlight : content.nfl_spotlight;
   const game = sport === "cfb" ? content.cfb_game_of_week : content.nfl_game_of_week;
   const production = content.production[sport];
-  if (!production || !spotlight || !game) throw new Error("Featured content is not prepared.");
+  const spotlightOnly = sport === "cfb" && content.choices?.cfb?.game === null && production?.game_id === null;
+  const legacyHeader = content.week_of < "2026-10-27";
+  if (!production || !spotlight || (!game && !spotlightOnly)) throw new Error("Featured content is not prepared.");
   if (spotlight.photo_asset_path !== expected.spotlight ||
-      game.header_asset_path !== expected.header) {
+      (legacyHeader && game?.header_asset_path !== expected.header)) {
     throw new Error("Football media does not match the selected Tuesday week.");
   }
   const sha = await loadSha();
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("Deployed media commit SHA is invalid.");
   // Fail closed if either real image cannot load or fails its canonical geometry.
   await checkImage(expected.spotlight, { width: 720, height: 900 });
-  await checkImage(expected.header, { width: 1600, height: 900 });
+  if (legacyHeader) await checkImage(expected.header, { width: 1600, height: 900 });
   return {
     spotlight_url: "https://octagon.hq-app.workers.dev" + expected.spotlight,
-    header_url: "https://octagon.hq-app.workers.dev" + expected.header,
+    ...(legacyHeader ? { header_url: "https://octagon.hq-app.workers.dev" + expected.header } : {}),
     deployed_sha: sha,
   };
 }
