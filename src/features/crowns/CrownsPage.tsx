@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
 import { CrownsHome } from "./CrownsHome";
+import { CrownsWordmark } from "./CrownsWordmark";
+import { CrownsShareButton } from "./CrownsShareButton";
 import { CrownsChecklist } from "./CrownsChecklist";
 import { CrownsViewer } from "./CrownsViewer";
 import {
@@ -151,13 +153,13 @@ export default function CrownsPage() {
   }, [location.pathname]);
 
   return (
-    <div className="crowns-page">
+    <div className={"crowns-page"+(page === "home" ? " crowns-page--home" : "")}>
       <header className="crowns-masthead">
         <Link to="/crowns" className="crowns-masthead__brand">
-          <CrownSymbol size={44} />
-          <span><strong>CROWNS</strong><small>CARD COMPANY</small></span>
+          <span><CrownsWordmark /><small>CARD COMPANY</small></span>
         </Link>
         <div className="crowns-masthead__aside">
+          <CrownsShareButton />
           {access.is_owner && <Link className="crowns-back crowns-upload-link" to="/crowns/studio?view=dashboard">STUDIO</Link>}
           <Link to="/" className="crowns-back">THE HQ ↗</Link>
         </div>
@@ -189,7 +191,7 @@ export default function CrownsPage() {
         ? <div className="crowns-message" role="alert">{error} <button onClick={() => void refresh()}>Retry</button></div>
         : data && (
           <>
-            {page === "home" && <CrownsHome data={data} urls={urls} crown={<CrownSymbol size={80} />} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
+            {page === "home" && <CrownsHome data={data} urls={urls} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
             {page === "collections" && <CrownsCollectionDirectory data={data} />}
             {page === "family" && route.slug && (
               <CrownsFamilyDetail family={route.slug} data={data} urls={urls} year={year} owner={access.is_owner} />

@@ -710,3 +710,30 @@
 .crowns-next-chapter { padding:32px 16px; text-align:center; border:1px solid #665638; border-radius:15px; background:radial-gradient(ellipse at top,#30271a,#14130f); }
 .crowns-next-chapter h2 { margin:9px 0 5px; font-size:clamp(40px,10vw,66px); font-weight:800; letter-spacing:.18em; padding-left:.18em; color:var(--c-gold); line-height:1.1; }
 .crowns-next-chapter p { color:var(--c-white); font-size:14px; margin:0; }
+
+/* CROWNS official wordmark and launch polish. The standalone crown in HQ is unchanged. */
+.crowns-official-wordmark { display:block; color:#f8f6f1; width:100%; height:auto; flex-shrink:0; }
+.crowns-masthead__brand { min-width:0; flex:1; }
+.crowns-masthead__brand .crowns-official-wordmark { width:clamp(126px,37vw,210px); }
+.crowns-masthead__brand small { margin-top:5px; }
+.crowns-masthead__aside { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.crowns-share-control { position:relative; }
+.crowns-share-button { display:flex; align-items:center; gap:5px; min-height:36px; padding:5px 7px; border:1px solid #665638; border-radius:8px; background:#17140f; color:var(--c-gold); font:inherit; font-size:11px; font-weight:700; cursor:pointer; }
+.crowns-share-button:disabled { opacity:.65; }
+.crowns-share-feedback { position:absolute; right:0; top:calc(100% + 7px); z-index:10; width:max-content; max-width:220px; padding:9px 11px; background:#252019; color:#fff; font-size:12px; border:1px solid #665638; border-radius:6px; }
+.crowns-share-feedback a { display:block; text-decoration:underline; color:var(--c-gold); }
+.crowns-launch-brand .crowns-official-wordmark { width:min(100%,270px); height:auto; }
+.crowns-intro-hero { padding:26px 16px 22px; }
+.crowns-intro-hero .crowns-intro-wordmark { width:min(82%,350px); height:auto; padding:0; color:#f8f6f1; margin:0 auto 7px; }
+.crowns-intro-company { margin:5px 0 13px; }
+.crowns-intro-hero h1 { margin:16px 0 7px; }
+.crowns-intro-family--independent img { width:61px; height:79px; }
+.crowns-intro-family--independent { min-height:96px; }
+.crowns-page--home { padding-bottom:32px; }
+.crowns-page a.crowns-intro-explore { color:#17130c; }
+.crowns-page button.crowns-action:not(.crowns-action--outline), .crowns-launch-primary { color:#17130c; }
+.crowns-page button:focus-visible, .crowns-page a:focus-visible, .crowns-launch-dialog button:focus-visible { outline:2px solid #d9c39a; outline-offset:3px; }
+.crowns-shared-sign-in { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:18px; min-height:50vh; }
+.crowns-shared-sign-in .crowns-official-wordmark { width:min(82%,300px); }
+.crowns-shared-sign-in a { color:var(--c-gold); }
+@media(max-width:440px) { .crowns-share-button span { display:none; } .crowns-masthead__aside { gap:8px; } }

@@ -2,6 +2,7 @@ import type { RichPreviewKind, RichPreviewMetadata } from "./previewModel";
 
 const CARD_LABELS: Record<RichPreviewKind, string> = {
   default: "OCTAGON HQ",
+  crowns: "CROWNS",
   fighter: "FIGHTER PROFILE",
   ranking: "UFC ALL-TIME RANKINGS",
   comparison: "FIGHTER COMPARISON",
@@ -176,6 +177,7 @@ export function previewCardFingerprint(preview: RichPreviewMetadata) {
 }
 
 export function previewCardImagePath(preview: RichPreviewMetadata) {
+  if (preview.kind === "crowns") return "/assets/share/crowns-launch-preview-v1.png";
   const fingerprint = previewCardFingerprint(preview);
   const path = encodeURIComponent(preview.canonicalPath);
   return `/share-preview/${preview.kind}-${fingerprint}.png?path=${path}`;

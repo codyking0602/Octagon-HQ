@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { getSupabaseClient } from "../../lib/supabase";
+import { CrownsWordmark } from "./CrownsWordmark";
 
 const ANNOUNCED = "crowns-launch-2026";
 const VISITED = "crowns-visited-2026";
@@ -71,8 +72,8 @@ export function useCrownsLaunch(profileId: string | null, pathname: string) {
   };
 }
 
-export function CrownsLaunchDialog({ mark, dismiss, visit }: {
-  mark: ReactNode; dismiss: () => Promise<boolean>; visit: () => Promise<boolean>;
+export function CrownsLaunchDialog({ dismiss, visit }: {
+  dismiss: () => Promise<boolean>; visit: () => Promise<boolean>;
 }) {
   const navigate = useNavigate();
   const ref = useRef<HTMLDialogElement>(null);
@@ -95,7 +96,7 @@ export function CrownsLaunchDialog({ mark, dismiss, visit }: {
   return createPortal(
     <dialog ref={ref} className="crowns-launch-dialog" aria-labelledby="crowns-launch-title"
       onCancel={event => { event.preventDefault(); void complete(false); }}>
-      <div className="crowns-launch-brand">{mark}<strong>CROWNS</strong><small>CARD COMPANY</small></div>
+      <div className="crowns-launch-brand"><CrownsWordmark /><small>CARD COMPANY</small></div>
       <h2 id="crowns-launch-title">CROWNS Card Company has arrived at HQ.</h2>
       <button type="button" className="crowns-launch-primary" disabled={busy} onClick={() => void complete(true)}>Discover CROWNS</button>
       <button type="button" className="crowns-launch-later" disabled={busy} onClick={() => void complete(false)}>Maybe later</button>

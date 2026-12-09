@@ -255,7 +255,8 @@ async function serveCfbRoster(requestUrl: URL) {
 }
 
 function isPreviewRoute(url: URL) {
-  return url.pathname.startsWith("/fighters/")
+  return url.pathname === "/crowns" || url.pathname === "/crowns/"
+    || url.pathname.startsWith("/fighters/")
     || url.pathname === "/rankings"
     || url.pathname === "/rankings/"
     || url.pathname === "/picks"

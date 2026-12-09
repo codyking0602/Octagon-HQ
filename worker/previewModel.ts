@@ -1,5 +1,6 @@
 export type RichPreviewKind =
   | "default"
+  | "crowns"
   | "fighter"
   | "ranking"
   | "comparison"
@@ -379,6 +380,9 @@ export function resolveRichPreview(
   catalog: RichPreviewCatalog,
   dynamicData?: unknown,
 ): RichPreviewMetadata {
+  if (requestUrl.pathname === "/crowns" || requestUrl.pathname === "/crowns/") {
+    return {kind:"crowns",title:"CROWNS has arrived to The HQ.",description:"",canonicalPath:"/crowns",images:[{path:"/assets/share/crowns-launch-preview-v1.png",alt:"CROWNS logo above Tom Brady, Jon Jones and Anderson Silva trading cards"}]};
+  }
   if (isDynamicPreviewData(dynamicData)) {
     return dynamicMetadata(requestUrl, catalog, dynamicData);
   }
