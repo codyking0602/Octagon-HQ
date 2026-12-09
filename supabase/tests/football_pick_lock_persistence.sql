@@ -39,12 +39,12 @@ begin
     (
       'football-lock-persistence-test','game-one',1,'NFL ATS',
       'home-one','Home One','away-one','Away One',
-      'home-one','away-one',-3.5,'test',now(),null,null,now()+interval '1 day'
+      'home-one','away-one',-3.5,'the-odds-api',now(),null,null,now()+interval '1 day'
     ),
     (
       'football-lock-persistence-test','game-two',2,'NFL ATS',
       'home-two','Home Two','away-two','Away Two',
-      'home-two','away-two',2.5,'test',now(),null,null,now()+interval '1 day'
+      'home-two','away-two',2.5,'the-odds-api',now(),null,null,now()+interval '1 day'
     );
 
   perform set_config('request.jwt.claim.role','authenticated',true);
