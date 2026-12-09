@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { CrownsWordmark } from "./CrownsWordmark";
 import { Link } from "react-router-dom";
 import { crownsSeriesPreview } from "./crownsCatalog";
 import type { CrownsData } from "./crownsData";
@@ -10,11 +10,10 @@ const families = [
   {id:"independent", label:"Independent Collections", series:"poster-collection"},
 ] as const;
 
-export function CrownsHome({data,urls,crown,onExplore2026}: {data:CrownsData;urls:Record<string,string>;crown:ReactNode;onExplore2026:()=>void}) {
+export function CrownsHome({data,urls,onExplore2026}: {data:CrownsData;urls:Record<string,string>;onExplore2026:()=>void}) {
   return <div className="crowns-introduction">
     <section className="crowns-intro-hero" aria-label="CROWNS Card Company">
-      {crown}
-      <div className="crowns-intro-wordmark">CROWNS</div>
+      <CrownsWordmark className="crowns-intro-wordmark" />
       <div className="crowns-intro-company">CARD COMPANY</div>
       <div className="crowns-eyebrow">ESTABLISHED 2022</div>
       <h1>More than a card.</h1>

@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 
 const origin = (process.env.OCTAGON_PRODUCTION_ORIGIN ?? "https://octagon.hq-app.workers.dev").replace(/\/$/, "");
 const expectedSha = process.env.EXPECTED_SOURCE_SHA?.trim().toLowerCase() ?? "";
@@ -9,6 +10,7 @@ const crawlerHeaders = {
 const renderSpacingMs = 11_000;
 
 const cases = [
+  { kind:"crowns",path:"/crowns",requiredText:["CROWNS has arrived to The HQ.","/assets/share/crowns-launch-preview-v1.png"],staticImage:"/assets/share/crowns-launch-preview-v1.png",sha256:"0cefa599c260eddee46a9bbd72f18be641d9ccd9474c4e2494972438e2941cba" },
   {
     kind: "fighter",
     path: "/fighters/jon-jones",
@@ -77,7 +79,7 @@ async function verifyCase(testCase, attempt) {
   }
 
   const imageUrl = firstOpenGraphImage(html);
-  if (!imageUrl || !imageUrl.startsWith(`${origin}/share-preview/`)) {
+  if (!imageUrl || (testCase.staticImage ? imageUrl !== `${origin}${testCase.staticImage}` : !imageUrl.startsWith(`${origin}/share-preview/`))) {
     throw new Error(`${testCase.kind} page did not publish its rendered card URL.`);
   }
 
@@ -90,10 +92,12 @@ async function verifyCase(testCase, attempt) {
   if (!contentType.startsWith("image/png")) {
     throw new Error(`${testCase.kind} card returned ${contentType || "no content type"}.`);
   }
-  if (imageKind !== testCase.kind) {
+  if (!testCase.staticImage && imageKind !== testCase.kind) {
     throw new Error(`${testCase.kind} card returned image kind ${imageKind || "missing"}.`);
   }
   assertPng(buffer, testCase.kind);
+  if (testCase.sha256 && createHash("sha256").update(buffer).digest("hex") !== testCase.sha256) throw new Error("CROWNS approved composite bytes changed.");
+  console.log(`Verified ${testCase.kind} rich preview.`);
   await writeFile(`${process.env.RUNNER_TEMP ?? "/tmp"}/octagon-${testCase.kind}-preview.png`, buffer);
 }
 
@@ -104,7 +108,7 @@ for (let attempt = 1; attempt <= 12; attempt += 1) {
       await verifyCase(cases[index], attempt);
       if (index < cases.length - 1) await wait(renderSpacingMs);
     }
-    console.log("Verified live fighter, comparison, and challenge rich-preview cards at 1200x630.");
+    console.log("Verified live CROWNS, fighter, comparison, and challenge rich-preview cards at 1200x630.");
     process.exit(0);
   } catch (error) {
     lastError = error;

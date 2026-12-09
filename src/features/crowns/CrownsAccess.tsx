@@ -4,6 +4,7 @@ import { useIdentity } from "../identity/IdentityProvider";
 import { getSupabaseClient } from "../../lib/supabase";
 import "../../styles/crowns.css";
 import { useCrownsLaunch, CrownsLaunchDialog } from "./CrownsLaunch";
+import { CrownsWordmark } from "./CrownsWordmark";
 
 export interface CrownsAccessState {
   can_view: boolean;
@@ -67,7 +68,7 @@ export function CrownsHeaderLink() {
         <CrownMark />
         {launch.showArrow && <span className="crowns-launch-arrow" aria-hidden="true">↑</span>}
       </Link>
-      {launch.showDialog && <CrownsLaunchDialog mark={<CrownMark />} dismiss={launch.dismiss} visit={launch.visit} />}
+      {launch.showDialog && <CrownsLaunchDialog dismiss={launch.dismiss} visit={launch.visit} />}
     </>
   );
 }
@@ -76,5 +77,6 @@ export function CrownsRouteGate({ children }: PropsWithChildren) {
   const access = useCrownsAccess();
   const identity = useIdentity();
   if (access.loading) return <main className="crowns-gate-loading">Opening CROWNS…</main>;
+  if (access.is_public && !identity.profile) return <div className="crowns-page crowns-shared-sign-in"><CrownsWordmark /><p>CROWNS has arrived to The HQ.</p><button className="crowns-action" type="button" onClick={identity.openDialog}>Sign in to explore CROWNS</button><Link to="/">Return to The HQ</Link></div>;
   return access.can_view && identity.profile ? <Fragment key={identity.profile.id + ":" + access.is_owner}>{children}</Fragment> : <Navigate to="/" replace />;
 }
