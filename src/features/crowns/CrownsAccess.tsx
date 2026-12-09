@@ -1,4 +1,4 @@
-import { useEffect, useState, type PropsWithChildren } from "react";
+import { Fragment, useEffect, useState, type PropsWithChildren } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
 import { getSupabaseClient } from "../../lib/supabase";
@@ -32,7 +32,7 @@ export function useCrownsAccess(): CrownsAccessState {
       const result = !error && data && typeof data === "object"
         ? data as Partial<CrownsAccessState> : {};
       setAccess({
-        can_view: result.can_view === true,
+        can_view: result.can_view === true && Boolean(identity.profile),
         is_owner: result.is_owner === true,
         is_public: result.is_public === true,
         loading: false,
@@ -74,6 +74,7 @@ export function CrownsHeaderLink() {
 
 export function CrownsRouteGate({ children }: PropsWithChildren) {
   const access = useCrownsAccess();
+  const identity = useIdentity();
   if (access.loading) return <main className="crowns-gate-loading">Opening CROWNS…</main>;
-  return access.can_view ? <>{children}</> : <Navigate to="/" replace />;
+  return access.can_view && identity.profile ? <Fragment key={identity.profile.id + ":" + access.is_owner}>{children}</Fragment> : <Navigate to="/" replace />;
 }

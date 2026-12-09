@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
+import { CrownsHome } from "./CrownsHome";
 import { CrownsChecklist } from "./CrownsChecklist";
 import { CrownsViewer } from "./CrownsViewer";
 import {
@@ -75,7 +76,7 @@ export default function CrownsPage() {
     if(!access.is_owner || crownsRoute(location.pathname).page!=="studio") return official;
     return [...new Set([...official,...crownsPlanningCards(allData,"all").map(c=>crownsPotentialYear(c)??artworkDraftYear(c)??"").filter(Boolean)])].sort();
   }, [allData,access.is_owner,location.pathname]);
-  const year = preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
+  const year = !access.is_owner || crownsRoute(location.pathname).page === "home" ? "2026" : preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;
   const [copyFeedback,setCopyFeedback] = useState("");
@@ -96,7 +97,7 @@ export default function CrownsPage() {
 
   const refresh = useCallback(async () => {
     try {
-      const next = await loadCrowns();
+      const next = await loadCrowns(access.is_owner);
       setData(next);
       setError("");
     } catch (cause) {
@@ -104,17 +105,17 @@ export default function CrownsPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [access.is_owner]);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { if (!access.loading && access.can_view) void refresh(); }, [refresh, access.loading, access.can_view]);
   useEffect(() => {
-    if (!allData || !access.is_owner) return;
+    if (!allData || access.loading || !access.can_view) return;
     let live = true;
-    void signedCrownsImages(crownsStudioCatalog(allData, officialCrownsCatalog(allData), "all")).then(next => {
+    void signedCrownsImages(access.is_owner ? crownsStudioCatalog(allData, officialCrownsCatalog(allData), "all") : crownsReleaseCatalog(allData,"2026")).then(next => {
       if (live) setUrls(next);
     }).catch(() => { if (live) setUrls({}); });
     return () => { live = false; };
-  }, [allData, access.is_owner]);
+  }, [allData, access.is_owner, access.loading, access.can_view]);
 
   const route = crownsRoute(location.pathname);
   const page = route.page;
@@ -162,7 +163,7 @@ export default function CrownsPage() {
         </div>
       </header>
 
-      {years.length > 0 && <div className="crowns-release-picker">
+      {access.is_owner && page !== "home" && years.length > 0 && <div className="crowns-release-picker">
         <label htmlFor="crowns-release-year">RELEASE YEAR</label>
         <select id="crowns-release-year" aria-label="Release year" value={year} onChange={e=>{
           const next = e.target.value;
@@ -177,19 +178,21 @@ export default function CrownsPage() {
       </div>}
       <nav className="crowns-nav" aria-label="CROWNS sections">
         {([
+          ["home", "Home", "/crowns"],
           ["collections", "Collections", "/crowns/collections"],
           ["gallery", "Checklist", "/crowns/gallery"],
         ] as string[][]).map(([key, name, path]) =>
-          <Link key={key} className={page === key || ((page === "home" || page === "family" || page === "series") && key === "collections") ? "is-current" : ""} to={path!}>{name}</Link>)}
+          <Link key={key} className={page === key || ((page === "family" || page === "series") && key === "collections") ? "is-current" : ""} to={path!}>{name}</Link>)}
       </nav>
 
       {loading ? <div className="crowns-message">Loading the collection…</div> : error
         ? <div className="crowns-message" role="alert">{error} <button onClick={() => void refresh()}>Retry</button></div>
         : data && (
           <>
-            {(page === "home" || page === "collections") && <CrownsCollectionDirectory data={data} />}
+            {page === "home" && <CrownsHome data={data} urls={urls} crown={<CrownSymbol size={80} />} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
+            {page === "collections" && <CrownsCollectionDirectory data={data} />}
             {page === "family" && route.slug && (
-              <CrownsFamilyDetail family={route.slug} data={data} urls={urls} year={year} />
+              <CrownsFamilyDetail family={route.slug} data={data} urls={urls} year={year} owner={access.is_owner} />
             )}
             {page === "series" && route.slug && (
               <CrownsSeriesDetail slug={route.slug} data={data} urls={urls} owner={access.is_owner} year={year} refresh={refresh} />
