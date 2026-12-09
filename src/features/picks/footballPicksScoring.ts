@@ -124,8 +124,8 @@ export function scoreFootballFutures(picks: FootballFuturesPicks, results: Footb
 }
 
 export function footballLockAllowance(gameCount: number) {
-  if (gameCount >= 12) return 3;
-  if (gameCount >= 6) return 2;
+  if (gameCount >= 17) return 3;
+  if (gameCount >= 8) return 2;
   if (gameCount >= 2) return 1;
   return 0;
 }
