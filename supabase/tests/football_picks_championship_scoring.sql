@@ -14,8 +14,8 @@ do $$ begin
   if public.football_pick_ats_points(true, null, null, -3, false) is not null then
     raise exception 'unresolved game was graded';
   end if;
-  if public.football_pick_lock_allowance(12) <> 3 or public.football_pick_lock_allowance(6) <> 2
-    or public.football_pick_lock_allowance(2) <> 1 or public.football_pick_lock_allowance(1) <> 0 then
+  if exists (select 1 from (values (0,0),(1,0),(2,1),(6,1),(7,1),(8,2),(12,2),(15,2),(16,2),(17,3),(24,3)) as cases(games,locks)
+    where public.football_pick_lock_allowance(games) is distinct from locks) then
     raise exception 'slate Lock allowance failed';
   end if;
   -- Immutable helpers must replay identically from the same canonical facts.

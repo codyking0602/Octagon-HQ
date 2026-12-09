@@ -51,7 +51,7 @@ describe("canonical Football Picks competition rules", () => {
     expect(gradeFootballAts({ ...final, frozenSpreadHome: -5, isLock: true }).points).toBe(0);
     expect(gradeFootballAts({ ...final, frozenSpreadHome: -4, isLock: true }).points).toBe(0.5);
   });
-  it.each([[12, 3], [6, 2], [11, 2], [2, 1], [5, 1], [1, 0]])("allows %i games => %i Locks", (games, locks) => {
+  it.each([[0, 0], [1, 0], [2, 1], [6, 1], [7, 1], [8, 2], [12, 2], [15, 2], [16, 2], [17, 3], [24, 3]])("allows %i games => %i Locks", (games, locks) => {
     expect(footballLockAllowance(games)).toBe(locks);
   });
   it("treats the one-game Super Bowl as a normal pick with no Lock", () => {
