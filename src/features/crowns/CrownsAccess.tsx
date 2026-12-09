@@ -1,8 +1,9 @@
 import { useEffect, useState, type PropsWithChildren } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
 import { getSupabaseClient } from "../../lib/supabase";
 import "../../styles/crowns.css";
+import { useCrownsLaunch, CrownsLaunchDialog } from "./CrownsLaunch";
 
 export interface CrownsAccessState {
   can_view: boolean;
@@ -56,11 +57,18 @@ function CrownMark() {
 
 export function CrownsHeaderLink() {
   const access = useCrownsAccess();
+  const identity = useIdentity();
+  const location = useLocation();
+  const launch = useCrownsLaunch(access.is_public && access.can_view && !access.loading ? identity.profile?.id ?? null : null, location.pathname);
   if (!access.can_view || access.loading) return null;
   return (
-    <Link className="crowns-header-link" to="/crowns" aria-label="Open CROWNS Card Company" title="CROWNS Card Company">
-      <CrownMark />
-    </Link>
+    <>
+      <Link className="crowns-header-link" to="/crowns" aria-label="Open CROWNS Card Company" title="CROWNS Card Company">
+        <CrownMark />
+        {launch.showArrow && <span className="crowns-launch-arrow" aria-hidden="true">↑</span>}
+      </Link>
+      {launch.showDialog && <CrownsLaunchDialog mark={<CrownMark />} dismiss={launch.dismiss} visit={launch.visit} />}
+    </>
   );
 }
 
