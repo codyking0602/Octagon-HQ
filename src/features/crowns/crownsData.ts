@@ -50,8 +50,20 @@ export function crownsClient() {
   return client;
 }
 
-export async function loadCrowns(): Promise<CrownsData> {
+export async function loadCrowns(owner = true): Promise<CrownsData> {
   const client = crownsClient();
+  if (!owner) {
+    const [subjects, series, cards, variants] = await Promise.all([
+      client.from("crowns_member_subjects").select("*").order("name"),
+      client.from("crowns_member_series").select("*").order("sort_order"),
+      client.from("crowns_member_cards").select("*").order("id"),
+      client.from("crowns_member_variants").select("*").order("id"),
+    ]);
+    for (const response of [subjects, series, cards, variants]) {
+      if (response.error) throw new Error(response.error.message);
+    }
+    return { subjects: (subjects.data ?? []) as CrownsSubject[], series: (series.data ?? []) as CrownsSeries[], cards: (cards.data ?? []) as CrownsCard[], variants: (variants.data ?? []) as CrownsVariant[], templates: [], copies: [] };
+  }
   const [subjects, series, templates, cards, variants, copies] = await Promise.all([
     client.from("crowns_subjects").select("*").order("name"),
     client.from("crowns_series").select("*").order("sort_order"),

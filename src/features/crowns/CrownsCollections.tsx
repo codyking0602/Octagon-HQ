@@ -83,9 +83,9 @@ export function CrownsCollectionDirectory({ data }: { data: CrownsData }) {
 }
 
 export function CrownsFamilyDetail({
-  family, data, urls, year = "all",
+  family, data, urls, year = "all", owner = true,
 }: {
-  family: string; data: CrownsData; urls: Record<string, string>; year?: string;
+  family: string; data: CrownsData; urls: Record<string, string>; year?: string; owner?: boolean;
 }) {
   const info = CROWNS_FAMILIES[family];
   if (!info) return <div className="crowns-empty">Family not found. <Link to="/crowns/collections">Back to collections ↗</Link></div>;
@@ -111,7 +111,7 @@ export function CrownsFamilyDetail({
             <Link to={`/crowns/series/${s.slug}`} className={`crowns-family-series crowns-rarity--${s.rarity}`} key={s.slug}>
               <CrownsSeriesVisual series={s} cards={data.cards} urls={urls} variants={data.variants} year={year} />
               <div className="crowns-family-series__detail">
-                <span className="crowns-eyebrow">{s.series_kind === "base" ? "BASE SERIES" : `${s.series_kind.toUpperCase()} · ${crownsRarityLabel(s.rarity).toUpperCase()}`}{crownsSeriesLifecycle(s.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(s.slug)}</small>}</span>
+                <span className="crowns-eyebrow">{s.series_kind === "base" ? "BASE SERIES" : `${s.series_kind.toUpperCase()} · ${crownsRarityLabel(s.rarity).toUpperCase()}`}{(owner || crownsSeriesLifecycle(s.slug) === "Retired") && crownsSeriesLifecycle(s.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(s.slug)}</small>}</span>
                 <h3>{s.name}</h3>
                 <p>{s.description}</p>
                 <span className="crowns-family-series__footer">
@@ -140,7 +140,7 @@ export function CrownsSeriesDetail({
     <>
       <section className="crowns-series-heading">
         <Link className="crowns-breadcrumb" to={`/crowns/family/${series.family}`}>‹ {CROWNS_FAMILIES[series.family]?.label ?? "COLLECTIONS"}</Link>
-        <span className="crowns-eyebrow">{series.series_kind === "base" ? "BASE SERIES" : `${series.series_kind.toUpperCase()} · ${crownsRarityLabel(series.rarity).toUpperCase()}`}{crownsSeriesLifecycle(series.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(series.slug)}</small>}</span>
+        <span className="crowns-eyebrow">{series.series_kind === "base" ? "BASE SERIES" : `${series.series_kind.toUpperCase()} · ${crownsRarityLabel(series.rarity).toUpperCase()}`}{(owner || crownsSeriesLifecycle(series.slug) === "Retired") && crownsSeriesLifecycle(series.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(series.slug)}</small>}</span>
         <h1>{series.name}</h1>
         <p>{series.description || "An original CROWNS design series."}</p>
       </section>
