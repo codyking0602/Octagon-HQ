@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "eventTitleContains": [
+      "Oliveira",
+      "Lopes"
+    ],
+    "eventStartsAt": "2026-12-13T02:00:00.000Z",
+    "releaseAt": "2026-12-08T06:00:00.000Z",
+    "expiresAt": "2026-12-14T14:00:00.000Z",
+    "source": "https://www.mmamania.com/ufc-strikeforce-posters/483686/ai-slop-fight-fans-bemoan-cruel-ufc-335-poster-turned-co-headliner-internet-meme",
+    "src": "https://platform.mmamania.com/wp-content/uploads/sites/110/2026/11/gettyimages-1484258326.jpg?quality=90&strip=all&crop=0%2C13.032404131881%2C100%2C73.935191736239&w=1200",
+    "aspectRatio": "1200 / 628"
+  }
+]
