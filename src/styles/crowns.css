@@ -737,3 +737,52 @@
 .crowns-shared-sign-in .crowns-official-wordmark { width:min(82%,300px); }
 .crowns-shared-sign-in a { color:var(--c-gold); }
 @media(max-width:440px) { .crowns-share-button span { display:none; } .crowns-masthead__aside { gap:8px; } }
+
+/* Full-screen card inspection: both original faces on a thin 3D card. */
+.crowns-full-artwork__stage {
+  perspective: 1050px; container-type: size; touch-action: pinch-zoom;
+  cursor: grab; padding: 18px; background: radial-gradient(ellipse at 50% 45%,#20232a 0%,#101216 48%,#08090b 78%);
+}
+.crowns-full-artwork__stage:active { cursor: grabbing; }
+.crowns-foil-card {
+  position: relative; flex: 0 0 auto; transform-style: preserve-3d;
+  transform: rotateX(var(--crowns-rotate-x,0deg)) rotateY(var(--crowns-rotate-y,0deg));
+  transition: transform .46s cubic-bezier(.2,.75,.22,1);
+  width: min(100%,calc((100dvh - 200px) * .7333)); aspect-ratio: 11/15;
+  width: min(100cqw,73.333cqh);
+}
+.crowns-foil-card--landscape {
+  aspect-ratio: 15/11; width: min(100%,calc((100dvh - 200px) * 1.3636));
+  width: min(100cqw,136.363cqh);
+}
+.crowns-foil-card--dragging { transition: none; }
+.crowns-foil-card__face {
+  position:absolute; inset:0; display:grid; place-items:center;
+  border-radius: 3px; overflow:hidden; background:#17191d;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  box-shadow:0 14px 35px #000b,0 0 0 1px #ffffff26;
+}
+.crowns-foil-card__face--front { transform: translateZ(.65px); }
+.crowns-foil-card__face--back { transform: rotateY(180deg) translateZ(.65px); }
+.crowns-foil-card__face img { grid-area:1/1; }
+.crowns-foil-card__sheen,.crowns-foil-card__reflection {position:absolute;inset:0;pointer-events:none;border-radius:inherit;}
+.crowns-foil-card__sheen {
+  background:linear-gradient(115deg,transparent 34%,#bddeff14 43%,#fff3d53b 49%,#e5baff1c 54%,transparent 65%);
+  background-size:250% 100%; background-position:150% 50%;
+  animation:crowns-foil-sweep 9s ease-in-out infinite;
+}
+.crowns-foil-card__reflection {
+  opacity:.42; background:radial-gradient(ellipse at var(--crowns-light-x,50%) var(--crowns-light-y,50%),#fff8e82a 0%,#b0d9ff12 25%,transparent 58%);
+  transition:opacity .25s ease;
+}
+.crowns-foil-card--dragging .crowns-foil-card__reflection {opacity:1;}
+.crowns-foil-card--dragging .crowns-foil-card__sheen {animation-play-state:paused;opacity:.55;}
+@keyframes crowns-foil-sweep {
+  0%,25% {background-position:150% 50%;opacity:0;}
+  38% {opacity:1;}
+  60%,100% {background-position:-50% 50%;opacity:0;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .crowns-foil-card,.crowns-foil-card__reflection {transition:none;}
+  .crowns-foil-card__sheen {animation:none;opacity:0;}
+}
