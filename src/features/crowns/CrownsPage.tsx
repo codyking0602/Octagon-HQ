@@ -285,6 +285,9 @@ export default function CrownsPage() {
       {selectedCard && data && (
         <CrownsViewer key={selectedCard.id} title={cardLabel(selectedCard,data.subjects)} face={face}
           src={selectedPath ? urls[selectedPath] : undefined}
+          frontSrc={selectedFaces?.front_path ? urls[selectedFaces.front_path] : undefined}
+          backSrc={selectedFaces?.back_path ? urls[selectedFaces.back_path] : undefined}
+          orientation={cardOrientation(selectedFaces ?? selectedCard, data.series)}
           preview={<CardArtwork card={selectedFaces ?? selectedCard} series={data.series} urls={urls} face={face}/>}
           onFaceChange={setFace} onClose={()=>setSelectedId(null)}>
             <div className="crowns-modal__copy">
