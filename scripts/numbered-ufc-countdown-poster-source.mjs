@@ -47,6 +47,15 @@ function getMeta(html, key) {
   return "";
 }
 
+// Commentary about a poster is not evidence that its social preview is the poster.
+export function isPosterReleaseCandidate(url, headline, imageUrl = "") {
+  const text = (url + " " + headline).toLowerCase().replace(/[-_]+/g, " ");
+  if (/\b(?:ai slop|ai generated|artificial intelligence|meme|parody|fan made|fan art|mockup|mock up|unofficial|fake poster|concept poster)\b/.test(text)) return false;
+  // Stock editorial photography in a story's Open Graph image is not event artwork.
+  if (/\bgettyimages[-_]?\d+/i.test(imageUrl)) return false;
+  return /\bposter\b/i.test(headline);
+}
+
 export function numberedPosterLinks(html, number, archiveUrl = "https://www.mmamania.com/ufc-strikeforce-posters") {
   const links = [...html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map((m) => entities(m[1]))
     .map((value) => { try { return new URL(value, archiveUrl); } catch { return null; } })
@@ -74,6 +83,7 @@ export function verifiedNumberedPosterArticle(html, url, event) {
     || ![event.firstName, event.secondName].every((name) => new RegExp("\\b" + name + "\\b", "i").test(body))) return null;
 
   const raw = getMeta(html, "og:image");
+  if (!isPosterReleaseCandidate(source.href, headline, raw)) return null;
   let image;
   try { image = new URL(raw); } catch { return null; }
   if (image.protocol !== "https:" || image.hostname !== "platform.mmamania.com"

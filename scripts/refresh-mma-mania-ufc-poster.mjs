@@ -5,6 +5,7 @@
  * A missing publisher poster is not an excuse to substitute random photo art.
  */
 import fs from "node:fs";
+import { isPosterReleaseCandidate } from "./numbered-ufc-countdown-poster-source.mjs";
 const archive = "https://www.mmamania.com/ufc-strikeforce-posters";
 const ledgerFile = "src/features/picks/ufcMmaManiaWeeklyPosters.json";
 const project = process.env.SUPABASE_PROJECT_ID;
@@ -98,6 +99,7 @@ for (const url of articleLinks) {
   const editorialMatch = title.includes(identity) || fighters.every((name) => title.includes(name.toLowerCase()));
   if (!editorialMatch || !body.includes("poster") || !fighters.every((name) => body.includes(name.toLowerCase()))) continue;
   const sourceImage = meta(html, "og:image");
+  if (!isPosterReleaseCandidate(url, title, sourceImage)) continue;
   let image;
   try { image = new URL(sourceImage); } catch { continue; }
   if (image.protocol !== "https:" || image.hostname !== "platform.mmamania.com" || !/\.(jpe?g|png|webp)$/i.test(image.pathname)) continue;
