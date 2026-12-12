@@ -255,6 +255,8 @@ try {
     await tap(".crowns-artwork-expand");
     await waitFor('Boolean(document.querySelector(".crowns-viewer--expanded"))');
     await assertFits();
+    const foil = await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card");return {faces:card?.querySelectorAll("img").length,sheen:card?.querySelectorAll(".crowns-foil-card__sheen").length,ratio:card?.offsetWidth/card?.offsetHeight}})()');
+    if(foil.faces!==2 || foil.sheen!==2 || Math.abs(foil.ratio-11/15)>.02) throw new Error("CROWNS 3D card faces/ratio: "+JSON.stringify(foil));
     await tap(".crowns-full-artwork__sides button:nth-child(2)");
     await waitFor('document.querySelector(".crowns-full-artwork__sides button:nth-child(2)")?.getAttribute("aria-pressed")==="true"');
     const p=await evaluate('(()=>{const r=document.querySelector(".crowns-full-artwork__stage").getBoundingClientRect();return {x:r.left+r.width*.75,y:r.top+r.height*.5}})()');
@@ -265,8 +267,12 @@ try {
       await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:p.x-dx,y:p.y}]});
     }
     await settle(60);
+    const duringDrag=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card");return {dragging:card?.classList.contains("crowns-foil-card--dragging"),angle:parseFloat(card?.style.getPropertyValue("--crowns-rotate-y"))}})()');
+    if(!duringDrag.dragging || Math.abs(duringDrag.angle-180)<20)throw new Error("CROWNS artwork failed to follow touch: "+JSON.stringify(duringDrag));
     await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     await waitFor('document.querySelector(".crowns-full-artwork__sides button:first-child")?.getAttribute("aria-pressed")==="true"');
+    await waitFor('!document.querySelector(".crowns-foil-card--dragging")');
+    await settle(500);
     await assertFits();
     const captured=await client.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
     writeFileSync(join(proofDir,`crowns-fullscreen-${width}.png`),Buffer.from(captured.data,"base64"));
