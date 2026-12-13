@@ -271,7 +271,10 @@ function balancedElementHtml(html: string, start: number, tag: string) {
 
 function rowsForSection(html: string, id: string) {
   const section = sectionHtml(html, id);
-  if (!section) return [] as string[];
+  return fightRows(section);
+}
+
+function fightRows(section: string) {
   const rows: string[] = [];
   const openingTag = /<([a-z0-9]+)\b([^>]*)>/gi;
   let match: RegExpExecArray | null;
@@ -467,5 +470,30 @@ export function parseUfcEventPage(
       eventType,
       localEventDate: times.localEventDate,
     },
+  };
+}
+
+// An announced card can appear weeks before UFC assigns broadcast sections.
+// Return a deliberately different shape so callers cannot stage this evidence.
+export function announcedUfcFights(html: string, url: string) {
+  const sourceUrl = absoluteUfcEventUrl(url);
+  const hero = html.match(/<[^>]+class=["'][^"']*c-hero__headline-suffix[^"']*["'][^>]*>/i)?.[0];
+  const startsAt = timestampIso(attrValue(hero ?? "", "data-timestamp"));
+  if (!sourceUrl || !startsAt) throw new Error("Missing official event URL or hero timestamp");
+  const card = parseUfcFightCard(html, sourceUrl);
+  if (!card.usedSectionHeadings && /<h2[^>]*>\s*Fight Card\s*<\/h2>/i.test(html)) {
+    appendSectionBouts(fightRows(html), "main", card.bouts, new Set());
+  }
+  if (!card.bouts.length) throw new Error("No official UFC fight listings");
+  const name = eventName(html, card);
+  if (/\/ufc-\d+$/.test(sourceUrl) && !sourceUrl.endsWith("/" + name.toLowerCase().replace(" ", "-"))) {
+    throw new Error("UFC event number mismatch");
+  }
+  return {
+    sourceUrl, startsAt, name, sourceEventKey: canonicalUfcEventKey(sourceUrl),
+    ...eventPlace(html, metaContent(html, "og:description")),
+    announced: card.bouts.map(({ section, ...pair }) => ({
+      ...pair, section: card.usedSectionHeadings ? section : null,
+    })),
   };
 }
