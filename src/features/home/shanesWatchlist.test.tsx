@@ -9,16 +9,16 @@ import { shanesWatchlist, watchMovement } from "./shanesWatchlist";
 describe("Shane's ranked watchlist", () => {
   it("keeps one ordered Top 15 model and the approved fight-highlight links", () => {
     expect(shanesWatchlist.capacity).toBe(15);
-    expect(shanesWatchlist.lastUpdated).toBe("October 2026");
+    expect(shanesWatchlist.lastUpdated).toBe("December 2026");
     expect(shanesWatchlist.fighters.map((fighter) => fighter.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     expect(shanesWatchlist.fighters.map((fighter) => fighter.id)).toEqual([
       "quillan-salkilld",
       "abdul-rakhman-yakhyaev",
       "raul-rosas-jr",
-      "bilal-hasan",
+      "damian-pinas",
       "fatima-kline",
       "daniil-donchenko",
-      "damian-pinas",
+      "bilal-hasan",
       "ty-miller",
       "ateba-gautier",
       "gable-steveson",
@@ -74,14 +74,16 @@ describe("Shane's ranked watchlist", () => {
     expect(existsSync("public/assets/fighters/abdul-rakhman-yakhyaev-20261026-thumb.webp")).toBe(true);
     expect(watchMovement(yakhyaev)).toEqual({ label: "↑1", direction: "up" });
 
-    const bilal = shanesWatchlist.fighters[3];
+    const bilal = shanesWatchlist.fighters[6];
     expect(bilal).toMatchObject({
       id: "bilal-hasan",
-      rank: 4,
+      rank: 7,
       previousRank: 4,
-      ufcRecord: "1–0",
+      ufcRecord: "1–1",
+      ufcWinStreak: "0",
+      ufcFinishes: "1",
     });
-    expect(watchMovement(bilal)).toEqual({ label: "—", direction: "same" });
+    expect(watchMovement(bilal)).toEqual({ label: "↓3", direction: "down" });
 
     const fatima = shanesWatchlist.fighters[4];
     expect(fatima).toMatchObject({ id: "fatima-kline", rank: 5, previousRank: 6 });
@@ -91,23 +93,23 @@ describe("Shane's ranked watchlist", () => {
     expect(daniil).toMatchObject({ id: "daniil-donchenko", rank: 6, previousRank: 7 });
     expect(watchMovement(daniil)).toEqual({ label: "↑1", direction: "up" });
 
-    const pinas = shanesWatchlist.fighters[6];
+    const pinas = shanesWatchlist.fighters[3];
     expect(pinas).toMatchObject({
       id: "damian-pinas",
-      rank: 7,
-      previousRank: null,
+      rank: 4,
+      previousRank: 7,
       nickname: "The Baba Yaga",
       division: "Middleweight",
       age: 24,
       country: "Aruba",
-      ufcRecord: "3–0",
-      ufcWinStreak: "3",
-      ufcFinishes: "3",
+      ufcRecord: "4–0",
+      ufcWinStreak: "4",
+      ufcFinishes: "4",
       photoUrl: "/assets/fighters/damian-pinas-thumb.webp",
       videoUrl: "https://youtu.be/R0ezmb8925I?is=YLuGZgdBomuHdQ7l",
     });
     expect(existsSync("public/assets/fighters/damian-pinas-thumb.webp")).toBe(true);
-    expect(watchMovement(pinas)).toEqual({ label: "NEW", direction: "new" });
+    expect(watchMovement(pinas)).toEqual({ label: "↑3", direction: "up" });
 
     const ty = shanesWatchlist.fighters[7];
     expect(ty).toMatchObject({ id: "ty-miller", rank: 8, previousRank: 8 });
@@ -198,13 +200,13 @@ describe("Shane's ranked watchlist", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(container.querySelectorAll("details")).toHaveLength(0);
 
-    const movementSummary = screen.getByLabelText("October 2026 movement summary");
+    const movementSummary = screen.getByLabelText("December 2026 movement summary");
     expect(within(movementSummary).getByText("NEW")).toBeInTheDocument();
     expect(within(movementSummary).getByText("MOVED")).toBeInTheDocument();
     expect(within(movementSummary).getByText("HELD")).toBeInTheDocument();
+    expect(within(movementSummary).getByText("1")).toBeInTheDocument();
+    expect(within(movementSummary).getByText("8")).toBeInTheDocument();
     expect(within(movementSummary).getByText("2")).toBeInTheDocument();
-    expect(within(movementSummary).getByText("6")).toBeInTheDocument();
-    expect(within(movementSummary).getByText("3")).toBeInTheDocument();
   });
 
   it("opens the real scouting snapshot as three readable beats with UFC-only numbers", () => {
@@ -245,19 +247,20 @@ describe("Shane's ranked watchlist", () => {
     expect(window.location.hash).toBe("");
   });
 
-  it("moves Bilal Hasan back to #4 after Rosas rises", () => {
+  it("moves Bilal Hasan to #7 after the Pinas swap", () => {
     window.history.replaceState({}, "", "/fighters-to-watch");
     render(<MemoryRouter><ShanesWatchlistPage /></MemoryRouter>);
 
     fireEvent.click(screen.getByRole("button", { name: "Open scouting report for Bilal Hasan" }));
 
     const dialog = screen.getByRole("dialog", { name: "Bilal Hasan" });
-    expect(within(dialog).getByText("SHANE’S RANKING · #4")).toBeInTheDocument();
+    expect(within(dialog).getByText("SHANE’S RANKING · #7")).toBeInTheDocument();
     expect(within(dialog).getByText("“The IndoNinja”")).toBeInTheDocument();
-    expect(within(dialog).getByText(/ended the fight with a clean right hand at 2:28 of Round 2/i)).toBeInTheDocument();
-    expect(within(dialog).getByText("1–0")).toBeInTheDocument();
+    expect(within(dialog).getByText(/lost a split decision to Luis Gurule/i)).toBeInTheDocument();
+    expect(within(dialog).getByText("1–1")).toBeInTheDocument();
     expect(within(dialog).getByText("UFC RECORD")).toBeInTheDocument();
-    expect(within(dialog).getAllByText("1", { selector: ".watchlist-scouting-card__stats strong" })).toHaveLength(2);
+    expect(within(dialog).getByText("1", { selector: ".watchlist-scouting-card__stats strong" })).toBeInTheDocument();
+    expect(within(dialog).getByText("0", { selector: ".watchlist-scouting-card__stats strong" })).toBeInTheDocument();
     expect(within(dialog).queryByText("PRO RECORD")).not.toBeInTheDocument();
     expect(within(dialog).getByRole("link", { name: "WATCH FIGHT HIGHLIGHT ↗" })).toHaveAttribute(
       "href",
@@ -339,17 +342,17 @@ describe("Shane's ranked watchlist", () => {
     );
   });
 
-  it("adds Damian Pinas at #7 with his UFC 332 knockout and supplied highlight", () => {
+  it("promotes Damian Pinas to #4 after UFC 335 and retains his supplied highlight", () => {
     window.history.replaceState({}, "", "/fighters-to-watch");
     render(<MemoryRouter><ShanesWatchlistPage /></MemoryRouter>);
 
     fireEvent.click(screen.getByRole("button", { name: "Open scouting report for Damian Pinas" }));
 
     const dialog = screen.getByRole("dialog", { name: "Damian Pinas" });
-    expect(within(dialog).getByText("SHANE’S RANKING · #7")).toBeInTheDocument();
+    expect(within(dialog).getByText("SHANE’S RANKING · #4")).toBeInTheDocument();
     expect(within(dialog).getByText("“The Baba Yaga”")).toBeInTheDocument();
-    expect(within(dialog).getByText("3–0")).toBeInTheDocument();
-    expect(within(dialog).getByText(/75 seconds into Round 1/i)).toBeInTheDocument();
+    expect(within(dialog).getByText("4–0")).toBeInTheDocument();
+    expect(within(dialog).getByText(/Chris Ewert tested him early/i)).toBeInTheDocument();
     expect(within(dialog).getByRole("link", { name: "WATCH FIGHT HIGHLIGHT ↗" })).toHaveAttribute(
       "href",
       "https://youtu.be/R0ezmb8925I?is=YLuGZgdBomuHdQ7l",
