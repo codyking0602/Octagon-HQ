@@ -4,6 +4,8 @@ The V2 repository for The HQ: UFC and Football rankings, games, picks, intellige
 
 ## Continue this project
 
+Engineering agents (including Codex) start with [`AGENTS.md`](AGENTS.md) and follow the exact-head validation policy in the handoff.
+
 Before starting work in a new conversation, read the documents that own the scope you are changing:
 
 - [`docs/HANDOFF.md`](docs/HANDOFF.md) — current production architecture, deployment ownership, live product state, next safe action, and canonical repository tool routing.
