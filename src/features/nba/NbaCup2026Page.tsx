@@ -54,8 +54,8 @@ export function NbaCupGroups(){
     if(!locked||!profile?.id)return;
     let active=true;
     const refresh=()=>{
-      void loadCupScoreFeed().then(feed=>{if(active)setScoreFeed(feed);})
-        .catch(()=>{if(active)setScoreFeed({byGame:{},failedDates:[...CUP_NIGHTS],refreshedAt:new Date().toISOString()});})
+      void loadCupScoreFeed().then(feed=>{if(active)setScoreFeed(previous=>previous?.knockoutResults?.F&&!feed.knockoutResults?.F?previous:feed);})
+        .catch(()=>{if(active)setScoreFeed(previous=>previous??{byGame:{},failedDates:[...CUP_NIGHTS],refreshedAt:new Date().toISOString()});})
         .finally(()=>{if(active)setScoresLoading(false);});
     };
     setScoresLoading(true);
@@ -102,9 +102,9 @@ export function NbaCupGroups(){
     setConference(next);
     if(scroll)tabsRef.current?.scrollIntoView({behavior:"smooth",block:"start"});
   }
-  return <section className="nba-cup" data-testid="nba-cup-picks" aria-label="NBA Cup 2026 group picks">
+  return <section className="nba-cup" data-testid="nba-cup-picks" aria-label="NBA Cup 2026">
     <div className={"nba-cup__main"+(locked?" nba-cup__main--locked":"")}>
-      <section className="nba-cup__summary" aria-label="NBA Cup group-pick progress">
+      {locked&&scoreFeed?.knockoutResults?.F?null:<section className="nba-cup__summary" aria-label="NBA Cup group-pick progress">
         <h1>NBA Cup 2026</h1>
         <div className="nba-cup__summary-title"><strong>{locked&&cupGroupsFinal()?"KNOCKOUT ROUNDS":"GROUP WINNERS"}</strong><span>{locked&&cupGroupsFinal()?"DEC 4 – 11":"OCT 30 – NOV 27"}</span></div>
         <p>{locked&&cupGroupsFinal()?"Group play final. Eight teams compete for the Cup.":"Six group winners. December knockout bracket coming next."}</p>
@@ -112,10 +112,10 @@ export function NbaCupGroups(){
           <div className="nba-cup__progress" role="progressbar" aria-label="Groups picked" aria-valuenow={count} aria-valuemin={0} aria-valuemax={6}><span style={{width:(count/6*100)+"%"}} /></div>
           <strong>{count}/6 {dirty?"SELECTED · UNSAVED":complete?"PICKS SAVED ✓":locked?"LOCKED":"PICKED"}</strong>
         </div>:null}
-      </section>
+      </section>}
       {loading?<p role="status">Loading NBA Cup picks…</p>:null}
       {error?<p role="alert" className="nba-hq-error">{error}</p>:null}
-      {picks&&locked?<NbaCupLockedView picks={picks} members={members} loading={standingsLoading} error={standingsError} scoreFeed={scoreFeed} scoresLoading={scoresLoading} profileId={profile?.id} bracket={cupGroupsFinal()&&profile?.id?<NbaCupBracket key={profile.id} profileId={profile.id} results={scoreFeed?.knockoutResults}/>:null}/>:picks?<><div className="nba-cup__tabs" ref={tabsRef} role="group" aria-label="Conference">
+      {picks&&locked?<NbaCupLockedView key={profile?.id} picks={picks} members={members} loading={standingsLoading} error={standingsError} scoreFeed={scoreFeed} scoresLoading={scoresLoading} profileId={profile?.id} bracket={cupGroupsFinal()&&profile?.id?<NbaCupBracket key={profile.id} profileId={profile.id} results={scoreFeed?.knockoutResults}/>:null}/>:picks?<><div className="nba-cup__tabs" ref={tabsRef} role="group" aria-label="Conference">
         {(["East","West"] as const).map(conf=><button key={conf} type="button" aria-pressed={conference===conf} className={conference===conf?"is-active":""} onClick={()=>switchConference(conf)}>
           {conf.toUpperCase()} · {CUP_GROUPS.filter(g=>g.conference===conf&&picks[g.id]).length}/3
         </button>)}

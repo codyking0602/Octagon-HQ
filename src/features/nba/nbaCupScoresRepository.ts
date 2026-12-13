@@ -6,7 +6,7 @@ import {CUP_GAMES,type CupScoreFeed,type CupScore} from "./nbaCupTracker";
  * as a supplement. Only the exact 60 official group fixtures can enter results.
  */
 const CANONICAL=new Set(CUP_GAMES.map(game=>game.id));
-type ScoreboardPayload={source?:string;events?:unknown[];refreshedAt?:string;knockoutResults?:unknown};
+type ScoreboardPayload={source?:string;events?:unknown[];refreshedAt?:string;knockoutResults?:unknown;finalScoreByTeam?:unknown};
 
 export function normalizeCupScoreFeed(payload:unknown,nowMs=Date.now()):CupScoreFeed{
   const data=payload as ScoreboardPayload|null;
@@ -37,7 +37,16 @@ export function normalizeCupScoreFeed(payload:unknown,nowMs=Date.now()):CupScore
     Date.parse(game.startAt)+5*60*60*1000<nowMs &&
     byGame[game.id]?.status!=="final"
   ).map(game=>game.date))];
-  return {byGame,failedDates,knockoutResults:normalizeCupKnockoutResults(data.knockoutResults),refreshedAt:data.refreshedAt??new Date().toISOString()};
+  const knockoutResults=normalizeCupKnockoutResults(data.knockoutResults);
+  const {F,ES,WS}=knockoutResults;
+  const opponent=F===ES?WS:ES;
+  const scores=data.finalScoreByTeam as Record<string,unknown>|undefined;
+  const winner=F&&scores?.[F],loser=opponent&&scores?.[opponent];
+  // A score must describe the same two finalists and winner as the official bracket.
+  const finalScoreByTeam=F&&opponent&&typeof winner==="number"&&typeof loser==="number"
+    &&Number.isInteger(winner)&&Number.isInteger(loser)&&winner<400&&winner>loser&&loser>=0
+    ?{[F]:winner,[opponent]:loser}:undefined;
+  return {byGame,failedDates,knockoutResults,finalScoreByTeam,refreshedAt:data.refreshedAt??new Date().toISOString()};
 }
 export async function loadCupScoreFeed():Promise<CupScoreFeed>{
   const response=await fetch("/api/nba/cup-2026-scoreboard",{

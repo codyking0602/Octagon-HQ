@@ -62,7 +62,7 @@ export function cupBracketOptions(slot:CupBracketSlot,picks:CupBracketPicks):str
   return slots.map(key=>picks[key]).filter((team):team is string=>!!team);
 }
 export const CUP_BRACKET_SLOTS:readonly CupBracketSlot[]=["E1","E2","W1","W2","ES","WS","F"];
-export function validCupBracket(picks:CupBracketPicks){
+export function validCupBracket(picks:CupBracketPicks):picks is Required<CupBracketPicks>{
   return Object.keys(picks).length===7&&CUP_BRACKET_SLOTS.every(slot=>!!picks[slot]&&cupBracketOptions(slot,picks).includes(picks[slot]!));
 }
 export function changeCupBracket(picks:CupBracketPicks,slot:CupBracketSlot,team:string):CupBracketPicks{

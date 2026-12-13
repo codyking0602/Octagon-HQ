@@ -1,8 +1,10 @@
+import {cupStandings,type CupBracketEntry} from "./nbaCupStandings";
+import {NbaCupConclusion} from "./NbaCupConclusion";
 import {useEffect,useState,type CSSProperties,type ReactNode} from "react";
 import {getSupabaseClient} from "../../lib/supabase";
 import {NBA_TEAM_BY_ID} from "./nbaFutures";
 import {NbaTeamMark,nbaTeamColor} from "./nbaTeamBranding";
-import {CUP_GROUPS,CUP_GROUP_WINNERS,CUP_BRACKET_LOCK_AT,cupGroupsFinal,cupCorrectGroups,cupPickCount,cupGroupOutcome,cupGroupPoints,cupWildcardCount,cupRankLabel,cupBracketPoints,validCupBracket,type CupGroupPicks,type CupBracketPicks,type CupGroupId} from "./nbaCup2026";
+import {CUP_GROUPS,CUP_GROUP_WINNERS,CUP_BRACKET_LOCK_AT,cupGroupsFinal,cupCorrectGroups,cupPickCount,cupGroupOutcome,cupGroupPoints,cupWildcardCount,validCupBracket,type CupGroupPicks,type CupGroupId} from "./nbaCup2026";
 import {
   CUP_GAMES,cupGameDateLabel,cupGameScore,cupGameStatus,cupGamesForTeam,
   cupGroupRecords,nextCupGame,nextCupNight,
@@ -84,7 +86,7 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
   const correct=cupCorrectGroups(picks);
   const wildcards=cupWildcardCount(picks);
   const [bracketLocked,setBracketLocked]=useState(now>=CUP_BRACKET_LOCK_AT);
-  const [bracketEntries,setBracketEntries]=useState<Record<string,CupBracketPicks>|null>(null);
+  const [bracketEntries,setBracketEntries]=useState<CupBracketEntry[]|null>(null);
   const [bracketError,setBracketError]=useState(false);
   useEffect(()=>{
     if(!settled||bracketLocked)return;
@@ -99,20 +101,19 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
     setBracketEntries(null);setBracketError(false);
     void (async()=>{
       try{
-        const {data,error}=await client.from("nba_cup_bracket_picks_2026").select("profile_id,picks");
-        if(error||!data||data.some(row=>!validCupBracket(row.picks)))throw new Error("Bracket standings unavailable");
-        if(active)setBracketEntries(Object.fromEntries(data.map(row=>[row.profile_id,row.picks])));
+        const {data,error}=await client.from("nba_cup_bracket_picks_2026").select("profile_id,picks,profiles(display_name)").returns<CupBracketEntry[]>();
+        if(error||!data||data.some(row=>!validCupBracket(row.picks)||!row.profiles?.display_name))throw new Error("Bracket standings unavailable");
+        if(active)setBracketEntries(data);
       }catch{if(active)setBracketError(true);}
     })();
     return()=>{active=false;};
   },[bracketLocked,profileId]);
   const results=scoreFeed?.knockoutResults??{};
   const totalReady=!bracketLocked||bracketEntries!==null;
-  const totalPoints=(member:CupStandingMember)=>cupGroupPoints(member.picks)+cupBracketPoints(bracketEntries?.[member.profile_id]??{},results);
-  const orderedMembers=settled?[...members].sort((a,b)=>totalPoints(b)-totalPoints(a)||a.display_name.localeCompare(b.display_name)):members;
-  const mine=members.find(member=>member.profile_id===profileId);
-  const points=mine?totalPoints(mine):cupGroupPoints(picks);
-  const rank=settled&&mine&&totalReady&&!loading&&!error?cupRankLabel(points,members.map(totalPoints)):null;
+  const orderedMembers=cupStandings(members,bracketEntries??[],results,settled);
+  const mine=orderedMembers.find(member=>member.profile_id===profileId);
+  const points=mine?.total??cupGroupPoints(picks);
+  const rank=settled&&mine&&totalReady&&!loading&&!error?mine.rank:null;
   const nextDate=nextCupNight(scoreFeed,now);
   const pickedTeams=new Set(Object.values(picks).filter(Boolean));
   const nightGames=nextDate?CUP_GAMES.filter(game=>game.date===nextDate):[];
@@ -122,6 +123,10 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
   const anyScoresMissing=(scoreFeed?.failedDates.length??0)>0;
 
   return <div className="nba-cup__locked" data-testid="nba-cup-locked-view">
+    {bracketLocked&&validCupBracket(results)?
+      <NbaCupConclusion results={results} scores={scoreFeed?.finalScoreByTeam} standings={orderedMembers}
+        profileId={profileId} loading={loading||!totalReady} failed={!!error||bracketError}/>
+      :<>
     <details className="nba-cup__locked-hub">
       <summary>
         <div className="nba-cup__locked-heading">
@@ -136,20 +141,20 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
           <div><strong>{cupPickCount(picks)}/6</strong><small>PICKS MADE</small></div></>}
         </div>
         <div className="nba-cup__locked-foot">
-          <small>{settled?"100 PTS + WC BONUS":"⌁ PICKS LOCKED"} · {loading?"…":members.length} MEMBERS</small>
+          <small>{settled?"100 PTS + WC BONUS":"⌁ PICKS LOCKED"} · {loading?"…":orderedMembers.length} MEMBERS</small>
           <span>VIEW STANDINGS</span>
         </div>
       </summary>
       <div className="nba-cup__locked-member-list">
         {error?<p role="alert">{error}</p>:null}
         {loading?<p role="status">Loading Cup standings…</p>:null}
-        {!loading&&!error&&members.length===0?<p>No group entries available.</p>:null}
+        {!loading&&!error&&orderedMembers.length===0?<p>No group entries available.</p>:null}
         {bracketLocked&&!totalReady?<p role="status">{bracketError?"Knockout standings unavailable. Group points are shown below.":"Loading knockout standings…"}</p>:null}
         {orderedMembers.map(member=><details key={member.profile_id} className="nba-cup__locked-member">
-          <summary><strong>{settled&&totalReady?cupRankLabel(totalPoints(member),members.map(totalPoints))+" · ":""}{member.display_name}</strong><span>{settled?(totalReady?totalPoints(member):cupGroupPoints(member.picks))+" PTS":cupPickCount(member.picks)+"/6 PICKS"}</span></summary>
+          <summary><strong>{settled&&totalReady?member.rank+" · ":""}{member.display_name}</strong><span>{settled?(totalReady?member.total:cupGroupPoints(member.picks))+" PTS":cupPickCount(member.picks)+"/6 PICKS"}</span></summary>
           <div className="nba-cup__locked-member-picks">
             {settled?<div><span>Group stage</span><strong>{cupGroupPoints(member.picks)} PTS · {cupCorrectGroups(member.picks)} WINNERS + {cupWildcardCount(member.picks)} WC</strong></div>:null}
-            {settled&&bracketLocked&&totalReady?<div><span>Knockout</span><strong>{cupBracketPoints(bracketEntries?.[member.profile_id]??{},results)} PTS</strong></div>:null}
+            {settled&&bracketLocked&&totalReady?<div><span>Knockout</span><strong>{member.knockout} PTS</strong></div>:null}
             {CUP_GROUPS.map(group=><div key={group.id}>
               <span>{group.name.replace(" Group "," ")}</span>
               <strong className={settled?resultClass(group.id,member.picks[group.id]):""}>{shortName(member.picks[group.id]??"")||"No pick"}{settled&&member.picks[group.id]?(cupGroupOutcome(group.id,member.picks[group.id])==="winner"?" · +5":cupGroupOutcome(group.id,member.picks[group.id])==="wildcard"?" · WC +2":" · 0"):""}</strong>
@@ -160,6 +165,7 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
     </details>
 
     {bracket}
+    </>}
     {!settled&&nextDate?<section className="nba-cup__next-night" aria-label="Next NBA Cup night">
       <header><strong>NEXT CUP NIGHT</strong><span>{dateLabel(nextDate)} · {nightGames.length} GAMES</span></header>
       <div className="nba-cup__next-night-games">

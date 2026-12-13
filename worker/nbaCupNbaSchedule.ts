@@ -26,7 +26,7 @@ type SchedulePayload={
   };
 };
 function finalScore(raw:unknown):number|null{
-  if(typeof raw!=="number"&&typeof raw!=="string")return null;
+  if(typeof raw!=="number"&&(typeof raw!=="string"||!/^\d+$/.test(raw)))return null;
   const value=Number(raw);
   return Number.isInteger(value)&&value>=0&&value<400?value:null;
 }
@@ -70,12 +70,13 @@ export function parseOfficialNbaCupSchedule(payload:unknown):NbaCupScoreEvent[]{
 
 /** Match only the four published quarterfinals, then actual advancing teams
  * on the NBA's designated semifinal/championship dates. Never use predicted teams. */
-export function parseOfficialNbaCupKnockout(payload:unknown):CupBracketPicks{
+function readKnockout(payload:unknown){
+  const results:CupBracketPicks={};
+  let finalScoreByTeam:Record<string,number>|undefined;
   const schedule=payload as SchedulePayload|null;
   const year=String(schedule?.leagueSchedule?.seasonYear??"");
-  if(!["2026","2026-27","2026-2027"].includes(year)||!Array.isArray(schedule?.leagueSchedule?.gameDates))return {};
+  if(!["2026","2026-27","2026-2027"].includes(year)||!Array.isArray(schedule?.leagueSchedule?.gameDates))return {results,finalScoreByTeam};
   const games=schedule.leagueSchedule.gameDates.flatMap(day=>day.games??[]);
-  const results:CupBracketPicks={};
   const settle=(slot:CupBracketSlot,dates:string[],teams:string[],home?:string)=>{
     if(teams.length!==2)return;
     const matched=games.filter(game=>{
@@ -84,14 +85,21 @@ export function parseOfficialNbaCupKnockout(payload:unknown):CupBracketPicks{
     });
     if(matched.length!==1)return;
     const game=matched[0],a=finalScore(game.awayTeam?.score),h=finalScore(game.homeTeam?.score);
-    if(game.gameStatus===3&&a!==null&&h!==null&&a!==h)results[slot]=a>h?game.awayTeam!.teamTricode!:game.homeTeam!.teamTricode!;
+    if(game.gameStatus===3&&a!==null&&h!==null&&a!==h){
+      const away=game.awayTeam!.teamTricode!,host=game.homeTeam!.teamTricode!;
+      results[slot]=a>h?away:host;
+      if(slot==="F")finalScoreByTeam={[away]:a,[host]:h};
+    }
   };
   for(const q of CUP_QUARTERFINALS)settle(q.id,[q.id==="E2"||q.id==="W1"?"20261204":"20261205"],[q.away,q.home],q.home);
   for(const slot of ["ES","WS"] as const)settle(slot,["20261208","20261209"],cupBracketOptions(slot,results));
   settle("F",["20261211"],cupBracketOptions("F",results));
-  return results;
+  return {results,finalScoreByTeam};
 }
-export async function fetchOfficialNbaCupData():Promise<{events:NbaCupScoreEvent[];knockoutResults:CupBracketPicks}>{
+export function parseOfficialNbaCupKnockout(payload:unknown):CupBracketPicks{
+  return readKnockout(payload).results;
+}
+export async function fetchOfficialNbaCupData(){
   // Both public CDN variants are equivalent for the current NBA season.
   // Probe them together so one stalled provider cannot delay the Picks page.
   return Promise.any(NBA_SCHEDULE_CDN.map(async url=>{
@@ -101,7 +109,8 @@ export async function fetchOfficialNbaCupData():Promise<{events:NbaCupScoreEvent
     });
     if(!response.ok)throw new Error("Official NBA CDN returned "+response.status);
     const payload=await response.json();
-    return {events:parseOfficialNbaCupSchedule(payload),knockoutResults:parseOfficialNbaCupKnockout(payload)};
+    const knockout=readKnockout(payload);
+    return {events:parseOfficialNbaCupSchedule(payload),knockoutResults:knockout.results,finalScoreByTeam:knockout.finalScoreByTeam};
   }));
 }
 
