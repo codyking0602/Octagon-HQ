@@ -22,7 +22,7 @@ async function readRequests(profile?:string,kind?:RequestKind){
  if(kind)q=q.eq("kind",kind);
  const result=await q;if(result.error)throw result.error;return (result.data??[]) as CardRequest[];
 }
-export function CrownsWishlistButton({card,variant}:{card:CrownsCard;variant?:CrownsVariant}){
+export function CrownsWishlistButton({card,variant,onNavigate}:{card:CrownsCard;variant?:CrownsVariant;onNavigate?:()=>void}){
  const profile=useIdentity().profile?.id??"";
  const [saved,setSaved]=useState(false),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const lock=useRef(false);
@@ -41,7 +41,7 @@ export function CrownsWishlistButton({card,variant}:{card:CrownsCard;variant?:Cr
    if(r.error)throw r.error;setSaved(true);}catch(e){setError(message(e));}finally{lock.current=false;setBusy(false);}
  }}>{saved?"♥ On your wishlist":loading?"Checking wishlist…":"♡ Add to wishlist"}</button>
  <small>{saved?"Crowns has your request.":"Request the selected edition. No purchase or commitment."}</small>
- {saved&&<Link className="crowns-link-subtle" to="/crowns/my-cards?view=wishlist">View wishlist</Link>}
+ {saved&&<Link className="crowns-link-subtle" to="/crowns/my-cards?view=wishlist" onClick={onNavigate}>View wishlist</Link>}
  {error&&<small role="alert">{error}</small>}</div>;
 }
 function RequestArtwork({request,data,urls,onOpen}:Props&{request:CardRequest}){
