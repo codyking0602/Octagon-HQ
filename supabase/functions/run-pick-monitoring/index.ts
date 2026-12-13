@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.110.7";
-import { adaptEspnUfcLiveFightState, ESPN_UFC_SCOREBOARD_URL, shouldPollEspnLiveFightState } from "../../../src/features/picks-monitoring/espnLiveFightState.ts";
+import { adaptEspnUfcLiveFightState, ESPN_UFC_SCOREBOARD_URL, resolveEspnNonWinnerResults, shouldPollEspnLiveFightState } from "../../../src/features/picks-monitoring/espnLiveFightState.ts";
 import { adaptTheOddsApiResponse, buildTheOddsApiEventsUrl, buildTheOddsApiRequestUrl, providerEventIdsNearMonitoredStart } from "../../../src/features/picks-monitoring/theOddsApi.ts";
 import { buildManualMonitoringPayload, monitoringSummary, resolveMonitoringEvent, sourceMatchesMonitoredEvent, type CardScope, type MonitoringEvent, type SourcePreview } from "../../../src/features/picks-monitoring/manualMonitoringRunner.ts";
 import { buildCardChangeFindings } from "../../../src/features/picks-monitoring/cardChangeApproval.ts";
@@ -387,11 +387,11 @@ Deno.serve(async (request) => {
       if (!liveResponse.ok) {
         liveStateSync = { status: "source_error", http_status: liveResponse.status };
       } else {
-        const adapted = adaptEspnUfcLiveFightState({
+        const adapted = await resolveEspnNonWinnerResults(adaptEspnUfcLiveFightState({
           body: await liveResponse.json().catch(() => null),
           event: resolved.selected,
           observedAt,
-        });
+        }));
         liveStateSync = {
           status: adapted.status,
           source_event_id: adapted.source_event_id,
