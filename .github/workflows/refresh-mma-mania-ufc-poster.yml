@@ -48,8 +48,66 @@ jobs:
           set -euo pipefail
           ledger=src/features/picks/ufcMmaManiaWeeklyPosters.json
           numbered_ledger=src/features/picks/ufcNumberedCountdownPosters.json
+          live_marker() {
+            curl -fsSL --retry 1 --max-time 20 --max-redirs 3 --proto-redir '=https' \
+              "https://the.hq-app.workers.dev/deployment.json?poster-check=$(date +%s)" \
+              | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{try{const sha=JSON.parse(s).sha;if(/^[a-f0-9]{40}$/.test(sha))process.stdout.write(sha)}catch{}})' || true
+          }
+          verify_poster_release() {
+            local expected_sha="$1" live_sha state
+            for attempt in $(seq 1 36); do
+              live_sha=$(live_marker)
+              if [ -n "$live_sha" ]; then
+                state=$(gh api "repos/$GITHUB_REPOSITORY/compare/$expected_sha...$live_sha" --jq .status 2>/dev/null || true)
+                if [ "$state" = ahead ] || [ "$state" = identical ]; then
+                  echo "Verified poster production deployment: $live_sha"
+                  return 0
+                fi
+              fi
+              sleep 15
+            done
+            echo "::error::Poster release is merged but production delivery is not confirmed."
+            return 1
+          }
+          dispatch_poster_release() {
+            # GITHUB_TOKEN merges do not trigger normal push workflows.
+            # Dispatch only the canonical frontend owner; these are data-only ledgers.
+            local expected_sha="$1" current_main state
+            current_main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            state=$(gh api "repos/$GITHUB_REPOSITORY/compare/$expected_sha...$current_main" --jq .status)
+            if [ "$state" != ahead ] && [ "$state" != identical ]; then
+              echo "::error::Expected poster release is not on current main."
+              return 1
+            fi
+            gh workflow run deploy-cloudflare.yml --repo "$GITHUB_REPOSITORY" --ref main
+            verify_poster_release "$expected_sha"
+          }
+          base_sha=$(git rev-parse HEAD)
           if git diff --quiet -- "$ledger" "$numbered_ledger"; then
-            echo "No new source-verified UFC event poster."
+            # Recover a prior merged ledger if its production deployment failed.
+            # Do not rebuild production merely because unrelated main commits exist.
+            live_sha=$(live_marker)
+            if [ -z "$live_sha" ]; then
+              echo "::error::Production marker unavailable; no blind deployment."
+              exit 1
+            fi
+            if ! git cat-file -e "$live_sha^{commit}" 2>/dev/null; then
+              git fetch --no-tags origin main
+            fi
+            if git merge-base --is-ancestor "$base_sha" "$live_sha"; then
+              echo "No new source-verified poster; production already includes current ledger."
+              exit 0
+            fi
+            if ! git merge-base --is-ancestor "$live_sha" "$base_sha"; then
+              echo "::error::Cannot establish ancestry between production and current main."
+              exit 1
+            fi
+            if git diff --quiet "$live_sha" "$base_sha" -- "$ledger" "$numbered_ledger"; then
+              echo "No new source-verified poster; deployed ledgers match current main."
+              exit 0
+            fi
+            echo "Recovering previously merged poster ledger not yet delivered."
+            dispatch_poster_release "$base_sha"
             exit 0
           fi
           branch="automation/ufc-poster-${GITHUB_RUN_ID}"
@@ -82,23 +140,9 @@ jobs:
           gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
           actual_head=$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq '.headRefOid')
           test "$actual_head" = "$head_sha" || { echo "Poster PR head moved; refusing merge."; exit 1; }
-          gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --merge --match-head-commit "$head_sha"
+          current_main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          test "$current_main" = "$base_sha" || { echo "::error::Main advanced during poster validation; retain PR for reconciliation."; exit 1; }
+          gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$head_sha"
           merged_sha=$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json mergeCommit --jq '.mergeCommit.oid')
           test -n "$merged_sha"
-          # A main push triggers production deployment. Confirm the merged
-          # commit actually reached production; later main SHAs may be descendants.
-          for attempt in $(seq 1 36); do
-            live_sha=$(curl -fsSL --retry 1 \
-              "https://octagon.hq-app.workers.dev/deployment.json?poster-check=${attempt}" \
-              | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{try{process.stdout.write(JSON.parse(s).sha||"")}catch{}})' || true)
-            if [ -n "$live_sha" ]; then
-              state=$(gh api "repos/$GITHUB_REPOSITORY/compare/$merged_sha...$live_sha" --jq .status 2>/dev/null || true)
-              if [ "$state" = ahead ] || [ "$state" = identical ]; then
-                echo "Verified poster production deployment: $live_sha"
-                exit 0
-              fi
-            fi
-            sleep 15
-          done
-          echo "Verified poster merged but not yet confirmed in production."
-          exit 1
+          dispatch_poster_release "$merged_sha"
