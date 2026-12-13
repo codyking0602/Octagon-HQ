@@ -1091,15 +1091,9 @@
 .crowns-wishlist-action small[role=alert] {color:#ffb7ac;}
 .crowns-wishlist-action .crowns-action:disabled {opacity:.7;cursor:default;}
 
-/* Opt-in collector exhibition in Crowns and the HQ member profile. */
+/* Community collector exhibition in Crowns and the HQ member profile. */
 .crowns-collectors {display:grid;gap:13px;min-width:0;}
 .crowns-collector-shortcut {margin:-8px 0 22px;}
-.crowns-collector-privacy {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px;border:1px solid #514838;border-radius:12px;background:linear-gradient(135deg,#25221d,#17191d);}
-.crowns-collector-privacy p {font-size:12px;line-height:1.5;}
-.crowns-collector-privacy>p {grid-column:1/-1;}
-.crowns-collector-privacy [role=switch] {min-height:44px;min-width:82px;border-radius:20px;padding:8px 12px;color:var(--c-muted);background:#111215;border:1px solid #55565b;cursor:pointer;}
-.crowns-collector-privacy [aria-checked=true] {background:#383024;color:var(--c-gold);border-color:#937c53;}
-.crowns-collector-privacy [role=switch]:disabled {opacity:.6;cursor:wait;}
 .crowns-collector-search {width:100%;min-height:42px;min-width:0;border:1px solid #414348;background:#17191d;color:inherit;padding:9px 12px;border-radius:8px;}
 .crowns-collector-directory {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px;}
 .crowns-collector-tile {display:grid;grid-template-columns:44px minmax(0,1fr) 12px;gap:11px;align-items:center;text-align:left;color:inherit;background:#17191d;border:1px solid #36383d;border-radius:10px;padding:12px;cursor:pointer;}
