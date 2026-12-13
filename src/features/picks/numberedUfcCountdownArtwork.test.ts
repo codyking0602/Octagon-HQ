@@ -9,7 +9,7 @@ const current = {
 describe("next numbered UFC Picks artwork", () => {
   it("shows only the reviewed, identity-bound event poster", () => {
     expect(numberedUfcCountdownArtwork(current)).toContain("fighttime.ru/media/");
-    expect(numberedUfcCountdownArtworkCandidates(current)).toHaveLength(2);
+    expect(numberedUfcCountdownArtworkCandidates(current, [])).toHaveLength(2);
     expect(numberedUfcCountdownArtwork({ ...current, matchup: "Ciryl Gane vs. Alex Pereira" })).toBeNull();
     expect(numberedUfcCountdownArtwork({ ...current, name: "UFC 335" })).toBeNull();
     expect(numberedUfcCountdownArtwork({ ...current, startsAt: "2026-12-15T02:00:00Z" })).toBeNull();
@@ -26,19 +26,19 @@ describe("next numbered UFC Picks artwork", () => {
     };
     expect(numberedUfcCountdownArtwork(upcoming))
       .toBe("https://d6isf1yxni2j5.cloudfront.net/large_INFO_7_DOS_FOTOS_70_c0cb9dd7bc.jpg");
-    expect(numberedUfcCountdownArtworkCandidates(upcoming)).toHaveLength(2);
+    expect(numberedUfcCountdownArtworkCandidates(upcoming, [])).toHaveLength(2);
     expect(numberedUfcCountdownArtwork({ ...upcoming, matchup: "Oliveira vs. Someone Else" })).toBeNull();
     expect(numberedUfcCountdownArtwork({ ...upcoming, name: "UFC 336" })).toBeNull();
     expect(numberedUfcCountdownArtwork({ ...upcoming, startsAt: "2026-12-20T02:00:00.000Z" })).toBeNull();
     const official = "https://www.ufc.com/sites/default/files/event/ufc-335-poster.jpg";
     expect(numberedUfcCountdownArtwork({ ...upcoming, imageUrl: official })).toBe(official);
-    expect(numberedUfcCountdownArtworkCandidates({ ...upcoming, imageUrl: official })).toHaveLength(3);
+    expect(numberedUfcCountdownArtworkCandidates({ ...upcoming, imageUrl: official }, [])).toHaveLength(3);
   });
 
   it("prefers event-specific official UFC assets over the reviewed poster", () => {
     const official = "https://www.ufc.com/sites/default/files/event/ufc-334-poster.jpg";
     expect(numberedUfcCountdownArtwork({ ...current, imageUrl: official })).toBe(official);
-    expect(numberedUfcCountdownArtworkCandidates({ ...current, imageUrl: official })).toHaveLength(3);
+    expect(numberedUfcCountdownArtworkCandidates({ ...current, imageUrl: official }, [])).toHaveLength(3);
   });
 
   it("automatically accepts only a publisher-verified future numbered event image", () => {

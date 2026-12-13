@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   centralEventDate,
+  isPosterReleaseCandidate,
   nextNumberedFromEspn,
   numberedPosterLinks,
   verifiedNumberedPosterArticle,
@@ -56,4 +57,15 @@ test("accepts exact publisher source and verifies event number, fighters, and ho
   assert.equal(verifiedNumberedPosterArticle(html.replace("628", "1700"), source, event), null);
   assert.equal(verifiedNumberedPosterArticle(html.replace("platform.mmamania.com", "fake.example"), source, event), null);
   assert.equal(verifiedNumberedPosterArticle(html.replace("UFC 335 poster", "UFC 336 poster"), source, { ...event, number: "336" }), null);
+});
+
+test("rejects meme commentary and stock editorial photography for both poster publishers", () => {
+  const meme = "https://www.mmamania.com/ufc-strikeforce-posters/483686/ai-slop-fight-fans-bemoan-cruel-ufc-335-poster-turned-co-headliner-internet-meme";
+  const memeHeadline = "AI slop: fight fans bemoan cruel UFC 335 poster turned co-headliner internet meme";
+  const stock = "https://platform.mmamania.com/wp-content/uploads/sites/110/2026/11/gettyimages-1484258326.jpg";
+  assert.equal(isPosterReleaseCandidate(meme, memeHeadline, stock), false);
+  assert.equal(isPosterReleaseCandidate(source, "UFC 335 poster: Oliveira vs. Lopes", stock), false);
+  assert.equal(isPosterReleaseCandidate(source, "UFC 335 poster: Oliveira vs. Lopes", src), true);
+  assert.equal(verifiedNumberedPosterArticle(html.replaceAll("UFC 335 poster: Oliveira vs. Lopes", memeHeadline).replaceAll(src, stock), meme, event), null);
+  assert.equal(verifiedNumberedPosterArticle(html.replaceAll(src, stock), source, event), null);
 });
