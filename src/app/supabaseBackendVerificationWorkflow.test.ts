@@ -104,3 +104,10 @@ describe("Supabase backend verification release boundary", () => {
     );
   });
 });
+
+it("waits only for pending releases before requiring exact live proof", () => {
+  expect(workflow).toContain("!result.passed && retry < 24");
+  expect(workflow).toContain("if (!pending) break");
+  expect(workflow).toContain("result = await findSuccessfulRuns(candidateSha)");
+  expect(workflow).toContain("run.head_sha?.toLowerCase() === sha");
+});

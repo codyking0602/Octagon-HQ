@@ -522,7 +522,18 @@ jobs:
 
             let candidateSha = expectedSha;
             for (let depth = 0; depth < 20; depth += 1) {
-              const result = await findSuccessfulRuns(candidateSha);
+              let result = await findSuccessfulRuns(candidateSha);
+              // The previous merge may still be deploying when the next PR
+              // starts. Never substitute another SHA for an in-flight release.
+              for (let retry = 0; !result.passed && retry < 24; retry += 1) {
+                const pending = result.runs.some(run =>
+                  ["requested", "queued", "pending", "waiting", "in_progress"].includes(run.status)
+                );
+                if (!pending) break;
+                core.info(`Waiting for the existing Cloudflare deployment of ${candidateSha} (${retry + 1}/24)`);
+                await new Promise(resolve => setTimeout(resolve, 15000));
+                result = await findSuccessfulRuns(candidateSha);
+              }
               if (result.passed) {
                 for (const workflowName of required) {
                   const run = result.selected.get(workflowName);
