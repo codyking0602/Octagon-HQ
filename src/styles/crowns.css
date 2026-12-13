@@ -1016,6 +1016,6 @@
 .crowns-stage--plain .crowns-stage__signature {display:none;}
 .crowns-stage--plain .crowns-stage__signature span {animation:none;}
 @media(prefers-reduced-motion:reduce) {
-  .crowns-stage--idle .crowns-stage__signature span,.crowns-stage--idle[data-tier="one-of-one"] .crowns-stage__signature span:nth-child(3) {animation:none;}
+  .crowns-stage--idle .crowns-stage__signature span:nth-child(n),.crowns-stage--idle[data-tier="one-of-one"] .crowns-stage__signature span:nth-child(3) {animation:none;}
   .crowns-foil-card--idle {animation:none;}
 }
