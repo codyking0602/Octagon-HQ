@@ -192,16 +192,27 @@ Deno.serve(async (request) => {
     setupData = asEvent(state?.staged);
     currentData = asEvent(state?.current);
 
-    // When Event Setup is empty, reuse the existing source preview and staging RPC.
-    // Discovery is bounded to Monday/Tuesday checkpoints and the preview must prove
-    // the next event is inside the six-day fight-week horizon. This path stages only;
-    // publishing remains an explicit owner action in Event Setup.
+    // Event discovery is independent. Only the next owner-selected package
+    // can enter Event Setup, and SQL rechecks selection after source I/O.
     const stagingNow = new Date();
     if (!setupData && !currentData && shouldAttemptAutomaticEventStaging(stagingNow)) {
+      const selected = await admin.rpc("next_selected_ufc");
+      if (selected.error) return finishScheduledDecision({
+        outcome: "failed", reason: "database_read_failed",
+        response: safeError(503, "DATABASE_READ_FAILED", "UFC selection unavailable."),
+      });
+      const selection = asRecord(selected.data);
+      const selectedUrl = selection?.sourceUrl;
+      if (typeof selectedUrl !== "string" || typeof selection?.startsAt !== "string"
+        || !eventIsInAutomaticStagingWindow(selection.startsAt, stagingNow)) {
+        return finishScheduledDecision({
+          outcome: "skipped", reason: "no_selected_card_due", response: noOp("no_selected_card_due"),
+        });
+      }
       const stagePreviewResponse = await fetch(`${url}/functions/v1/sync-next-ufc-event`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: serviceKey },
-        body: JSON.stringify({ mode: "monitoring-preview" }),
+        body: JSON.stringify({ mode: "monitoring-preview", source_url: selectedUrl }),
       });
       const stagePreviewBody = await stagePreviewResponse.json().catch(() => null) as {
         event_preview?: SourcePreview;
@@ -220,7 +231,7 @@ Deno.serve(async (request) => {
       const stageStartsAt = typeof stageEvent?.starts_at === "string" ? stageEvent.starts_at : null;
       if (eventIsInAutomaticStagingWindow(stageStartsAt, stagingNow)) {
         const staged = await admin.rpc("stage_pick_event_draft", {
-          p_payload: stagePreviewBody.event_preview,
+          p_payload: stagePreviewBody.event_preview, p_selected_url: selectedUrl,
         });
         if (staged.error) {
           return finishScheduledDecision({
@@ -279,7 +290,7 @@ Deno.serve(async (request) => {
     currentData = asEvent(state?.current);
   }
 
-  let resolved;
+  let resolved: ReturnType<typeof resolveMonitoringEvent>;
   try {
     resolved = resolveMonitoringEvent(setupData, currentData);
   } catch (error) {
@@ -728,7 +739,37 @@ Deno.serve(async (request) => {
     });
   }
 
-  const recorded = scheduled && scheduledClaimedAt && scheduledNextEligibleAt
+  // Reuse this exact provider response and claim. The staged evidence path
+  // cannot attach prices to a future event ID unless the transaction commits.
+  let released: string | null = null;
+  if (scheduled && scheduledClaimedAt && scheduledNextEligibleAt && resolved.kind === "staged"
+    && !previewBody.event_preview.warnings?.length) {
+    const candidate = buildManualMonitoringPayload({
+      resolved: { ...resolved, kind: "current", selected: previewBody.event_preview, storageEventId: resolved.selected.event_id },
+      source: previewBody.event_preview,
+      scope: previewBody.effective_scope,
+      odds, startedAt, completedAt: payload.completed_at, triggerKind: "scheduled",
+    });
+    if (previewBody.event_preview.bouts.every(b => candidate.odds_snapshots.some(s =>
+      s.bout_id === b.bout_id && s.canonical_red_american_odds && s.canonical_blue_american_odds))) {
+      const result = await admin.rpc("release_selected_ufc", {
+        p_source: previewBody.event_preview, p_payload: candidate,
+        p_claimed_at: scheduledClaimedAt, p_next_eligible_at: scheduledNextEligibleAt,
+      });
+      if (result.error) {
+        await releaseSchedule(retryInOneHour());
+        return finishScheduledDecision({
+          outcome: "failed", reason: "ufc_release_failed", identity: resolved.identity, providerCalled: true,
+          response: safeError(503, "UFC_RELEASE_FAILED", "Selected UFC release rolled back."),
+        });
+      }
+      if (result.data) {
+        released = String(result.data);
+        payload = candidate;
+      }
+    }
+  }
+  const recorded = released ? { data: released, error: null } : scheduled && scheduledClaimedAt && scheduledNextEligibleAt
     ? await admin.rpc("record_scheduled_pick_monitoring_run", {
         p_payload: payload,
         p_claimed_at: scheduledClaimedAt,
