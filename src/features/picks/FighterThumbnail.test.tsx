@@ -165,12 +165,17 @@ describe("fighterThumbnailPath", () => {
 });
 
 describe("Shane contender fighter-tile treatment", () => {
-  it("marks Bilal Hasan's thumbnail with the canonical #4 Shane badge", () => {
+  it("marks Bilal Hasan's thumbnail with the canonical #7 Shane badge", () => {
     render(<FighterThumbnail name="Bilal Hasan" slug="bilal-hasan" />);
 
     const badges = screen.getByLabelText("Shane King’s Contender Series fighters");
-    expect(screen.getByText("SKCS #4")).toBeInTheDocument();
+    expect(screen.getByText("SKCS #7")).toBeInTheDocument();
     expect(badges.closest(".pick-fighter-thumbnail-wrap")).toHaveClass("is-shane-contender");
+  });
+
+  it("marks Damian Pinas with the new #4 badge", () => {
+    render(<FighterThumbnail name="Damian Pinas" slug="damian-pinas" />);
+    expect(screen.getByText("SKCS #4")).toBeInTheDocument();
   });
 
   it("uses the same canonical fighter-tile treatment for other Shane contenders", () => {
