@@ -1,8 +1,15 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type CSSProperties, type ReactNode } from "react";
 
 type Face = "front" | "back";
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
-const neutral = { x: 0, y: 0, lightX: 50, lightY: 50 };
+type Pose = { x: number; y: number; zoom: number; panX: number; panY: number; lightX: number; lightY: number };
+type Point = { x: number; y: number };
+const home = (face: Face): Pose => ({ x: 0, y: face === "front" ? 0 : 180, zoom: 1, panX: 0, panY: 0, lightX: 50, lightY: 50 });
+const wrap = (angle: number) => ((angle + 180) % 360 + 360) % 360 - 180;
+const visibleSide = (x: number, y: number): Face => Math.cos(x * Math.PI / 180) * Math.cos(y * Math.PI / 180) >= 0 ? "front" : "back";
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 
 export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation = "portrait", preview, children, onFaceChange, onClose }: {
@@ -21,37 +28,176 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
   const backRef = useRef<HTMLButtonElement>(null);
   const previewRef = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState(false);
-  const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
-  const [rotation, setRotation] = useState(face === "front" ? 0 : 180);
-  const [tilt, setTilt] = useState(neutral);
-  const [dragging, setDragging] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const points = useRef(new Map<number, Point>());
+  const pinch = useRef<{ distance: number; center: Point; pose: Pose } | null>(null);
+  const velocity = useRef({ x: 0, y: 0, time: 0 });
+  const raf = useRef(0);
+  const poseRef = useRef(home(face));
   const lastFace = useRef(face);
-  const selectFace = (next: Face, direction = 1) => {
-    setTilt(neutral);
-    if (next === face) return;
-    lastFace.current = next;
-    setRotation(value => value + direction * 180);
-    onFaceChange(next);
+  const notify = useRef(onFaceChange);
+  notify.current = onFaceChange;
+  const [pose, setPose] = useState(poseRef.current);
+  const [dragging, setDragging] = useState(false);
+  const [coasting, setCoasting] = useState(false);
+  const [motion, setMotion] = useState(false);
+  const [motionMessage, setMotionMessage] = useState("");
+  const [sensor, setSensor] = useState({ x: 0, y: 0 });
+  const sensorRef = useRef(sensor);
+  const mounted = useRef(true);
+  const motionRequest = useRef(0);
+  const stopSpin = () => {
+    cancelAnimationFrame(raf.current);
+    raf.current = 0;
+    setCoasting(false);
+  };
+  const publish = (next: Pose) => {
+    poseRef.current = next;
+    setPose(next);
+    const side = visibleSide(next.x + sensorRef.current.x, next.y + sensorRef.current.y);
+    if (side !== lastFace.current) {
+      lastFace.current = side;
+      notify.current(side);
+    }
+  };
+  const clearSensor = () => {
+    sensorRef.current = { x: 0, y: 0 };
+    setSensor(sensorRef.current);
+  };
+  const selectFace = (next: Face) => {
+    stopSpin();
+    clearSensor();
+    const p = poseRef.current;
+    const target = next === "front" ? 0 : 180;
+    publish({ ...home(next), x: p.x - wrap(p.x), y: p.y + wrap(target - p.y) });
   };
   const flip = () => selectFace(face === "front" ? "back" : "front");
-
+  const reset = () => selectFace(lastFace.current);
+  const pan = (p: Pose, x: number, y: number) => {
+    const stage = stageRef.current;
+    const card = stage?.querySelector<HTMLElement>(".crowns-foil-card");
+    const limitX = Math.max(0, ((card?.offsetWidth ?? 0) * p.zoom - (stage?.clientWidth ?? 0)) / 2 + 18);
+    const limitY = Math.max(0, ((card?.offsetHeight ?? 0) * p.zoom - (stage?.clientHeight ?? 0)) / 2 + 18);
+    return { ...p, panX: p.zoom === 1 ? 0 : clamp(x, -limitX, limitX), panY: p.zoom === 1 ? 0 : clamp(y, -limitY, limitY) };
+  };
+  const beginPinch = () => {
+    const [a, b] = points.current.values();
+    pinch.current = { distance: Math.max(1, distance(a, b)), center: midpoint(a, b), pose: poseRef.current };
+  };
+  const startSpin = () => {
+    const v = velocity.current;
+    if (reducedMotion() || performance.now() - v.time > 150 || Math.hypot(v.x, v.y) < .04) return;
+    setCoasting(true);
+    let vx = clamp(v.x, -.65, .65), vy = clamp(v.y, -.65, .65);
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = clamp(now - last, 0, 32);
+      last = now;
+      const p = poseRef.current;
+      publish({ ...p, x: p.x + vx * dt, y: p.y + vy * dt });
+      const decay = Math.exp(-dt / 180);
+      vx *= decay; vy *= decay;
+      if (Math.hypot(vx, vy) > .012) raf.current = requestAnimationFrame(tick);
+      else { raf.current = 0; setCoasting(false); }
+    };
+    raf.current = requestAnimationFrame(tick);
+  };
+  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if ((e.pointerType === "mouse" && e.button !== 0) || points.current.size >= 2 || points.current.has(e.pointerId)) return;
+    stopSpin();
+    points.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    e.currentTarget.setPointerCapture(e.pointerId);
+    velocity.current = { x: 0, y: 0, time: performance.now() };
+    setDragging(true);
+    if (points.current.size === 2) beginPinch();
+  };
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const old = points.current.get(e.pointerId);
+    if (!old) return;
+    const point = { x: e.clientX, y: e.clientY };
+    points.current.set(e.pointerId, point);
+    const bounds = e.currentTarget.getBoundingClientRect();
+    const light = { lightX: clamp((point.x - bounds.left) / bounds.width * 100, 0, 100), lightY: clamp((point.y - bounds.top) / bounds.height * 100, 0, 100) };
+    if (pinch.current && points.current.size === 2) {
+      const [a, b] = points.current.values();
+      const base = pinch.current, center = midpoint(a, b);
+      const rawZoom = clamp(base.pose.zoom * distance(a, b) / base.distance, 1, 3.5);
+      const zoom = rawZoom < 1.025 ? 1 : rawZoom;
+      publish(pan({ ...base.pose, ...light, zoom }, base.pose.panX + center.x - base.center.x, base.pose.panY + center.y - base.center.y));
+      return;
+    }
+    const dx = point.x - old.x, dy = point.y - old.y, p = poseRef.current;
+    if (p.zoom > 1) {
+      publish(pan({ ...p, ...light }, p.panX + dx, p.panY + dy));
+      return;
+    }
+    const now = performance.now(), dt = Math.max(8, now - velocity.current.time);
+    const rx = -dy * 1.15, ry = dx * 1.15;
+    velocity.current = { x: rx / dt, y: ry / dt, time: now };
+    publish({ ...p, ...light, x: p.x + rx, y: p.y + ry });
+  };
+  const finish = (e: ReactPointerEvent<HTMLDivElement>, cancelled = false) => {
+    if (!points.current.delete(e.pointerId)) return;
+    const wasPinching = pinch.current !== null;
+    pinch.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (points.current.size) { velocity.current = { x: 0, y: 0, time: performance.now() }; return; }
+    setDragging(false);
+    if (!cancelled && !wasPinching && poseRef.current.zoom === 1) startSpin();
+  };
+  const zoomBy = (delta: number) => {
+    stopSpin();
+    const p = poseRef.current;
+    publish(pan({ ...p, zoom: clamp(p.zoom + delta, 1, 3.5) }, p.panX, p.panY));
+  };
+  const toggleMotion = async () => {
+    const request = ++motionRequest.current;
+    if (motion) { clearSensor(); publish(poseRef.current); setMotion(false); setMotionMessage(""); return; }
+    if (typeof DeviceOrientationEvent === "undefined") { setMotionMessage("Motion control is not supported on this device."); return; }
+    try {
+      const api = DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
+      const permission = api.requestPermission ? await api.requestPermission() : "granted";
+      if (!mounted.current || request !== motionRequest.current) return;
+      if (permission !== "granted") { setMotionMessage("Motion permission was declined. Touch controls still work."); return; }
+      setMotionMessage("Tilt your device to inspect the card.");
+      setMotion(true);
+    } catch { if (mounted.current && request === motionRequest.current) setMotionMessage("Motion control is unavailable. Touch controls still work."); }
+  };
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; cancelAnimationFrame(raf.current); };
+  }, []);
+  useEffect(() => {
+    if (!motion || !expanded) { clearSensor(); return; }
+    let baseline: { beta: number; gamma: number } | null = null;
+    const update = (event: DeviceOrientationEvent) => {
+      if (event.beta === null || event.gamma === null || points.current.size) return;
+      if (!baseline) { baseline = { beta: event.beta, gamma: event.gamma }; return; }
+      const next = { x: clamp(wrap(event.beta - baseline.beta) * .65, -24, 24), y: clamp(wrap(event.gamma - baseline.gamma) * .65, -24, 24) };
+      sensorRef.current = next;
+      setSensor(next);
+      const p = poseRef.current;
+      const side = visibleSide(p.x + next.x, p.y + next.y);
+      if (side !== lastFace.current) { lastFace.current = side; notify.current(side); }
+    };
+    window.addEventListener("deviceorientation", update);
+    return () => window.removeEventListener("deviceorientation", update);
+  }, [motion, expanded]);
   useLayoutEffect(() => {
     if (lastFace.current === face) return;
     lastFace.current = face;
-    setRotation(face === "front" ? 0 : 180);
-    setTilt(neutral);
+    stopSpin();
+    poseRef.current = home(face);
+    setPose(poseRef.current);
   }, [face]);
-
-  const cancelDrag = () => {
-    swipe.current = null;
-    setDragging(false);
-    setTilt(neutral);
-  };
   const style = {
-    "--crowns-rotate-x": `${tilt.x}deg`,
-    "--crowns-rotate-y": `${rotation + tilt.y}deg`,
-    "--crowns-light-x": `${tilt.lightX}%`,
-    "--crowns-light-y": `${tilt.lightY}%`,
+    "--crowns-rotate-x": `${pose.x + sensor.x}deg`,
+    "--crowns-rotate-y": `${pose.y + sensor.y}deg`,
+    "--crowns-light-x": `${motion && !dragging ? clamp(50 + sensor.y * 1.5, 0, 100) : pose.lightX}%`,
+    "--crowns-light-y": `${motion && !dragging ? clamp(50 - sensor.x * 1.5, 0, 100) : pose.lightY}%`,
+    "--crowns-zoom": pose.zoom,
+    "--crowns-pan-x": `${pose.panX}px`,
+    "--crowns-pan-y": `${pose.panY}px`,
   } as CSSProperties;
 
   useLayoutEffect(() => {
@@ -74,9 +220,14 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
   }, []);
 
   useLayoutEffect(() => {
-    swipe.current = null;
-    setTilt(neutral);
+    points.current.clear();
+    pinch.current = null;
+    stopSpin();
+    clearSensor();
     setDragging(false);
+    if (!expanded) { ++motionRequest.current; setMotion(false); setMotionMessage(""); }
+    poseRef.current = home(lastFace.current);
+    setPose(poseRef.current);
     if (expanded) backRef.current?.focus({ preventScroll: true });
   }, [expanded]);
 
@@ -114,44 +265,12 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
           {children}
         </div>
         {expanded && <div className="crowns-full-artwork">
-          <div className="crowns-full-artwork__stage"
-            onPointerDown={e => {
-              if (!e.isPrimary || e.button !== 0) return;
-              swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-              setDragging(true);
-              e.currentTarget.setPointerCapture(e.pointerId);
-            }}
-            onPointerMove={e => {
-              const start = swipe.current;
-              const bounds = e.currentTarget.getBoundingClientRect();
-              const lightX = clamp((e.clientX - bounds.left) / bounds.width * 100, 0, 100);
-              const lightY = clamp((e.clientY - bounds.top) / bounds.height * 100, 0, 100);
-              if (start?.id === e.pointerId) {
-                setTilt({
-                  x: clamp((start.y - e.clientY) * .22, -24, 24),
-                  y: clamp((e.clientX - start.x) * .72, -82, 82),
-                  lightX, lightY,
-                });
-              } else if (e.pointerType === "mouse" && !start) {
-                setTilt({ x: (50 - lightY) * .24, y: (lightX - 50) * .36, lightX, lightY });
-              }
-            }}
-            onPointerLeave={() => { if (!swipe.current) setTilt(neutral); }}
-            onPointerCancel={cancelDrag}
-            onLostPointerCapture={() => { if (swipe.current) cancelDrag(); }}
-            onPointerUp={e => {
-              const start = swipe.current;
-              if (!start || start.id !== e.pointerId) return;
-              swipe.current = null;
-              setDragging(false);
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-              const dx = e.clientX - start.x;
-              const dy = e.clientY - start.y;
-              if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-                selectFace(face === "front" ? "back" : "front", dx > 0 ? 1 : -1);
-              } else setTilt(neutral);
-            }}>
-            <div className={`crowns-foil-card crowns-foil-card--${orientation}${dragging ? " crowns-foil-card--dragging" : ""}`} style={style}>
+          <div ref={stageRef} className="crowns-full-artwork__stage"
+            onPointerDown={down} onPointerMove={move}
+            onPointerUp={e => finish(e)} onPointerCancel={e => finish(e, true)}
+            onLostPointerCapture={e => finish(e, true)}>
+            <div className={`crowns-foil-card crowns-foil-card--${orientation}${dragging || coasting || motion ? " crowns-foil-card--dragging" : ""}`} style={style}>
+              {["left", "right", "top", "bottom"].map(edge => <span key={edge} className={`crowns-foil-card__edge crowns-foil-card__edge--${edge}`} aria-hidden="true" />)}
               {(["front", "back"] as const).map(side => {
                 const image = (side === "front" ? frontSrc : backSrc) ?? (side === face ? src : undefined);
                 return <div key={side} className={`crowns-foil-card__face crowns-foil-card__face--${side}`} aria-hidden={side !== face}>
@@ -169,7 +288,14 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
               <button type="button" aria-pressed={face === "front"} onClick={() => selectFace("front")}>Front</button>
               <button type="button" aria-pressed={face === "back"} onClick={() => selectFace("back")}>Back</button>
             </div>
-            <small>Drag to tilt · Swipe artwork to flip</small>
+            <div className="crowns-inspect-tools" aria-label="Artwork inspection controls">
+              <button type="button" onClick={() => zoomBy(-.5)} disabled={pose.zoom <= 1} aria-label="Zoom out">−</button>
+              <button type="button" onClick={reset} aria-label="Reset card view">Reset · {pose.zoom.toFixed(1)}×</button>
+              <button type="button" onClick={() => zoomBy(.5)} disabled={pose.zoom >= 3.5} aria-label="Zoom in">+</button>
+              <button type="button" onClick={toggleMotion} aria-pressed={motion}>Motion {motion ? "on" : "off"}</button>
+            </div>
+            <small>{pose.zoom > 1 ? "Drag to pan · Pinch to zoom out" : "Spin freely · Pinch to zoom"}</small>
+            {motionMessage && <small role="status">{motionMessage}</small>}
           </footer>
         </div>}
       </div>
