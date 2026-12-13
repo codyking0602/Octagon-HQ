@@ -86,7 +86,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
   };
   const startSpin = () => {
     const v = velocity.current;
-    if (reducedMotion() || performance.now() - v.time > 110 || Math.hypot(v.x, v.y) < .04) return;
+    if (reducedMotion() || performance.now() - v.time > 150 || Math.hypot(v.x, v.y) < .04) return;
     setCoasting(true);
     let vx = clamp(v.x, -.65, .65), vy = clamp(v.y, -.65, .65);
     let last = performance.now();
@@ -103,7 +103,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     raf.current = requestAnimationFrame(tick);
   };
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || points.current.size >= 2) return;
+    if ((e.pointerType === "mouse" && e.button !== 0) || points.current.size >= 2 || points.current.has(e.pointerId)) return;
     stopSpin();
     points.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     e.currentTarget.setPointerCapture(e.pointerId);
