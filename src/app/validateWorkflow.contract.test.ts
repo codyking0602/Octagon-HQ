@@ -15,8 +15,8 @@ describe("Validate V2 workflow", () => {
     expect(workflow).toContain(
       "SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}",
     );
-    expect(workflow.match(/ref: \$\{\{ env\.SOURCE_SHA \}\}/g)).toHaveLength(4);
-    expect(workflow.match(/checked_out_sha=\$\(git rev-parse HEAD\)/g)).toHaveLength(4);
+    expect(workflow.match(/ref: \$\{\{ env\.SOURCE_SHA \}\}/g)).toHaveLength(5);
+    expect(workflow.match(/checked_out_sha=\$\(git rev-parse HEAD\)/g)).toHaveLength(5);
     expect(workflow).toContain(
       'if [ "$checked_out_sha" != "$SOURCE_SHA" ]; then',
     );
@@ -67,6 +67,17 @@ describe("Validate V2 workflow", () => {
     expect(workflow).toContain('test "$TEST_RESULT" = success');
     expect(workflow).toContain('test "$FOOTBALL_PROVIDER_RESULT" = success');
     expect(workflow).toContain('test "$PHONE_RESULT" = success');
+  });
+
+  it("fails closed and preserves the stable gate for both exact-head scopes", () => {
+    expect(workflow).toContain("node scripts/validation-scope.mjs");
+    expect(workflow).toContain("git diff --no-renames --name-status -z");
+    expect(workflow).toContain('test "$SCOPE_RESULT" = success');
+    expect(workflow).toContain('test "$TEST_RESULT" = skipped');
+    expect(workflow).toContain('test "$FOOTBALL_PROVIDER_RESULT" = skipped');
+    expect(workflow).toContain('test "$PHONE_RESULT" = skipped');
+    expect(workflow).toContain("Unknown or missing validation lane");
+    expect(workflow).toContain("src/features/picks/ufcPosterLedger.test.ts");
   });
 
   it("only publishes diagnostics for the step that actually failed", () => {
