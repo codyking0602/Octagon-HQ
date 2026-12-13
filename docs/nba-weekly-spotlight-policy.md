@@ -4,9 +4,7 @@
 
 The NBA HQ Player Spotlight and Team of the Week are autonomous weekly features.
 Use verified **completed Monday–Sunday Central Time** results; publish each Monday
-at 8 AM CT, retrying Wednesday–Friday if source verification or exact-head CI
-cannot complete. Keep the last verified package active; do not fabricate a winner
-or claim a run succeeded without green checks and verified deployment.
+at 8 AM CT. A Monday trigger in the preceding hour remains active through the release window. Staggered Monday retries and independent production monitors recover missed triggers, with subsequent daily recovery if needed. Keep the last verified package active; do not fabricate a winner or claim a run succeeded without green checks and verified deployment. Publication checks compare the complete deployed JSON at `https://the.hq-app.workers.dev/nba-weekly/active.json` against the verified package, including when no new repository changes are required. PR source probes use independent concurrency and cannot occupy the production publisher queue.
 
 The first owner-approved, *interim* opening-week pair is Tyrese Maxey
 (Philadelphia 76ers) and the Atlanta Hawks, based on the games completed through

@@ -39,7 +39,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: nba-weekly-editorial
+  group: ${{ github.event_name == 'pull_request' && format('nba-weekly-probe-{0}', github.event.pull_request.number) || 'nba-weekly-editorial' }}
   cancel-in-progress: false
 
 jobs:
@@ -200,7 +200,7 @@ jobs:
         run: |
           set -euo pipefail
           verify_live() {
-            curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "https://octagon.hq-app.workers.dev/nba-weekly/active.json?verify=$GITHUB_RUN_ID-$(date +%s)" |
+            curl -fsSL --max-redirs 3 --proto-redir '=https' --max-time 20 -H 'Cache-Control: no-cache' "https://the.hq-app.workers.dev/nba-weekly/active.json?verify=$GITHUB_RUN_ID-$(date +%s)" |
               node -e 'const fs=require("node:fs"), u=require("node:util"); try { const live=JSON.parse(fs.readFileSync(0,"utf8")), expected=JSON.parse(fs.readFileSync("public/nba-weekly/active.json","utf8")); if (!u.isDeepStrictEqual(live,expected)) { console.error("Live NBA week differs:",live.weekEnd,expected.weekEnd); process.exit(1); } console.log("Production NBA weekly package matches",live.weekEnd,live.player.name,live.team.name); } catch (e) { console.error("Invalid live NBA package:",e.message); process.exit(1); }'
           }
           main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
