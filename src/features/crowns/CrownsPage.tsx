@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
 import { CrownsHome } from "./CrownsHome";
 import { CrownsMyCards } from "./CrownsMyCards";
+import { CrownsWishlistButton } from "./CrownsRequests";
 import { CrownsWordmark } from "./CrownsWordmark";
 import { CrownsShareButton } from "./CrownsShareButton";
 import { CrownsChecklist } from "./CrownsChecklist";
@@ -312,6 +313,7 @@ export default function CrownsPage() {
                 <div key={v.id}><button type="button" className="crowns-edition-row" aria-pressed={edition===v.id} onClick={()=>{setEdition(v.id);setFace("front");setCopyFeedback("");}}><strong>{v.name}</strong>
                   <span>{v.signature_one_of_one?"Planned 1/1":v.serial_limit?`/${v.serial_limit}`:humanize(v.variant_kind)}</span></button>{v.notes && <p>{v.notes}</p>}</div>
               ))}
+              <CrownsWishlistButton key={selectedCard.id+":"+edition} card={selectedCard} variant={selectedVariant} onNavigate={()=>setSelectedId(null)}/>
               {selectedCard.notes && <><h3>COLLECTION NOTES</h3><p>{selectedCard.notes}</p></>}
             </div>
         </CrownsViewer>
