@@ -29,6 +29,20 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - name: Ensure image tools for deterministic UFC composites
+        run: command -v identify && command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+
+      - name: Check header provenance guards without credentials
+        run: node --test scripts/test-ufc-header-guards.mjs
+
+      - name: Compose and verify selected UFC header
+        id: header
+        continue-on-error: true
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: node scripts/prepare-ufc-header.mjs
+
       - name: Discover source-verified next numbered UFC countdown poster
         run: node scripts/refresh-numbered-ufc-countdown-poster.mjs
         # A third-party/ESPN outage must not interrupt the existing weekly art owner.
@@ -146,3 +160,7 @@ jobs:
           merged_sha=$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json mergeCommit --jq '.mergeCommit.oid')
           test -n "$merged_sha"
           dispatch_poster_release "$merged_sha"
+
+      - name: Record outstanding UFC image failure after independent poster work
+        if: always() && steps.header.outcome == 'failure'
+        run: exit 1
