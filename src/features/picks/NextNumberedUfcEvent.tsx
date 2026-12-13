@@ -1,9 +1,11 @@
+import { getSupabaseClient } from "../../lib/supabase";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./nextNumberedUfcEvent.css";
 import { numberedUfcCountdownArtworkCandidates } from "./numberedUfcCountdownArtwork";
 
 interface NumberedEvent {
+  headerPath?: string | null;
   name: string;
   matchup: string;
   startsAt: string;
@@ -42,15 +44,12 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
     const controller = new AbortController();
     async function refresh() {
       try {
-        const response = await fetch("/api/ufc/next-numbered-event?v=3", {
-          signal: controller.signal,
-          headers: { Accept: "application/json" },
-        });
-        if (!response.ok) throw new Error("Event schedule unavailable");
-        const result = await response.json() as { event?: NumberedEvent | null };
+        const client = getSupabaseClient();
+        if (!client) throw new Error("Selection unavailable");
+        const { data, error } = await client.rpc("next_selected_ufc").abortSignal(controller.signal);
         if (controller.signal.aborted) return;
-        const candidate = result?.event;
-        setEvent(candidate && /^UFC \d{3}$/.test(candidate.name)
+        const candidate = error ? null : data as NumberedEvent | null;
+        setEvent(candidate && /^UFC (?:\d{3,4}|Fight Night)$/.test(candidate.name)
           && Number.isFinite(Date.parse(candidate.startsAt))
           && Date.parse(candidate.startsAt) > Date.now() ? candidate : null);
       } catch {
@@ -75,6 +74,11 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
   const upcoming = event && Date.parse(event.startsAt) > now ? event : null;
   const countdown = upcoming ? countdownUnits(upcoming.startsAt, now) : null;
   const candidates = numberedUfcCountdownArtworkCandidates(upcoming);
+  const header = upcoming?.headerPath;
+  if (header && /^ufc-[a-z0-9-]+\/event-header$/.test(header)) {
+    const art = getSupabaseClient()?.storage.from("pick-event-headers").getPublicUrl(header);
+    if (art) candidates.unshift(art.data.publicUrl);
+  }
   const artwork = candidates.find((src) => !failedArtwork.includes(src)) ?? null;
 
   return (
@@ -86,6 +90,7 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
               key={artwork}
               className="ufc-next-event__poster"
               src={artwork}
+              style={header ? { objectFit: "contain", objectPosition: "center" } : undefined}
               alt=""
               loading="eager"
               decoding="async"
@@ -105,7 +110,7 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
               {upcoming.venue ? <p className="ufc-next-event__venue">{upcoming.venue}{upcoming.location ? " · " + upcoming.location : ""}</p> : null}
               <div className="ufc-next-event__divider" />
               <p className="ufc-next-event__timer-label">COUNTDOWN TO FIGHT NIGHT</p>
-              <div className="ufc-next-event__countdown" role="timer" aria-label="Time until next numbered UFC event">
+              <div className="ufc-next-event__countdown" role="timer" aria-label="Time until next UFC Picks event">
                 {([
                   [countdown?.days ?? "00", "DAYS"],
                   [countdown?.hours ?? "00", "HRS"],
@@ -120,7 +125,7 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
             </>
           ) : (
             <>
-              <h2>NEXT NUMBERED UFC EVENT</h2>
+              <h2>NEXT UFC PICKS EVENT</h2>
               <p className="ufc-next-event__fallback">{loading
                 ? "Checking the official UFC calendar…"
                 : "Event details are being updated. Check back soon."}</p>
