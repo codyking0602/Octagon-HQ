@@ -75,22 +75,26 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
   const countdown = upcoming ? countdownUnits(upcoming.startsAt, now) : null;
   const candidates = numberedUfcCountdownArtworkCandidates(upcoming);
   const header = upcoming?.headerPath;
+  let verifiedHeaderUrl: string | undefined;
   if (header && /^ufc-[a-z0-9-]+\/event-header$/.test(header)) {
     const art = getSupabaseClient()?.storage.from("pick-event-headers").getPublicUrl(header);
-    if (art) candidates.unshift(art.data.publicUrl);
+    if (art) {
+      verifiedHeaderUrl = art.data.publicUrl;
+      candidates.unshift(verifiedHeaderUrl);
+    }
   }
   const artwork = candidates.find((src) => !failedArtwork.includes(src)) ?? null;
+  const isVerifiedHeader = Boolean(artwork && artwork === verifiedHeaderUrl);
 
   return (
     <div className="ufc-next-event-wrap">
       <section className="surface-card ufc-next-event" aria-label="Next UFC Picks event" aria-live="polite">
-        <div className={`ufc-next-event__art${artwork ? " has-artwork" : ""}`} aria-hidden="true">
+        <div className={`ufc-next-event__art${artwork ? " has-artwork" : ""}${isVerifiedHeader ? " has-verified-header" : ""}`} aria-hidden="true">
           {artwork ? (
             <img
               key={artwork}
               className="ufc-next-event__poster"
               src={artwork}
-              style={header ? { objectFit: "contain", objectPosition: "center" } : undefined}
               alt=""
               loading="eager"
               decoding="async"
