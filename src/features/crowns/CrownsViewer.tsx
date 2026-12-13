@@ -121,12 +121,13 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     if (pinch.current && points.current.size === 2) {
       const [a, b] = points.current.values();
       const base = pinch.current, center = midpoint(a, b);
-      const zoom = clamp(base.pose.zoom * distance(a, b) / base.distance, 1, 3.5);
+      const rawZoom = clamp(base.pose.zoom * distance(a, b) / base.distance, 1, 3.5);
+      const zoom = rawZoom < 1.025 ? 1 : rawZoom;
       publish(pan({ ...base.pose, ...light, zoom }, base.pose.panX + center.x - base.center.x, base.pose.panY + center.y - base.center.y));
       return;
     }
     const dx = point.x - old.x, dy = point.y - old.y, p = poseRef.current;
-    if (p.zoom > 1.02) {
+    if (p.zoom > 1) {
       publish(pan({ ...p, ...light }, p.panX + dx, p.panY + dy));
       return;
     }
@@ -142,7 +143,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     if (points.current.size) { velocity.current = { x: 0, y: 0, time: performance.now() }; return; }
     setDragging(false);
-    if (!cancelled && !wasPinching && poseRef.current.zoom <= 1.02) startSpin();
+    if (!cancelled && !wasPinching && poseRef.current.zoom === 1) startSpin();
   };
   const zoomBy = (delta: number) => {
     stopSpin();
@@ -151,7 +152,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
   };
   const toggleMotion = async () => {
     const request = ++motionRequest.current;
-    if (motion) { setMotion(false); setMotionMessage(""); return; }
+    if (motion) { clearSensor(); publish(poseRef.current); setMotion(false); setMotionMessage(""); return; }
     if (typeof DeviceOrientationEvent === "undefined") { setMotionMessage("Motion control is not supported on this device."); return; }
     try {
       const api = DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
@@ -293,7 +294,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
               <button type="button" onClick={() => zoomBy(.5)} disabled={pose.zoom >= 3.5} aria-label="Zoom in">+</button>
               <button type="button" onClick={toggleMotion} aria-pressed={motion}>Motion {motion ? "on" : "off"}</button>
             </div>
-            <small>{pose.zoom > 1.02 ? "Drag to pan · Pinch to zoom out" : "Spin freely · Pinch to zoom"}</small>
+            <small>{pose.zoom > 1 ? "Drag to pan · Pinch to zoom out" : "Spin freely · Pinch to zoom"}</small>
             {motionMessage && <small role="status">{motionMessage}</small>}
           </footer>
         </div>}
