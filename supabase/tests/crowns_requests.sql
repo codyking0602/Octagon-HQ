@@ -41,5 +41,21 @@ begin
  execute 'reset role';
  if (select count(*) from private.notification_groups where recipient_profile_id=owner_id and kind='crowns_request_received' and priority='in_app' and read_at is null and aggregation_key in('crowns-request:'||wish_id,'crowns-request:'||subject_req))<>2 then raise exception 'Missing private unread owner alerts';end if;
  if exists(select 1 from private.notification_groups where recipient_profile_id in(member_id,other_id) and aggregation_key in('crowns-request:'||wish_id,'crowns-request:'||subject_req)) then raise exception 'Request alerts leaked';end if;
+ -- Cross the former combined daily cap with both kinds of distinct requests.
+ insert into public.crowns_cards(subject_id,series_slug,release_year,subject_number,title,status,front_path,back_path)
+ select subject_id,'classic-base',2026,990000+n,'Crowns QA Additional '||n,'finished','qa/front.png','qa/back.png' from generate_series(1,13) n;
+ perform set_config('request.jwt.claim.sub',member_id::text,true);
+ execute 'set local role authenticated';
+ insert into public.crowns_requests(profile_id,kind,subject_name)
+ select member_id,'subject','QA additional subject '||n from generate_series(1,13) n;
+ insert into public.crowns_requests(profile_id,kind,card_id)
+ select member_id,'wishlist',c.id from public.crowns_cards c where c.release_year=2026 and c.series_slug='classic-base' and c.subject_number between 990001 and 990013;
+ if (select count(*) from public.crowns_requests where profile_id=member_id and kind='wishlist')<>14 then raise exception 'Unlimited wishlist regression';end if;
+ if (select count(*) from public.crowns_requests where profile_id=member_id and kind='subject')<>14 then raise exception 'Unlimited subject regression';end if;
+ denied:=false;
+ begin insert into public.crowns_requests(profile_id,kind,subject_name) values(member_id,'subject','QA additional subject 1');
+ exception when unique_violation then denied:=true;end;
+ if not denied then raise exception 'Duplicate pending subject accepted';end if;
+ execute 'reset role';
 end $proof$;
 rollback;
