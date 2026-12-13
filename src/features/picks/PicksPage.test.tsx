@@ -11,6 +11,7 @@ import type { PicksRepository } from "./picksRepository";
 
 vi.mock("../../lib/supabase", () => ({
   getSupabaseClient: () => ({
+    rpc: () => ({ abortSignal: async () => ({ data: [], error: null }) }),
     storage: {
       from: (bucket: string) => ({
         getPublicUrl: (path: string) => ({
