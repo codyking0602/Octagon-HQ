@@ -11,6 +11,7 @@ import {
   type PickHistory,
 } from "./picksModel";
 import type { PicksRepository } from "./picksRepository";
+import * as supabase from "../../lib/supabase";
 
 const cody = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -240,7 +241,7 @@ function renderPage(repo: PicksRepository, signedIn = true) {
   );
 }
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("Picks lifecycle presentation", () => {
   it("derives upcoming, locked, awaiting-results, and complete labels from canonical event data", () => {
@@ -269,6 +270,26 @@ describe("Picks lifecycle presentation", () => {
   ] as const)("renders the canonical %s lifecycle event", async (currentEvent, _eyebrow, _status) => {
     renderPage(repository({ currentEvent }), false);
     expect(await screen.findByRole("heading", { name: currentEvent.name })).toBeInTheDocument();
+  });
+
+  it("shows actual skipped-card SKCS spotlights alongside one selected countdown on Picks", async () => {
+    const matches = [
+      { card: "123", slug: "ty-miller", opponent: "Christopher Alvidrez", opponentId: "1234", record: "8-0", opponentRecord: "8-1" },
+      { card: "123", slug: "daniil-donchenko", opponent: "Neil Magny", opponentId: "2345", record: "14-2", opponentRecord: "30-13" },
+    ].map(m => ({ ...m, event: "UFC Fight Night", expected: "2099-01-23T22:00:00Z", state: "scheduled" }));
+    const rpc = vi.fn((name: string) => ({
+      abortSignal: async () => ({ data: name === "skcs_fight_week" ? matches : name === "next_selected_ufc" ? {
+        name: "UFC 336", matchup: "Van vs Kape", startsAt: "2099-01-30T01:00:00Z",
+        venue: "Scotiabank Arena", location: "Toronto", imageUrl: null,
+      } : null, error: null }),
+    }));
+    vi.spyOn(supabase, "getSupabaseClient").mockReturnValue({ rpc } as unknown as ReturnType<typeof supabase.getSupabaseClient>);
+    renderPage(repository({ currentEvent: null }));
+    expect(await screen.findByRole("article", { name: "Ty Miller fight spotlight" })).toHaveTextContent("Christopher Alvidrez");
+    expect(await screen.findByRole("article", { name: "Daniil Donchenko fight spotlight" })).toHaveTextContent("Neil Magny");
+    expect(await screen.findByRole("heading", { name: "UFC 336" })).toBeInTheDocument();
+    expect(screen.getAllByRole("timer")).toHaveLength(1);
+    expect(rpc).toHaveBeenCalledWith("skcs_fight_week");
   });
 
   it("does not present a completed event as the active upcoming card", async () => {

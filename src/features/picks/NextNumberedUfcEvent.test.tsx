@@ -5,6 +5,7 @@ import { NextNumberedUfcEvent, countdownUnits } from "./NextNumberedUfcEvent";
 
 vi.mock("../../lib/supabase", () => ({
   getSupabaseClient: () => ({
+    storage: { from: () => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: "https://example.test/" + path } }) }) },
     rpc: (name: string) => ({
       abortSignal: async () => {
         expect(name).toBe("next_selected_ufc");
@@ -87,6 +88,27 @@ describe("NextNumberedUfcEvent", () => {
     expect(container.querySelector(".ufc-next-event__art")).toHaveClass("has-artwork");
     fireEvent.error(poster!);
     await waitFor(() => expect(container.querySelector<HTMLImageElement>(".ufc-next-event__poster")?.src).toContain("s.yimg.com/"));
+  });
+
+  it("uses the full native aspect of a verified header and restores the legacy ratio on failure", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ event: {
+        name: "UFC 335", matchup: "Oliveira vs. Lopes",
+        startsAt: "2099-12-13T02:00:00.000Z",
+        venue: "T-Mobile Arena", location: "Las Vegas", imageUrl: null,
+        headerPath: "ufc-335-test/event-header",
+      } }),
+    })));
+    const { container } = render(<MemoryRouter><NextNumberedUfcEvent canControl={false} /></MemoryRouter>);
+    await screen.findByRole("heading", { name: "UFC 335" });
+    const art = container.querySelector(".ufc-next-event__art");
+    expect(art).toHaveClass("has-verified-header");
+    const poster = container.querySelector<HTMLImageElement>(".ufc-next-event__poster");
+    expect(poster?.src).toBe("https://example.test/ufc-335-test/event-header");
+    fireEvent.error(poster!);
+    await waitFor(() => expect(art).not.toHaveClass("has-verified-header"));
+    expect(screen.getByRole("timer")).toBeInTheDocument();
   });
 
   it("keeps owner controls discreet and handles missing official data without fictional dates", async () => {

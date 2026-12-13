@@ -45,6 +45,10 @@
      instead of clipping the heads and obscuring the typography. */
   object-fit:cover;object-position:center top;
 }
+/* Verified published headers are composed at 1672 × 941; match that ratio
+   so the image fills the whole width without cutting off faces or text. */
+.ufc-next-event__art.has-verified-header{aspect-ratio:1672 / 941}
+.ufc-next-event__art.has-verified-header .ufc-next-event__poster{object-fit:contain;object-position:center}
 .ufc-next-event__art.has-artwork::before,
 .ufc-next-event__art.has-artwork .ufc-next-event__arena{display:none}
 .ufc-next-event__art.has-artwork::after{

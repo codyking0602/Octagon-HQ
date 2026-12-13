@@ -15,6 +15,7 @@ vi.mock("./MainEventSpotlight", () => ({ MainEventSpotlight: () => null }));
 vi.mock("./PicksSeasonHub", () => ({ PicksSeasonHub: () => null }));
 vi.mock("../../lib/supabase", () => ({
   getSupabaseClient: () => ({
+    rpc: () => ({ abortSignal: async () => ({ data: [], error: null }) }),
     storage: {
       from: (bucket: string) => ({
         getPublicUrl: (path: string) => ({
