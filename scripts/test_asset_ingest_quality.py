@@ -439,6 +439,11 @@ class AssetIngestQualityTests(unittest.TestCase):
             "official_ufc_three_quarter_reviewed": True,
         }
         self.assertTrue(reviewed_ufc_three_quarter_spotlight(spec, url, source))
+        # Prates and Morales use the numeric UFC media shard.
+        for shard, expected in [("5", True), ("..", False), ("a", False), ("5/6", False)]:
+            candidate = url.replace("/HOKIT", f"/{shard}/HOKIT")
+            self.assertEqual(reviewed_ufc_three_quarter_spotlight(
+                {**spec, "verified_source_url": candidate}, candidate, source), expected)
         self.assertIn("bottom", source_looks_clipped(source, "spotlight"))
         self.assertEqual(source_looks_clipped(
             source, "spotlight", allow_reviewed_three_quarter=True), "")
