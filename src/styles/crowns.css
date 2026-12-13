@@ -814,3 +814,103 @@
 .crowns-full-artwork__stage .crowns-foil-card * { pointer-events:none; touch-action:none; }
 .crowns-viewer--expanded,.crowns-viewer--expanded .crowns-viewer__frame,.crowns-full-artwork {touch-action:none;}
 .crowns-full-artwork__controls,.crowns-full-artwork__controls button {touch-action:manipulation;}
+
+/* Living artwork — optical effects are independent of the original image and
+   the physical rotation/zoom transform. Keep the stage as the sole hit target. */
+.crowns-full-artwork__stage {position:relative;isolation:isolate;}
+.crowns-stage__ambient,.crowns-stage__shadow,.crowns-stage__reveal {position:absolute;pointer-events:none;touch-action:none;}
+.crowns-stage__ambient {
+  inset:0;
+  background:radial-gradient(ellipse at var(--crowns-stage-light-x,50%) var(--crowns-stage-light-y,50%),#d4d8ee22 0%,#828fa414 28%,transparent 62%),
+    radial-gradient(ellipse at 50% 62%,#39404e30,transparent 70%);
+  opacity:.85;
+}
+.crowns-stage__shadow {
+  top:calc(50% + min(48cqh,65.45cqw));left:50%;
+  width:min(75cqw,55cqh);height:36px;
+  background:radial-gradient(ellipse,#000e 0%,#0008 32%,transparent 73%);
+  transform:translate3d(calc(-50% + var(--crowns-shadow-x,0px)),var(--crowns-shadow-y,0px),0) scaleX(var(--crowns-shadow-width,1));
+  transition:opacity .25s ease;
+}
+.crowns-full-artwork__stage:has(.crowns-foil-card--landscape) .crowns-stage__shadow {top:calc(50% + min(48cqh,35cqw));}
+.crowns-stage__reveal {
+  inset:0;opacity:0;
+  background:radial-gradient(ellipse at 50% 50%,#d9c6a438 0%,#a0c8ec13 38%,transparent 68%);
+}
+.crowns-stage--entering .crowns-stage__reveal {animation:crowns-stage-reveal .8s ease-out both;}
+.crowns-foil-card {z-index:1;}
+/* Individual transform properties leave the gesture-controlled transform intact,
+   including continuous full rotations, two-sided rendering and pinch zoom. */
+.crowns-foil-card--entering {animation:crowns-card-entrance .8s cubic-bezier(.16,.82,.28,1) both;}
+.crowns-foil-card--idle {animation:crowns-card-float 6.8s ease-in-out infinite;}
+.crowns-stage--idle .crowns-stage__ambient {animation:crowns-stage-breathe 6.8s ease-in-out infinite;}
+.crowns-stage--idle .crowns-stage__shadow {animation:crowns-shadow-breathe 6.8s ease-in-out infinite;}
+@keyframes crowns-card-entrance {
+  0% {translate:0 35px -95px;scale:.86;rotate:.35 1 .1 -25deg;}
+  64% {translate:0 -5px 0;scale:1.012;rotate:.35 1 .1 4deg;}
+  100% {translate:0 0 0;scale:1;rotate:.35 1 .1 0deg;}
+}
+@keyframes crowns-card-float {
+  0%,100% {translate:0 0 0;rotate:1 1 .12 0deg;}
+  25% {translate:0 -8px 0;rotate:1 1 .12 var(--crowns-idle-angle,8deg);}
+  50% {translate:0 -3px 0;rotate:1 1 .12 0deg;}
+  75% {translate:0 5px 0;rotate:1 1 .12 var(--crowns-idle-angle-reverse,-8deg);}
+}
+@keyframes crowns-stage-reveal {0% {opacity:.08;} 38% {opacity:.88;} 100% {opacity:0;}}
+@keyframes crowns-stage-breathe {0%,100% {opacity:.7;} 40% {opacity:1;} 75% {opacity:.55;}}
+@keyframes crowns-shadow-breathe {0%,100% {opacity:.94;} 25% {opacity:.58;} 75% {opacity:1;}}
+.crowns-foil-card__face {--crowns-side-strength:1;box-shadow:0 18px 40px #000a,0 3px 9px #0008,0 0 0 1px #f3e5ce35;}
+.crowns-foil-card__face--back {--crowns-side-strength:.75;}
+.crowns-foil-card__hologram,.crowns-foil-card__glint {position:absolute;inset:0;pointer-events:none;border-radius:inherit;}
+.crowns-foil-card__hologram {
+  background:linear-gradient(var(--crowns-foil-angle,112deg),transparent 8%,#a6d5ff34 23%,#aeb0ff38 34%,#e2abef37 44%,#ffe8b94d 51%,#b9f5d23d 58%,#83cfff3b 70%,transparent 87%),
+    repeating-linear-gradient(calc(var(--crowns-foil-angle,112deg) + 68deg),transparent 0px,#e6f6ff16 2px,transparent 4px,transparent 9px);
+  background-size:180% 160%,100% 100%;
+  background-position:var(--crowns-light-x,50%) var(--crowns-light-y,50%),0 0;
+  -webkit-mask-image:radial-gradient(ellipse at var(--crowns-light-x,50%) var(--crowns-light-y,50%),#000 4%,#000b 30%,transparent 78%);
+  mask-image:radial-gradient(ellipse at var(--crowns-light-x,50%) var(--crowns-light-y,50%),#000 4%,#000b 30%,transparent 78%);
+  mix-blend-mode:screen;
+  opacity:calc(var(--crowns-foil-strength,.22) * var(--crowns-side-strength,1));
+}
+.crowns-foil-card__glint {
+  background:linear-gradient(var(--crowns-foil-angle,112deg),transparent 33%,#bbdcff0d 42%,#fff5d91a 47%,#fffdf76b 49.5%,#fff5d929 51%,#b8d4ff16 55%,transparent 66%);
+  background-size:205% 100%;background-position:var(--crowns-light-x,50%) 50%;
+  mix-blend-mode:screen;
+  opacity:calc(.7 * var(--crowns-foil-strength,.22) * var(--crowns-side-strength,1));
+}
+.crowns-stage--living .crowns-foil-card__reflection {
+  background:radial-gradient(ellipse at var(--crowns-light-x,50%) var(--crowns-light-y,50%),#fff7df40 0%,#c7d9fa1f 19%,#a3b9f30b 41%,transparent 68%);
+  opacity:calc(.6 * var(--crowns-side-strength,1));
+}
+.crowns-stage--living .crowns-foil-card--dragging .crowns-foil-card__reflection {opacity:var(--crowns-side-strength,1);}
+.crowns-stage--living .crowns-foil-card__sheen {
+  background:linear-gradient(116deg,transparent 23%,#9ecaff13 34%,#dcc3ff25 40%,#fff5d45c 48%,#fffdfa3f 50%,#aef4d52e 55%,#8ebfff21 62%,transparent 74%);
+  background-size:270% 100%;
+  animation:crowns-living-sweep 7.8s ease-in-out infinite;
+  mix-blend-mode:screen;
+}
+.crowns-stage--living .crowns-foil-card--dragging .crowns-foil-card__sheen {
+  animation:none;background-position:var(--crowns-light-x,50%) 50%;opacity:.52;
+}
+@keyframes crowns-living-sweep {
+  0%,12% {background-position:170% 50%;opacity:0;}
+  31% {opacity:.9;}
+  66%,100% {background-position:-70% 50%;opacity:0;}
+}
+/* Inspection zoom and the persistent Effects toggle show the unmodified art. */
+.crowns-stage--plain {background:#08090b;}
+.crowns-stage--plain .crowns-stage__ambient,.crowns-stage--plain .crowns-stage__shadow,.crowns-stage--plain .crowns-stage__reveal,
+.crowns-stage--plain .crowns-foil-card__sheen,.crowns-stage--plain .crowns-foil-card__reflection,.crowns-stage--plain .crowns-foil-card__hologram,.crowns-stage--plain .crowns-foil-card__glint {display:none;animation:none;}
+.crowns-inspect-caption {display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;max-width:100%;}
+.crowns-effects-toggle {
+  color:var(--c-muted);border:1px solid #45423b;background:#17191d;border-radius:7px;
+  font:inherit;font-size:11px;min-height:44px;padding:4px 9px;cursor:pointer;
+}
+.crowns-effects-toggle[aria-pressed=true] {color:var(--c-gold);background:#2a251d;border-color:#63563f;}
+@media(prefers-reduced-motion:reduce) {
+  .crowns-foil-card--entering,.crowns-foil-card--idle,.crowns-stage--idle .crowns-stage__ambient,.crowns-stage--idle .crowns-stage__shadow,
+  .crowns-stage--entering .crowns-stage__reveal,.crowns-stage--living .crowns-foil-card__sheen {animation:none;}
+  .crowns-stage__reveal,.crowns-stage--living .crowns-foil-card__sheen {opacity:0;}
+  .crowns-stage--living .crowns-foil-card--dragging .crowns-foil-card__sheen {opacity:0;}
+  .crowns-stage__shadow {transition:none;}
+}
