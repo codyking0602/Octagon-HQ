@@ -760,8 +760,9 @@ Deno.serve(async (request) => {
       scope: previewBody.effective_scope,
       odds, startedAt, completedAt: payload.completed_at, triggerKind: "scheduled",
     });
-    if (previewBody.event_preview.bouts.every(b => candidate.odds_snapshots.some(s =>
-      s.bout_id === b.bout_id && s.canonical_red_american_odds && s.canonical_blue_american_odds))) {
+    // SQL checks each missing market against the locked private evidence.
+    // A provider outage cannot be converted into a successful release.
+    if (candidate.odds_snapshots.length > 0) {
       const result = await admin.rpc("release_selected_ufc", {
         p_source: previewBody.event_preview, p_payload: candidate,
         p_claimed_at: scheduledClaimedAt, p_next_eligible_at: scheduledNextEligibleAt,
