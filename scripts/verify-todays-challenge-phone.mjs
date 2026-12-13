@@ -281,6 +281,12 @@ try {
     await settle(400);
     const idleLater=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card"),a=card.getAnimations().find(a=>a.animationName==="crowns-card-float");return {time:a?.currentTime,translate:getComputedStyle(card).translate}})()');
     if(!(idleLater.time>idleFrame.time) || idleLater.translate===idleFrame.translate)throw new Error("CROWNS idle animation did not move: "+JSON.stringify({idleFrame,idleLater}));
+    const profile=await evaluate('(()=>{const stage=document.querySelector(".crowns-full-artwork__stage");return {theme:stage.dataset.experience,tier:stage.dataset.tier,accent:getComputedStyle(stage).getPropertyValue("--crowns-accent").trim(),settingsHidden:document.querySelector("#crowns-artwork-settings").hidden,signature:stage.querySelectorAll(".crowns-stage__signature span").length}})()');
+    const expectedProfile=width===320?["classic","base","223 194 140"]:width===390?["lunar","signature","218 64 37"]:["dreamscape","one-of-one","124 98 245"];
+    if(profile.theme!==expectedProfile[0] || profile.tier!==expectedProfile[1] || profile.accent!==expectedProfile[2] || !profile.settingsHidden || profile.signature!==3)throw new Error("CROWNS incorrect signature profile or default controls: "+JSON.stringify(profile));
+    await tap('[aria-label="Artwork settings"]');
+    await waitFor('!document.querySelector("#crowns-artwork-settings").hidden');
+    await assertFits();
     const originalImages=await evaluate('Array.from(document.querySelectorAll(".crowns-foil-card img")).map(i=>i.getAttribute("src"))');
     await tap('[aria-label="Artwork effects"]');
     await waitFor('document.querySelector(".crowns-stage--plain")!==null');
@@ -335,6 +341,7 @@ try {
     await waitFor('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-zoom"))>1.5');
     const zoomClean=await evaluate('document.querySelector(".crowns-stage--plain")!==null && getComputedStyle(document.querySelector(".crowns-foil-card__glint")).display==="none" && getComputedStyle(document.querySelector(".crowns-foil-card")).animationName==="none"');
     if(!zoomClean)throw new Error("CROWNS optical layers did not clear for detailed zoom");
+    if(!await evaluate('getComputedStyle(document.querySelector(".crowns-stage__signature")).display==="none"'))throw new Error("CROWNS signature layer leaked into clean zoom");
     await assertFits();
     await tap('[aria-label="Reset card view"]');
     await waitFor('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-zoom"))===1');
@@ -345,10 +352,29 @@ try {
       await client.send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
       await waitFor('matchMedia("(prefers-reduced-motion: reduce)").matches && getComputedStyle(document.querySelector(".crowns-foil-card")).animationName==="none" && getComputedStyle(document.querySelector(".crowns-foil-card__sheen")).animationName==="none"');
       const reduced=await evaluate('getComputedStyle(document.querySelector(".crowns-stage__ambient")).animationName==="none" && getComputedStyle(document.querySelector(".crowns-stage__shadow")).animationName==="none"');
-      if(!reduced)throw new Error("CROWNS atmospheric animations ignored reduced motion");
+      if(!reduced || !await evaluate('Array.from(document.querySelectorAll(".crowns-stage__signature span")).every(s=>getComputedStyle(s).animationName==="none")'))throw new Error("CROWNS atmospheric animations ignored reduced motion");
       await client.send("Emulation.setEmulatedMedia",{features:[]});
       await waitFor('!matchMedia("(prefers-reduced-motion: reduce)").matches');
     }
+    await assertFits();
+    await tap('[aria-label="Artwork settings"]');
+    await waitFor('document.querySelector("#crowns-artwork-settings").hidden');
+    await tap('[aria-label="Enter immersive view"]');
+    await waitFor('document.querySelector(".crowns-viewer__bar").hidden && document.querySelector(".crowns-signature-controls").hidden');
+    await assertFits();
+    const immersionPoint=await evaluate('(()=>{const r=document.querySelector(".crowns-full-artwork__stage").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,id:0}})()');
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[immersionPoint]});
+    await settle(50);
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{...immersionPoint,x:immersionPoint.x+70}]});
+    await settle(150);
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await waitFor('document.querySelector(".crowns-signature-controls").hidden');
+    await tap('[aria-label="Show artwork controls"]');
+    await waitFor('!document.querySelector(".crowns-signature-controls").hidden && !document.querySelector(".crowns-viewer__bar").hidden');
+    await tap('[aria-label="Hide artwork controls"]');
+    await waitFor('document.querySelector(".crowns-signature-controls").hidden');
+    await tap('[aria-label="Show artwork controls"]');
+    await waitFor('!document.querySelector(".crowns-signature-controls").hidden');
     await assertFits();
     const captured=await client.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
     writeFileSync(join(proofDir,`crowns-fullscreen-${width}.png`),Buffer.from(captured.data,"base64"));
@@ -358,7 +384,7 @@ try {
     await tap('[aria-label="Close card details"]');
     await waitFor('!document.querySelector("dialog[open]")');
     await assertFits();
-    console.log(`PASS: CROWNS ${width}px details, full-screen artwork, cinematic entrance, living idle movement, clean artwork toggle, reactive optics, flip button, inertial spin, 360° vertical rotation, clean pinch zoom, reset, back and close without page overflow or zoom.`);
+    console.log(`PASS: CROWNS ${width}px details, full-screen artwork, cinematic entrance, living idle movement, catalog signature profile, settings and immersive taps, clean artwork toggle, reactive optics, flip button, inertial spin, 360° vertical rotation, clean pinch zoom, reset, back and close without page overflow or zoom.`);
   }
 } catch (error) {
   throw new Error(`${error instanceof Error ? error.message : String(error)}\nVite:\n${viteLog}\nChrome:\n${browserLog}`);

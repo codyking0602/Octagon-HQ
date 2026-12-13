@@ -914,3 +914,108 @@
   .crowns-stage--living .crowns-foil-card--dragging .crowns-foil-card__sheen {opacity:0;}
   .crowns-stage__shadow {transition:none;}
 }
+
+/* Signature exhibition — series/edition metadata chooses the environment,
+   never changes the source image, and never guesses at artwork segmentation. */
+.crowns-viewer__bar[hidden],.crowns-signature-controls[hidden],.crowns-signature-settings[hidden] {display:none!important;}
+.crowns-signature-controls {gap:4px;padding:7px 12px 9px;background:#101114;}
+.crowns-signature-toolbar {width:min(100%,360px);display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:7px;}
+.crowns-signature-toolbar .crowns-full-artwork__sides {width:100%;}
+.crowns-signature-toolbar .crowns-full-artwork__sides button {font-size:14px;}
+.crowns-signature-icon {display:grid;place-items:center;min-width:44px;min-height:44px;background:#1a1c20;border:1px solid #34363c;border-radius:8px;color:#d0c4ae;cursor:pointer;}
+.crowns-signature-icon[aria-expanded=true] {background:#322a20;border-color:#756144;color:#e5c68c;}
+.crowns-signature-settings {display:grid;justify-items:center;gap:5px;width:100%;padding:7px 0;border-top:1px solid #ffffff0d;}
+.crowns-signature-hint {letter-spacing:.025em;}
+.crowns-full-artwork__stage:focus {outline:none;}
+.crowns-full-artwork__stage:focus-visible {outline:1px solid #d9c39a;outline-offset:-4px;}
+.crowns-full-artwork__stage {padding:22px;}
+.crowns-stage--living {
+  --crowns-accent:196 174 129;
+  --crowns-accent2:138 161 194;
+  --crowns-atmosphere:.62;
+  --crowns-metal:.9;
+  --crowns-floor:14 15 20;
+  background:radial-gradient(ellipse at var(--crowns-stage-light-x,50%) var(--crowns-stage-light-y,45%),rgb(var(--crowns-accent)/.12),transparent 58%),radial-gradient(ellipse at 50% 82%,rgb(var(--crowns-floor)),#08090b 72%);
+}
+.crowns-stage--living[data-experience="classic"] {--crowns-accent:223 194 140;--crowns-accent2:210 218 228;--crowns-floor:31 25 18;--crowns-metal:.8;}
+.crowns-stage--living[data-experience="showcase"] {--crowns-accent:209 165 102;--crowns-accent2:185 198 212;--crowns-floor:35 27 20;}
+.crowns-stage--living[data-experience="best-in-the-world"] {--crowns-accent:210 220 234;--crowns-accent2:178 156 122;--crowns-floor:23 27 35;--crowns-metal:.75;}
+.crowns-stage--living[data-experience="immortalized"] {--crowns-accent:236 195 116;--crowns-accent2:245 232 202;--crowns-floor:35 26 15;}
+.crowns-stage--living[data-experience="eclipse"] {--crowns-accent:138 150 175;--crowns-accent2:88 101 125;--crowns-floor:15 19 30;--crowns-metal:.76;}
+.crowns-stage--living[data-experience="lunar"] {--crowns-accent:218 64 37;--crowns-accent2:129 58 45;--crowns-floor:35 16 15;--crowns-metal:.75;}
+.crowns-stage--living[data-experience="crown-jewel"] {--crowns-accent:248 207 135;--crowns-accent2:255 238 191;--crowns-floor:42 28 12;}
+.crowns-stage--living[data-experience="nova"] {--crowns-accent:135 119 244;--crowns-accent2:74 200 234;--crowns-floor:23 18 43;}
+.crowns-stage--living[data-experience="dreamscape"] {--crowns-accent:124 98 245;--crowns-accent2:73 187 232;--crowns-floor:23 15 48;}
+.crowns-stage--living[data-experience="supersonic"] {--crowns-accent:174 203 240;--crowns-accent2:109 150 242;--crowns-floor:17 25 42;}
+.crowns-stage--living[data-experience="focus"] {--crowns-accent:89 213 243;--crowns-accent2:141 163 255;--crowns-floor:12 30 39;}
+.crowns-stage--living[data-experience="four-nations"] {--crowns-accent:221 183 108;--crowns-accent2:155 203 195;--crowns-floor:27 27 23;}
+.crowns-stage--living[data-experience="the-one-the-only"] {--crowns-accent:244 215 160;--crowns-accent2:187 194 208;--crowns-floor:30 24 16;}
+.crowns-stage--living[data-experience="poster-collection"],.crowns-stage--living[data-experience="independent"] {--crowns-accent:225 185 133;--crowns-accent2:110 142 182;--crowns-floor:26 23 24;--crowns-metal:.72;}
+.crowns-stage--living[data-tier="signature"] {--crowns-atmosphere:.78;}
+.crowns-stage--living[data-tier="premium"] {--crowns-atmosphere:.9;}
+.crowns-stage--living[data-tier="ultra"] {--crowns-atmosphere:1;--crowns-metal:1.08;}
+.crowns-stage--living[data-tier="one-of-one"] {--crowns-atmosphere:1;--crowns-metal:1.18;}
+.crowns-stage--living .crowns-stage__ambient {
+  background:radial-gradient(ellipse at var(--crowns-stage-light-x,50%) var(--crowns-stage-light-y,50%),rgb(var(--crowns-accent)/.15),transparent 53%),
+    radial-gradient(ellipse at 50% 82%,rgb(var(--crowns-accent2)/.12),transparent 61%);
+}
+.crowns-stage__signature {position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:var(--crowns-atmosphere,.62);}
+.crowns-stage__signature span {display:block;position:absolute;pointer-events:none;}
+.crowns-stage__signature span:nth-child(1) {
+  inset:12% 2%;border-radius:50%;background:radial-gradient(ellipse,transparent 39%,rgb(var(--crowns-accent)/.09) 51%,transparent 69%);
+}
+.crowns-stage__signature span:nth-child(2) {
+  inset:0; background:conic-gradient(from 25deg at 50% 70%,transparent 0deg,rgb(var(--crowns-accent2)/.08) 18deg,transparent 48deg,transparent 180deg,rgb(var(--crowns-accent)/.08) 200deg,transparent 230deg);
+}
+.crowns-stage__signature span:nth-child(3) {
+  left:8%;right:8%;bottom:5%;height:18%;background:radial-gradient(ellipse,rgb(var(--crowns-accent)/.16),transparent 67%);
+}
+.crowns-stage--idle .crowns-stage__signature span:nth-child(1) {animation:crowns-signature-pulse 5.8s ease-in-out infinite;}
+.crowns-stage--idle .crowns-stage__signature span:nth-child(2) {animation:crowns-signature-drift 9s ease-in-out infinite;}
+/* Lunar gets a moonlike halo and drifting smoke in the exhibition space.
+   A flat uploaded card cannot isolate the actual moon or athlete. */
+.crowns-stage--living[data-experience="lunar"] .crowns-stage__signature span:nth-child(1) {
+  inset:11% -2% 16%;background:radial-gradient(ellipse,transparent 28%,#c82d171a 43%,#ff572a42 50%,#941b1721 57%,transparent 69%);
+}
+.crowns-stage--living[data-experience="lunar"] .crowns-stage__signature span:nth-child(2) {
+  inset:-8%;background:radial-gradient(ellipse at 12% 70%,#af928c24,transparent 34%),radial-gradient(ellipse at 91% 42%,#b7544824,transparent 34%),radial-gradient(ellipse at 40% 92%,#b1a5a326,transparent 35%);
+}
+.crowns-stage--living[data-experience="nova"] .crowns-stage__signature span:nth-child(2),
+.crowns-stage--living[data-experience="dreamscape"] .crowns-stage__signature span:nth-child(2) {
+  background:radial-gradient(circle at 14% 22%,#c4e3ffb0 0 1px,transparent 2px),radial-gradient(circle at 88% 27%,#a6c6f6a0 0 1px,transparent 2px),radial-gradient(circle at 9% 75%,#b7a2ff80 0 1px,transparent 2px),radial-gradient(circle at 94% 76%,#d5f7ffa0 0 1px,transparent 2px),radial-gradient(ellipse at 20% 60%,#6754db24,transparent 40%),radial-gradient(ellipse at 87% 35%,#3eb1c822,transparent 38%);
+}
+.crowns-stage--living[data-experience="focus"] .crowns-stage__signature span:nth-child(1) {background:repeating-radial-gradient(ellipse,transparent 0 17%,rgb(var(--crowns-accent)/.1) 17.4%,transparent 18% 24%);}
+.crowns-stage--living[data-experience="supersonic"] .crowns-stage__signature span:nth-child(2) {background:repeating-linear-gradient(145deg,transparent 0 12%,rgb(var(--crowns-accent)/.065) 12.2%,transparent 13% 23%);}
+.crowns-stage--living[data-experience="four-nations"] .crowns-stage__signature span:nth-child(1) {background:conic-gradient(from 45deg,#bb682329,#567f4a25,#3f74ba2d,#eac57b28,#bb682329);mask-image:radial-gradient(ellipse,transparent 37%,#000 50%,transparent 74%);}
+.crowns-stage--living[data-tier="one-of-one"] .crowns-stage__signature span:nth-child(3) {height:30%;background:radial-gradient(ellipse,#fbd48b45,transparent 70%);}
+.crowns-stage--idle[data-tier="one-of-one"] .crowns-stage__signature span:nth-child(3) {animation:crowns-signature-pulse 4.2s ease-in-out infinite;}
+@keyframes crowns-signature-pulse {0%,100% {opacity:.66;transform:scale(.96);}50% {opacity:1;transform:scale(1.08);}}
+@keyframes crowns-signature-drift {0%,100% {transform:translate(-10px,8px);opacity:.55;}50% {transform:translate(12px,-10px);opacity:1;}}
+/* Smaller, sharper specular highlights instead of a milky reflection. */
+.crowns-stage--living .crowns-foil-card__reflection {
+  background:radial-gradient(ellipse at var(--crowns-light-x,50%) var(--crowns-light-y,50%),#fff8e41f 0%,#c7d9fa09 13%,transparent 33%);
+  opacity:calc(.46 * var(--crowns-side-strength,1));
+}
+.crowns-stage--living .crowns-foil-card--dragging .crowns-foil-card__reflection {opacity:calc(.7 * var(--crowns-side-strength,1));}
+.crowns-stage--living .crowns-foil-card__glint {
+  background:linear-gradient(var(--crowns-foil-angle,112deg),transparent 43%,#e9ecff10 47%,#fff5d943 48.8%,#fffdf7a8 49.6%,#fffdfa29 50.3%,transparent 54%);
+  opacity:calc(.78 * var(--crowns-foil-strength,.22) * var(--crowns-side-strength,1) * var(--crowns-metal,.9));
+}
+.crowns-stage--living .crowns-foil-card__hologram {opacity:calc(.66 * var(--crowns-foil-strength,.22) * var(--crowns-side-strength,1) * var(--crowns-metal,.9));}
+.crowns-stage--living .crowns-foil-card__sheen {
+  background:linear-gradient(116deg,transparent 38%,#9ecaff12 43%,#dcc3ff20 46%,#fff5d453 49%,#fffdfa9c 49.7%,#aef4d52e 51%,transparent 57%);
+  background-size:270% 100%;
+}
+.crowns-foil-card--idle {animation-duration:5.8s;}
+@keyframes crowns-card-float {
+  0%,100% {translate:0 0 0;rotate:1 1 .12 0deg;}
+  25% {translate:0 -15px 0;rotate:1 1 .12 var(--crowns-idle-angle,13deg);}
+  50% {translate:0 -5px 0;rotate:1 1 .12 0deg;}
+  75% {translate:0 9px 0;rotate:1 1 .12 var(--crowns-idle-angle-reverse,-13deg);}
+}
+.crowns-stage--plain .crowns-stage__signature {display:none;}
+.crowns-stage--plain .crowns-stage__signature span {animation:none;}
+@media(prefers-reduced-motion:reduce) {
+  .crowns-stage--idle .crowns-stage__signature span:nth-child(n),.crowns-stage--idle[data-tier="one-of-one"] .crowns-stage__signature span:nth-child(3) {animation:none;}
+  .crowns-foil-card--idle {animation:none;}
+}
