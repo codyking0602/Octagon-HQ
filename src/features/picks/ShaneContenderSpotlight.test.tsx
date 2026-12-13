@@ -166,7 +166,7 @@ afterEach(cleanup);
 describe("Shane Contender Fight Spotlight treatment", () => {
   it("wires Bilal Hasan directly to an editorial Spotlight with his current Shane rank badge", () => {
     const bilal = shanesWatchlist.fighters.find((fighter) => fighter.id === "bilal-hasan");
-    expect(bilal).toBeDefined();
+    expect(bilal?.rank).toBe(7);
 
     render(
       <MemoryRouter>
@@ -175,10 +175,10 @@ describe("Shane Contender Fight Spotlight treatment", () => {
     );
 
     expect(screen.getByText("FIGHT SPOTLIGHT")).toBeInTheDocument();
-    expect(screen.queryByText("SKCS #4")).not.toBeInTheDocument();
+    expect(screen.queryByText("SKCS #7")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /View matchup breakdown/i }));
 
-    expect(screen.getAllByText("SKCS #4")).toHaveLength(1);
+    expect(screen.getAllByText("SKCS #7")).toHaveLength(1);
     expect(screen.getAllByText(/45-second Contender Series contract win/)).toHaveLength(2);
     expect(screen.getByText("7 KO/TKO wins in 9 fights")).toBeInTheDocument();
     expect(screen.getByText(bilal!.whyOnBoard)).toBeInTheDocument();
