@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   centralEventDate,
   isPosterReleaseCandidate,
@@ -68,4 +69,17 @@ test("rejects meme commentary and stock editorial photography for both poster pu
   assert.equal(isPosterReleaseCandidate(source, "UFC 335 poster: Oliveira vs. Lopes", src), true);
   assert.equal(verifiedNumberedPosterArticle(html.replaceAll("UFC 335 poster: Oliveira vs. Lopes", memeHeadline).replaceAll(src, stock), meme, event), null);
   assert.equal(verifiedNumberedPosterArticle(html.replaceAll(src, stock), source, event), null);
+});
+
+test("poster automation dispatches the canonical frontend release after an exact-head bot merge and recovers only changed ledgers", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/refresh-mma-mania-ufc-poster.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes('gh workflow run deploy-cloudflare.yml --repo "$GITHUB_REPOSITORY" --ref main'));
+  assert.ok(workflow.includes('dispatch_poster_release "$merged_sha"'));
+  assert.ok(workflow.includes('dispatch_poster_release "$base_sha"'));
+  assert.ok(workflow.includes('git diff --quiet "$live_sha" "$base_sha" -- "$ledger" "$numbered_ledger"'));
+  assert.ok(workflow.includes('test "$current_main" = "$base_sha"'));
+  assert.ok(workflow.includes('--squash --match-head-commit "$head_sha"'));
+  assert.ok(workflow.includes("https://the.hq-app.workers.dev/deployment.json"));
+  assert.ok(!workflow.includes("https://octagon.hq-app.workers.dev/deployment.json"));
+  assert.ok(workflow.includes('compare/$expected_sha...$live_sha'));
 });
