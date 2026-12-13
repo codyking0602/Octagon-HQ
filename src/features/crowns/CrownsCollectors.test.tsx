@@ -5,16 +5,16 @@ import { CrownsCollectors, SharedRushmore, CrownsProfileShowcase, type SharedCar
 import type { CrownsData } from "./crownsData";
 
 const otherId="22222222-2222-2222-2222-222222222222";
-const mock=vi.hoisted(()=>({members:[] as unknown[],cards:[] as unknown[],setting:null as {shared:boolean}|null,insert:vi.fn(),update:vi.fn(),load:vi.fn(),sign:vi.fn()}));
+const mock=vi.hoisted(()=>({members:[] as unknown[],cards:[] as unknown[],load:vi.fn(),sign:vi.fn()}));
 vi.mock("../identity/IdentityProvider",()=>({useIdentity:()=>({profile:{id:"11111111-1111-1111-1111-111111111111"}})}));
 vi.mock("./crownsData",async importOriginal=>{
  const real=await importOriginal<typeof import("./crownsData")>();
  function query(table:string){
    let profile:string|undefined,normalized:string|undefined,one=false;
-   const q={select:()=>q,eq:(k:string,v:string)=>{if(k==="profile_id")profile=v;if(k==="normalized_name")normalized=v;return q;},order:()=>q,maybeSingle:()=>{one=true;return q;},single:()=>{one=true;return q;},insert:mock.insert,update:mock.update,
+   const q={select:()=>q,eq:(k:string,v:string)=>{if(k==="profile_id")profile=v;if(k==="normalized_name")normalized=v;return q;},order:()=>q,maybeSingle:()=>{one=true;return q;},single:()=>{one=true;return q;},
    then:(ok:(value:unknown)=>unknown)=>{
-     const all=table==="crowns_shared_collectors"?mock.members:table==="crowns_shared_cards"?mock.cards:[mock.setting].filter(Boolean);
-     const list=all.filter((r:any)=>(!profile||table==="crowns_collector_visibility"||r.profile_id===profile)&&(!normalized||r.normalized_name===normalized));
+     const all=table==="crowns_shared_collectors"?mock.members:table==="crowns_shared_cards"?mock.cards:[];
+     const list=all.filter((r:any)=>(!profile||r.profile_id===profile)&&(!normalized||r.normalized_name===normalized));
      return Promise.resolve(ok({data:one?list[0]??null:list,error:null}));
    }};
    return q;
@@ -25,13 +25,14 @@ const data={cards:[{id:1,subject_id:1,series_slug:"lunar",title:"Brian Orakpo",f
 const urls={vfront:"https://example.test/parallel.png",vback:"https://example.test/back.png"};
 const collector={profile_id:otherId,display_name:"Collector B",normalized_name:"COLLECTOR B",initials:"CB",card_count:1,rushmore_count:1};
 const row:SharedCard={profile_id:otherId,copy_id:50,card_id:1,variant_id:10,serial_number:1,rushmore_slot:3};
-beforeEach(()=>{mock.members=[];mock.cards=[];mock.setting=null;mock.load.mockReset().mockResolvedValue(data);mock.sign.mockReset().mockResolvedValue(urls);mock.insert.mockReset();mock.update.mockReset();});
+beforeEach(()=>{mock.members=[];mock.cards=[];mock.load.mockReset().mockResolvedValue(data);mock.sign.mockReset().mockResolvedValue(urls);});
 afterEach(cleanup);
 describe("Crowns collector profiles",()=>{
- it("defaults to private and never invents a shared collector",async()=>{
+ it("lists collectors automatically with no sharing switch",async()=>{
+   mock.members=[collector];
    render(<MemoryRouter><CrownsCollectors data={data} urls={urls} onOpen={vi.fn()} collectorId={null} onSelect={vi.fn()}/></MemoryRouter>);
-   await screen.findByText("No collectors have shared their collection yet.");
-   expect(screen.getByRole("switch",{name:"Share my collection"})).toHaveAttribute("aria-checked","false");
+   await screen.findByRole("button",{name:/Collector B/});
+   expect(screen.queryByRole("switch")).toBeNull();
  });
  it("opens the exact shared parallel from its original Rushmore slot",()=>{
    const open=vi.fn();
@@ -41,10 +42,10 @@ describe("Crowns collector profiles",()=>{
    expect(button.querySelector("img")?.getAttribute("src")).toBe(urls.vfront);
    fireEvent.click(button);expect(open).toHaveBeenCalledWith(1,10);
  });
- it("does not open a private or unavailable collector deep link",async()=>{
+ it("does not open an unavailable collector deep link",async()=>{
    mock.cards=[row];const open=vi.fn();
    render(<MemoryRouter><CrownsCollectors data={data} urls={urls} onOpen={open} collectorId={otherId} onSelect={vi.fn()}/></MemoryRouter>);
-   await screen.findByText("This collection is private or unavailable.");
+   await screen.findByText("This collection is unavailable.");
    expect(screen.queryByRole("button",{name:/View Brian Orakpo/})).toBeNull();
  });
  it("displays exact shared artwork and the full collection link on the HQ profile",async()=>{
@@ -54,7 +55,7 @@ describe("Crowns collector profiles",()=>{
    expect(screen.getByRole("link",{name:/View full collection/})).toHaveAttribute("href","/crowns/my-cards?view=collectors&collector="+otherId);
    expect(mock.load).toHaveBeenCalledWith(false);
  });
- it("keeps the profile section absent for a member who has not opted in",async()=>{
+ it("keeps the profile section absent when a member is unavailable",async()=>{
    render(<MemoryRouter><CrownsProfileShowcase displayName="Collector B" isOwnProfile={false}/></MemoryRouter>);
    await waitFor(()=>expect(screen.queryByLabelText("Crowns collector profile")).toBeNull());
    expect(mock.load).not.toHaveBeenCalled();

@@ -89,7 +89,7 @@ export function CrownsMyCards({data,urls,owner,onOpen}:Props){
         })}</div>
         {!valid.length&&<p className="crowns-rushmore-note">Your four favorites can be chosen once your first cards are confirmed.</p>}
       </section>
-      <div className="crowns-collector-shortcut"><Link className="crowns-action crowns-action--outline" to="/crowns/my-cards?view=collectors">Explore collectors & sharing ↗</Link></div>
+      <div className="crowns-collector-shortcut"><Link className="crowns-action crowns-action--outline" to="/crowns/my-cards?view=collectors">Explore collectors ↗</Link></div>
       <div className="crowns-personal-heading"><h2>My Collection</h2><span>{copies.length} {copies.length===1?"card":"cards"} owned</span></div>
       {valid.length?<div className="crowns-personal-grid">{valid.map(copy=><OwnedArtwork key={copy.copy_id} copy={copy} data={data} urls={urls} onOpen={onOpen}/>)}</div>:<div className="crowns-compact-empty"><strong>No confirmed cards yet.</strong><p>Cards appear here when Crowns confirms you have received them.</p><Link className="crowns-action crowns-action--outline" to="/crowns/gallery">Explore the checklist</Link></div>}
       {copies.length>valid.length&&<p className="crowns-rushmore-note">Some owned cards are not currently available in the artwork catalog.</p>}
