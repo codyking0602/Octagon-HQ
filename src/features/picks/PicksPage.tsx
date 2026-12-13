@@ -26,6 +26,7 @@ import { reviewedMmaManiaPoster, reviewedOfficialUfcEventBanner } from "./ufcMma
 import { UfcFighterIdentityBadges } from "./UfcFighterIdentityBadges";
 import { PicksSeasonHub } from "./PicksSeasonHub";
 import { NextNumberedUfcEvent } from "./NextNumberedUfcEvent";
+import { SkcsFightWeek } from "../home/SkcsFightWeek";
 
 interface BoutResultView {
   redFighterSlug: string;
@@ -164,6 +165,9 @@ export default function PicksPage() {
       {!picks.loading && !activeEvent ? (
         <NextNumberedUfcEvent canControl={identity.profile?.canControlPicks === true} />
       ) : null}
+
+      {/* The same server-owned skipped-card feed as UFC HQ. Picks already owns its countdown. */}
+      {identity.profile ? <SkcsFightWeek showCountdown={false} /> : null}
 
       {activeEvent && activeLifecycle ? (
         <>
