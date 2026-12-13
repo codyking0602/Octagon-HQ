@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
 import { memberProfilePath, normalizeMemberName } from "../members/memberProfilesModel";
@@ -45,10 +45,8 @@ export function SharedRushmore({rows,data,urls,onOpen,onOpenCopy}:ArtworkProps&{
 export function CrownsCollectors({data,urls,onOpen,collectorId,onSelect}:ArtworkProps&{collectorId:string|null;onSelect:(id:string|null)=>void}){
  const profile=useIdentity().profile?.id??"";
  const [directory,setDirectory]=useState<SharedCollector[]>([]),[rows,setRows]=useState<SharedCard[]>([]);
- const [visibility,setVisibility]=useState<boolean|null>(null),[hasSetting,setHasSetting]=useState(false);
- const [loading,setLoading]=useState(true),[detailLoading,setDetailLoading]=useState(false),[busy,setBusy]=useState(false);
- const [error,setError]=useState(""),[detailError,setDetailError]=useState(""),[feedback,setFeedback]=useState(""),[search,setSearch]=useState(""),[revision,setRevision]=useState(0);
- const lock=useRef(false);
+ const [loading,setLoading]=useState(true),[detailLoading,setDetailLoading]=useState(false);
+ const [error,setError]=useState(""),[detailError,setDetailError]=useState(""),[search,setSearch]=useState(""),[revision,setRevision]=useState(0);
  const target=isProfileId(collectorId)?collectorId:null;
  useEffect(()=>{
    const refresh=()=>setRevision(v=>v+1);
@@ -56,13 +54,13 @@ export function CrownsCollectors({data,urls,onOpen,collectorId,onSelect}:Artwork
    return()=>window.removeEventListener("focus",refresh);
  },[]);
  useEffect(()=>{
-   let live=true;setLoading(true);setError("");setDirectory([]);setVisibility(null);
+   let live=true;setLoading(true);setError("");setDirectory([]);
    if(!profile){setLoading(false);return;}
    void (async()=>{
      try{
-       const [members,setting]=await Promise.all([crownsClient().from("crowns_shared_collectors").select("*").order("display_name"),crownsClient().from("crowns_collector_visibility").select("shared").eq("profile_id",profile).maybeSingle()]);
-       if(!live)return;if(members.error)throw members.error;if(setting.error)throw setting.error;
-       setDirectory((members.data??[]) as SharedCollector[]);setVisibility(setting.data?.shared===true);setHasSetting(!!setting.data);
+       const members=await crownsClient().from("crowns_shared_collectors").select("*").order("display_name");
+       if(!live)return;if(members.error)throw members.error;
+       setDirectory((members.data??[]) as SharedCollector[]);
      }catch(e){if(live)setError(errorText(e));}finally{if(live)setLoading(false);}
    })();
    return()=>{live=false;};
@@ -75,23 +73,11 @@ export function CrownsCollectors({data,urls,onOpen,collectorId,onSelect}:Artwork
  },[target,profile,revision]);
  const collector=directory.find(c=>c.profile_id===target);
  const filtered=directory.filter(c=>c.display_name.toLowerCase().includes(search.trim().toLowerCase()));
- async function changeVisibility(next:boolean){
-   if(lock.current||!profile||visibility===null)return;lock.current=true;setBusy(true);setError("");setFeedback("");
-   try{
-     const result=hasSetting?await crownsClient().from("crowns_collector_visibility").update({shared:next}).eq("profile_id",profile).select("shared").single():await crownsClient().from("crowns_collector_visibility").insert({profile_id:profile,shared:next}).select("shared").single();
-     if(result.error)throw result.error;
-     setVisibility(result.data?.shared===true);setHasSetting(true);setFeedback(next?"Your released collection is now shared with signed-in HQ members.":"Your collection is private again.");setRevision(v=>v+1);
-   }catch(e){setError(errorText(e));}finally{setBusy(false);lock.current=false;}
- }
  return <section className="crowns-collectors">
    <div className="crowns-personal-heading"><h2>{target?"Collector Collection":"Collectors"}</h2>{target&&<button type="button" className="crowns-action crowns-action--outline" onClick={()=>onSelect(null)}>All collectors</button>}</div>
-   {!target&&<div className="crowns-collector-privacy">
-     <div><strong>Share my collection</strong><p>Allow signed-in HQ members to see your released physical cards, numbered editions and Mount Rushmore. Wishlists and requests are always private.</p></div>
-     <button type="button" role="switch" aria-label="Share my collection" aria-checked={visibility===true} disabled={busy||visibility===null} onClick={()=>void changeVisibility(!visibility)}>{visibility===null?"…":visibility?"Shared":"Private"}</button>
-     {feedback&&<p role="status">{feedback}</p>}
-   </div>}
+   {!target&&<p>Confirmed collections and Mount Rushmore are visible to signed-in HQ members. Wishlists and subject requests remain private.</p>}
    {error&&<p role="alert" className="crowns-alert crowns-alert--error">{error} <button type="button" onClick={()=>setRevision(v=>v+1)}>Retry</button></p>}
-   {loading?<p>Loading collectors…</p>:target?(!collector?<div className="crowns-compact-empty">This collection is private or unavailable.</div>:<>
+   {loading?<p>Loading collectors…</p>:target?(!collector?<div className="crowns-compact-empty">This collection is unavailable.</div>:<>
       <div className="crowns-collector-hero"><span className="crowns-collector-initials">{collector.initials}</span><div><h2>{collector.display_name}</h2><p>{collector.card_count} {collector.card_count===1?"card":"cards"} owned · {collector.rushmore_count}/4 favorites</p><Link className="crowns-link-subtle" to={memberProfilePath(collector.display_name)}>View HQ profile ↗</Link></div></div>
       {detailError?<p role="alert" className="crowns-alert crowns-alert--error">{detailError} <button type="button" onClick={()=>setRevision(v=>v+1)}>Retry</button></p>:detailLoading?<p>Loading collection…</p>:<>
       <SharedRushmore rows={rows} data={data} urls={urls} onOpen={onOpen}/>
@@ -99,9 +85,9 @@ export function CrownsCollectors({data,urls,onOpen,collectorId,onSelect}:Artwork
       {rows.length?<div className="crowns-personal-grid">{rows.map(row=><SharedArtwork key={row.copy_id} row={row} data={data} urls={urls} onOpen={onOpen}/>)}</div>:<div className="crowns-compact-empty">No released physical cards confirmed yet.</div>}
       </>}
    </>):<>
-     <p>Explore the collections members choose to share.</p>
+     <p>Explore the HQ community’s collections.</p>
      <input className="crowns-collector-search" type="search" aria-label="Find a collector" placeholder="Find a collector…" value={search} onChange={e=>setSearch(e.target.value)}/>
-     {filtered.length?<div className="crowns-collector-directory">{filtered.map(c=><button type="button" key={c.profile_id} className="crowns-collector-tile" onClick={()=>onSelect(c.profile_id)}><span className="crowns-collector-initials">{c.initials}</span><span><strong>{c.display_name}{c.profile_id===profile?" (You)":""}</strong><small>{c.card_count} {c.card_count===1?"card":"cards"} · {c.rushmore_count}/4 Rushmore</small></span><span aria-hidden="true">›</span></button>)}</div>:<div className="crowns-compact-empty">{directory.length?"No matching collectors.":"No collectors have shared their collection yet."}</div>}
+     {filtered.length?<div className="crowns-collector-directory">{filtered.map(c=><button type="button" key={c.profile_id} className="crowns-collector-tile" onClick={()=>onSelect(c.profile_id)}><span className="crowns-collector-initials">{c.initials}</span><span><strong>{c.display_name}{c.profile_id===profile?" (You)":""}</strong><small>{c.card_count} {c.card_count===1?"card":"cards"} · {c.rushmore_count}/4 Rushmore</small></span><span aria-hidden="true">›</span></button>)}</div>:<div className="crowns-compact-empty">{directory.length?"No matching collectors.":"No collectors are available yet."}</div>}
    </>}
  </section>;
 }
@@ -145,7 +131,7 @@ export function CrownsProfileShowcase({displayName,isOwnProfile}:{displayName:st
    <span className="crowns-eyebrow">CROWNS CARD COMPANY</span>
    <div className="crowns-personal-heading"><h2>{isOwnProfile?"My Cards":"Collector Profile"}</h2>{showcase&&<span>{showcase.collector.card_count} owned</span>}</div>
    {showcase?<><SharedRushmore rows={showcase.rows} data={showcase.data} urls={showcase.urls} onOpen={open} onOpenCopy={row=>{setFace("front");setSelected(row);}}/>
-     <Link className="crowns-action crowns-action--outline" to={collectorPath(showcase.collector.profile_id)}>View full collection ↗</Link></>:<p>Your collection is private. You can share it with HQ members from My Cards.</p>}
+     <Link className="crowns-action crowns-action--outline" to={collectorPath(showcase.collector.profile_id)}>View full collection ↗</Link></>:<p>Your confirmed released cards will appear here when the member catalog is available.</p>}
    {isOwnProfile&&<Link className="crowns-action crowns-action--outline" to="/crowns/my-cards">Open My Cards</Link>}
    {art&&selected&&showcase&&<CrownsViewer key={selected.copy_id} title={art.title} face={face} src={(face==="front"?art.front:art.back)?showcase.urls[(face==="front"?art.front:art.back)!]:undefined} frontSrc={art.front?showcase.urls[art.front]:undefined} backSrc={art.back?showcase.urls[art.back]:undefined}
       orientation={cardOrientation(art.card,showcase.data.series)} experience={crownsExperience({family:art.series?.family,series:art.card.series_slug,rarity:art.series?.rarity,serialLimit:art.limit,signatureOneOfOne:art.variant?.signature_one_of_one})}
