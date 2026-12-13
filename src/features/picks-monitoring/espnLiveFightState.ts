@@ -99,19 +99,55 @@ function explicitNonWinnerVerdict(competition: UnknownRecord): "draw" | "no_cont
   const status = asRecord(competition.status);
   const type = asRecord(status?.type);
   const result = asRecord(competition.result);
+  const statusResult = asRecord(status?.result);
   const detail = [
     type?.description, type?.detail, type?.shortDetail,
-    result?.description, result?.detail, result?.name,
+    result?.description, result?.detail, result?.name, result?.displayName, result?.shortDisplayName,
+    statusResult?.name, statusResult?.displayName, statusResult?.shortDisplayName,
   ].map(text).filter(Boolean);
   const normalize = (value: string) => value.toLowerCase()
     .replace(/^(?:final|official(?: result)?|result)\s*[:–—-]\s*/, "")
     .trim();
-  const draw = /^(?:(?:majority|split|unanimous|technical)\s+)?draw$/;
+  const draw = /^(?:(?:majority|split|unanimous|technical)[\s-]+)?draw$/;
   const noContest = /^(?:no[\s-]?contest|nc)$/;
   const explicit = detail.map(normalize);
   if (explicit.some((value) => draw.test(value)) && !explicit.some((value) => noContest.test(value))) return "draw";
   if (explicit.some((value) => noContest.test(value)) && !explicit.some((value) => draw.test(value))) return "no_contest";
   return null;
+}
+
+/**
+ * The scoreboard may omit status.result even for an official no contest.
+ * Consult ESPN's exact competition status only for matched, final winnerless
+ * observations; never treat a missing winner or an unavailable source as a verdict.
+ */
+export async function resolveEspnNonWinnerResults(
+  adapted: EspnLiveFightAdapterResult,
+  fetchStatus: (url: string, init: RequestInit) => Promise<Response> = fetch,
+): Promise<EspnLiveFightAdapterResult> {
+  if (adapted.status !== "matched") return adapted;
+  const observations = await Promise.all(adapted.observations.map(async (observation) => {
+    if (observation.state !== "final" || observation.winner_fighter_slug !== null
+      || observation.explicit_result_status
+      || !/^\d+$/.test(observation.source_event_id)
+      || !/^\d+$/.test(observation.source_competition_id)
+      || observation.source_event_id !== adapted.source_event_id) return observation;
+    const url = `https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/${observation.source_event_id}/competitions/${observation.source_competition_id}/status`;
+    try {
+      const response = await fetchStatus(url, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) return observation;
+      const status = asRecord(await response.json());
+      if (!status || competitionState({ status }) !== "final") return observation;
+      const verdict = explicitNonWinnerVerdict({ status });
+      return verdict ? { ...observation, explicit_result_status: verdict } : observation;
+    } catch {
+      return observation;
+    }
+  }));
+  return { ...adapted, observations };
 }
 
 function eventStartMs(value: UnknownRecord) {
