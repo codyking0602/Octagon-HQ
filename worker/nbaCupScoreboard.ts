@@ -98,15 +98,21 @@ export const VERIFIED_CUP_OPENING_NIGHT:NbaCupScoreEvent[]=[
   status:"final" as const,detail:"Final",
 }));
 
-/** Verified 2026 Cup quarterfinal finals, used only when the live NBA feed omits a result.
+/** Verified 2026 Cup knockout finals, used only when the live NBA feed omits a result.
  * Dec 4: ATL 107–98 PHI, SAS 129–122 DAL.
  * https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4
  * Dec 5: BOS 117–103 DET.
  * https://www.nba.com/news/emirates-nba-cup-quarterfinals-celtics-pistons-grizzlies-blazers-live-updates
  * Dec 5: MEM 102–88 POR.
  * https://www.nba.com/game/mem-vs-por-0022601204
+ * Dec 8: BOS 111–97 ATL, SAS 109–91 MEM.
+ * https://www.nba.com/game/0022601229 and https://www.nba.com/game/0022601230
+ * Dec 11: https://www.nba.com/game/0062600001
  */
-export const VERIFIED_CUP_KNOCKOUT:Readonly<CupBracketPicks>={E1:"BOS",E2:"ATL",W1:"SAS",W2:"MEM"};
+export const VERIFIED_CUP_KNOCKOUT:Readonly<CupBracketPicks>={
+  E1:"BOS",E2:"ATL",W1:"SAS",W2:"MEM",ES:"BOS",WS:"SAS",F:"BOS",
+};
+const VERIFIED_FINAL_SCORE={BOS:94,SAS:84};
 export function mergeCupKnockoutResults(official:CupBracketPicks):CupBracketPicks{
   return normalizeCupKnockoutResults({...VERIFIED_CUP_KNOCKOUT,...official});
 }
@@ -150,7 +156,8 @@ export async function serveNbaCupScoreboard(requestUrl:URL):Promise<Response>{
 
   let official:NbaCupScoreEvent[]=[];
   let knockoutResults:CupBracketPicks={};
-  try{const result=await fetchOfficialNbaCupData();official=result.events;knockoutResults=result.knockoutResults;}catch{/* ESPN and verified result fallback. */}
+  let finalScoreByTeam:Record<string,number>|undefined;
+  try{const result=await fetchOfficialNbaCupData();official=result.events;knockoutResults=result.knockoutResults;finalScoreByTeam=result.finalScoreByTeam;}catch{/* ESPN and verified result fallback. */}
   const now=Date.now();
   // ESPN complements the NBA CDN only if official past results are missing or
   // a Cup night is currently active. Do not fetch seven future nights repeatedly.
@@ -173,7 +180,8 @@ export async function serveNbaCupScoreboard(requestUrl:URL):Promise<Response>{
       status:502,headers:{...jsonHeaders,"Cache-Control":"no-store"},
     });
   return new Response(JSON.stringify({
-    date:day||null,source:"NBA+ESPN",events,knockoutResults:mergeCupKnockoutResults(knockoutResults),refreshedAt:new Date().toISOString(),
+    date:day||null,source:"NBA+ESPN",events,knockoutResults:mergeCupKnockoutResults(knockoutResults),
+    finalScoreByTeam:finalScoreByTeam??VERIFIED_FINAL_SCORE,refreshedAt:new Date().toISOString(),
   }),{
     status:200,headers:{...jsonHeaders,"Cache-Control":"public, max-age=75, stale-while-revalidate=180"},
   });

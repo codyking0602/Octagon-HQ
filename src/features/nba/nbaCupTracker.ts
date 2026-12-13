@@ -40,6 +40,7 @@ export type CupScoreFeed={
   failedDates:string[];
   refreshedAt:string;
   knockoutResults?:CupBracketPicks;
+  finalScoreByTeam?:Record<string,number>;
 };
 export const CUP_GAMES:readonly CupGame[]=GROUP_PLAY_NIGHTS.flatMap(([date,lines])=>
   lines.split(";").map(row=>{

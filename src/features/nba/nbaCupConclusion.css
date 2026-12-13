@@ -1,0 +1,58 @@
+/* The title panel takes over the existing trophy artwork when the final settles. */
+.nba-picks-page:has(.cup-final) .nba-cup-hero{display:none}
+.cup-final{display:grid;gap:10px;min-width:0;color:#f7f8fa;font-variant-numeric:tabular-nums}
+.cup-final__banner,.cup-final__winner,.cup-final__board,.cup-final__mine{
+  border-radius:14px;overflow:hidden;border:1px solid #373d43;background:#13181c;
+}
+.cup-final__banner{background:#080e17;border-color:#906c3e}
+.cup-final__title{
+  position:relative;isolation:isolate;padding:20px 16px;
+  background:radial-gradient(ellipse at bottom left,color-mix(in srgb,var(--winner) 50%,transparent),transparent 74%);
+}
+.cup-final__title::before{
+  content:"";position:absolute;inset:0 0 0 43%;z-index:-1;
+  background:url("/images/9D9EDB43-8AF0-4851-80BA-AB30D2DDF78A.png") center top / cover;
+  mask-image:linear-gradient(90deg,transparent,#000 42%);
+}
+.cup-final__title span,.cup-final__winner small,.cup-final__score small,.cup-final__mine div,.cup-final__labels{
+  font-size:.62rem;letter-spacing:.08em;font-weight:900;color:#ffcf87;
+}
+.cup-final__title h1{font-size:clamp(1.8rem,7vw,2.85rem);letter-spacing:-.035em;line-height:1.02;color:white;max-width:56%;text-wrap:balance;margin:6px 0 0}
+.cup-final__score,.cup-final__winner,.cup-final__row span,.cup-final__breakdown>div{display:flex;align-items:center;gap:6px}
+.cup-final__score{justify-content:center;padding:9px 4px;background:#090f16f7;border-top:1px solid #99774788;font-size:.8rem;font-weight:900;gap:clamp(5px,2vw,16px)}
+.cup-final__score b{font-size:1.38rem;letter-spacing:-.03em}
+.cup-final .nba-team-mark{border-radius:50%;background:#f3f5fa}
+.cup-final .nba-team-mark__fallback{color:#171e25}
+.cup-final__winner{padding:13px;gap:11px;color:#ffcf87;border-color:#836137;background:linear-gradient(106deg,#402c16,#211e1c 55%,#332413)}
+.cup-final__winner svg{flex:none}
+.cup-final__winner strong,.cup-final__mine b{display:block;color:white;font-size:1.1rem;letter-spacing:0;overflow-wrap:anywhere}
+.cup-final__winner>b{margin-left:auto;white-space:nowrap;font-size:1.4rem}
+.cup-final__mine{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0;text-align:center}
+.cup-final__mine div{font-size:.56rem;color:#bdc8d1;letter-spacing:.045em}
+.cup-final__mine div+div{border-left:1px solid #343d45}
+.cup-final__mine b{margin-bottom:3px}
+.cup-final__board h2{font-size:.78rem;color:#ffcf87;letter-spacing:.08em;margin:14px 12px 8px}
+.cup-final__row{display:grid;align-items:center;grid-template-columns:2.1rem minmax(0,1fr) 5.2rem 2rem .6rem;gap:4px;padding:10px 12px;font-size:.78rem;list-style:none;cursor:pointer;border-top:1px solid #2c333a}
+.cup-final__row::-webkit-details-marker{display:none}
+.cup-final__row strong{overflow-wrap:anywhere}
+.cup-final__row small,.cup-final__row>b:first-child{color:#ecb86e}
+.cup-final__row>:nth-child(4){justify-self:end}
+.cup-final__row .nba-team-mark{width:21px;height:21px;flex-basis:21px}
+.cup-final__row span{font-size:.7rem}
+.cup-final__row::after{content:"⌄";color:#c7d1da;text-align:center}
+details[open]>.cup-final__row::after{transform:rotate(180deg)}
+.cup-final__labels{padding-block:5px;cursor:auto;border:0;color:#b4bfc9}
+.cup-final__labels span{font-size:.56rem}
+.cup-final__labels::after{content:none}
+.cup-final__breakdown{padding:9px 12px;background:#0b1015;color:#cbd6df;font-size:.73rem}
+.cup-final__breakdown>div{justify-content:space-between;padding:5px 0}
+.cup-final__breakdown b{color:#ffcf87;text-align:right}
+@media(min-width:600px){
+  .cup-final__title{padding:30px;min-height:155px}
+  .cup-final__row{grid-template-columns:3rem 1fr 24% 3rem 1rem;padding-inline:18px}
+}
+@media(max-width:370px){
+  .cup-final__row{padding-inline:7px;grid-template-columns:1.55rem 1fr 4.65rem 1.5rem .6rem}
+  .cup-final__winner{gap:7px;padding:10px}
+  .cup-final__title span{font-size:.54rem}
+}

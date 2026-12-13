@@ -46,12 +46,12 @@ it("awards two points only for an official wildcard, preserves five for group wi
 });
 
 import {mergeCupKnockoutResults} from "../../../worker/nbaCupScoreboard";
-it("preserves all four verified quarterfinal finals during feed gaps without settling unplayed semifinals",()=>{
+it("preserves the verified tournament in feed gaps and drops incompatible descendants",()=>{
   const finals={E1:"BOS",E2:"ATL",W1:"SAS",W2:"MEM"} as const;
-  expect(mergeCupKnockoutResults({})).toEqual(finals);
+  expect(mergeCupKnockoutResults({})).toEqual({...finals,ES:"BOS",WS:"SAS",F:"BOS"});
   expect(mergeCupKnockoutResults({E1:"DET"}).E1).toBe("DET");
   expect(mergeCupKnockoutResults({WS:"POR"}).WS).toBeUndefined();
-  expect(mergeCupKnockoutResults({WS:"SAS"})).toEqual({...finals,WS:"SAS"});
+  expect(mergeCupKnockoutResults({ES:"ATL"}).F).toBeUndefined();
   expect(cupBracketPoints(finals,mergeCupKnockoutResults({}))).toBe(20);
   expect(cupBracketPoints({...finals,W2:"POR"},mergeCupKnockoutResults({}))).toBe(15);
 });
