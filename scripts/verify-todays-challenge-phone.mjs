@@ -261,6 +261,7 @@ try {
     await waitFor('document.querySelector(".crowns-full-artwork__sides button:nth-child(2)")?.getAttribute("aria-pressed")==="true"');
     const p=await evaluate('(()=>{const r=document.querySelector(".crowns-full-artwork__stage").getBoundingClientRect();return {x:r.left+r.width*.75,y:r.top+r.height*.5}})()');
     await settle(350);
+    const startingAngle=await evaluate('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-rotate-y"))');
     await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[p]});
     for (const dx of [20,50,100]) {
       await settle(40);
@@ -268,11 +269,39 @@ try {
     }
     await settle(60);
     const duringDrag=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card");return {dragging:card?.classList.contains("crowns-foil-card--dragging"),angle:parseFloat(card?.style.getPropertyValue("--crowns-rotate-y"))}})()');
-    if(!duringDrag.dragging || Math.abs(duringDrag.angle-180)<20)throw new Error("CROWNS artwork failed to follow touch: "+JSON.stringify(duringDrag));
+    if(!duringDrag.dragging || Math.abs(duringDrag.angle-startingAngle)<90)throw new Error("CROWNS artwork failed to follow touch: "+JSON.stringify(duringDrag));
     await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     await waitFor('document.querySelector(".crowns-full-artwork__sides button:first-child")?.getAttribute("aria-pressed")==="true"');
     await waitFor('!document.querySelector(".crowns-foil-card--dragging")');
     await settle(500);
+    const coastingAngle=await evaluate('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-rotate-y"))');
+    if(Math.abs(coastingAngle-duringDrag.angle)<3)throw new Error("CROWNS flick did not coast");
+    await tap('[aria-label="Reset card view"]');
+    const center=await evaluate('(()=>{const r=document.querySelector(".crowns-full-artwork__stage").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()');
+    // Repeated vertical drags must travel through a full turn, not clamp or snap back.
+    for(let turn=0;turn<3;turn++){
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[center]});
+      await settle(40);
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:center.x,y:center.y-125}]});
+      await settle(150);
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await settle(80);
+    }
+    const pitch=await evaluate('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-rotate-x"))');
+    if(pitch<360)throw new Error("CROWNS vertical spin was clamped: "+pitch);
+    await tap('[aria-label="Reset card view"]');
+    const pair=spread=>[{x:center.x-spread,y:center.y,id:1},{x:center.x+spread,y:center.y,id:2}];
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:pair(35)});
+    await settle(60);
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:pair(85)});
+    await settle(80);
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await waitFor('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-zoom"))>1.5');
+    await assertFits();
+    await tap('[aria-label="Reset card view"]');
+    await waitFor('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-zoom"))===1');
+    const edges=await evaluate('document.querySelectorAll(".crowns-foil-card__edge").length');
+    if(edges!==4)throw new Error("CROWNS card thickness missing");
     await assertFits();
     const captured=await client.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
     writeFileSync(join(proofDir,`crowns-fullscreen-${width}.png`),Buffer.from(captured.data,"base64"));
@@ -282,7 +311,7 @@ try {
     await tap('[aria-label="Close card details"]');
     await waitFor('!document.querySelector("dialog[open]")');
     await assertFits();
-    console.log(`PASS: CROWNS ${width}px details, full-screen artwork, flip button, swipe, back and close without overflow or zoom.`);
+    console.log(`PASS: CROWNS ${width}px details, full-screen artwork, flip button, inertial spin, 360° vertical rotation, pinch zoom, reset, back and close without page overflow or zoom.`);
   }
 } catch (error) {
   throw new Error(`${error instanceof Error ? error.message : String(error)}\nVite:\n${viteLog}\nChrome:\n${browserLog}`);
