@@ -21,6 +21,9 @@ const cards = [
 const all = { search: "", family: "all", series: "all", status: "all" };
 
 describe("CROWNS catalog navigation", () => {
+  it("opens the personal collection independently of release filters",()=>{
+    expect(crownsRoute("/crowns/my-cards")).toEqual({page:"my-cards",slug:null});
+  });
   it("opens the complete, unassigned checklist by default", () => {
     expect(crownsRoute("/crowns/gallery")).toEqual({ page: "gallery", slug: null });
     expect(filterCrownsCatalog(cards, subjects, series, all)).toHaveLength(3);
