@@ -1,4 +1,5 @@
 export const notificationKinds = [
+  "crowns_request_received",
   "war_room_mention",
   "war_room_reply",
   "war_room_invite_accepted",
