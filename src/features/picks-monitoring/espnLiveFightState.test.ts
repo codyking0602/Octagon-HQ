@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MonitoringEvent } from "./manualMonitoringRunner";
-import { adaptEspnUfcLiveFightState, ESPN_UFC_SCOREBOARD_URL, shouldPollEspnLiveFightState } from "./espnLiveFightState";
+import { adaptEspnUfcLiveFightState, ESPN_UFC_SCOREBOARD_URL, resolveEspnNonWinnerResults, shouldPollEspnLiveFightState } from "./espnLiveFightState";
 
 const event: MonitoringEvent = {
   event_id: "ufc-fight-night-hernandez-rodrigues",
@@ -152,6 +152,43 @@ describe("ESPN UFC live fight state", () => {
       explicit_result_status: "no_contest",
     });
     expect(observe(plainFinal)).not.toHaveProperty("explicit_result_status");
+  });
+
+  it("resolves the UFC 335 winnerless scoreboard final from ESPN core status.result", async () => {
+    const adapted = adaptEspnUfcLiveFightState({
+      event: { ...event, bouts: [event.bouts[0]] },
+      observedAt: "2026-08-23T01:00:00Z",
+      body: { events: [sourceEvent("600061401", [
+        { ...competition("401937587", "Anthony Wint", "Terrance Chatman", "post"),
+          status: { type: { state: "post", completed: true, description: "Final", detail: "Final", shortDetail: "Final" } } },
+      ])] },
+    });
+    expect(adapted.observations[0]).not.toHaveProperty("explicit_result_status");
+    const calls: string[] = [];
+    const resolved = await resolveEspnNonWinnerResults(adapted, async (url) => {
+      calls.push(url);
+      return new Response(JSON.stringify({
+        type: { id: "3", name: "STATUS_FINAL", state: "post", completed: true, description: "Final" },
+        result: { id: 277, name: "no-contest", displayName: "No Contest", shortDisplayName: "No Contest" },
+      }));
+    });
+    expect(calls).toEqual(["https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061401/competitions/401937587/status"]);
+    expect(resolved.observations[0]).toMatchObject({ state: "final", winner_fighter_slug: null, explicit_result_status: "no_contest" });
+    const cases = [
+      new Response(JSON.stringify({ type: { state: "post", completed: true } })),
+      new Response(JSON.stringify({ type: { state: "in", completed: false }, result: { name: "no-contest" } })),
+      new Response("unavailable", { status: 503 }),
+      new Response(JSON.stringify({ type: { state: "post", completed: true }, result: { name: "draw", displayName: "No Contest" } })),
+    ];
+    for (const response of cases) {
+      const unresolved = await resolveEspnNonWinnerResults(adapted, async () => response);
+      expect(unresolved.observations[0]).not.toHaveProperty("explicit_result_status");
+    }
+    const draw = await resolveEspnNonWinnerResults(adapted, async () => new Response(JSON.stringify({
+      type: { state: "post", completed: true }, result: { name: "majority-draw", displayName: "Majority Draw" },
+    })));
+    expect(draw.observations[0].explicit_result_status).toBe("draw");
+    await resolveEspnNonWinnerResults(resolved, async () => { throw new Error("Already resolved; do not fetch"); });
   });
 
   it("keeps a final draw or no-contest observation final without inventing a winner", () => {
