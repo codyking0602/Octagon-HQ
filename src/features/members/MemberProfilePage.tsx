@@ -21,6 +21,7 @@ import { findLeaderStreaks } from "../play/findLeaderStorage";
 import { useTodayChallengeOverview } from "../play/useTodayChallengeOverview";
 import { useProfilePreferences } from "../profile/ProfilePreferencesProvider";
 import { MemberAvatarEditor } from "./MemberAvatarEditor";
+import { CrownsProfileShowcase } from "../crowns/CrownsCollectors";
 import {
   challengeIsComparisonOnly,
   challengesSharedWithMember,
@@ -313,6 +314,8 @@ export function MemberProfileView({
           onSave={preferences.setAvatarPhoto}
         />
       ) : null}
+
+      <CrownsProfileShowcase key={identity.profile.id+":"+member.displayName} displayName={member.displayName} isOwnProfile={isOwnProfile}/>
 
       <section className="member-profile-stat-grid" aria-label={`${member.displayName} profile stats`}>
         <article className="surface-card"><small>DAILY STREAK</small><strong>{profileLoading ? "…" : dailyStreak}</strong><span>Current HQ run</span></article>
