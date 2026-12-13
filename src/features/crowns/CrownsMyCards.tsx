@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { CrownsCollectorRequests, CrownsRequestInbox } from "./CrownsRequests";
 import { useIdentity } from "../identity/IdentityProvider";
 import { cardLabel, cardOrientation, crownsClient, type CrownsCard, type CrownsData, type CrownsVariant } from "./crownsData";
 
@@ -34,6 +35,9 @@ function OwnedArtwork({copy,data,urls,onOpen,hero=false}:{copy:Owned;data:Crowns
 export function CrownsMyCards({data,urls,owner,onOpen}:Props){
   const identity=useIdentity();
   const profile=identity.profile?.id??"";
+  const [params,setParams]=useSearchParams();
+  const viewParam=params.get("view");
+  const view=viewParam==="wishlist"||viewParam==="subjects"||(owner&&viewParam==="requests")?viewParam:"collection";
   const [copies,setCopies]=useState<Owned[]>([]);
   const [slots,setSlots]=useState<Slot[]>([]);
   const [loading,setLoading]=useState(true);
@@ -64,6 +68,11 @@ export function CrownsMyCards({data,urls,owner,onOpen}:Props){
   };
   return <section className="crowns-my-cards">
     <header className="crowns-page-intro crowns-page-intro--compact"><span className="crowns-eyebrow">PERSONAL COLLECTION</span><h1>My Cards</h1><p>Your collection. Your legacy.</p></header>
+    <nav className="crowns-my-cards-tabs" aria-label="My Cards sections">{[["collection","My Collection"],["wishlist","Wishlist"],["subjects","Subject Requests"],...(owner?[["requests","Request Inbox"]]:[])].map(([key,label])=><button type="button" key={key} aria-pressed={view===key} onClick={()=>setParams(key==="collection"?{}:{view:key!})}>{label}</button>)}</nav>
+    {view==="wishlist"&&<CrownsCollectorRequests key="wishlist" kind="wishlist" data={data} urls={urls} onOpen={onOpen}/>}
+    {view==="subjects"&&<CrownsCollectorRequests key="subjects" kind="subject" data={data} urls={urls} onOpen={onOpen}/>}
+    {view==="requests"&&owner&&<CrownsRequestInbox data={data} urls={urls} onOpen={onOpen} focusId={params.get("request")} onFulfilled={reload}/>}
+    {view==="collection"&&<>
     {owner&&<OwnershipManager data={data} ownProfile={profile} onChange={reload}/>}
     {error&&<p className="crowns-alert crowns-alert--error" role="alert">{error} <button type="button" onClick={reload}>Retry</button></p>}
     {loading?<p className="crowns-message">Loading your cards…</p>:<>
@@ -81,6 +90,7 @@ export function CrownsMyCards({data,urls,owner,onOpen}:Props){
       <div className="crowns-personal-heading"><h2>My Collection</h2><span>{copies.length} {copies.length===1?"card":"cards"} owned</span></div>
       {valid.length?<div className="crowns-personal-grid">{valid.map(copy=><OwnedArtwork key={copy.copy_id} copy={copy} data={data} urls={urls} onOpen={onOpen}/>)}</div>:<div className="crowns-compact-empty"><strong>No confirmed cards yet.</strong><p>Cards appear here when Crowns confirms you have received them.</p><Link className="crowns-action crowns-action--outline" to="/crowns/gallery">Explore the checklist</Link></div>}
       {copies.length>valid.length&&<p className="crowns-rushmore-note">Some owned cards are not currently available in the artwork catalog.</p>}
+    </>}
     </>}
   </section>;
 }
