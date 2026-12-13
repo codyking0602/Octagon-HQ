@@ -1,6 +1,6 @@
 # UFC Picks Prep
 
-UFC Prep is a pre-staging package for the next UFC Picks event. It does **not** stage or publish Picks.
+The daily UFC Picks Prep task owns preparation. Its exact instructions live in `docs/ufc-picks-prep-task.txt`. Cody chooses which cards receive coverage. A schedule listing alone never selects a card. The server owns automatic staging, publication and settlement.
 
 ## Locked card scope
 
@@ -12,17 +12,14 @@ UFC Prep is a pre-staging package for the next UFC Picks event. It does **not** 
 
 ## Automatic numbered UFC Picks countdown artwork
 
-The inactive numbered-event countdown is **not** the published Picks card. It
-uses the live read-only ESPN/UFC numbered-event calendar, independently of
-staging, to show the announced headliner and date.
+The inactive countdown reads the next explicitly selected event from `next_selected_ufc`. It includes selected Fight Nights and prefers a verified event header. During skipped fight weeks, the same countdown accompanies roster-only SKCS appearances. The five-minute monitor updates the matchup, expected time and result. A claim keyed by the ESPN card and roster fighter prevents a replacement or time change from repeating a reminder.
 
 The existing UFC poster refresh workflow also checks the next numbered card
 **daily**, including weekends. When the trusted MMA Mania poster archive
 publishes a suitable horizontal image, the existing PR-and-exact-head-CI
 pipeline updates `ufcNumberedCountdownPosters.json` and verifies deployment.
 The displayed fallback must match the exact UFC event number, both main-event
-surnames, and the Chicago event date. UFC.com's event-specific `og:image`
-remains first priority. Previously reviewed one-off art remains a fallback.
+surnames, and the Chicago event date. Verified selected event headers take priority. Reviewed countdown artwork is a fallback.
 
 Only accept images on the approved publisher CDN with source identity and
 dimensions verified; no synthetic fighter imagery, random photos, or
@@ -88,13 +85,13 @@ Prepare a full Fight Spotlight editorial package for **every main-card fight**, 
 
 All selected main-card bouts must have their own researched preview/tale-of-the-tape/edges in the prep record; an accurate main-event-only preview is **1 of 6**, not a complete six-fight editorial package. Fight Nights require the main-event **pair of 626×800 fighter images** by default; numbered events prepare both headliner and co-main pairs (four photos when both bouts exist). Other featured fights require their own verified pair whenever a Spotlight is attached. Never report all 12 Spotlight photos as mandatory for an ordinary Fight Night.
 
-The main-event package is automatically attached when the verified card is staged. Other prepared main-card packages remain one-tap choices inside Event Setup.
+Automatic publication attaches the verified main-card packages. Manual setup keeps the existing controls.
 
 The stored Spotlight `source` **must always equal `"UFCStats"`**, a reserved machine-readable field (not free-text research attribution). Write official UFC.com, ESPN and other supporting editorial citations to `verification_notes`, labeled by bout. After every automated upsert, read the saved payload back and assert that **every** `spotlights[*].source` is `"UFCStats"`, that expected bouts and previews remain intact, and that validation succeeds; do not report prep success when verification fails. Preview and edge copy must still be researched and editorially reviewed, never invented from bare statistic differences.
 
 ## Prep package storage
 
-While the event remains unstaged, the recurring prep task keeps one living row current in `public.ufc_pick_prep_packages`, keyed by `source_event_key`.
+Until the selected event is published, the recurring prep task keeps one living row current in `public.ufc_pick_prep_packages`, keyed by `source_event_key`.
 
 The JSON payload must contain:
 
@@ -120,16 +117,18 @@ Status meanings:
 - `review-needed`: prep is usable but at least one card/odds/asset signal deserves owner review or required media/editorial remains pending.
 - `blocked`: event identity or card scope cannot be established safely.
 
-## Staging behavior
+## Automatic and manual staging
 
-When a prep package exists, Event Setup does not stage on the first click.
+The existing Monday and Tuesday Chicago checkpoints stage only the next explicitly selected card within six days. On each eligible monitoring run, the server checks the official source, the untouched auto draft, the current verified package, media, header and previews. The existing publication owner and two-sided pre-lock odds application commit together. Check `payload.publication_run` and `published_at` before reporting success. An existing competition or owner-edited draft blocks automatic release.
+
+For an owner-initiated preview, the manual controls work as follows.
 
 1. Fetch a fresh UFC.com preview through the existing `sync-next-ufc-event` owner.
 2. Compare the fresh selected card against the prepared card.
 3. Show added/removed/order/source drift before staging.
 4. Owner stages the freshly verified card.
 5. If the prepared main event still matches exactly, attach its prepared Spotlight automatically.
-6. Never auto-publish.
+6. Manually staged drafts remain under owner control.
 
 After staging, the existing Picks monitoring system remains the live change owner.
 
