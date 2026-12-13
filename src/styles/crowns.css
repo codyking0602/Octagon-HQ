@@ -1019,3 +1019,45 @@
   .crowns-stage--idle .crowns-stage__signature span:nth-child(n),.crowns-stage--idle[data-tier="one-of-one"] .crowns-stage__signature span:nth-child(3) {animation:none;}
   .crowns-foil-card--idle {animation:none;}
 }
+
+/* Personal collection: an exhibition, not a storefront. */
+.crowns-nav {gap:clamp(2px,1.5vw,14px);}
+.crowns-nav a {white-space:nowrap;min-width:0;font-size:clamp(11px,3.4vw,14px);}
+.crowns-my-cards {min-width:0;}
+.crowns-my-cards h2,.crowns-my-cards h3 {margin:0;}
+.crowns-my-cards p {margin:4px 0;color:var(--c-muted);font-size:13px;line-height:1.5;}
+.crowns-rushmore {position:relative;isolation:isolate;overflow:hidden;padding:18px 12px 15px;border:1px solid #62533b;border-radius:16px;background:radial-gradient(ellipse at 50% 0,#45382075,transparent 63%),linear-gradient(145deg,#1c1b20,#111216 78%);margin:14px 0 24px;}
+.crowns-rushmore-heading,.crowns-personal-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.crowns-rushmore-heading h2 {font-size:clamp(19px,5.2vw,28px);letter-spacing:-.02em;}
+.crowns-rushmore-heading button {flex:0 0 auto;}
+.crowns-rushmore-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:8px;margin:20px 0 6px;perspective:800px;}
+.crowns-rushmore-slot {min-width:0;}
+.crowns-rushmore-empty {aspect-ratio:11/15;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:1px dashed #716044;border-radius:5px;background:linear-gradient(135deg,#24212a,#151519);color:#b9a17a;}
+.crowns-rushmore-empty span {font-size:clamp(20px,7vw,35px);line-height:1;}
+.crowns-rushmore-empty small {font-size:10px;}
+.crowns-personal-art {display:grid;align-content:start;gap:5px;text-align:left;border:0;padding:0;background:none;color:inherit;width:100%;min-width:0;cursor:pointer;}
+.crowns-personal-art strong {font-size:clamp(10px,3.1vw,14px);line-height:1.2;overflow-wrap:anywhere;}
+.crowns-personal-art small {font-size:10px;color:var(--c-muted);overflow-wrap:anywhere;}
+.crowns-personal-image {position:relative;display:grid;place-items:center;aspect-ratio:11/15;background:#16171b;overflow:hidden;border-radius:4px;box-shadow:0 5px 10px #0008;min-width:0;}
+.crowns-personal-image--landscape {aspect-ratio:15/11;}
+.crowns-personal-image img {display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;}
+.crowns-personal-image>span {font-size:10px;text-align:center;color:var(--c-muted);}
+.crowns-personal-art--hero .crowns-personal-image {animation:crowns-rushmore-float 5.8s ease-in-out infinite;box-shadow:0 8px 14px #0009,0 0 0 1px #d0b78650;}
+.crowns-rushmore-slot:nth-child(2) .crowns-personal-image {animation-delay:-1.3s;}
+.crowns-rushmore-slot:nth-child(3) .crowns-personal-image {animation-delay:-2.6s;}
+.crowns-rushmore-slot:nth-child(4) .crowns-personal-image {animation-delay:-3.9s;}
+.crowns-personal-art--hero .crowns-personal-image:after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 43%,#ffe8ad50 49%,transparent 55%);background-size:250% 100%;animation:crowns-rushmore-glint 7s ease-in-out infinite;}
+.crowns-rushmore-slot select {display:block;width:100%;max-width:100%;min-width:0;margin-top:9px;padding:7px 3px;background:#1c1c22;border:1px solid #48413a;border-radius:5px;color:inherit;font-size:11px;}
+.crowns-rushmore-note {text-align:center;}
+.crowns-personal-heading {margin-bottom:12px;}
+.crowns-personal-heading h2 {font-size:20px;}
+.crowns-personal-heading>span {font-size:12px;color:var(--c-muted);}
+.crowns-personal-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr));gap:17px 11px;}
+.crowns-ownership-manager {margin:10px 0;}
+.crowns-ownership-manager form {display:grid;gap:10px;}
+.crowns-ownership-record {display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #ffffff15;}
+.crowns-ownership-record span {flex:1 1 130px;font-size:12px;overflow-wrap:anywhere;}
+.crowns-ownership-record button {padding:7px;color:var(--c-gold);background:#202126;border:1px solid #60533d;border-radius:5px;}
+@keyframes crowns-rushmore-float {0%,100%{transform:translateY(0) rotateY(-5deg);}50%{transform:translateY(-5px) rotateY(5deg);}}
+@keyframes crowns-rushmore-glint {0%,30%{background-position:140% 50%;opacity:0;}50%{opacity:.8;}75%,100%{background-position:-45% 50%;opacity:0;}}
+@media(prefers-reduced-motion:reduce){.crowns-personal-art--hero .crowns-personal-image,.crowns-personal-art--hero .crowns-personal-image:after{animation:none;}.crowns-personal-art--hero .crowns-personal-image:after{display:none;}}

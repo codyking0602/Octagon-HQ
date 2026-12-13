@@ -1,7 +1,7 @@
 import type { CrownsCard, CrownsSeries, CrownsSubject, CrownsVariant } from "./crownsData";
 import { crownsCardFaces } from "./crownsData";
 
-export type CrownsPageKey = "home" | "collections" | "family" | "series" | "gallery" | "guide" | "studio";
+export type CrownsPageKey = "home" | "my-cards" | "collections" | "family" | "series" | "gallery" | "guide" | "studio";
 
 export function crownsRoute(pathname: string): { page: CrownsPageKey; slug: string | null } {
   const segments = pathname.split("/").filter(Boolean);
@@ -10,7 +10,7 @@ export function crownsRoute(pathname: string): { page: CrownsPageKey; slug: stri
   if ((key === "family" || key === "series") && segments.length === 3) {
     return { page: key, slug: segments[2] ?? null };
   }
-  if (key === "collections" || key === "gallery" || key === "guide" || key === "studio") {
+  if (key === "my-cards" || key === "collections" || key === "gallery" || key === "guide" || key === "studio") {
     return { page: key, slug: null };
   }
   return { page: "home", slug: null };
