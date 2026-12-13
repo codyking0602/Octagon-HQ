@@ -230,18 +230,35 @@ try {
     const state = await evaluate('({dialog:document.querySelector("dialog")?.outerHTML.slice(0,350),scale:visualViewport.scale,trace:window.__crownsTouchTrace})');
     throw new Error("CROWNS fixture condition timed out: "+expression+"; state "+JSON.stringify(state));
   };
-  await client.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:2});
+  let previousTargetId = pageTarget.id;
   for (const width of [320,390,430]) {
+    // A fresh renderer per phone prevents Chrome's emulated multi-touch state
+    // (particularly pointer IDs from the pinch test) leaking across navigations.
+    const { targetId } = await client.send("Target.createTarget",{url:"about:blank"});
+    const previousClient = client;
+    const currentTargets = await waitForJson(`http://127.0.0.1:${debugPort}/json/list`);
+    const target = currentTargets.find(t=>t.id===targetId && t.webSocketDebuggerUrl);
+    if(!target)throw new Error("Chrome did not expose the new CROWNS phone target");
+    client = new CdpClient(target.webSocketDebuggerUrl);
+    await client.open();
+    await client.send("Page.enable");
+    await client.send("Runtime.enable");
+    await client.send("Target.closeTarget",{targetId:previousTargetId});
+    previousClient.close();
+    previousTargetId=targetId;
+    await client.send("Page.bringToFront");
     await client.send("Emulation.setDeviceMetricsOverride",{width,height:844,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:844});
+    await client.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:2});
     await client.send("Page.navigate",{url:`http://127.0.0.1:${vitePort}/scripts/crowns-viewer-phone/index.html?width=${width}`});
     await waitFor('Boolean(document.querySelector("[data-crowns-viewer-fixture]"))');
-    await evaluate('(()=>{window.__crownsTouchTrace=[];for(const type of ["pointerdown","pointerup","pointercancel","click"])document.addEventListener(type,e=>{window.__crownsTouchTrace.push([type,e.target.getAttribute("aria-label")||e.target.className||e.target.tagName]);if(window.__crownsTouchTrace.length>16)window.__crownsTouchTrace.shift()},true);return true})()');
+    await client.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:2});
+    await evaluate('(()=>{window.__crownsTouchTrace=[];for(const type of ["pointerdown","pointermove","pointerup","pointercancel","touchstart","touchend","touchcancel","click"])document.addEventListener(type,e=>{window.__crownsTouchTrace.push([type,e.target.getAttribute?.("aria-label")||String(e.target.className||e.target.tagName)]);if(window.__crownsTouchTrace.length>30)window.__crownsTouchTrace.shift()},true);return true})()');
     const settle = (ms) => new Promise(resolve=>setTimeout(resolve,ms));
     const tap=async selector=>{
       await settle(350);
       const point=await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)}),r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:el.contains(document.elementFromPoint(x,y))}})()`);
       if(!point.hit)throw new Error("CROWNS tap target obstructed: "+selector+" "+JSON.stringify(point));
-      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:point.x,y:point.y}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:point.x,y:point.y,id:0}]});
       await settle(70);
       await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     };
@@ -264,10 +281,10 @@ try {
     const stageHit=await evaluate(`document.elementFromPoint(${p.x},${p.y})?.closest(".crowns-full-artwork__stage")!==null`);
     if(!stageHit)throw new Error("CROWNS gesture stage obstructed");
     const startingAngle=await evaluate('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-rotate-y"))');
-    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[p]});
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{...p,id:0}]});
     for (const dx of [20,50,100]) {
       await settle(40);
-      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:p.x-dx,y:p.y}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:p.x-dx,y:p.y,id:0}]});
     }
     await settle(60);
     const duringDrag=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card");return {dragging:card?.classList.contains("crowns-foil-card--dragging"),angle:parseFloat(card?.style.getPropertyValue("--crowns-rotate-y"))}})()');
@@ -282,9 +299,9 @@ try {
     const center=await evaluate('(()=>{const r=document.querySelector(".crowns-full-artwork__stage").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()');
     // Repeated vertical drags must travel through a full turn, not clamp or snap back.
     for(let turn=0;turn<3;turn++){
-      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[center]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{...center,id:0}]});
       await settle(40);
-      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:center.x,y:center.y-125}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:center.x,y:center.y-125,id:0}]});
       await settle(150);
       await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
       await settle(80);
