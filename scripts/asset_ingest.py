@@ -281,7 +281,7 @@ def reviewed_ufc_three_quarter_spotlight(spec, source_url, im):
         and spec.get("verified_source_url") == source_url
         and parsed.scheme == "https"
         and parsed.hostname in {"ufc.com", "www.ufc.com"}
-        and re.fullmatch(r"/images/styles/athlete_bio_full_body/s3/20[0-9]{2}-[0-9]{2}/[A-Za-z0-9_.-]+[.]png", parsed.path) is not None
+        and re.fullmatch(r"/images/styles/athlete_bio_full_body/s3/20[0-9]{2}-[0-9]{2}/(?:[0-9]/)?[A-Za-z0-9_.-]+[.]png", parsed.path) is not None
         and page.scheme == "https"
         and page.hostname in UFC_PROFILE_HOSTS
         and page.path.strip("/") == f"athlete/{expected_slug}"
