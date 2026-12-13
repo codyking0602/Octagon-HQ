@@ -807,3 +807,10 @@
 .crowns-inspect-tools button[aria-pressed=true] {background:#3d372d;color:var(--c-gold);}
 .crowns-inspect-tools button:disabled {opacity:.4;cursor:default;}
 .crowns-full-artwork__controls small {text-align:center;}
+
+/* Route every gesture through the stationary stage, not a moving 3D face.
+   In particular, a rotating backface must never steal or cancel a touch. */
+.crowns-full-artwork__stage .crowns-foil-card,
+.crowns-full-artwork__stage .crowns-foil-card * { pointer-events:none; touch-action:none; }
+.crowns-viewer--expanded,.crowns-viewer--expanded .crowns-viewer__frame,.crowns-full-artwork {touch-action:none;}
+.crowns-full-artwork__controls,.crowns-full-artwork__controls button {touch-action:manipulation;}
