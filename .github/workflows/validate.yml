@@ -3,8 +3,8 @@ name: Validate V2
 on:
   workflow_dispatch:
   pull_request:
-    # Draft PRs iterate through Fast PR Feedback. Run the expensive full suite
-    # for every ready PR head, including synchronization after new commits.
+    # Drafts iterate through Fast PR Feedback. Ready heads use the exact-diff
+    # scope gate; main pushes and explicit dispatches retain the full suite.
     types: [opened, reopened, ready_for_review, synchronize]
   push:
     branches: [main]
@@ -27,8 +27,47 @@ defaults:
     shell: bash --noprofile --norc -eo pipefail {0}
 
 jobs:
+  scope:
+    name: classify exact validation scope
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      lane: ${{ steps.classify.outputs.lane }}
+    steps:
+      - name: Check out exact validation source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 1
+          persist-credentials: false
+          show-progress: false
+
+      - name: Verify exact checked-out SHA
+        run: |
+          checked_out_sha=$(git rev-parse HEAD)
+          test "$checked_out_sha" = "$SOURCE_SHA"
+
+      - name: Classify only allowlisted same-repository PR changes
+        id: classify
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          lane=full
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$BASE_REF" = main ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ] && [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]]; then
+            if git fetch --no-tags --depth=1 origin "$BASE_SHA" && git diff --no-renames --name-status -z "$BASE_SHA" "$SOURCE_SHA" > "$RUNNER_TEMP/validation-scope.diff"; then
+              lane=$(node scripts/validation-scope.mjs "$RUNNER_TEMP/validation-scope.diff")
+            fi
+          fi
+          case "$lane" in minor|full) ;; *) exit 1 ;; esac
+          echo "lane=$lane" >> "$GITHUB_OUTPUT"
+          echo "Exact head validation scope: $lane"
+
   core:
     name: typecheck + production build
+    needs: scope
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -89,6 +128,13 @@ jobs:
       - name: Test future numbered UFC poster source verification
         run: node --test scripts/numbered-ufc-countdown-poster-source.fixtures.mjs
 
+      - name: Verify validation scope classifier
+        run: node --test scripts/validation-scope.fixtures.mjs
+
+      - name: Run focused poster and deployment contract tests for minor changes
+        if: needs.scope.outputs.lane == 'minor'
+        run: npm test -- src/features/picks/numberedUfcCountdownArtwork.test.ts src/features/picks/ufcMmaManiaPoster.test.ts src/features/picks/ufcPosterLedger.test.ts src/app/picksPosterPresentation.test.ts src/app/ufc330EventPosterFill.test.ts src/app/validateWorkflow.contract.test.ts src/app/fastPrFeedbackWorkflow.contract.test.ts
+
       - name: Typecheck
         id: typecheck
         run: npm run typecheck 2>&1 | tee typecheck.log
@@ -139,7 +185,8 @@ jobs:
 
   tests:
     name: test shard ${{ matrix.shard }}/8
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.draft == false }}
+    needs: scope
+    if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.draft == false) && needs.scope.outputs.lane == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -200,7 +247,8 @@ jobs:
 
   football-provider:
     name: Football ESPN schedule provider
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.draft == false }}
+    needs: scope
+    if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.draft == false) && needs.scope.outputs.lane == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
@@ -230,7 +278,8 @@ jobs:
 
   phone-layouts:
     name: Today's Challenge phone layouts
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.draft == false }}
+    needs: scope
+    if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.draft == false) && needs.scope.outputs.lane == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -296,6 +345,7 @@ jobs:
     name: validate
     if: ${{ always() && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.pull_request.draft == false) }}
     needs:
+      - scope
       - core
       - tests
       - football-provider
@@ -305,14 +355,28 @@ jobs:
     steps:
       - name: Require every exact-head validation lane
         env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          LANE: ${{ needs.scope.outputs.lane }}
           CORE_RESULT: ${{ needs.core.result }}
           TEST_RESULT: ${{ needs.tests.result }}
           FOOTBALL_PROVIDER_RESULT: ${{ needs.football-provider.result }}
           PHONE_RESULT: ${{ needs.phone-layouts.result }}
         run: |
           printf 'core=%s\ntests=%s\nfootball-provider=%s\nphone-layouts=%s\n' "$CORE_RESULT" "$TEST_RESULT" "$FOOTBALL_PROVIDER_RESULT" "$PHONE_RESULT"
+          test "$SCOPE_RESULT" = success
           test "$CORE_RESULT" = success
-          test "$TEST_RESULT" = success
-          test "$FOOTBALL_PROVIDER_RESULT" = success
-          test "$PHONE_RESULT" = success
-          echo "Exact head $SOURCE_SHA passed typecheck, the complete sharded test suite, the production build, live ESPN Football schedule verification, and phone-layout verification."
+          case "$LANE" in
+            full)
+              test "$TEST_RESULT" = success
+              test "$FOOTBALL_PROVIDER_RESULT" = success
+              test "$PHONE_RESULT" = success
+              echo "Exact head $SOURCE_SHA passed all full validation lanes."
+              ;;
+            minor)
+              test "$TEST_RESULT" = skipped
+              test "$FOOTBALL_PROVIDER_RESULT" = skipped
+              test "$PHONE_RESULT" = skipped
+              echo "Exact head $SOURCE_SHA passed allowlisted minor validation, focused tests, typecheck and production build."
+              ;;
+            *) echo "Unknown or missing validation lane"; exit 1 ;;
+          esac

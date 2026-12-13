@@ -40,7 +40,7 @@ For every production slice:
 3. Make one narrow change.
 4. Do not add a fallback, duplicate provider, second query path, competing route owner, or duplicate initialization.
 5. Add focused tests when behavior changes.
-6. Require the exact final head to pass typecheck, the full test suite, and the production build.
+6. Require the exact final head to pass the authoritative `Validate V2 / validate` gate. The explicitly allowlisted minor lane retains typecheck, production build, and focused regression tests; all other changes require the full suite.
 7. Require relevant backend verification to be genuinely green.
 8. Deploy only through the canonical GitHub Actions owner when live testing/release is needed.
 9. Verify the exact live deployment SHA before calling a change live.
@@ -239,11 +239,9 @@ Before broad unrelated expansion:
 
 ## Validation standard
 
-Every production PR requires the exact final head to pass:
+Every production PR requires the exact final head to pass the stable `validate` gate. Only additions or modifications of the two UFC poster JSON ledgers, `AGENTS.md`, or `README.md` qualify for minor validation (typecheck, production build, focused ledger and contract tests). Any other path, deletion, rename, unknown scope, explicit dispatch, or main push uses full validation. Mixed changes are full unless every path qualifies. Never use labels or an agent's risk assessment to override this gate.
 
-- `npm run typecheck`
-- `npm test`
-- `npm run build`
+Standard and major changes retain the complete sharded tests and existing live/provider/mobile checks. Major changes also require relevant backend and security verification. Main continues to run full regression after merge.
 
 Relevant Supabase SQL tests, migration-order checks, backend verification, phone/browser proof, exact deployment verification, and temporary-proof cleanup must also pass when applicable.
 
