@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
 import { CrownsHome } from "./CrownsHome";
+import { CrownsMyCards } from "./CrownsMyCards";
 import { CrownsWordmark } from "./CrownsWordmark";
 import { CrownsShareButton } from "./CrownsShareButton";
 import { CrownsChecklist } from "./CrownsChecklist";
@@ -79,7 +80,7 @@ export default function CrownsPage() {
     if(!access.is_owner || crownsRoute(location.pathname).page!=="studio") return official;
     return [...new Set([...official,...crownsPlanningCards(allData,"all").map(c=>crownsPotentialYear(c)??artworkDraftYear(c)??"").filter(Boolean)])].sort();
   }, [allData,access.is_owner,location.pathname]);
-  const year = !access.is_owner || crownsRoute(location.pathname).page === "home" ? "2026" : preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
+  const year = crownsRoute(location.pathname).page === "my-cards" ? "all" : !access.is_owner || crownsRoute(location.pathname).page === "home" ? "2026" : preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;
   const [copyFeedback,setCopyFeedback] = useState("");
@@ -167,7 +168,7 @@ export default function CrownsPage() {
         </div>
       </header>
 
-      {access.is_owner && page !== "home" && years.length > 0 && <div className="crowns-release-picker">
+      {access.is_owner && page !== "home" && page !== "my-cards" && years.length > 0 && <div className="crowns-release-picker">
         <label htmlFor="crowns-release-year">RELEASE YEAR</label>
         <select id="crowns-release-year" aria-label="Release year" value={year} onChange={e=>{
           const next = e.target.value;
@@ -183,6 +184,7 @@ export default function CrownsPage() {
       <nav className="crowns-nav" aria-label="CROWNS sections">
         {([
           ["home", "Home", "/crowns"],
+          ["my-cards", "My Cards", "/crowns/my-cards"],
           ["collections", "Collections", "/crowns/collections"],
           ["gallery", "Checklist", "/crowns/gallery"],
         ] as string[][]).map(([key, name, path]) =>
@@ -194,6 +196,7 @@ export default function CrownsPage() {
         : data && (
           <>
             {page === "home" && <CrownsHome data={data} urls={urls} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
+            {page === "my-cards" && <CrownsMyCards data={data} urls={urls} owner={access.is_owner} onOpen={(id,variant)=>{setSelectedId(id);setEdition(variant);setFace("front");setCopyFeedback("");}} />}
             {page === "collections" && <CrownsCollectionDirectory data={data} />}
             {page === "family" && route.slug && (
               <CrownsFamilyDetail family={route.slug} data={data} urls={urls} year={year} owner={access.is_owner} />
