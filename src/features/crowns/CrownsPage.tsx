@@ -6,6 +6,7 @@ import { CrownsWordmark } from "./CrownsWordmark";
 import { CrownsShareButton } from "./CrownsShareButton";
 import { CrownsChecklist } from "./CrownsChecklist";
 import { CrownsViewer } from "./CrownsViewer";
+import { crownsExperience } from "./crownsExperience";
 import {
   CROWNS_FAMILIES, CrownsCollectionDirectory, CrownsFamilyDetail,
   CrownsSeriesDetail,
@@ -126,6 +127,7 @@ export default function CrownsPage() {
   const selectedFaces = selectedCard && data ? selectedVariant
     ? { ...selectedCard, front_path:selectedVariant.front_path, back_path:selectedVariant.back_path }
     : selectedCard : null;
+  const selectedSeries = data?.series.find(s=>s.slug===selectedCard?.series_slug);
   const selectedPath = selectedFaces ? (face === "front" ? selectedFaces.front_path : selectedFaces.back_path) : null;
   const seriesOptions = crownsSeriesFilterOptions(data?.series ?? [], family);
   const requestedSeries = params.get("series") || "all";
@@ -288,6 +290,7 @@ export default function CrownsPage() {
           frontSrc={selectedFaces?.front_path ? urls[selectedFaces.front_path] : undefined}
           backSrc={selectedFaces?.back_path ? urls[selectedFaces.back_path] : undefined}
           orientation={cardOrientation(selectedFaces ?? selectedCard, data.series)}
+          experience={crownsExperience({family:selectedSeries?.family,series:selectedCard.series_slug,rarity:selectedSeries?.rarity,serialLimit:selectedVariant ? selectedVariant.serial_limit : selectedCard.standard_serial_limit,signatureOneOfOne:selectedVariant?.signature_one_of_one})}
           preview={<CardArtwork card={selectedFaces ?? selectedCard} series={data.series} urls={urls} face={face}/>}
           onFaceChange={setFace} onClose={()=>setSelectedId(null)}>
             <div className="crowns-modal__copy">
