@@ -117,6 +117,14 @@ Status meanings:
 - `review-needed`: prep is usable but at least one card/odds/asset signal deserves owner review or required media/editorial remains pending.
 - `blocked`: event identity or card scope cannot be established safely.
 
+## Secondary market evidence
+
+The daily task researches gaps during fight week, including the first morning before staging. Recheck any applied secondary line each day before lock. Use only a current SportsLine page showing both straight moneyline prices from the same named sportsbook for the exact fight. Verify the fighter identities, corner orientation, event and timestamp against the current official card. Record the direct page and the two source prices in dated verification notes. Do not accept projections, article predictions, props, different books, missing timestamps, or unsupported currency conversions.
+
+In the private selected package set `payload.secondary_markets[bout_id]` to an object with `event_id`, `bout_id`, `red_slug`, `blue_slug`, `starts_at`, `quoted_at`, `source_url`, `book`, `red_odds`, `blue_odds`, `market` equal to `moneyline`, and `verified` equal to true. Use UTC ISO timestamps ending in Z, the published quote time and integer American odds. Allowed books are DraftKings, FanDuel, BetMGM and BetRivers. Do not renew verification of the card by updating a price. If unverified, leave the gap open and retry. Keep all provider evidence and publication receipts intact.
+
+The release requires a successful primary feed with prices, verified two-way coverage of every included matchup and quotes at most 24 hours old. A secondary source may fill an empty line or refresh its own unchanged line before lock. Provider lines take precedence. Check the applied quote in `payload.applied_secondary_markets` and the matching bout. An independent quote must never be counted as an API snapshot.
+
 ## Automatic and manual staging
 
 The existing Monday and Tuesday Chicago checkpoints stage only the next explicitly selected card within six days. On each eligible monitoring run, the server checks the official source, the untouched auto draft, the current verified package, media, header and previews. The existing publication owner and two-sided pre-lock odds application commit together. Check `payload.publication_run` and `published_at` before reporting success. An existing competition or owner-edited draft blocks automatic release.

@@ -29,4 +29,30 @@ begin
   if d is null or public.release_selected_ufc(preview,'{}',now(),now()) is not null
     or exists(select from public.pick_events where event_id='ufc-test-999') then raise exception 'unsafe release'; end if;
 end $$;
+-- Replay the two-sided price and timestamp previously used on UFC 335.
+-- The offline path is only a URL-shape fixture. No provider row is written.
+do $$
+declare
+  observed timestamptz := '2026-12-09T01:11:00Z';
+  starts timestamptz := '2026-12-13T02:00:00Z';
+  cutoff timestamptz := '2026-12-13T00:00:00Z';
+  quote jsonb := '{"market":"moneyline","verified":true,"event_id":"ufc-test-335","bout_id":"test-pair",
+    "starts_at":"2026-12-13T02:00:00Z","red_slug":"alex-pereira","blue_slug":"sergei-pavlovich",
+    "book":"DraftKings","red_odds":180,"blue_odds":-218,"source_url":"https://www.sportsline.com/offline-test-fixture",
+    "quoted_at":"2026-12-08T13:13:14.238590Z"}';
+  change jsonb;
+begin
+  if not private.verified_ufc_market(quote,'ufc-test-335','test-pair','alex-pereira','sergei-pavlovich',
+    starts,cutoff,observed) then raise exception 'fresh attributed secondary quote rejected'; end if;
+  if private.verified_ufc_market(quote,'ufc-test-335','test-pair','alex-pereira','sergei-pavlovich',
+    starts,observed,observed) then raise exception 'lock bypass'; end if;
+  for change in select value from jsonb_array_elements('[
+    {"verified":false},{"market":"prop"},{"book":"unknown"},{"event_id":"wrong"},{"bout_id":"wrong"},
+    {"source_url":"https://www.sportsline.com.example.org/wrong"},{"blue_odds":null},{"red_odds":0},
+    {"red_slug":"sergei-pavlovich"},{"blue_slug":"replacement"},{"starts_at":"2026-12-14T02:00:00Z"},
+    {"quoted_at":"2026-12-01T00:00:00Z"},{"quoted_at":"2026-12-10T00:00:00Z"},{"quoted_at":"2026-13-30T00:00:00Z"}]') loop
+    if private.verified_ufc_market(quote||change,'ufc-test-335','test-pair','alex-pereira','sergei-pavlovich',
+      starts,cutoff,observed) then raise exception 'unsafe quote accepted %',change; end if;
+  end loop;
+end $$;
 rollback;
