@@ -14,8 +14,13 @@ export function SkcsFightWeek({ showCountdown = true }: { showCountdown?: boolea
     if (!client) return;
     const controller=new AbortController();
     const refresh=async () => {
-      const { data,error }=await client.rpc("skcs_fight_week").abortSignal(controller.signal);
-      if (!controller.signal.aborted) setMatches(!error && Array.isArray(data) ? data : []);
+      try {
+        const { data,error }=await client.rpc("skcs_fight_week").abortSignal(controller.signal);
+        if (!controller.signal.aborted) setMatches(!error && Array.isArray(data) ? data : []);
+      } catch {
+        // A feed outage must not interfere with Picks or leave stale spotlights.
+        if (!controller.signal.aborted) setMatches([]);
+      }
     };
     void refresh();
     const interval=setInterval(()=>void refresh(), 5*60_000);
