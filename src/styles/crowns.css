@@ -1090,3 +1090,34 @@
 .crowns-wishlist-action small {color:var(--c-muted);font-size:11px;}
 .crowns-wishlist-action small[role=alert] {color:#ffb7ac;}
 .crowns-wishlist-action .crowns-action:disabled {opacity:.7;cursor:default;}
+
+/* Opt-in collector exhibition in Crowns and the HQ member profile. */
+.crowns-collectors {display:grid;gap:13px;min-width:0;}
+.crowns-collector-shortcut {margin:-8px 0 22px;}
+.crowns-collector-privacy {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px;border:1px solid #514838;border-radius:12px;background:linear-gradient(135deg,#25221d,#17191d);}
+.crowns-collector-privacy p {font-size:12px;line-height:1.5;}
+.crowns-collector-privacy>p {grid-column:1/-1;}
+.crowns-collector-privacy [role=switch] {min-height:44px;min-width:82px;border-radius:20px;padding:8px 12px;color:var(--c-muted);background:#111215;border:1px solid #55565b;cursor:pointer;}
+.crowns-collector-privacy [aria-checked=true] {background:#383024;color:var(--c-gold);border-color:#937c53;}
+.crowns-collector-privacy [role=switch]:disabled {opacity:.6;cursor:wait;}
+.crowns-collector-search {width:100%;min-height:42px;min-width:0;border:1px solid #414348;background:#17191d;color:inherit;padding:9px 12px;border-radius:8px;}
+.crowns-collector-directory {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px;}
+.crowns-collector-tile {display:grid;grid-template-columns:44px minmax(0,1fr) 12px;gap:11px;align-items:center;text-align:left;color:inherit;background:#17191d;border:1px solid #36383d;border-radius:10px;padding:12px;cursor:pointer;}
+.crowns-collector-tile>span:nth-child(2) {display:grid;gap:5px;min-width:0;overflow-wrap:anywhere;}
+.crowns-collector-tile small {font-size:12px;color:var(--c-muted);}
+.crowns-collector-initials {width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#30291e;border:1px solid #786747;color:var(--c-gold);font-weight:800;font-size:13px;}
+.crowns-collector-hero {display:flex;gap:14px;align-items:center;background:radial-gradient(ellipse at 0 0,#493b2355,transparent 80%),#17191d;border:1px solid #514838;border-radius:13px;padding:16px;min-width:0;}
+.crowns-collector-hero .crowns-collector-initials {width:56px;height:56px;flex:none;}
+.crowns-collector-hero>div {min-width:0;overflow-wrap:anywhere;}
+.crowns-shared-rushmore {margin:7px 0 15px;}
+.crowns-shared-rushmore h2 {margin:4px 0 0;font-size:clamp(19px,5vw,26px);}
+.crowns-profile-showcase {--c-bg:#0c0d0f;--c-surface:#17191d;--c-surface2:#1f2226;--c-line:#34373b;--c-white:#f7f5f0;--c-muted:#adafb2;--c-gold:#d9c39a;background:#141519;color:var(--c-white);border:1px solid #514838;border-radius:14px;padding:16px;min-width:0;display:grid;gap:10px;}
+.crowns-profile-showcase *, .crowns-profile-showcase *::before,.crowns-profile-showcase *::after {box-sizing:border-box;}
+.crowns-profile-showcase h2 {margin:0;font-size:20px;}
+.crowns-profile-showcase p {font-size:13px;line-height:1.5;color:var(--c-muted);margin:0;}
+.crowns-profile-showcase .crowns-action {justify-self:start;}
+.crowns-profile-showcase .crowns-shared-rushmore {margin:3px 0;}
+.crowns-profile-showcase .crowns-personal-art {font-family:inherit;}
+.crowns-profile-viewer-preview {display:grid;place-items:center;width:100%;}
+.crowns-profile-viewer-preview img {display:block;max-width:100%;max-height:56vh;object-fit:contain;}
+@media(max-width:360px){.crowns-profile-showcase {padding:10px;}.crowns-profile-showcase .crowns-rushmore {padding:12px 8px;}.crowns-profile-showcase .crowns-rushmore-grid {gap:5px;}}
