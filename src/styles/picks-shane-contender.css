@@ -117,3 +117,11 @@
 .main-event-spotlight__shane-fighter a:focus-visible {
   text-decoration: underline;
 }
+
+.skcs-week {display:grid;gap:9px;padding:16px;border:1px solid #ffc64870;min-width:0}
+.skcs-week>div:first-child,.skcs-week>a {display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.06em;color:#ffd875}
+.skcs-week__pair {display:grid;align-items:center;grid-template-columns:18% 1fr 18%;gap:5px;text-align:center}
+.skcs-week__pair img,.skcs-week__pair .fighter-photo {width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.skcs-week h3,.skcs-week p {margin:0;overflow-wrap:anywhere;font-size:14px;line-height:1.45}
+.skcs-week small {color:#c7c7cc;font-weight:600}
+.skcs-week strong {color:#ffd875;font-size:13px}

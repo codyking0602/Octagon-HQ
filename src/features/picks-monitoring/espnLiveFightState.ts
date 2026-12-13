@@ -67,7 +67,7 @@ function matchingBout(competition: UnknownRecord, event: MonitoringEvent): Monit
   return matches.length === 1 ? matches[0] : null;
 }
 
-function competitionState(competition: UnknownRecord): EspnLiveFightState | null {
+export function competitionState(competition: UnknownRecord): EspnLiveFightState | null {
   const status = asRecord(competition.status);
   const type = asRecord(status?.type);
   const state = text(type?.state).toLowerCase();
@@ -95,7 +95,7 @@ function winnerSlug(competition: UnknownRecord, bout: MonitoringBout, state: Esp
  * winner alone is ambiguous, so only trust an explicit provider verdict.
  * Generic "Final" statuses and opaque scorecards must stay unresolved.
  */
-function explicitNonWinnerVerdict(competition: UnknownRecord): "draw" | "no_contest" | null {
+export function explicitNonWinnerVerdict(competition: UnknownRecord): "draw" | "no_contest" | null {
   const status = asRecord(competition.status);
   const type = asRecord(status?.type);
   const result = asRecord(competition.result);

@@ -1,3 +1,4 @@
+import { SkcsFightWeek } from "./SkcsFightWeek";
 import { Fragment, useEffect, useState } from "react";
 import { useOptionalSport } from "../../app/SportProvider";
 import { prioritizedSports, sportsForDisplay, sportNames } from "../../app/sportPriority";
@@ -376,6 +377,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {signedIn ? <SkcsFightWeek /> : null}
       {ufcDailyChallenge}
       <UfcEventDaySpotlight event={currentEvent} history={picks.history} fighters={allTime} fallback={spotlight} />
       <ShanesWatchlistCard compact />

@@ -116,20 +116,20 @@ describe("Fight Night control entry", () => {
     expect(screen.queryByRole("link", { name: "MANAGE EVENT ›" })).not.toBeInTheDocument();
   });
 
-  it("keeps the canonical owner setup anchor discreet beneath the numbered countdown", async () => {
+  it("keeps the canonical owner setup anchor discreet beneath the selected countdown", async () => {
     renderPage(null, true);
 
-    expect(await screen.findByRole("heading", { name: "NEXT NUMBERED UFC EVENT" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "NEXT UFC PICKS EVENT" })).toBeInTheDocument();
     const link = await screen.findByRole("link", { name: "Manage Picks event setup" });
     expect(link).toHaveAttribute("href", "/picks/control#setup");
     expect(screen.queryByText("STAGE NEXT UFC EVENT")).not.toBeInTheDocument();
     expect(screen.queryByText(/Stage → sync/)).not.toBeInTheDocument();
   });
 
-  it("shows the numbered-event countdown placeholder without exposing owner setup", async () => {
+  it("shows the selected-event countdown placeholder without exposing owner setup", async () => {
     renderPage(null, false);
 
-    expect(await screen.findByRole("heading", { name: "NEXT NUMBERED UFC EVENT" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "NEXT UFC PICKS EVENT" })).toBeInTheDocument();
     expect(screen.getByText("Picks open closer to fight night")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Manage Picks event setup" })).not.toBeInTheDocument();
     expect(screen.queryByText("NO ACTIVE CARD")).not.toBeInTheDocument();

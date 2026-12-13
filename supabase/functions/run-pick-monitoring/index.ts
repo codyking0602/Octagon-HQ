@@ -1,3 +1,4 @@
+import { readSkcsWeek } from "../../../src/features/picks-monitoring/skcsSchedule.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.110.7";
 import { adaptEspnUfcLiveFightState, ESPN_UFC_SCOREBOARD_URL, resolveEspnNonWinnerResults, shouldPollEspnLiveFightState } from "../../../src/features/picks-monitoring/espnLiveFightState.ts";
 import { adaptTheOddsApiResponse, buildTheOddsApiEventsUrl, buildTheOddsApiRequestUrl, providerEventIdsNearMonitoredStart } from "../../../src/features/picks-monitoring/theOddsApi.ts";
@@ -105,6 +106,15 @@ Deno.serve(async (request) => {
     if (authorized.data !== true) {
       return safeError(401, "SCHEDULER_AUTH_REQUIRED", "Scheduled monitoring authorization required.");
     }
+
+    // Skipped events never become Picks. Isolate a scoreboard outage from
+    // live locks and grading, retaining the last verified week briefly.
+    const observed = Date.now();
+    const week = await readSkcsWeek(observed).catch(() => null);
+    const refresh = await admin.rpc("sync_skcs_week", {
+      p_observed: new Date(observed).toISOString(), p_matches: week,
+    });
+    if (refresh.error) console.error("SKCS refresh failed", refresh.error.code);
 
     // Reuse the one trusted hourly wake-up for all due in-app reminders and owner actions.
     // The database function owns timing and idempotency; this Edge Function adds no scheduler.

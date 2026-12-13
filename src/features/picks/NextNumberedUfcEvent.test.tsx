@@ -3,6 +3,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { NextNumberedUfcEvent, countdownUnits } from "./NextNumberedUfcEvent";
 
+vi.mock("../../lib/supabase", () => ({
+  getSupabaseClient: () => ({
+    rpc: (name: string) => ({
+      abortSignal: async () => {
+        expect(name).toBe("next_selected_ufc");
+        return { data: (await (await fetch("/selection-fixture")).json()).event };
+      },
+    }),
+  }),
+}));
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
