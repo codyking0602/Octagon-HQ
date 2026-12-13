@@ -32,6 +32,9 @@ jobs:
       - name: Ensure image tools for deterministic UFC composites
         run: command -v identify && command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
 
+      - name: Check header provenance guards without credentials
+        run: node --test scripts/test-ufc-header-guards.mjs
+
       - name: Compose and verify selected UFC header
         id: header
         continue-on-error: true
