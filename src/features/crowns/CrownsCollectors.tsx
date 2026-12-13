@@ -24,21 +24,21 @@ function resolve(row:SharedCard,data:CrownsData){
  const series=data.series.find(s=>s.slug===card.series_slug);
  return {card,variant,series,title:cardLabel(card,data.subjects),front:variant?variant.front_path:card.front_path,back:variant?variant.back_path:card.back_path,limit:variant?variant.serial_limit:card.standard_serial_limit};
 }
-function SharedArtwork({row,data,urls,onOpen,hero=false}:ArtworkProps&{row:SharedCard;hero?:boolean}){
+function SharedArtwork({row,data,urls,onOpen,onOpenCopy,hero=false}:ArtworkProps&{row:SharedCard;hero?:boolean;onOpenCopy?:(row:SharedCard)=>void}){
  const r=resolve(row,data);
  if(!r)return <div className="crowns-personal-unavailable">Artwork unavailable</div>;
  const label=[r.title,r.series?.name,r.variant?.name??"Standard",row.serial_number!==null?`#${row.serial_number}/${r.limit??"?"}`:null].filter(Boolean).join(" · ");
- return <button type="button" className={`crowns-personal-art${hero?" crowns-personal-art--hero":""}`} onClick={()=>onOpen(row.card_id,row.variant_id)} aria-label={"View "+label}>
+ return <button type="button" className={`crowns-personal-art${hero?" crowns-personal-art--hero":""}`} onClick={()=>onOpenCopy?onOpenCopy(row):onOpen(row.card_id,row.variant_id)} aria-label={"View "+label}>
  <span className={`crowns-personal-image crowns-personal-image--${cardOrientation(r.card,data.series)}`}>{r.front&&urls[r.front]?<img src={urls[r.front]} alt={r.title} loading="lazy"/>:<span>Artwork unavailable</span>}</span>
  <strong>{r.title}</strong><small>{r.series?.name??"Crowns"}{r.variant?" · "+r.variant.name:""}{row.serial_number!==null?` · ${row.serial_number}/${r.limit??"?"}`:""}</small>
  </button>;
 }
-export function SharedRushmore({rows,data,urls,onOpen}:ArtworkProps&{rows:SharedCard[]}){
+export function SharedRushmore({rows,data,urls,onOpen,onOpenCopy}:ArtworkProps&{rows:SharedCard[];onOpenCopy?:(row:SharedCard)=>void}){
  return <section className="crowns-rushmore crowns-shared-rushmore">
    <span className="crowns-eyebrow">THE PERSONAL FOUR</span><h2>Mount Rushmore</h2>
    <div className="crowns-rushmore-grid">{[1,2,3,4].map(slot=>{
      const row=rows.find(r=>r.rushmore_slot===slot);
-     return <div key={slot} className="crowns-rushmore-slot">{row?<SharedArtwork row={row} data={data} urls={urls} onOpen={onOpen} hero/>:<div className="crowns-rushmore-empty"><span aria-hidden="true">♛</span><small>Slot {slot}</small></div>}</div>;
+     return <div key={slot} className="crowns-rushmore-slot">{row?<SharedArtwork row={row} data={data} urls={urls} onOpen={onOpen} onOpenCopy={onOpenCopy} hero/>:<div className="crowns-rushmore-empty"><span aria-hidden="true">♛</span><small>Slot {slot}</small></div>}</div>;
    })}</div>
  </section>;
 }
@@ -144,7 +144,7 @@ export function CrownsProfileShowcase({displayName,isOwnProfile}:{displayName:st
  return <section className="crowns-profile-showcase surface-card" aria-label="Crowns collector profile">
    <span className="crowns-eyebrow">CROWNS CARD COMPANY</span>
    <div className="crowns-personal-heading"><h2>{isOwnProfile?"My Cards":"Collector Profile"}</h2>{showcase&&<span>{showcase.collector.card_count} owned</span>}</div>
-   {showcase?<><SharedRushmore rows={showcase.rows} data={showcase.data} urls={showcase.urls} onOpen={open}/>
+   {showcase?<><SharedRushmore rows={showcase.rows} data={showcase.data} urls={showcase.urls} onOpen={open} onOpenCopy={row=>{setFace("front");setSelected(row);}}/>
      <Link className="crowns-action crowns-action--outline" to={collectorPath(showcase.collector.profile_id)}>View full collection ↗</Link></>:<p>Your collection is private. You can share it with HQ members from My Cards.</p>}
    {isOwnProfile&&<Link className="crowns-action crowns-action--outline" to="/crowns/my-cards">Open My Cards</Link>}
    {art&&selected&&showcase&&<CrownsViewer key={selected.copy_id} title={art.title} face={face} src={(face==="front"?art.front:art.back)?showcase.urls[(face==="front"?art.front:art.back)!]:undefined} frontSrc={art.front?showcase.urls[art.front]:undefined} backSrc={art.back?showcase.urls[art.back]:undefined}
