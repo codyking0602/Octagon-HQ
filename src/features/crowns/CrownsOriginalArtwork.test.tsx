@@ -1,0 +1,49 @@
+import {useState} from "react";
+import {cleanup,fireEvent,render,screen,waitFor} from "@testing-library/react";
+import {afterEach,beforeEach,expect,it,vi} from "vitest";
+import {CrownsOriginalArtwork} from "./CrownsOriginalArtwork";
+import {shareArtworkFiles} from "../../app/nativeShare";
+vi.mock("../../app/nativeShare",()=>({shareArtworkFiles:vi.fn()}));
+const front="https://example.test/front.png?token=private";
+const back="https://example.test/back.png?token=private";
+function Fixture(){
+ const [face,setFace]=useState<"front"|"back">("front");
+ return <CrownsOriginalArtwork title="Card" face={face} frontSrc={front} backSrc={back} onFaceChange={setFace} onReturn={vi.fn()}/>;
+}
+const oldCreate=URL.createObjectURL,oldRevoke=URL.revokeObjectURL;
+beforeEach(()=>{
+ URL.createObjectURL=vi.fn(()=> "blob:test-image");
+ URL.revokeObjectURL=vi.fn();
+ vi.stubGlobal("fetch",vi.fn(async(source:string)=>({ok:true,blob:async()=>new Blob([source===front?"front bytes":"back bytes"],{type:"image/png"})})));
+ vi.mocked(shareArtworkFiles).mockReset().mockResolvedValue("shared");
+});
+afterEach(()=>{cleanup();URL.createObjectURL=oldCreate;URL.revokeObjectURL=oldRevoke;vi.unstubAllGlobals();});
+it("prepares only the current side, shares actual image bytes and revokes downloads on switch",async()=>{
+ render(<Fixture/>);
+ const button=screen.getByRole("button",{name:"Share image"});
+ await waitFor(()=>expect(button).toBeEnabled());
+ expect(screen.getByRole("link",{name:"Save image"})).toHaveAttribute("download","Card - front.png");
+ fireEvent.click(button);
+ await waitFor(()=>expect(shareArtworkFiles).toHaveBeenCalledTimes(1));
+ const file=vi.mocked(shareArtworkFiles).mock.calls[0]![0][0]!;
+ expect(file.name).toBe("Card - front.png");
+ expect(file.size).toBe("front bytes".length);
+ await waitFor(()=>expect(screen.getByRole("button",{name:"Back",exact:true})).toBeEnabled());
+ fireEvent.click(screen.getByRole("button",{name:"Back",exact:true}));
+ await waitFor(()=>expect(screen.getByRole("link",{name:"Save image"})).toHaveAttribute("download","Card - back.png"));
+ expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test-image");
+ fireEvent.click(screen.getByRole("button",{name:"Share image"}));
+ await waitFor(()=>expect(shareArtworkFiles).toHaveBeenCalledTimes(2));
+ const backFile=vi.mocked(shareArtworkFiles).mock.calls[1]![0][0]!;
+ expect(backFile.name).toBe("Card - back.png");
+ expect(backFile.size).toBe("back bytes".length);
+ expect(fetch).toHaveBeenCalledTimes(2);
+});
+it("offers a local save when the native sheet cannot share files",async()=>{
+ vi.mocked(shareArtworkFiles).mockResolvedValue("unavailable");
+ render(<Fixture/>);
+ await waitFor(()=>expect(screen.getByRole("button",{name:"Share image"})).toBeEnabled());
+ fireEvent.click(screen.getByRole("button",{name:"Share image"}));
+ expect(await screen.findByText(/Use Save image or Open original/)).toBeVisible();
+ expect(screen.getByRole("link",{name:"Save image"})).toHaveAttribute("href","blob:test-image");
+});
