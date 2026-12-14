@@ -1,5 +1,6 @@
 import { LatestMovement, RankChange } from "./reveal/RankingMovement";
-import { useRankingHistory } from "./reveal/repository";
+import { useRankingHistory, useRevealBroadcasts } from "./reveal/repository";
+import { RevealPublisher } from "./reveal/RevealPublisher";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { FighterPhoto } from "./FighterPhoto";
@@ -72,6 +73,7 @@ function validGender(value: string | null): CategoryGender {
 
 export default function RankingsPage() {
   const latest = useRankingHistory()?.[0];
+  const broadcast = useRevealBroadcasts()?.[0];
   const movements = useMemo(() => new Map(latest?.changes.map(m => [m.slug, m])), [latest]);
   const [searchParams, setSearchParams] = useSearchParams();
   const destination = useMemo(() => resolveRankingDestination(searchParams), [searchParams]);
@@ -237,7 +239,8 @@ export default function RankingsPage() {
         </div>
       </section>
 
-      {searchableBoard && !canClear && <LatestMovement edition={latest} />}
+      {searchableBoard && !canClear && <LatestMovement edition={broadcast} />}
+      <RevealPublisher />
 
       <nav className="ranking-view-tabs" aria-label="Ranking boards">
         {rankingViewOptions.map((option) => (

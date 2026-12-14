@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useIdentity } from "../../identity/IdentityProvider";
-import { editionLabel, highlights, type Edition, type Movement } from "./history";
+import { editionLabel, broadcastMoves, broadcastBoards, resolveBroadcast, type BroadcastEdition, type BroadcastMove } from "./history";
 import { fighterName, portraits } from "./portraits";
-import { record, seen, useRankingHistory } from "./repository";
-import { LatestMovement } from "./RankingMovement";
+import { record, useRevealBroadcasts, useRevealDraft } from "./repository";
 import "./reveal.css";
 
 const modal = 'dialog[open],[aria-modal="true"],[role="dialog"]';
@@ -12,58 +11,44 @@ const busy = () => document.hidden || document.querySelector(modal)
   || document.activeElement?.matches("input,select,textarea,[contenteditable=true]");
 
 export function RankingsReveal() {
-  const history = useRankingHistory();
   const { profile, status, busy: signingIn, dialogOpen } = useIdentity();
   const location = useLocation();
-  const requested = new URLSearchParams(location.search).get("rankings-reveal");
-  const edition = requested ? history?.find(item => item.id === requested) : history?.[0];
-  const moves = useMemo(() => edition ? highlights(edition) : [], [edition]);
+  const params = new URLSearchParams(location.search);
+  const requested = params.get("rankings-reveal");
+  const previewToken = params.get("rankings-preview");
+  const history = useRevealBroadcasts(!!requested);
+  const preview = useRevealDraft(Boolean(previewToken && profile?.canControlPicks), profile?.id);
+  const previewEdition = previewToken && preview.data?.token === previewToken && profile?.canControlPicks ? preview.data.edition : undefined;
+  const edition = previewEdition ?? resolveBroadcast(history, requested);
+  const moves = useMemo(() => edition ? broadcastMoves(edition) : [], [edition]);
   const [images, setImages] = useState<Map<string, HTMLImageElement>>();
   const [closed, setClosed] = useState(false);
-  const interrupted = useRef(false);
   const member = profile?.id;
-
-  // Observe from the first Home paint, including time spent fetching the edition.
-  useEffect(() => {
-    const stop = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest(modal)) return;
-      interrupted.current = true;
-    };
-    const events = ["pointerdown", "keydown", "wheel", "touchstart"];
-    for (const type of events) window.addEventListener(type, stop, true);
-    return () => { for (const type of events) window.removeEventListener(type, stop, true); };
-  }, []);
 
   useEffect(() => {
     if (!edition || !moves.length || images || closed || signingIn || dialogOpen || status === "error") return;
-    if (!requested && (location.search || location.hash || seen(edition.id, member))) return;
     let active = true;
     let timer: number;
     const attempt = async () => {
-      if (!active || (!requested && interrupted.current)) return;
-      if (busy()) {
-        timer = window.setTimeout(attempt, 500);
-        return;
-      }
+      if (!active) return;
+      if (busy()) { timer = window.setTimeout(attempt, 500); return; }
       const ready = await portraits(moves);
-      if (!active || busy() || (!requested && interrupted.current)) return;
-      const won = await record(edition.id, "start", member);
-      if (active && !busy() && (requested || (won && !interrupted.current))) setImages(ready);
+      if (!active) return;
+      if (busy()) { timer = window.setTimeout(attempt, 500); return; }
+      if (!previewEdition) await record(edition.id, "start", member);
+      if (active && !busy()) setImages(ready);
     };
-    timer = window.setTimeout(attempt, requested ? 50 : 1050);
+    timer = window.setTimeout(attempt, 50);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [edition, moves, member, status, signingIn, dialogOpen, requested, location.search, location.hash, images, closed]);
+  }, [edition, moves, member, status, signingIn, dialogOpen, images, closed, previewEdition]);
 
-  return <>
-    <LatestMovement edition={history?.[0]} />
-    {edition && images && !closed && <Broadcast edition={edition} moves={moves} images={images} member={member}
-      onClose={() => setClosed(true)} replay={!!requested} />}
-  </>;
+  return edition && images && !closed ? <Broadcast edition={edition} moves={moves} images={images} member={member}
+    onClose={() => setClosed(true)} preview={!!previewEdition} /> : null;
 }
 
-function Broadcast({ edition, moves, images, member, onClose, replay }: {
-  edition: Edition; moves: Movement[]; images: Map<string, HTMLImageElement>;
-  member?: string; onClose: () => void; replay: boolean;
+function Broadcast({ edition, moves, images, member, onClose, preview }: {
+  edition: BroadcastEdition; moves: BroadcastMove[]; images: Map<string, HTMLImageElement>;
+  member?: string; onClose: () => void; preview: boolean;
 }) {
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -81,23 +66,23 @@ function Broadcast({ edition, moves, images, member, onClose, replay }: {
   }, []);
   useEffect(() => {
     if (done) {
-      void record(edition.id, "completed", member);
+      if (!preview) void record(edition.id, "completed", member);
       dialog.current?.querySelector("button")?.focus();
       return;
     }
     const timer = window.setTimeout(() => setIndex(i => i + 1), duration);
     return () => window.clearTimeout(timer);
-  }, [done, index, duration, member, edition.id]);
+  }, [done, index, duration, member, edition.id, preview]);
 
   function close(rankings = false) {
-    if (!done) void record(edition.id, "skipped", member);
+    if (!done && !preview) void record(edition.id, "skipped", member);
     onClose();
-    if (rankings || replay) navigate(rankings ? "/rankings" : "/", { replace: replay });
+    navigate(rankings || preview ? "/rankings" : "/", { replace: true });
   }
   return <dialog className="rr" aria-label="The Rankings Reveal" ref={dialog}
     onCancel={event => { event.preventDefault(); close(); }}>
-    <div className="rr-frame" data-debut={move && !move.previous}>
-      <header><b>UFC</b><span>THE HQ &nbsp; / &nbsp; ALL-TIME</span>
+    <div className="rr-frame" data-debut={move && !move.previous} data-skcs={move?.board === "skcs"} data-combined={!!edition.skcs?.length}>
+      <header><b>UFC</b><span>THE HQ &nbsp; / &nbsp; {move?.board === "skcs" ? "SKCS" : move ? "ALL-TIME" : broadcastBoards(edition)}</span>
         {!done && <button type="button" onClick={() => close()}>Skip <span aria-hidden="true">›</span></button>}
       </header>
       <div className="rr-track" aria-hidden="true">
@@ -105,10 +90,10 @@ function Broadcast({ edition, moves, images, member, onClose, replay }: {
       </div>
       <div className="rr-body" aria-live="polite" aria-atomic="true">
         {done ? <section className="rr-wrap">
-          <small>{editionLabel(edition)} &nbsp; / &nbsp; ALL-TIME</small>
+          <small>{editionLabel(edition)} &nbsp; / &nbsp; {broadcastBoards(edition)}</small>
           <h2>Rankings recap</h2>
-          {moves.map(m => <div className="rr-line" key={m.slug}>
-            <span>{fighterName(m.slug)}</span>
+          {moves.map(m => <div className="rr-line" key={m.board + ":" + m.slug}>
+            <span>{fighterName(m.slug)}{m.board === "skcs" && <small className="rr-recap-board">SKCS</small>}</span>
             <b>{m.previous && <s>#{m.previous.rank} →</s>} #{m.rank}</b>
             <Delta move={m} />
           </div>)}
@@ -120,7 +105,7 @@ function Broadcast({ edition, moves, images, member, onClose, replay }: {
             <div className="rr-title">
               <small>{editionLabel(edition)}</small>
               <h1>The<br />Rankings<br /><em>Reveal</em></h1>
-              <span>UFC &nbsp; / &nbsp; ALL-TIME SERIES</span>
+              <span>UFC &nbsp; / &nbsp; {broadcastBoards(edition)}</span>
             </div>}
         </div>}
       </div>
@@ -131,19 +116,19 @@ function Broadcast({ edition, moves, images, member, onClose, replay }: {
   </dialog>;
 }
 
-function Delta({ move }: { move: Movement }) {
+function Delta({ move }: { move: BroadcastMove }) {
   const { movement, previous } = move;
   return <strong className="rr-delta" data-direction={!previous ? "new" : movement > 0 ? "up" : movement < 0 ? "down" : "even"}>
     {!previous ? "NEW" : movement ? (movement > 0 ? "▲ " : "▼ ") + Math.abs(movement) : "—"}
   </strong>;
 }
 
-function Fighter({ move, image }: { move: Movement; image?: HTMLImageElement }) {
-  const { slug, previous, rank, ovr, milestones, passed } = move;
+function Fighter({ move, image }: { move: BroadcastMove; image?: HTMLImageElement }) {
+  const { slug, previous, rank, milestones, passed } = move;
   const name = fighterName(slug);
   const other = passed[0];
   return <div className="rr-card">
-    <small>{move.board === "men" ? "MEN’S" : "WOMEN’S"} ALL-TIME</small>
+    <small>{move.board === "skcs" ? "SHANE KING’S CONTENDER SERIES" : (move.board === "men" ? "MEN’S" : "WOMEN’S") + " ALL-TIME"}</small>
     <div className="rr-photo" aria-hidden="true" ref={node => {
       if (node && image && image.parentElement !== node) node.replaceChildren(image);
     }}>{!image && name.split(" ").map(w => w[0]).join("")}</div>
@@ -155,7 +140,7 @@ function Fighter({ move, image }: { move: Movement; image?: HTMLImageElement }) 
           <span>{previous ? "#" + previous.rank : "NR"}</span><b>#{rank}</b>
         </div>
         <Delta move={move} />
-        <div className="rr-rating">{ovr}<small>OVR</small></div>
+        {move.board !== "skcs" && <div className="rr-rating">{move.ovr}<small>OVR</small></div>}
       </div>
       {other && milestones.includes("Overtake") ?
         <div className="rr-pass"><span>{fighterName(other)}</span><span>{name}</span></div>

@@ -8,12 +8,12 @@ import "./movement.css";
 export function LatestMovement({ edition }: { edition?: Edition }) {
   if (!edition) return null;
   const [lead, second] = highlights(edition);
-  if (!lead) return null;
+  if (!lead && !("skcs" in edition && Array.isArray(edition.skcs) && edition.skcs.length)) return null;
   return <Link className="ranking-replay" to={`/?rankings-reveal=${edition.id}`}
-    aria-label={`Replay Rankings Reveal · ${edition.event} · ${headline(lead, fighterName)}`}>
+    aria-label={`Replay Rankings Reveal · ${edition.event} · ${lead ? headline(lead, fighterName) : "SKCS"}`}>
     <div>
       <small>{editionLabel(edition)} &nbsp; / &nbsp; HQ Rankings</small>
-      <strong>{headline(lead, fighterName)}</strong>
+      <strong>{lead ? headline(lead, fighterName) : "SKCS Rankings Reveal"}</strong>
       {second && <span>{headline(second, fighterName)}</span>}
     </div>
     <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>Replay</b>

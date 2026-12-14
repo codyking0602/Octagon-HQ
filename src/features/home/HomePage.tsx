@@ -459,7 +459,7 @@ export default function HomePage() {
       </section>
       )}
 
-      {identity.ready && <RankingsReveal key={profileId + location.key} />}
+      {identity.ready && (new URLSearchParams(location.search).has("rankings-reveal") || new URLSearchParams(location.search).has("rankings-preview")) && <RankingsReveal key={profileId + location.key} />}
 
       {closeoutVisible ? (
         <section className="mlb-closeout-banner" aria-label="2026 MLB postseason complete">

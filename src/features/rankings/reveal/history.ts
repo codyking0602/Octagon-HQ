@@ -79,7 +79,7 @@ export function highlights(edition: Edition) {
 }
 
 export function editionLabel(edition: Edition) {
-  return edition.id === "ufc-335" ? "Through UFC 335" : edition.event;
+  return ["ufc-335", "ufc-335-v2"].includes(edition.id) ? "Through UFC 335" : edition.event;
 }
 
 export function headline(move: Movement, fighterName: (slug: string) => string) {
@@ -93,4 +93,29 @@ export function headline(move: Movement, fighterName: (slug: string) => string) 
   }
   if (move.movement) return `${name} ${move.movement > 0 ? "climbs" : "drops"} ${Math.abs(move.movement)} to No. ${move.rank}`;
   return `${name} moves to ${move.ovr} OVR`;
+}
+
+export interface SkcsMove {
+  slug: string;
+  rank: number;
+  previousRank: number | null;
+  event: string;
+  reason: string;
+}
+export interface BroadcastEdition extends Edition { skcs: SkcsMove[] }
+export type BroadcastMove = Movement | (SkcsMove & { board: "skcs"; previous: { rank: number } | null; movement: number; milestones: string[]; reasons: string[]; passed: string[] });
+export function broadcastMoves(edition: BroadcastEdition): BroadcastMove[] {
+  return [...highlights(edition), ...(edition.skcs ?? []).map(m => ({
+    ...m, board: "skcs" as const, previous: m.previousRank === null ? null : { rank: m.previousRank },
+    movement: m.previousRank === null ? 0 : m.previousRank - m.rank,
+    milestones: m.previousRank === null ? ["New entrant"] : m.previousRank > 5 && m.rank <= 5 ? ["Top 5"] : m.previousRank - m.rank >= 3 ? ["Major climb"] : [],
+    reasons: [m.reason], passed: [],
+  }))];
+}
+export function broadcastBoards(edition: BroadcastEdition) {
+  return edition.changes.length && edition.skcs?.length ? "ALL-TIME & SKCS" : edition.skcs?.length ? "SKCS" : "ALL-TIME";
+}
+export function resolveBroadcast(editions: BroadcastEdition[] | undefined, requested: string | null) {
+  if (!requested) return undefined;
+  return editions?.find(item => item.id === (requested === "ufc-335" ? "ufc-335-v2" : requested));
 }

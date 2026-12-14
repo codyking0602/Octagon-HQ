@@ -112,3 +112,10 @@
   .rr-wrap { padding:14px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .rr * { animation:none !important; transition:none !important; } .rr-rank span { visibility:hidden; } }
+
+.rr-frame[data-skcs=true] { --accent:#a9c9ec; --tint:53,104,161; }
+.rr-recap-board { display:block; color:#a9c9ec !important; margin-top:4px; }
+.rr-frame[data-combined=true] .rr-line { padding:clamp(7px,1.15dvh,12px) 0; }
+.reveal-publisher { padding:12px 16px; margin:12px 0; }
+.reveal-publisher summary { cursor:pointer; font-weight:750; }
+.reveal-publisher button { min-height:44px; padding:8px 12px; }

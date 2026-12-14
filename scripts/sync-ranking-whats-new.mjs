@@ -105,7 +105,7 @@ try {
   if (!result) throw new Error("Rankings and Fighters What's New sync returned no result.");
 
   const receipts = JSON.parse(await readFile(path.join(root, "docs/rankings/ufc-event-receipts.json"), "utf8"));
-  const { compareBoards, highlights, headline } = await vite.ssrLoadModule("/src/features/rankings/reveal/history.ts");
+  const { compareBoards } = await vite.ssrLoadModule("/src/features/rankings/reveal/history.ts");
   const { canonicalRankingInputs } = await vite.ssrLoadModule("/src/features/rankings/data/rankingInputs.ts");
   // Cloudflare and Supabase releases can finish in either order.
   let last;
@@ -124,22 +124,7 @@ try {
     p_ranks: Object.fromEntries(watchlistModel.shanesWatchlist.fighters.map(({ id, rank }) => [id, rank])),
     p_cards: {},
   };
-  // One in-app notice for the edition. Never re-announce the imported archive.
-  const current = pending.find(snapshot => snapshot.edition === sourceSha);
-  if (current) {
-    const name = slug => rankingModel.getFighter(slug)?.name ?? slug.replaceAll("-", " ");
-    const [lead, ...others] = highlights(current);
-    if (lead) {
-      const key = Object.keys(receipts).find(key => receipts[key].summary
-        && key.replace(/^event\//, "").replaceAll("-", " ").toUpperCase() === current.event);
-      notices.p_cards[key ?? `edition/${sourceSha}`] = {
-        edition: sourceSha,
-        title: headline(lead, name).slice(0, 100),
-        summary: [current.event, ...others.slice(0, 3).map(move => headline(move, name)),
-          "Watch the Rankings Reveal"].join(" · ").slice(0, 280),
-      };
-    }
-  }
+  // Automatic synchronization records history only. Owner publication is separate.
   const live = await fetch("https://the.hq-app.workers.dev/deployment.json", { cache: "no-store" });
   if (!live.ok || (await live.json()).sha !== sourceSha) throw new Error("Production moved during ranking sync.");
   const { data: published, error: noticeError } = await client.rpc("publish_ufc_ranking_update", notices);
