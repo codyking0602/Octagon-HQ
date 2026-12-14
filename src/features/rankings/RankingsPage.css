@@ -1,6 +1,6 @@
 /* Uniform ranking rows share one presentation owner. */
-.rankings-presentation {
-  gap: var(--space-4);
+.page.rankings-presentation {
+  gap: 10px;
 }
 
 .rankings-intro {
@@ -8,12 +8,12 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: var(--space-4);
-  padding: 6px 2px 2px;
+  padding: 2px 2px 0;
 }
 
 .rankings-intro__copy {
   display: grid;
-  gap: 7px;
+  gap: 4px;
   min-width: 0;
 }
 

@@ -33,8 +33,8 @@
 
 .ranking-filter-stack {
   display: grid;
-  gap: 9px;
-  padding: 11px;
+  gap: 6px;
+  padding: 8px;
   border: 1px solid var(--border);
   border-radius: 17px;
   background: var(--surface);
@@ -352,7 +352,7 @@
   }
 
   .ranking-filter-stack {
-    padding: 10px;
+    padding: 7px;
   }
 
   .ranking-era-control {

@@ -116,6 +116,15 @@
 .rr-frame[data-skcs=true] { --accent:#a9c9ec; --tint:53,104,161; }
 .rr-recap-board { display:block; color:#a9c9ec !important; margin-top:4px; }
 .rr-frame[data-combined=true] .rr-line { padding:clamp(7px,1.15dvh,12px) 0; }
-.reveal-publisher { padding:12px 16px; margin:12px 0; }
-.reveal-publisher summary { cursor:pointer; font-weight:750; }
+.ranking-reveal-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; }
+.ranking-reveal-tools > .ranking-replay { min-width:0; }
+.reveal-admin-trigger {
+  grid-column:2; display:grid; place-items:center; width:44px; height:44px; padding:0;
+  border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text-secondary); cursor:pointer;
+}
+.reveal-admin-trigger svg { width:19px; height:19px; }
+.reveal-admin-trigger:hover,.reveal-admin-trigger[aria-expanded=true] { color:var(--text-primary); border-color:var(--ufc-red-strong); }
+.reveal-admin-trigger:focus-visible { outline:2px solid var(--ufc-red-strong); outline-offset:2px; }
+.reveal-publisher { grid-column:1 / -1; padding:12px 16px; margin:0; }
+.reveal-publisher[hidden] { display:none; }
 .reveal-publisher button { min-height:44px; padding:8px 12px; }
