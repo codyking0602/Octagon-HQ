@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CrownsData } from "./crownsData";
 import { CrownsMyCards } from "./CrownsMyCards";
+import { CrownsAdminMenu } from "./CrownsAdminMenu";
 
 const mock=vi.hoisted(()=>({copies:[] as unknown[],slots:[] as unknown[],slotError:false,upsert:vi.fn(),profile:"collector-a"}));
 vi.mock("../identity/IdentityProvider",()=>({useIdentity:()=>({profile:{id:mock.profile}})}));
@@ -11,6 +12,8 @@ vi.mock("./crownsData",async importOriginal=>{
   return {...real,crownsClient:()=>({from:(table:string)=>{
     if(table==="crowns_collection_cards")return {select:()=>({eq:()=>({order:()=>({order:()=>Promise.resolve({data:mock.copies,error:null})})})})};
     if(table==="crowns_rushmore")return {select:()=>({eq:()=>Promise.resolve({data:mock.slots,error:mock.slotError ? {message:"Favorites offline"} : null})}),upsert:mock.upsert};
+    if(table==="profiles")return {select:()=>Object.assign(Promise.resolve({data:[{id:mock.profile,display_name:"Collector A"}],error:null}),{order:()=>Promise.resolve({data:[{id:mock.profile,display_name:"Collector A"}],error:null})})};
+    if(table==="crowns_requests")return {select:()=>({order:()=>Promise.resolve({data:[],error:null})})};
     throw new Error("Unexpected table "+table);
   }})};
 });
@@ -100,5 +103,30 @@ describe("The CROWNS Vault", () => {
     expect(screen.queryByText("Manage ownership")).toBeNull();
     expect(screen.queryByRole("img")).toBeNull();
     expect(screen.getByText(/not currently available/)).toBeVisible();
+  });
+});
+
+describe("Admin destinations", () => {
+  it.each([["Manage ownership","Manage ownership"],["Request Inbox","Request Inbox"]])("opens %s above the collection and returns to My Cards", async (label,heading)=>{
+    render(<MemoryRouter initialEntries={["/crowns/my-cards"]}>
+      <CrownsAdminMenu owner={true}/>
+      <CrownsMyCards data={catalog} urls={urls} owner={true} onOpen={vi.fn()}/>
+    </MemoryRouter>);
+    await screen.findByRole("heading",{name:"Mount Rushmore"});
+    fireEvent.click(screen.getByText("Admin"));
+    fireEvent.click(screen.getByRole("link",{name:label}));
+    expect(await screen.findByRole("heading",{name:heading})).toBeVisible();
+    expect(screen.queryByRole("heading",{name:"Mount Rushmore"})).toBeNull();
+    fireEvent.click(screen.getByRole("link",{name:"‹ My Cards"}));
+    expect(await screen.findByRole("heading",{name:"Mount Rushmore"})).toBeVisible();
+  });
+  it("keeps the request inbox inaccessible to a regular collector",async()=>{
+    render(<MemoryRouter initialEntries={["/crowns/my-cards?view=requests"]}>
+      <CrownsAdminMenu owner={false}/>
+      <CrownsMyCards data={catalog} urls={urls} owner={false} onOpen={vi.fn()}/>
+    </MemoryRouter>);
+    await screen.findByText("No confirmed cards yet.");
+    expect(screen.queryByRole("heading",{name:"Request Inbox"})).toBeNull();
+    expect(screen.queryByText("Admin")).toBeNull();
   });
 });
