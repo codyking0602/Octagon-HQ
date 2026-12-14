@@ -7,7 +7,7 @@ import { cardLabel, crownsClient, type CrownsCard, type CrownsData, type CrownsV
 import { CrownsVault, OwnedArtwork, resolveOwned, type Owned } from "./CrownsVault";
 type Slot = {profile_id:string; slot:number; copy_id:number};
 type Collector = {id:string;display_name:string};
-type Props = {data:CrownsData; urls:Record<string,string>; owner:boolean; onOpen:(id:number,variant:number|null)=>void};
+type Props = {data:CrownsData; urls:Record<string,string>; owner:boolean; onOpen:(id:number,variant:number|null,serial?:number|null)=>void};
 const getError=(cause:unknown)=>cause instanceof Error?cause.message:typeof cause==="object"&&cause&&"message" in cause?String(cause.message):"Unable to save your collection.";
 const ready=(item:CrownsCard|CrownsVariant)=>["finished","printed"].includes(item.status)&&!!item.front_path&&!!item.back_path;
 async function readCollection(profile:string):Promise<Owned[]>{
