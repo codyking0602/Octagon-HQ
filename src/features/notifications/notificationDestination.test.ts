@@ -60,3 +60,10 @@ describe("notificationDestination", () => {
     expect(destination("picks_repick_required", "/football/picks")).toBe("/football/picks");
   });
 });
+
+it("opens only the corresponding reveal for cached and new ranking notices", () => {
+  const item = { kind: "ranking_refresh_available", title: "Rankings", summary: "Release", route: "/rankings" } as const;
+  expect(notificationDestination({ ...item, aggregationKey: "ranking-refresh:event/ufc-335" })).toBe("/?rankings-reveal=ufc-335");
+  expect(notificationDestination({ ...item, route: "/?rankings-reveal=next" })).toBe("/?rankings-reveal=next");
+  expect(notificationDestination(item)).toBe("/rankings");
+});

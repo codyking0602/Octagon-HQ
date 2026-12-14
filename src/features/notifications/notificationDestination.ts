@@ -9,8 +9,12 @@ function isFootballRecap(item: Pick<NotificationItem, "title" | "summary">) {
  * every device. The destination still resolves through the canonical Picks archive.
  */
 export function notificationDestination(
-  item: Pick<NotificationItem, "kind" | "route" | "title" | "summary">,
+  item: Pick<NotificationItem, "kind" | "route" | "title" | "summary"> & Partial<Pick<NotificationItem, "aggregationKey">>,
 ): string | null {
+  // Existing devices may still have the original UFC 335 inbox row cached.
+  if (item.kind === "ranking_refresh_available" && item.aggregationKey === "ranking-refresh:event/ufc-335") {
+    return "/?rankings-reveal=ufc-335";
+  }
   // Legacy GOTW alerts (including already-delivered inbox rows) still carry
   // /football. Route each sport to the published matchup sheet instead.
   if (item.kind === "football_gotw_starting") {

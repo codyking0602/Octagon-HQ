@@ -1,0 +1,35 @@
+.ranking-replay {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; background:#131315;
+  border:1px solid #ffffff1c; border-left:3px solid #e5202a; border-radius:12px;
+  padding:12px 15px; text-decoration:none; text-align:left; color:#fafafa;
+}
+.ranking-replay div { display:grid; gap:4px; }
+.ranking-replay small,.fighter-ranking-history small {
+  color:#ff6769; text-transform:uppercase; font-size:10px; letter-spacing:.11em; font-weight:850;
+}
+.ranking-replay strong { font-size:15px; letter-spacing:-.02em; }
+.ranking-replay span,.fighter-ranking-history p { color:#b6b6bb; font-size:12px; line-height:1.5; margin:0; }
+.ranking-replay b { display:grid; justify-items:center; gap:4px; font-size:11px; }
+.ranking-replay svg { width:31px; height:31px; padding:6px; border:1px solid #ffffff4a; border-radius:50%; fill:currentColor; }
+.ranking-replay:is(:hover,:focus-visible) svg { background:#c41420; }
+.rank-move { display:block; font-size:10px; font-weight:900; line-height:1.4; margin-top:2px; }
+.rank-move.is-new { color:#edc778; font-size:9px; }
+.rank-move.is-up { color:#60d99d; }
+.rank-move.is-down { color:#ff7174; }
+.fighter-ranking-history { display:grid; padding:16px; gap:12px; }
+.fighter-ranking-history header,.fighter-ranking-history article div { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.fighter-ranking-history h2 { font-size:19px; letter-spacing:-.03em; margin:0 0 3px; }
+.fighter-ranking-history article { border-top:1px solid #ffffff20; padding-top:12px; display:grid; gap:6px; }
+.fighter-ranking-history article div { justify-content:flex-start; }
+.fighter-ranking-history article strong { font-size:16px; }
+.fighter-ranking-history article span { color:#d4d4d8; font-size:13px; margin-left:auto; font-weight:750; }
+.fighter-ranking-history article b { font-size:12px; color:#edc778; }
+.fighter-ranking-history header { flex-wrap:nowrap; }
+.rank-trend { flex:0 0 80px; width:80px; color:#e1e1e4; }
+@media (max-width:370px) {
+  .ranking-replay { padding:10px; gap:6px; }
+  .ranking-replay strong { font-size:13px; }
+  .ranking-replay small { letter-spacing:.05em; font-size:9px; }
+  .fighter-ranking-history h2 { font-size:16px; }
+  .rank-trend { flex-basis:60px; }
+}
