@@ -128,7 +128,7 @@ function neighbors(rows: typeof beforeRows, name: FighterName) {
 
 describe("October 27, 2026: UFC all-time five-fighter refresh", () => {
   it("preserves the sealed roster size, distinct IDs and historical fighter ownership", () => {
-    expect(canonicalRankingInputs.counts).toEqual({ fighters: 84, men: 68, women: 16 });
+    expect(canonicalRankingInputs.counts).toEqual({ fighters: 85, men: 69, women: 16 });
     // Preserve Gane and Natalia Silva already incorporated on main.
     expect(canonicalRankingInputs.fighters.some((row) => row.fighter === "Ciryl Gane")).toBe(true);
     expect(canonicalRankingInputs.fighters.some((row) => row.fighter === "Natalia Silva")).toBe(true);

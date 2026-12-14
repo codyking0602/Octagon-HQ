@@ -4,6 +4,7 @@
 // These are direct public watch URLs; UFC Fight Pass search URLs are intentionally excluded.
 
 export const profileSignatureFightUrls = {
+  "diego-lopes": "https://www.ufc.com/video/162680",
   "jon-jones": "https://youtu.be/ILOnZDCbmKM?is=YBFWXqGDjc9mpcjR",
   "georges-st-pierre": "https://youtu.be/4BCLM2kLh9I?is=F6TfTvsJpzKshLPK",
   "anderson-silva": "https://youtu.be/mWjv5lfe4eY?is=DwGlau_bq7PzxqVe",

@@ -9,6 +9,7 @@ const EXPECTED_UNRECONCILED = [
   "Amanda Nunes|2026-11-14-kayla-harrison",
 
   "Charles Oliveira|2026-12-12-diego-lopes",
+  "Diego Lopes|2026-12-12-charles-oliveira",
   "Alex Pereira|2026-12-12-sergei-pavlovich",
   "Brandon Moreno|2026-12-12-charles-johnson",
 
@@ -116,7 +117,7 @@ describe("canonical UFCStats supplemental fight snapshot", () => {
               : "no-unique-source-match",
           });
           expect(snapshotRow.source.checkedAt).toBe(
-            fight.date === "2026-12-12" ? "2026-12-13"
+            fight.date === "2026-12-12" && fighter.fighter !== "Diego Lopes" ? "2026-12-13"
             : fight.date >= "2026-11-14" ? "2026-12-14"
             : fight.date >= "2026-10-03" && fighter.fighter !== "Natalia Silva"
               ? "2026-10-27"
