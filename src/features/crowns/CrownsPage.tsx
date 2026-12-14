@@ -157,14 +157,25 @@ export default function CrownsPage() {
   }, [location.pathname]);
 
   return (
-    <div className={"crowns-page"+(page === "home" ? " crowns-page--home" : "")}>
+    <div className={"crowns-page"+(page === "home" ? " crowns-page--home" : page === "my-cards" ? " crowns-page--personal" : "")}>
       <header className="crowns-masthead">
         <Link to="/crowns" className="crowns-masthead__brand">
           <span><CrownsWordmark /><small>CARD COMPANY</small></span>
         </Link>
         <div className="crowns-masthead__aside">
           <CrownsShareButton />
-          {access.is_owner && <Link className="crowns-back crowns-upload-link" to="/crowns/studio?view=dashboard">STUDIO</Link>}
+          {access.is_owner && (page === "my-cards" ?
+            <details key={location.key} className="crowns-admin"
+              onKeyDown={e => { if (e.key === "Escape") { e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); } }}
+              onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; }}>
+              <summary>Admin</summary>
+              <div>
+                <Link to="/crowns/studio?view=dashboard">Studio</Link>
+                <Link to="?view=ownership">Manage ownership</Link>
+                <Link to="?view=requests">Request Inbox</Link>
+              </div>
+            </details> :
+            <Link className="crowns-back crowns-upload-link" to="/crowns/studio?view=dashboard">STUDIO</Link>)}
           <Link to="/" className="crowns-back">THE HQ ↗</Link>
         </div>
       </header>

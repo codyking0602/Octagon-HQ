@@ -1063,9 +1063,6 @@
 @media(prefers-reduced-motion:reduce){.crowns-personal-art--hero .crowns-personal-image,.crowns-personal-art--hero .crowns-personal-image:after{animation:none;}.crowns-personal-art--hero .crowns-personal-image:after{display:none;}}
 
 /* Private collector requests: no commerce UI. */
-.crowns-my-cards-tabs {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 19px;}
-.crowns-my-cards-tabs button {flex:1 1 auto;min-height:38px;border:1px solid #36383c;border-radius:8px;padding:7px 9px;background:#18191d;color:var(--c-muted);font-size:12px;font-weight:650;cursor:pointer;}
-.crowns-my-cards-tabs button[aria-pressed=true] {border-color:#8c7550;background:#30291e;color:var(--c-gold);}
 .crowns-request-section {display:grid;gap:11px;}
 .crowns-request-section>.crowns-action {justify-self:start;}
 .crowns-request-list {display:grid;gap:10px;}
@@ -1093,7 +1090,6 @@
 
 /* Community collector exhibition in Crowns and the HQ member profile. */
 .crowns-collectors {display:grid;gap:13px;min-width:0;}
-.crowns-collector-shortcut {margin:-8px 0 22px;}
 .crowns-collector-search {width:100%;min-height:42px;min-width:0;border:1px solid #414348;background:#17191d;color:inherit;padding:9px 12px;border-radius:8px;}
 .crowns-collector-directory {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px;}
 .crowns-collector-tile {display:grid;grid-template-columns:44px minmax(0,1fr) 12px;gap:11px;align-items:center;text-align:left;color:inherit;background:#17191d;border:1px solid #36383d;border-radius:10px;padding:12px;cursor:pointer;}
@@ -1115,3 +1111,73 @@
 .crowns-profile-viewer-preview {display:grid;place-items:center;width:100%;}
 .crowns-profile-viewer-preview img {display:block;max-width:100%;max-height:56vh;object-fit:contain;}
 @media(max-width:360px){.crowns-profile-showcase {padding:10px;}.crowns-profile-showcase .crowns-rushmore {padding:12px 8px;}.crowns-profile-showcase .crowns-rushmore-grid {gap:5px;}}
+
+/* Personal gallery. Keep the shared collector showcase independent. */
+.crowns-page--personal .crowns-masthead {padding-block:6px 10px;}
+.crowns-page--personal .crowns-masthead__aside {flex-direction:row;gap:clamp(5px,2vw,16px);}
+.crowns-page--personal .crowns-nav {padding:0;justify-content:space-between;}
+.crowns-page--personal .crowns-nav a {padding-inline:3px;}
+.crowns-page--personal .crowns-nav a.is-current::after {bottom:0;height:2px;}
+.crowns-admin {position:relative;z-index:3;font-size:12px;}
+.crowns-admin summary {padding:13px 0;cursor:pointer;color:var(--c-gold);}
+.crowns-admin div {position:absolute;right:-40px;top:100%;background:#202124;box-shadow:0 10px 26px #000a;border:1px solid #514b40;border-radius:8px;padding:4px;}
+.crowns-admin a {display:block;white-space:nowrap;padding:14px;}
+.crowns-admin a:hover {background:#333436;}
+.crowns-my-four {margin:12px 0 0;padding:6px clamp(10px,4vw,48px) 14px;border-radius:12px;
+  background:radial-gradient(ellipse at top,#3e382d80,transparent 75%),linear-gradient(#19191a,#101113);
+  border-color:#514839;box-shadow:inset 0 1px #ffeaaf14,inset 0 -8px 16px #0004;}
+.crowns-my-four h1,.crowns-vault .crowns-personal-heading h2 {margin:0;font:normal clamp(22px,5.6vw,30px)/1.2 Georgia,serif;letter-spacing:-.025em;}
+.crowns-my-four .crowns-rushmore-heading,.crowns-my-four .crowns-rushmore-grid {max-width:850px;margin:auto;}
+.crowns-my-four .crowns-rushmore-grid {gap:clamp(7px,3vw,36px);align-items:center;margin-top:6px;}
+.crowns-page .crowns-my-four button.crowns-action {color:var(--c-gold);border:none;background:none;padding:0 4px;min-height:44px;min-width:44px;}
+.crowns-my-four .crowns-rushmore-slot select {font-size:16px;min-height:44px;}
+.crowns-my-four .crowns-rushmore-empty {aspect-ratio:5/7;background:#10111399;box-shadow:inset 0 4px 10px #0007;}
+.crowns-my-four p.crowns-rushmore-note {margin-top:12px;}
+.crowns-my-cards-tabs {display:flex;justify-content:space-between;gap:4px;border-bottom:1px solid var(--c-line);margin:2px 0 18px;flex-wrap:wrap;}
+.crowns-my-cards-tabs a {display:grid;place-items:center;min-height:46px;color:var(--c-muted);font-size:clamp(11px,3.18vw,14px);font-weight:600;border-bottom:2px solid transparent;}
+.crowns-my-cards-tabs a[aria-current] {color:var(--c-gold);border-color:currentColor;}
+@media(min-width:680px) {
+  .crowns-page--personal .crowns-nav,.crowns-my-cards-tabs {justify-content:flex-start;gap:30px;}
+}
+.crowns-page--personal :is(button,a,summary,select,input):focus-visible {outline:2px solid #f4d9a3;outline-offset:2px;}
+.crowns-vault-tools {display:flex;gap:6px;margin-bottom:12px;}
+.crowns-vault-tools :is(label,button),#vault-options select {display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;gap:6px;border:1px solid #3d3e41;border-radius:8px;background:#191a1d;color:inherit;padding:0 9px;font-size:12px;}
+.crowns-vault-tools label {flex:1;color:var(--c-muted);}
+.crowns-vault-tools svg {flex:none;width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;}
+.crowns-page .crowns-vault .crowns-vault-tools input[type=search] {width:100%;min-width:0;color:var(--c-white);background:none;border:none;padding:0;font-size:16px;height:38px;}
+.crowns-vault-tools input::placeholder {color:var(--c-muted);font-size:13px;}
+.crowns-vault button,.crowns-focus-card {cursor:pointer;}
+.crowns-vault-tools button:is([aria-expanded=true],[aria-pressed=true]) {color:var(--c-gold);border-color:#887552;}
+#vault-options:not([hidden]) {display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px;}
+#vault-options label {color:var(--c-muted);font-size:12px;}
+#vault-options select {display:block;width:100%;color:var(--c-white);margin-top:5px;font-size:16px;}
+#vault-options label:first-child {grid-column:1/-1;}
+.crowns-vault-summary {display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--c-muted);font-size:12px;}
+.crowns-vault-summary button {color:var(--c-gold);background:none;border:none;min-height:40px;}
+.crowns-vault h3 {display:flex;align-items:center;gap:12px;margin:18px 0 10px;font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--c-gold);}
+.crowns-vault h3::after {content:"";flex:1;height:1px;background:linear-gradient(90deg,#514637,transparent);}
+.crowns-vault-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(8px,2vw,18px);}
+.crowns-vault[data-large=true] .crowns-vault-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+@media(min-width:680px) {
+  #vault-options:not([hidden]) {grid-template-columns:repeat(5,minmax(0,1fr));}
+  #vault-options label:first-child {grid-column:auto;}
+  .crowns-vault-grid {grid-template-columns:repeat(auto-fill,minmax(154px,1fr));}
+  .crowns-vault[data-large=true] .crowns-vault-grid {grid-template-columns:repeat(auto-fill,minmax(228px,1fr));}
+}
+.crowns-case,.crowns-focus-card {display:block;width:100%;min-width:0;border:1px solid #414245;border-bottom-color:#222326;border-radius:9px;
+  padding:clamp(5px,1.5vw,10px);color:inherit;background:linear-gradient(145deg,#303134,#1f2023 36%,#17181a 80%,#212224);
+  box-shadow:inset 0 1px #ffffff17,inset 0 -2px #090a0c,0 4px 7px #0009;}
+.crowns-well {display:grid;place-items:center;position:relative;width:100%;aspect-ratio:5/7;border-radius:4px;
+  background:#0b0b0d;box-shadow:inset 0 3px 6px #000,0 1px 1px #ffffff25,0 -1px #050505;}
+.crowns-well[data-orientation=landscape] {aspect-ratio:7/5;}
+.crowns-well img {position:absolute;display:block;width:94%;height:94%;object-fit:contain;}
+.crowns-well span {font-size:10px;color:var(--c-muted);overflow-wrap:anywhere;}
+.crowns-focus-card {padding:3%;border-color:#807053;border-radius:5px;box-shadow:0 6px 10px #000b,inset 0 1px #f7db9a40;}
+.crowns-plate {display:grid;gap:2px;margin:8px 0 4px;font-size:clamp(11px,2.9vw,14px);line-height:1.25;overflow-wrap:anywhere;}
+.crowns-plate strong {font-weight:600;}
+.crowns-plate small {color:#b5b5b7;font-size:clamp(10px,2.6vw,12px);}
+.crowns-case[data-special=true] {border-top-color:#ae956b;}
+.crowns-case[data-special=true] small:last-child {color:var(--c-gold);}
+@media(hover:hover) {
+  .crowns-case:hover,.crowns-focus-card:hover {border-color:#ab946d;}
+}

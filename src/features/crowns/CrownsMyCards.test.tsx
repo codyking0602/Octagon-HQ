@@ -43,3 +43,52 @@ describe("Crowns personal collection",()=>{
     expect(other.querySelector("option[value='50']")).toBeDisabled();
   });
 });
+
+describe("The CROWNS Vault", () => {
+  it("groups owned copies, preserves orientation and combines filters without changing Rushmore", async () => {
+    const data: CrownsData = {
+      ...catalog,
+      cards: [...catalog.cards, {...catalog.cards[0]!, id:2, title:"Finals", series_slug:"classic", release_year:2025, orientation_override:"landscape"}],
+      series: [{...catalog.series[0]!, family:"eclipse"}, {...catalog.series[0]!, family:"classic", slug:"classic", name:"Classic Base"}],
+    };
+    mock.copies = [owned, {...owned, copy_id:51, card_id:2, variant_id:null, serial_number:null}];
+    mock.slots = [{slot:1, copy_id:50, profile_id:mock.profile}];
+    render(<MemoryRouter><CrownsMyCards data={data} urls={urls} owner={false} onOpen={vi.fn()} /></MemoryRouter>);
+    const hero = await screen.findByRole("heading",{name:"Mount Rushmore"});
+    expect(hero.compareDocumentPosition(screen.getByRole("navigation")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const vault = screen.getByRole("region",{name:"The CROWNS Vault"});
+    const images = () => Array.from(vault.querySelectorAll("img"), img => img.alt);
+    expect(images()).toEqual(["Finals","Brian Orakpo"]);
+    expect(vault.querySelector("img")?.parentElement).toHaveAttribute("data-orientation","landscape");
+    fireEvent.click(screen.getByRole("button",{name:"Enlarge cards"}));
+    expect(vault).toHaveAttribute("data-large","true");
+    fireEvent.click(screen.getByRole("button",{name:"Sort & filter"}));
+    const choose = (name:string, value:string) => fireEvent.change(screen.getByLabelText(name), {target:{value}});
+    choose("Sort by", "Year");
+    expect(images()).toEqual(["Brian Orakpo","Finals"]);
+    for (const [name,value] of Object.entries({Year:"2026", Family:"CROWNS Eclipse", Design:"Lunar", Edition:"Blue Moon"})) {
+      choose(name,value);
+      expect(images()).toEqual(["Brian Orakpo"]);
+      choose(name,"");
+    }
+    choose("Edition","Standard");
+    fireEvent.change(screen.getByRole("searchbox"),{target:{value:"moon orakpo"}});
+    expect(screen.getByText(/No cards match/)).toBeVisible();
+    expect(screen.getByRole("button",{name:/View Brian Orakpo/})).toBeVisible();
+    fireEvent.click(screen.getByRole("button",{name:"Clear filters"}));
+    expect(images()).toHaveLength(2);
+    fireEvent.error(vault.querySelector("img")!);
+    expect(screen.getByText("Artwork unavailable")).toBeVisible();
+  });
+
+  it("ignores admin deep links and never substitutes base artwork for a missing variant", async () => {
+    mock.copies = [{...owned,variant_id:99}];
+    render(<MemoryRouter initialEntries={["/crowns/my-cards?view=ownership"]}>
+      <CrownsMyCards data={catalog} urls={urls} owner={false} onOpen={vi.fn()}/>
+    </MemoryRouter>);
+    await screen.findByText("1 card owned");
+    expect(screen.queryByText("Manage ownership")).toBeNull();
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByText(/not currently available/)).toBeVisible();
+  });
+});
