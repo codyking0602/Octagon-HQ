@@ -438,8 +438,8 @@ try {
     await tap(".crowns-original-trigger");
     await waitFor('Boolean(document.querySelector(".crowns-viewer--original .crowns-original-image"))');
     await assertFits();
-    const qrProof=await evaluate('(()=>{const i=document.querySelector(".crowns-original-image"),r=i.getBoundingClientRect(),cs=getComputedStyle(i);return {back:i.alt.endsWith("back original artwork"),hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===i,transform:cs.transform,pointer:cs.pointerEvents,link:document.querySelector(".crowns-original-actions a[target=_blank]")?.getAttribute("href"),src:i.getAttribute("src")}})()');
-    if(!qrProof.back||!qrProof.hit||qrProof.transform!=="none"||qrProof.pointer!=="auto"||qrProof.link!==qrProof.src)throw new Error("CROWNS native original QR access: "+JSON.stringify(qrProof));
+    const qrProof=await evaluate('(()=>{const i=document.querySelector(".crowns-original-image"),r=i.getBoundingClientRect(),cs=getComputedStyle(i);return {back:i.alt.endsWith("back original artwork"),hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===i,transform:cs.transform,pointer:cs.pointerEvents,externalLink:!!document.querySelector(".crowns-original-actions a[target=_blank]"),src:i.getAttribute("src"),callout:cs.webkitTouchCallout,actions:[...document.querySelectorAll(".crowns-original-actions .crowns-action")].map(a=>({height:a.getBoundingClientRect().height,top:a.getBoundingClientRect().top}))}})()');
+    if(!qrProof.back||!qrProof.hit||qrProof.transform!=="none"||qrProof.pointer!=="auto"||qrProof.externalLink||!qrProof.src||qrProof.callout==="none"||qrProof.actions.some(a=>a.height>38||Math.abs(a.top-qrProof.actions[0].top)>2))throw new Error("CROWNS native original QR access: "+JSON.stringify(qrProof));
     await tap('[aria-label="Return to card viewer"]');
     await waitFor('!document.querySelector(".crowns-viewer--original")');
     await tap('[aria-label="Close card details"]');
