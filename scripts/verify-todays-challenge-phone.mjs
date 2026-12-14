@@ -431,6 +431,17 @@ try {
     await tap('[aria-label="Back to card details"]');
     await waitFor('Boolean(document.querySelector("dialog[open]:not(.crowns-viewer--expanded)"))');
     await assertFits();
+    await tap(".crowns-full-artwork__sides button:nth-child(2)");
+    await waitFor('document.querySelector(".crowns-foil-card__face--back")?.getAttribute("aria-hidden")==="false"');
+    const backTouchable=await evaluate('getComputedStyle(document.querySelector(".crowns-foil-card__face--back img")).pointerEvents==="auto"');
+    if(!backTouchable)throw new Error("CROWNS Spotlight back image must receive native touch actions");
+    await tap(".crowns-original-trigger");
+    await waitFor('Boolean(document.querySelector(".crowns-viewer--original .crowns-original-image"))');
+    await assertFits();
+    const qrProof=await evaluate('(()=>{const i=document.querySelector(".crowns-original-image"),r=i.getBoundingClientRect(),cs=getComputedStyle(i);return {back:i.alt.endsWith("back original artwork"),hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===i,transform:cs.transform,pointer:cs.pointerEvents,link:document.querySelector(".crowns-original-actions a[target=_blank]")?.getAttribute("href"),src:i.getAttribute("src")}})()');
+    if(!qrProof.back||!qrProof.hit||qrProof.transform!=="none"||qrProof.pointer!=="auto"||qrProof.link!==qrProof.src)throw new Error("CROWNS native original QR access: "+JSON.stringify(qrProof));
+    await tap('[aria-label="Return to card viewer"]');
+    await waitFor('!document.querySelector(".crowns-viewer--original")');
     await tap('[aria-label="Close card details"]');
     await waitFor('!document.querySelector("dialog[open]")');
     await assertFits();
