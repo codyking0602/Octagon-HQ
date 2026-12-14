@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
 import { CrownsHome } from "./CrownsHome";
+import { CrownsAdminMenu } from "./CrownsAdminMenu";
 import { CrownsMyCards } from "./CrownsMyCards";
 import { CrownsWishlistButton } from "./CrownsRequests";
 import { CrownsWordmark } from "./CrownsWordmark";
@@ -195,18 +196,8 @@ export default function CrownsPage() {
         </Link>
         <div className="crowns-masthead__aside">
           <CrownsShareButton />
-          {access.is_owner && (page === "my-cards" ?
-            <details key={location.key} className="crowns-admin"
-              onKeyDown={e => { if (e.key === "Escape") { e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); } }}
-              onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; }}>
-              <summary>Admin</summary>
-              <div>
-                <Link to="/crowns/studio?view=dashboard">Studio</Link>
-                <Link to="?view=ownership">Manage ownership</Link>
-                <Link to="?view=requests">Request Inbox</Link>
-              </div>
-            </details> :
-            <Link className="crowns-back crowns-upload-link" to="/crowns/studio?view=dashboard">STUDIO</Link>)}
+          {page === "my-cards" ? <CrownsAdminMenu owner={access.is_owner} /> :
+            access.is_owner && <Link className="crowns-back crowns-upload-link" to="/crowns/studio?view=dashboard">STUDIO</Link>}
           <Link to="/" className="crowns-back">THE HQ ↗</Link>
         </div>
       </header>

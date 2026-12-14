@@ -59,6 +59,16 @@ function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:s
       setSlots(prev=>[...prev.filter(s=>s.slot!==slot),...(id?[{profile_id:profile,slot,copy_id:Number(id)}]:[])]);
     }catch(e){setError(getError(e));}finally{lock.current=false;setBusy(false);}
   };
+  // Administrative destinations should be visible immediately, rather than
+  // appearing below the personal collection and Mount Rushmore on mobile.
+  if (owner && (view === "requests" || view === "ownership")) {
+    return <section className="crowns-my-cards">
+      <Link className="crowns-action crowns-action--outline" to="/crowns/my-cards">‹ My Cards</Link>
+      {view === "requests"
+        ? <CrownsRequestInbox data={data} urls={urls} onOpen={onOpen} focusId={params.get("request")} onFulfilled={reload}/>
+        : <OwnershipManager data={data} ownProfile={profile} onChange={reload}/>}
+    </section>;
+  }
   return <section className="crowns-my-cards">
     {error&&<p className="crowns-alert crowns-alert--error" role="alert">{error} <button type="button" onClick={reload}>Retry</button></p>}
     {loading && !copies.length?<p className="crowns-message">Loading your cards…</p>:<>
@@ -81,9 +91,7 @@ function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:s
     </nav>
     {view==="wishlist"&&<CrownsCollectorRequests key="wishlist" kind="wishlist" data={data} urls={urls} onOpen={onOpen}/>}
     {view==="subjects"&&<CrownsCollectorRequests key="subjects" kind="subject" data={data} urls={urls} onOpen={onOpen}/>}
-    {view==="requests"&&owner&&<CrownsRequestInbox data={data} urls={urls} onOpen={onOpen} focusId={params.get("request")} onFulfilled={reload}/>}
     {view==="collectors"&&<CrownsCollectors data={data} urls={urls} onOpen={onOpen} collectorId={params.get("collector")} onSelect={id=>setParams(id?{view:"collectors",collector:id}:{view:"collectors"})}/>}
-    {view==="ownership" && owner && <OwnershipManager data={data} ownProfile={profile} onChange={reload}/>}
     {view==="collection" && (!loading || copies.length > 0) && <>
       <CrownsVault items={valid} total={copies.length} urls={urls} onOpen={onOpen}/>
       {!copies.length && !error && <div className="crowns-compact-empty"><strong>No confirmed cards yet.</strong><p>Cards appear here when Crowns confirms you have received them.</p><Link className="crowns-action crowns-action--outline" to="/crowns/gallery">Explore the checklist</Link></div>}
