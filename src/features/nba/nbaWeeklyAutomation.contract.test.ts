@@ -31,6 +31,13 @@ describe("NBA unattended editorial safeguards", () => {
     expect(flow).toContain("workflow run validate.yml --ref");
     expect(flow).toContain("completed success");
     expect(flow).toContain("--match-head-commit");
+    expect(flow).toContain('gh pr merge "$PR_URL" --auto --squash --match-head-commit');
+    expect(flow).toContain("Resolve durable current-week package or original bot PR");
+    expect(flow).toContain("Existing NBA PR has unexpected changed files");
+    expect(flow).toContain("Resuming original verified NBA PR");
+    expect(flow).toContain("the next run must resume this same PR");
+    expect(flow).toContain("steps.durable.outputs.mode == 'generate'");
+    expect(flow).not.toContain("--admin");
     expect(flow).toContain("workflow run deploy-cloudflare.yml --ref main");
     expect(flow).toContain("no unverified claims.");
     expect(flow).toContain('latest_main" != "$expected_main');

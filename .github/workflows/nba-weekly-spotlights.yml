@@ -59,20 +59,67 @@ jobs:
       - name: Determine Central publication window without skipping delayed runs
         id: clock
         run: node scripts/nba-weekly-clock.mjs
+      - name: Resolve durable current-week package or original bot PR
+        if: steps.clock.outputs.publish == 'true'
+        id: durable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          week=$(node --input-type=module -e 'import {finishedWeek} from "./scripts/generate-nba-weekly-spotlight.mjs"; console.log(finishedWeek().weekEnd)')
+          archive="data/generated/nba/weekly-$week.json"
+          if node -e 'const p=require("./public/nba-weekly/active.json");process.exit(p.weekEnd===process.argv[1]&&p.player?.teamId&&p.team?.seasonRecord&&p.team?.conferenceSeed&&p.team?.standingsAsOf?0:1)' "$week"; then
+            test -f "$archive"
+            cmp -s "$archive" public/nba-weekly/active.json
+            echo "mode=published" >> "$GITHUB_OUTPUT"
+            echo "Current-week package already recorded on main; verify delivery only."
+            exit 0
+          fi
+          # Recover the same trusted bot PR before collecting or generating anything.
+          candidate=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" |
+            jq -sc --arg week "$week" --arg repo "$GITHUB_REPOSITORY" '
+              add | map(select(.title == ("Weekly NBA spotlights · " + $week)
+                and .user.login == "github-actions[bot]"
+                and .head.repo.full_name == $repo
+                and (.head.ref | startswith("bot/nba-weekly-" + $week + "-"))))
+              | sort_by([(.auto_merge != null), .number]) | last // empty')
+          if [[ -z "$candidate" ]]; then
+            echo "mode=generate" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          number=$(jq -r .number <<< "$candidate")
+          branch=$(jq -r .head.ref <<< "$candidate")
+          head=$(jq -r .head.sha <<< "$candidate")
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$number/files?per_page=100" |
+            jq -sc 'add | map(.filename) | sort')
+          [[ "$files" == "$(jq -nc --arg archive "$archive" '[$archive,"public/nba-weekly/active.json"] | sort')" ]] || {
+            echo "::error::Existing NBA PR has unexpected changed files; no competing PR created."
+            exit 1
+          }
+          git fetch origin "$branch"
+          [[ "$(git rev-parse FETCH_HEAD)" == "$head" ]] || { echo "::error::NBA PR moved during recovery"; exit 1; }
+          git show "$head:public/nba-weekly/active.json" > "$RUNNER_TEMP/nba-recovered-active.json"
+          git show "$head:$archive" | cmp -s - "$RUNNER_TEMP/nba-recovered-active.json"
+          node -e 'const p=require(process.argv[1]);if(p.weekEnd!==process.argv[2]||!p.player?.name||!p.team?.name||p.player.highlightSourceChannelId!=="UCWJ2lWNubArHWmf3FIHbfcQ"||!p.player.highlightUrl||!p.team.standingsAsOf) throw Error("Original NBA package is incomplete or for a different week")' "$RUNNER_TEMP/nba-recovered-active.json" "$week"
+          echo "mode=resume" >> "$GITHUB_OUTPUT"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "Resuming original verified NBA PR #$number ($head), not creating another."
       - name: Restore growing official YouTube video catalog
-        if: steps.clock.outputs.run == 'true'
+        if: steps.clock.outputs.run == 'true' && steps.durable.outputs.mode != 'resume' && steps.durable.outputs.mode != 'published'
         uses: actions/cache/restore@v4
         with:
           path: .nba-weekly-video-cache.json
           key: nba-weekly-youtube-${{ github.run_id }}
           restore-keys: nba-weekly-youtube-
       - name: Collect fresh videos from the official @NBA YouTube channel
-        if: steps.clock.outputs.run == 'true'
+        if: steps.clock.outputs.run == 'true' && steps.durable.outputs.mode != 'resume' && steps.durable.outputs.mode != 'published'
         env:
           YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
         run: node scripts/generate-nba-weekly-spotlight.mjs --collect-only
       - name: Retain official videos for upcoming verified weekly picks
-        if: steps.clock.outputs.run == 'true'
+        if: steps.clock.outputs.run == 'true' && steps.durable.outputs.mode != 'resume' && steps.durable.outputs.mode != 'published'
         uses: actions/cache/save@v4
         with:
           path: .nba-weekly-video-cache.json
@@ -81,15 +128,15 @@ jobs:
         if: steps.clock.outputs.publish == 'true'
         run: node --test scripts/nba-weekly-clock.fixtures.mjs scripts/generate-nba-weekly-spotlight.fixtures.mjs
       - name: Install official YouTube archive metadata reader for keyless catch-up
-        if: steps.clock.outputs.publish == 'true'
+        if: steps.clock.outputs.publish == 'true' && steps.durable.outputs.mode == 'generate'
         run: python -m pip install --disable-pip-version-check --quiet yt-dlp
       - name: Gather last complete week's NBA results and verified YouTube highlights
-        if: steps.clock.outputs.publish == 'true'
+        if: steps.clock.outputs.publish == 'true' && steps.durable.outputs.mode == 'generate'
         env:
           YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
         run: node scripts/generate-nba-weekly-spotlight.mjs
       - name: Reject falsely green overdue weekly content
-        if: steps.clock.outputs.publish == 'true'
+        if: steps.clock.outputs.publish == 'true' && steps.durable.outputs.mode == 'generate'
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
@@ -107,8 +154,23 @@ jobs:
         id: propose
         env:
           GH_TOKEN: ${{ github.token }}
+          DURABLE_MODE: ${{ steps.durable.outputs.mode }}
+          RECOVERED_BRANCH: ${{ steps.durable.outputs.branch }}
+          RECOVERED_HEAD: ${{ steps.durable.outputs.head }}
+          RECOVERED_PR: ${{ steps.durable.outputs.number }}
         run: |
           set -euo pipefail
+          git config user.name "octagon-weekly-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ "$DURABLE_MODE" == "resume" ]]; then
+            [[ "$(gh pr view "$RECOVERED_PR" --json headRefOid --jq .headRefOid)" == "$RECOVERED_HEAD" ]]
+            git switch -c "$RECOVERED_BRANCH" "$RECOVERED_HEAD"
+            echo "created=true" >> "$GITHUB_OUTPUT"
+            echo "branch=$RECOVERED_BRANCH" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$RECOVERED_HEAD" >> "$GITHUB_OUTPUT"
+            echo "pr=https://github.com/$GITHUB_REPOSITORY/pull/$RECOVERED_PR" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if git diff --quiet -- public/nba-weekly/active.json; then
             echo "No new verified NBA weekly package"
             echo "created=false" >> "$GITHUB_OUTPUT"
@@ -185,9 +247,19 @@ jobs:
             fi
             latest_head=$(gh pr view "$PR_URL" --json headRefOid --jq .headRefOid)
             [[ "$latest_head" == "$head_sha" ]] || { echo "::error::PR head moved after validation"; exit 1; }
-            gh pr merge "$PR_URL" --squash --delete-branch --match-head-commit "$head_sha"
-            echo "Verified exact-head NBA weekly package merged after $attempt attempt(s)." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            # Normal protected auto-merge, never a direct-push bypass.
+            gh pr merge "$PR_URL" --auto --squash --match-head-commit "$head_sha"
+            for i in $(seq 1 18); do
+              pr_state=$(gh pr view "$PR_URL" --json state,headRefOid)
+              if [[ "$(jq -r .state <<< "$pr_state")" == "MERGED" ]]; then
+                echo "Verified exact-head NBA weekly package merged after $attempt attempt(s)." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              [[ "$(jq -r .headRefOid <<< "$pr_state")" == "$head_sha" ]] || { echo "::error::NBA PR head changed while protected merge was pending"; exit 1; }
+              sleep 10
+            done
+            echo "::error::Protected merge is pending for $PR_URL; the next run must resume this same PR."
+            exit 1
           done
           echo "::error::Main kept advancing; leave NBA weekly PR open and fail rather than merging an unverified head."
           exit 1
@@ -206,9 +278,17 @@ jobs:
           main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           if [[ "$CREATED" == "true" ]]; then
             merged=$(gh pr view "$PR_URL" --json mergeCommit --jq .mergeCommit.oid)
-            if [[ -z "$merged" || "$merged" != "$main_sha" ]]; then
+            git fetch origin main
+            if [[ -z "$merged" || "$(git rev-parse origin/main)" != "$main_sha" ]] ||
+              ! git merge-base --is-ancestor "$merged" "$main_sha" ||
+              ! git show "$main_sha:public/nba-weekly/active.json" | cmp -s - public/nba-weekly/active.json; then
               echo "::error::Main moved before exact deployment; no unverified claims."
               exit 1
+            fi
+            merged="$main_sha"
+            if verify_live; then
+              echo "Current NBA package already verified live." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
             fi
           else
             if verify_live; then
