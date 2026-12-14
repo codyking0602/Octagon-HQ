@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSupabaseClient } from "../../../lib/supabase";
-import type { Edition } from "./history";
+import type { Edition, BroadcastEdition } from "./history";
 
 export function useRankingHistory() {
   return useQuery({
@@ -46,4 +46,22 @@ export async function record(id: string, action: "start" | "skipped" | "complete
   try {
     return await (!member && navigator.locks ? navigator.locks.request(key, save) : save());
   } catch { return false; }
+}
+
+export interface RevealDraft { edition: BroadcastEdition; token: string }
+export function useRevealBroadcasts(enabled = true) {
+  return useQuery({ queryKey: ["ufc-reveal-broadcasts"], enabled, queryFn: async (): Promise<BroadcastEdition[]> => {
+    const client = getSupabaseClient(); if (!client) return [];
+    const { data, error } = await client.rpc("ufc_reveal_broadcasts");
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  } }).data;
+}
+export function useRevealDraft(enabled: boolean, member?: string) {
+  return useQuery({ queryKey: ["ufc-reveal-draft", member], enabled: enabled && !!member, queryFn: async (): Promise<RevealDraft | null> => {
+    const client = getSupabaseClient(); if (!client) return null;
+    const { data, error } = await client.rpc("preview_ufc_reveal");
+    if (error) throw error;
+    return data ?? null;
+  } });
 }
