@@ -28,8 +28,8 @@ it("prepares only the current side, shares actual image bytes and revokes downlo
  const file=vi.mocked(shareArtworkFiles).mock.calls[0]![0][0]!;
  expect(file.name).toBe("Card - front.png");
  expect(file.size).toBe("front bytes".length);
- await waitFor(()=>expect(screen.getByRole("button",{name:"Back",exact:true})).toBeEnabled());
- fireEvent.click(screen.getByRole("button",{name:"Back",exact:true}));
+ await waitFor(()=>expect(screen.getByRole("button",{name:"Back"})).toBeEnabled());
+ fireEvent.click(screen.getByRole("button",{name:"Back"}));
  await waitFor(()=>expect(screen.getByRole("link",{name:"Save image"})).toHaveAttribute("download","Card - back.png"));
  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test-image");
  fireEvent.click(screen.getByRole("button",{name:"Share image"}));
