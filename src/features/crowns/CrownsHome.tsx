@@ -6,9 +6,9 @@ import { type crownsHomeFeatures } from "./crownsHomeFeatures";
 
 type HomeFeatures = ReturnType<typeof crownsHomeFeatures>;
 
-function DisplayArtwork({card, data, urls, onOpen, seen, slot, index, signing}: {
+function DisplayArtwork({card, data, urls, onOpen, seen, slot, index, signing, passive = false}: {
   card: CrownsCard; data: CrownsData; urls: Record<string,string>; onOpen: (id:number)=>void;
-  seen: Set<string>; slot: string; index: number; signing: boolean;
+  seen: Set<string>; slot: string; index: number; signing: boolean; passive?: boolean;
 }) {
   const path = card.front_path;
   const src = path ? urls[path] : undefined;
@@ -23,9 +23,8 @@ function DisplayArtwork({card, data, urls, onOpen, seen, slot, index, signing}: 
   }, [src, failed, retried]);
   const label = cardLabel(card,data.subjects);
   const waiting = !!path && signing && urls[path] === undefined;
-  return <button type="button" className="crowns-home-display" data-orientation={cardOrientation(card,data.series)}
-    aria-label={"Open Spotlight for " + label} onClick={()=>onOpen(card.id)}>
-    <span className="crowns-home-well">
+  const orientation = cardOrientation(card,data.series);
+  const well = <span className="crowns-home-well">
       {src && failed !== src ? <img src={src} alt={label} loading="eager" decoding="async"
         fetchPriority={index < 3 ? "high" : "auto"} draggable={false}
         className={entrance ? "crowns-home-art-arrival" : undefined}
@@ -33,8 +32,10 @@ function DisplayArtwork({card, data, urls, onOpen, seen, slot, index, signing}: 
         onLoad={() => { if (!seen.has(key)) { seen.add(key); setEntrance(true); } }}
         onError={() => setFailed(src)}/> :
         <span className="crowns-home-art-placeholder">{waiting || (src && retried !== src) ? "Loading artwork…" : "Artwork unavailable"}</span>}
-    </span>
-  </button>;
+    </span>;
+  return passive ? <span className="crowns-home-display" data-orientation={orientation}>{well}</span> :
+    <button type="button" className="crowns-home-display" data-orientation={orientation}
+      aria-label={"Open Spotlight for " + label} onClick={()=>onOpen(card.id)}>{well}</button>;
 }
 
 export function CrownsHome({data,urls,onExplore2026,onOpen,features,seen,signing}: {
@@ -74,18 +75,19 @@ export function CrownsHome({data,urls,onExplore2026,onOpen,features,seen,signing
     {daily && <section className="crowns-home-daily" aria-labelledby="crowns-card-of-day">
       <div className="crowns-home-section-heading">
         <h2 id="crowns-card-of-day">Card of the Day</h2>
-        <span className="crowns-eyebrow">DAILY SPOTLIGHT</span>
+        <span className="crowns-home-daily-arrow" aria-hidden="true">↗</span>
       </div>
       <div className="crowns-home-daily-content" data-orientation={cardOrientation(daily,data.series)}>
         <DisplayArtwork key={daily.id} card={daily} data={data} urls={urls} onOpen={onOpen}
-          seen={seen} slot="daily" index={4} signing={signing}/>
+          seen={seen} slot="daily" index={4} signing={signing} passive/>
         <div className="crowns-home-daily-copy">
           <small>{dailySeries?.name}</small>
           <h3>{cardLabel(daily,data.subjects)}</h3>
           <p>{[daily.release_year, crownsSubjectNumber(daily)].filter(Boolean).join(" · ")}</p>
-          <button type="button" className="crowns-action crowns-action--outline" onClick={()=>onOpen(daily.id)}>View card ↗</button>
+          <span className="crowns-home-daily-hint">View artwork</span>
         </div>
       </div>
+      <button type="button" className="crowns-home-daily-target" aria-label={"Open Card of the Day: "+cardLabel(daily,data.subjects)} onClick={()=>onOpen(daily.id)}/>
     </section>}
     <section className="crowns-next-chapter" aria-label="The next chapter">
       <span className="crowns-eyebrow">THE NEXT CHAPTER</span>
