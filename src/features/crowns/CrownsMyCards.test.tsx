@@ -43,7 +43,7 @@ describe("Crowns personal collection",()=>{
   it("opens the exact owned parallel and saves a Rushmore slot",async()=>{
     mock.copies=[owned];const open=vi.fn();mount(open);
     const card=await screen.findByRole("button",{name:/View Brian Orakpo.*Blue Moon/});
-    fireEvent.click(card);expect(open).toHaveBeenCalledWith(1,10);
+    fireEvent.click(card);expect(open).toHaveBeenCalledWith(1,10,1);
     expect(card.querySelector("img")?.getAttribute("src")).toBe(urls["variant-front"]);
     fireEvent.click(screen.getByRole("button",{name:"Edit"}));
     fireEvent.change(screen.getByRole("combobox",{name:"Mount Rushmore slot 1"}),{target:{value:"50"}});
@@ -129,4 +129,23 @@ describe("Admin destinations", () => {
     expect(screen.queryByRole("heading",{name:"Request Inbox"})).toBeNull();
     expect(screen.queryByText("Admin")).toBeNull();
   });
+});
+
+it("identifies the unique owned edition and animates a loaded Rushmore slot only once", async()=>{
+  mock.copies=[owned];
+  mock.slots=[{profile_id:mock.profile,slot:3,copy_id:50}];
+  const open=vi.fn();
+  mount(open);
+  const buttons=await waitFor(()=>{const results=screen.getAllByRole("button",{name:/View Brian Orakpo.*Blue Moon/});expect(results).toHaveLength(2);return results;});
+  const favorite=buttons[0]!;
+  expect(favorite).toHaveAttribute("data-finish","unique");
+  const art=favorite.querySelector("img")!;
+  fireEvent.load(art);
+  expect(art).toHaveClass("crowns-rushmore-arrival");
+  expect(art.style.animationDelay).toBe("200ms");
+  expect(screen.getByText("ONE OF ONE")).toBeVisible();
+  fireEvent.click(favorite);
+  expect(open).toHaveBeenCalledWith(1,10,1);
+  fireEvent.click(screen.getByRole("button",{name:"Edit"}));
+  expect(favorite.querySelector("img")).toBe(art);
 });
