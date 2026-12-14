@@ -269,13 +269,27 @@ try {
     await tap(".crowns-checklist-row__main");
     await waitFor('Boolean(document.querySelector("dialog[open]"))');
     await assertFits();
-    await tap(".crowns-artwork-expand");
-    await waitFor('Boolean(document.querySelector(".crowns-viewer--expanded"))');
-    await assertFits();
+    await waitFor('document.querySelector("dialog")?.dataset.phase==="revealing"');
+    const spotlight = await evaluate(`(()=>{
+      const card=document.querySelector(".crowns-foil-card");
+      const images=Array.from(card.querySelectorAll("img"));
+      const entrance=card.getAnimations().find(a=>a.animationName==="crowns-card-entrance");
+      return {loaded:images.every(i=>i.complete && i.naturalWidth>0),width:card.offsetWidth,
+        first:entrance?.effect.getKeyframes()[0].transform,skip:!!document.querySelector(".crowns-skip")};
+    })()`);
+    if(!spotlight.loaded || !spotlight.skip || spotlight.width<width*.86 || !spotlight.first?.includes("rotateY(-186deg)"))throw new Error("CROWNS Spotlight must open back first with decoded faces: "+JSON.stringify(spotlight));
     const foil = await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card");return {faces:card?.querySelectorAll("img").length,sheen:card?.querySelectorAll(".crowns-foil-card__sheen").length,ratio:card?.offsetWidth/card?.offsetHeight}})()');
     if(foil.faces!==2 || foil.sheen!==2 || Math.abs(foil.ratio-11/15)>.02) throw new Error("CROWNS 3D card faces/ratio: "+JSON.stringify(foil));
     const opening=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card"),stage=document.querySelector(".crowns-full-artwork__stage");return {entrance:card.classList.contains("crowns-foil-card--entering"),animation:getComputedStyle(card).animationName,ambient:!!stage.querySelector(".crowns-stage__ambient"),shadow:!!stage.querySelector(".crowns-stage__shadow"),holograms:card.querySelectorAll(".crowns-foil-card__hologram").length,glints:card.querySelectorAll(".crowns-foil-card__glint").length}})()');
     if(!opening.entrance || opening.animation!=="crowns-card-entrance" || !opening.ambient || !opening.shadow || opening.holograms!==2 || opening.glints!==2)throw new Error("CROWNS cinematic entrance/optical layers missing: "+JSON.stringify(opening));
+    await waitFor('document.querySelector("dialog")?.dataset.phase==="ready"');
+    await assertFits();
+    const spotlightShot=await client.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+    writeFileSync(join(proofDir,`crowns-spotlight-${width}.png`),Buffer.from(spotlightShot.data,"base64"));
+    await tap(".crowns-artwork-expand");
+    await waitFor('Boolean(document.querySelector(".crowns-viewer--expanded"))');
+    await assertFits();
+    if(await evaluate('document.querySelector(".crowns-foil-card--entering")!==null'))throw new Error("CROWNS replayed the entrance on expansion");
     await waitFor('document.querySelector(".crowns-foil-card")?.classList.contains("crowns-foil-card--idle")');
     const idleFrame=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card"),a=card.getAnimations().find(a=>a.animationName==="crowns-card-float");return {time:a?.currentTime,translate:getComputedStyle(card).translate}})()');
     await settle(400);
@@ -307,27 +321,32 @@ try {
       await settle(40);
       await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:p.x-dx,y:p.y,id:0}]});
     }
-    await settle(60);
+    // Wait for the final coalesced pointer event before measuring sensitivity.
+    await waitFor(`Math.abs(parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-rotate-y")) - (${startingAngle})) > 50`);
     const duringDrag=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card");return {dragging:card?.classList.contains("crowns-foil-card--dragging"),angle:parseFloat(card?.style.getPropertyValue("--crowns-rotate-y"))}})()');
-    if(!duringDrag.dragging || Math.abs(duringDrag.angle-startingAngle)<90)throw new Error("CROWNS artwork failed to follow touch: "+JSON.stringify({duringDrag,trace:await evaluate("window.__crownsTouchTrace")}));
+    if(!duringDrag.dragging || Math.abs(Math.abs(duringDrag.angle-startingAngle)-57.5)>2)throw new Error("CROWNS artwork failed to follow touch: "+JSON.stringify({duringDrag,trace:await evaluate("window.__crownsTouchTrace")}));
     const reactive=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card"),stage=document.querySelector(".crowns-full-artwork__stage");return {animation:getComputedStyle(card).animationName,foil:parseFloat(card.style.getPropertyValue("--crowns-foil-angle")),shadow:parseFloat(stage.style.getPropertyValue("--crowns-shadow-x"))}})()');
     if(reactive.animation!=="none" || Math.abs(reactive.foil-startingFoil)<10 || Math.abs(reactive.shadow)<5)throw new Error("CROWNS foil/shadow failed to react or idle interrupted touch: "+JSON.stringify(reactive));
     await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
-    await waitFor('document.querySelector(".crowns-full-artwork__sides button:first-child")?.getAttribute("aria-pressed")==="true"');
     await waitFor('!document.querySelector(".crowns-foil-card--dragging")');
-    await settle(500);
-    const coastingAngle=await evaluate('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-rotate-y"))');
-    if(Math.abs(coastingAngle-duringDrag.angle)<3)throw new Error("CROWNS flick did not coast");
+    const restingAngle=await evaluate('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-rotate-y"))');
+    if(Math.abs(restingAngle-startingAngle)>1 || !await evaluate('document.querySelector(".crowns-full-artwork__sides button:nth-child(2)").getAttribute("aria-pressed")==="true"'))throw new Error("CROWNS small drag flipped or failed to settle");
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{...p,id:0}]});
+    await settle(40);
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:p.x-190,y:p.y,id:0}]});
+    await waitFor('document.querySelector(".crowns-full-artwork__sides button:first-child")?.getAttribute("aria-pressed")==="true"');
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await waitFor('!document.querySelector(".crowns-foil-card--dragging")');
     await tap('[aria-label="Reset card view"]');
     const center=await evaluate('(()=>{const r=document.querySelector(".crowns-full-artwork__stage").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()');
-    // Repeated vertical drags must travel through a full turn, not clamp or snap back.
+    // Deliberate vertical drags still traverse full turns at half sensitivity.
     for(let turn=0;turn<3;turn++){
       await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{...center,id:0}]});
       await settle(40);
-      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:center.x,y:center.y-125,id:0}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:center.x,y:center.y-210,id:0}]});
       await settle(150);
       await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
-      await settle(80);
+      await waitFor('!document.querySelector(".crowns-foil-card--dragging")');
     }
     const pitch=await evaluate('parseFloat(document.querySelector(".crowns-foil-card").style.getPropertyValue("--crowns-rotate-x"))');
     if(pitch<360)throw new Error("CROWNS vertical spin was clamped: "+pitch);
@@ -384,7 +403,7 @@ try {
     await tap('[aria-label="Close card details"]');
     await waitFor('!document.querySelector("dialog[open]")');
     await assertFits();
-    console.log(`PASS: CROWNS ${width}px details, full-screen artwork, cinematic entrance, living idle movement, catalog signature profile, settings and immersive taps, clean artwork toggle, reactive optics, flip button, inertial spin, 360° vertical rotation, clean pinch zoom, reset, back and close without page overflow or zoom.`);
+    console.log(`PASS: CROWNS ${width}px details, full-screen artwork, cinematic entrance, living idle movement, catalog signature profile, settings and immersive taps, clean artwork toggle, reactive optics, flip button, damped return, 360° vertical rotation, clean pinch zoom, reset, back and close without page overflow or zoom.`);
   }
 } catch (error) {
   throw new Error(`${error instanceof Error ? error.message : String(error)}\nVite:\n${viteLog}\nChrome:\n${browserLog}`);

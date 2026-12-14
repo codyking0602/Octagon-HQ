@@ -4,7 +4,7 @@ import { useIdentity } from "../identity/IdentityProvider";
 import { memberProfilePath, normalizeMemberName } from "../members/memberProfilesModel";
 import { cardLabel, cardOrientation, crownsClient, loadCrowns, signedCrownsImages, type CrownsData } from "./crownsData";
 import { CrownsViewer } from "./CrownsViewer";
-import { crownsExperience } from "./crownsExperience";
+import { spotlightArtwork, useSpotlightHistory } from "./crownsSpotlight";
 import "../../styles/crowns.css";
 
 export type SharedCollector={profile_id:string;display_name:string;normalized_name:string;initials:string;card_count:number;rushmore_count:number};
@@ -100,6 +100,7 @@ export function CrownsProfileShowcase({displayName,isOwnProfile}:{displayName:st
  const [ownAvailable,setOwnAvailable]=useState(false);
  const [selected,setSelected]=useState<SharedCard|null>(null);
  const [face,setFace]=useState<"front"|"back">("front");
+ const history=useSpotlightHistory();
  const [revision,setRevision]=useState(0);
  useEffect(()=>{
    const refresh=()=>setRevision(v=>v+1);window.addEventListener("focus",refresh);return()=>window.removeEventListener("focus",refresh);
@@ -133,9 +134,10 @@ export function CrownsProfileShowcase({displayName,isOwnProfile}:{displayName:st
    {showcase?<><SharedRushmore rows={showcase.rows} data={showcase.data} urls={showcase.urls} onOpen={open} onOpenCopy={row=>{setFace("front");setSelected(row);}}/>
      <Link className="crowns-action crowns-action--outline" to={collectorPath(showcase.collector.profile_id)}>View full collection ↗</Link></>:<p>Your confirmed released cards will appear here when the member catalog is available.</p>}
    {isOwnProfile&&<Link className="crowns-action crowns-action--outline" to="/crowns/my-cards">Open My Cards</Link>}
-   {art&&selected&&showcase&&<CrownsViewer key={selected.copy_id} title={art.title} face={face} src={(face==="front"?art.front:art.back)?showcase.urls[(face==="front"?art.front:art.back)!]:undefined} frontSrc={art.front?showcase.urls[art.front]:undefined} backSrc={art.back?showcase.urls[art.back]:undefined}
-      orientation={cardOrientation(art.card,showcase.data.series)} experience={crownsExperience({family:art.series?.family,series:art.card.series_slug,rarity:art.series?.rarity,serialLimit:art.limit,signatureOneOfOne:art.variant?.signature_one_of_one})}
-      preview={<div className="crowns-profile-viewer-preview">{(face==="front"?art.front:art.back)&&showcase.urls[(face==="front"?art.front:art.back)!]?<img alt={art.title} src={showcase.urls[(face==="front"?art.front:art.back)!]}/>:<span>Artwork unavailable</span>}</div>}
-      onFaceChange={setFace} onClose={()=>setSelected(null)}><div className="crowns-modal__copy"><span className="crowns-eyebrow">{art.series?.name??"Crowns"}</span><h2>{art.title}</h2><p>{art.variant?.name??"Standard"}{selected.serial_number!==null?` · #${selected.serial_number}/${art.limit??"?"}`:""}</p><p>From {showcase.collector.display_name}'s confirmed collection.</p></div></CrownsViewer>}
+   {art&&selected&&showcase&&<CrownsViewer key={selected.copy_id}
+      {...spotlightArtwork(art.card, art.variant, showcase.data, showcase.urls, selected.serial_number)}
+      history={history} face={face} onFaceChange={setFace} onClose={()=>setSelected(null)}>
+      <div className="crowns-modal__copy"><p>From {showcase.collector.display_name}'s confirmed collection.</p></div>
+   </CrownsViewer>}
  </section>;
 }

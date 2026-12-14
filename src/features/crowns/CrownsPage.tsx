@@ -8,7 +8,7 @@ import { CrownsWordmark } from "./CrownsWordmark";
 import { CrownsShareButton } from "./CrownsShareButton";
 import { CrownsChecklist } from "./CrownsChecklist";
 import { CrownsViewer } from "./CrownsViewer";
-import { crownsExperience } from "./crownsExperience";
+import { spotlightArtwork, useSpotlightHistory } from "./crownsSpotlight";
 import {
   CROWNS_FAMILIES, CrownsCollectionDirectory, CrownsFamilyDetail,
   CrownsSeriesDetail,
@@ -16,7 +16,7 @@ import {
 import { crownsRoute, filterCrownsCatalog, crownsSeriesFilterLabel, crownsSeriesFilterOptions } from "./crownsCatalog";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, crownsSubjectNumber, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsPlanningCards, crownsPotentialYear, crownsReleaseCounts, crownsOfficialName,
+  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsPlanningCards, crownsPotentialYear, crownsReleaseCounts, crownsOfficialName,
 } from "./crownsData";
 import { CrownsContextHelp } from "./CrownsCollectorHelp";
 import { CrownsOwnerStudio } from "./CrownsOwnerStudio";
@@ -85,6 +85,8 @@ export default function CrownsPage() {
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;
   const [copyFeedback,setCopyFeedback] = useState("");
+  const history = useSpotlightHistory();
+  const [signing, setSigning] = useState(true);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -116,9 +118,10 @@ export default function CrownsPage() {
   useEffect(() => {
     if (!allData || access.loading || !access.can_view) return;
     let live = true;
+    setSigning(true);
     void signedCrownsImages(access.is_owner ? crownsStudioCatalog(allData, officialCrownsCatalog(allData), "all") : crownsReleaseCatalog(allData,"2026")).then(next => {
       if (live) setUrls(next);
-    }).catch(() => { if (live) setUrls({}); });
+    }).catch(() => { if (live) setUrls({}); }).finally(() => { if (live) setSigning(false); });
     return () => { live = false; };
   }, [allData, access.is_owner, access.loading, access.can_view]);
 
@@ -126,11 +129,6 @@ export default function CrownsPage() {
   const page = route.page;
   const selectedCard = data?.cards.find(card => card.id === selectedId) ?? null;
   const selectedVariant = data?.variants.find(v=>v.card_id===selectedId && v.id===edition);
-  const selectedFaces = selectedCard && data ? selectedVariant
-    ? { ...selectedCard, front_path:selectedVariant.front_path, back_path:selectedVariant.back_path }
-    : selectedCard : null;
-  const selectedSeries = data?.series.find(s=>s.slug===selectedCard?.series_slug);
-  const selectedPath = selectedFaces ? (face === "front" ? selectedFaces.front_path : selectedFaces.back_path) : null;
   const seriesOptions = crownsSeriesFilterOptions(data?.series ?? [], family);
   const requestedSeries = params.get("series") || "all";
   const activeSeries = seriesOptions.some(s=>s.slug===requestedSeries) ? requestedSeries : "all";
@@ -151,7 +149,7 @@ export default function CrownsPage() {
     const card = data?.cards.find(c=>c.id===id);
     setEdition(card && !card.front_path && !card.back_path ? data?.variants.find(v=>v.card_id===id && (v.front_path||v.back_path))?.id ?? null : null);
   };
-  const seriesName = (slug: string | null) => data?.series.find(s => s.slug === slug)?.name ?? "Unassigned";
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [location.pathname]);
@@ -207,14 +205,14 @@ export default function CrownsPage() {
         ? <div className="crowns-message" role="alert">{error} <button onClick={() => void refresh()}>Retry</button></div>
         : data && (
           <>
-            {page === "home" && <CrownsHome data={data} urls={urls} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
+            {page === "home" && <CrownsHome onOpen={openCard} data={data} urls={urls} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
             {page === "my-cards" && <CrownsMyCards data={data} urls={urls} owner={access.is_owner} onOpen={(id,variant)=>{setSelectedId(id);setEdition(variant);setFace("front");setCopyFeedback("");}} />}
             {page === "collections" && <CrownsCollectionDirectory data={data} />}
             {page === "family" && route.slug && (
               <CrownsFamilyDetail family={route.slug} data={data} urls={urls} year={year} owner={access.is_owner} />
             )}
             {page === "series" && route.slug && (
-              <CrownsSeriesDetail slug={route.slug} data={data} urls={urls} owner={access.is_owner} year={year} refresh={refresh} />
+              <CrownsSeriesDetail onOpen={openCard} slug={route.slug} data={data} urls={urls} owner={access.is_owner} year={year} refresh={refresh} />
             )}
 
             {page === "gallery" && (
@@ -299,20 +297,12 @@ export default function CrownsPage() {
           </>
         )}
 
-      {selectedCard && data && (
-        <CrownsViewer key={selectedCard.id} title={cardLabel(selectedCard,data.subjects)} face={face}
-          src={selectedPath ? urls[selectedPath] : undefined}
-          frontSrc={selectedFaces?.front_path ? urls[selectedFaces.front_path] : undefined}
-          backSrc={selectedFaces?.back_path ? urls[selectedFaces.back_path] : undefined}
-          orientation={cardOrientation(selectedFaces ?? selectedCard, data.series)}
-          experience={crownsExperience({family:selectedSeries?.family,series:selectedCard.series_slug,rarity:selectedSeries?.rarity,serialLimit:selectedVariant ? selectedVariant.serial_limit : selectedCard.standard_serial_limit,signatureOneOfOne:selectedVariant?.signature_one_of_one})}
-          preview={<CardArtwork card={selectedFaces ?? selectedCard} series={data.series} urls={urls} face={face}/>}
-          onFaceChange={setFace} onClose={()=>setSelectedId(null)}>
+      {selectedCard && data && (edition === null || selectedVariant) && (
+        <CrownsViewer key={selectedCard.id} {...spotlightArtwork(selectedCard, selectedVariant, data, urls)}
+          history={history} signing={signing} face={face} onFaceChange={setFace} onClose={()=>setSelectedId(null)}>
             <div className="crowns-modal__copy">
-              <span className="crowns-eyebrow">{seriesName(selectedCard.series_slug)}</span>
-              <h2>{cardLabel(selectedCard,data.subjects)}</h2>
               <div className="crowns-official-name"><span className="crowns-eyebrow">OFFICIAL CARD NAME</span><strong>{crownsOfficialName(selectedCard,data,selectedVariant)}</strong><button type="button" className="crowns-action crowns-action--outline" onClick={async()=>{try { await navigator.clipboard.writeText(crownsOfficialName(selectedCard,data,selectedVariant)); setCopyFeedback("Copied"); } catch { setCopyFeedback("Copy unavailable — select the name above."); }}}>COPY CARD NAME</button><small role="status">{copyFeedback}</small></div>
-              <p>{[crownsSubjectNumber(selectedCard),selectedCard.release_year,selectedCard.classification,humanize(selectedVariant?.status ?? selectedCard.status)].filter(Boolean).join(" · ")}</p>
+              <p>{[selectedCard.classification,humanize(selectedVariant?.status ?? selectedCard.status)].filter(Boolean).join(" · ")}</p>
               {selectedCard.subject_match && <div className="crowns-special-pill">SUBJECT MATCH — permanent checklist number matches the jersey.</div>}
               <p>{data.series.find(s=>s.slug===selectedCard.series_slug)?.rarity ? crownsRarityLabel(data.series.find(s=>s.slug===selectedCard.series_slug)!.rarity) + " series" : ""}</p>
               {selectedCard.legacy && <div className="crowns-special-pill">LEGACY {selectedCard.legacy_reason ? `— ${selectedCard.legacy_reason}` : ""}</div>}
