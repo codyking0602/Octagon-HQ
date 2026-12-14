@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
+import { snapshots } from "./ufc-ranking-history.mjs";
 import { createServer } from "vite";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -104,7 +105,21 @@ try {
   if (!result) throw new Error("Rankings and Fighters What's New sync returned no result.");
 
   const receipts = JSON.parse(await readFile(path.join(root, "docs/rankings/ufc-event-receipts.json"), "utf8"));
+  const { compareBoards } = await vite.ssrLoadModule("/src/features/rankings/reveal/history.ts");
+  const { canonicalRankingInputs } = await vite.ssrLoadModule("/src/features/rankings/data/rankingInputs.ts");
+  // Cloudflare and Supabase releases can finish in either order.
+  let last;
+  for (let attempt = 1; ; attempt++) {
+    const response = await client.rpc("last_ufc_ranking_snapshot");
+    if (!response.error) { last = response.data; break; }
+    if (response.error.code !== "PGRST202" || attempt >= maxAttempts) throw new Error(response.error.message);
+    await wait(retryDelayMs);
+  }
+  const pending = snapshots({ last, sha: sourceSha, allTime: rankingModel.allTime,
+    inputs: canonicalRankingInputs, receipts, compareBoards });
   const notices = {
+    p_previous: last?.sha ?? null,
+    p_snapshots: pending,
     p_sha: sourceSha,
     p_ranks: Object.fromEntries(watchlistModel.shanesWatchlist.fighters.map(({ id, rank }) => [id, rank])),
     p_cards: Object.fromEntries(Object.entries(receipts)
@@ -113,9 +128,14 @@ try {
   };
   const live = await fetch("https://the.hq-app.workers.dev/deployment.json", { cache: "no-store" });
   if (!live.ok || (await live.json()).sha !== sourceSha) throw new Error("Production moved during ranking sync.");
-  const { data: published, error: noticeError } = await client.rpc("sync_ufc_ranking_notices", notices);
+  const { data: published, error: noticeError } = await client.rpc("publish_ufc_ranking_update", notices);
   if (noticeError) throw new Error(noticeError.message);
-  const replay = await client.rpc("sync_ufc_ranking_notices", notices);
+  const receipt = await client.rpc("last_ufc_ranking_snapshot");
+  if (receipt.error || receipt.data?.sha !== (pending.at(-1)?.sha ?? last?.sha)) throw new Error("Snapshot receipt mismatch.");
+  console.log(`Ranking snapshots appended: ${pending.length}. Latest: ${receipt.data.sha}.`);
+  const replay = await client.rpc("publish_ufc_ranking_update", {
+    ...notices, p_previous: receipt.data.sha, p_snapshots: [],
+  });
   if (replay.error || replay.data !== 0) throw new Error("Ranking publication replay failed.");
   console.log(`UFC ranking announcements published: ${published}. Replay: ${replay.data}.`);
 
