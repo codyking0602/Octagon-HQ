@@ -40,7 +40,7 @@ describe("Crowns collector profiles",()=>{
    expect(screen.getAllByText(/Slot [124]/)).toHaveLength(3);
    const button=screen.getByRole("button",{name:/View Brian Orakpo.*Blue Moon.*1\/1/});
    expect(button.querySelector("img")?.getAttribute("src")).toBe(urls.vfront);
-   fireEvent.click(button);expect(open).toHaveBeenCalledWith(1,10);
+   fireEvent.click(button);expect(open).toHaveBeenCalledWith(1,10,1);
  });
  it("does not open an unavailable collector deep link",async()=>{
    mock.cards=[row];const open=vi.fn();
@@ -60,4 +60,17 @@ describe("Crowns collector profiles",()=>{
    await waitFor(()=>expect(screen.queryByLabelText("Crowns collector profile")).toBeNull());
    expect(mock.load).not.toHaveBeenCalled();
  });
+});
+
+it("uses the shared collector vault with exact editions and no invented acquisition dates",async()=>{
+  mock.members=[collector];mock.cards=[row];const open=vi.fn();
+  render(<MemoryRouter><CrownsCollectors data={data} urls={urls} onOpen={open} collectorId={otherId} onSelect={vi.fn()}/></MemoryRouter>);
+  const vault=await screen.findByRole("region",{name:"The CROWNS Vault"});
+  expect(vault).toHaveTextContent("1 card owned");
+  const button=Array.from(vault.querySelectorAll("button")).find(b=>b.getAttribute("aria-label")?.startsWith("View Brian Orakpo"))!;
+  expect(button).toHaveAttribute("data-finish","unique");
+  fireEvent.click(button);
+  expect(open).toHaveBeenCalledWith(1,10,1);
+  fireEvent.click(screen.getByRole("button",{name:"Sort & filter"}));
+  expect(screen.queryByRole("option",{name:"Newest owned"})).toBeNull();
 });

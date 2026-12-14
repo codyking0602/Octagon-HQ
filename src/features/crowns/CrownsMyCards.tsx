@@ -7,7 +7,7 @@ import { cardLabel, crownsClient, type CrownsCard, type CrownsData, type CrownsV
 import { CrownsVault, OwnedArtwork, resolveOwned, type Owned } from "./CrownsVault";
 type Slot = {profile_id:string; slot:number; copy_id:number};
 type Collector = {id:string;display_name:string};
-type Props = {data:CrownsData; urls:Record<string,string>; owner:boolean; onOpen:(id:number,variant:number|null)=>void};
+type Props = {data:CrownsData; urls:Record<string,string>; owner:boolean; onOpen:(id:number,variant:number|null,serial?:number|null)=>void};
 const getError=(cause:unknown)=>cause instanceof Error?cause.message:typeof cause==="object"&&cause&&"message" in cause?String(cause.message):"Unable to save your collection.";
 const ready=(item:CrownsCard|CrownsVariant)=>["finished","printed"].includes(item.status)&&!!item.front_path&&!!item.back_path;
 async function readCollection(profile:string):Promise<Owned[]>{
@@ -32,6 +32,7 @@ function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:s
   const [busy,setBusy]=useState(false);
   const [version,setVersion]=useState(0);
   const lock=useRef(false);
+  const [rushmoreSeen] = useState(() => new Set<string>());
   const reload=()=>setVersion(v=>v+1);
   useEffect(()=>{
     let live=true;setLoading(true);setSlotsReady(false);setEdit(false);setError("");
@@ -77,7 +78,7 @@ function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:s
         <div className="crowns-rushmore-grid">{[1,2,3,4].map(slot=>{
           const row=slots.find(s=>s.slot===slot);const item=valid.find(c=>c.copy.copy_id===row?.copy_id);
           return <div className="crowns-rushmore-slot" key={slot}>
-            {item?<OwnedArtwork item={item} urls={urls} onOpen={onOpen} hero/>:<div className="crowns-rushmore-empty"><span aria-hidden="true">♛</span><small>Slot {slot}</small></div>}
+            {item?<OwnedArtwork key={item.copy.copy_id} item={item} urls={urls} onOpen={onOpen} hero slot={slot} seen={rushmoreSeen}/>:<div className="crowns-rushmore-empty"><span aria-hidden="true">♛</span><small>Slot {slot}</small></div>}
             {edit&&<select aria-label={"Mount Rushmore slot "+slot} value={item?.copy.copy_id??""} disabled={busy||loading} onChange={e=>void setSlot(slot,e.target.value)}><option value="">Empty slot</option>{valid.map(({copy:c,label})=><option key={c.copy_id} value={c.copy_id} disabled={selected.has(c.copy_id)&&c.copy_id!==item?.copy.copy_id}>{label}</option>)}</select>}
           </div>;
         })}</div>
