@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
@@ -101,6 +102,22 @@ try {
   }
 
   if (!result) throw new Error("Rankings and Fighters What's New sync returned no result.");
+
+  const receipts = JSON.parse(await readFile(path.join(root, "docs/rankings/ufc-event-receipts.json"), "utf8"));
+  const notices = {
+    p_sha: sourceSha,
+    p_ranks: Object.fromEntries(watchlistModel.shanesWatchlist.fighters.map(({ id, rank }) => [id, rank])),
+    p_cards: Object.fromEntries(Object.entries(receipts)
+      .filter(([, card]) => card.summary && Object.keys(card.fights).length)
+      .map(([key, card]) => [key, card.summary])),
+  };
+  const live = await fetch("https://the.hq-app.workers.dev/deployment.json", { cache: "no-store" });
+  if (!live.ok || (await live.json()).sha !== sourceSha) throw new Error("Production moved during ranking sync.");
+  const { data: published, error: noticeError } = await client.rpc("sync_ufc_ranking_notices", notices);
+  if (noticeError) throw new Error(noticeError.message);
+  const replay = await client.rpc("sync_ufc_ranking_notices", notices);
+  if (replay.error || replay.data !== 0) throw new Error("Ranking publication replay failed.");
+  console.log(`UFC ranking announcements published: ${published}. Replay: ${replay.data}.`);
 
   console.log([
     "Rankings and Fighters What's New sync complete.",

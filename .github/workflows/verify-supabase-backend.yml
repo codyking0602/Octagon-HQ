@@ -102,6 +102,7 @@ jobs:
             supabase/tests/stage22_draft_room_launch_notification.sql \
             supabase/tests/stage23_ty_miller_contender_notification.sql \
             supabase/tests/skcs_fight_week.sql \
+            supabase/tests/ufc_ranking_receipts.sql \
             supabase/tests/crowns_requests.sql \
             supabase/tests/crowns_collector_profiles.sql \
             supabase/tests/selected_ufc_lifecycle.sql \
