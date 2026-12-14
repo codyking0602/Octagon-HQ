@@ -60,7 +60,8 @@ describe("Crowns Home",()=>{
     fireEvent.load(art);
     expect(art).toHaveClass("crowns-home-art-arrival");
     fireEvent.click(screen.getByRole("button",{name:"Open Spotlight for Card 5"}));
-    fireEvent.click(screen.getByRole("button",{name:"View card ↗"}));
+    expect(screen.queryByText("DAILY SPOTLIGHT")).toBeNull();
+    fireEvent.click(screen.getByRole("button",{name:"Open Card of the Day: Card 1"}));
     expect(onOpen.mock.calls).toEqual([[5],[1]]);
     expect(screen.getByText("Collection reveal coming soon.")).toBeVisible();
     view.unmount();
