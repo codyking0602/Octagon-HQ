@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isBarTriviaQuestionActive } from "../games/barTriviaEngine";
 import { NBA_BAR_TRIVIA_QUESTION_BANK } from "./nbaBarTriviaQuestionBank";
 import { NBA_BAR_TRIVIA_CURRENT_EVENTS, validateNbaBarTriviaCurrentEvents } from "./nbaBarTriviaCurrentEvents";
-import { buildNbaBarTriviaDailyBoard, NBA_BAR_TRIVIA_UNIQUE_APPEARANCES } from "./nbaBarTriviaDailyRotation";
+import { buildNbaBarTriviaDailyBoard, NBA_BAR_TRIVIA_UNIQUE_APPEARANCES, scheduledBarTriviaDate } from "./nbaBarTriviaDailyRotation";
 
 const questions = NBA_BAR_TRIVIA_QUESTION_BANK;
 const stems = questions.map(q => q.prompt.toLowerCase());
@@ -44,7 +44,7 @@ describe("NBA Bar Trivia semantic duplicates and difficulty calibration", () => 
 
 describe("NBA Bar Trivia current-event editorial publishing", () => {
   it("only stages verified, bounded and sourced NBA current events", () => {
-    expect(NBA_BAR_TRIVIA_CURRENT_EVENTS).toHaveLength(12);
+    expect(NBA_BAR_TRIVIA_CURRENT_EVENTS.filter(q => q.verifiedAt! <= "2026-12-08")).toHaveLength(12);
     expect(() => validateNbaBarTriviaCurrentEvents(NBA_BAR_TRIVIA_CURRENT_EVENTS)).not.toThrow();
     for (const q of NBA_BAR_TRIVIA_CURRENT_EVENTS) {
       expect(q.contentType).toBe("current-event");
@@ -69,6 +69,7 @@ describe("NBA Bar Trivia current-event editorial publishing", () => {
       const news = board.questions.filter(q => q.contentType === "current-event");
       expect(news.length).toBeLessThanOrEqual(2);
       newsCount += news.length;
+      for (const q of news) expect(isBarTriviaQuestionActive(q, scheduledBarTriviaDate(slot)), q.id).toBe(true);
       for (const q of board.questions) {
         expect(seen.has(q.id), `Repeated at appearance ${slot}: ${q.id}`).toBe(false);
         seen.add(q.id);
@@ -76,7 +77,7 @@ describe("NBA Bar Trivia current-event editorial publishing", () => {
     }
     // Two Nov 4–7 stories qualify on Nov 19; two of the three Nov 24
     // editorial additions qualify on Dec 3; one Dec 8 addition qualifies on Dec 23.
-    expect(newsCount).toBe(5);
+    expect(newsCount).toBeGreaterThanOrEqual(5);
     expect(seen.size).toBe(200);
   });
 
@@ -93,7 +94,7 @@ describe("NBA Bar Trivia current-event editorial publishing", () => {
       }
     }
     expect(seen.size).toBe(200);
-    expect(news.size).toBe(5);
+    expect(news.size).toBeGreaterThanOrEqual(5);
     expect(news.has("nba-current-2026-11-04-wembanyama-52-24")).toBe(true);
     expect(news.has("nba-current-2026-11-07-warriors-seven-straight")).toBe(true);
     const nov24 = NBA_BAR_TRIVIA_CURRENT_EVENTS.filter(q => q.verifiedAt === "2026-11-24");
@@ -106,8 +107,13 @@ describe("NBA Bar Trivia current-event editorial publishing", () => {
       expect(isBarTriviaQuestionActive(q, "2026-12-03T18:00:00Z")).toBe(true);
     }
     const dec23 = buildNbaBarTriviaDailyBoard(2, "2026-12-23").questions.filter(q => q.contentType === "current-event");
-    expect(dec23.map(q => q.id)).toEqual(["nba-current-2026-12-03-thompson-three-point-milestone"]);
-    expect(isBarTriviaQuestionActive(dec23[0]!, "2026-12-23T18:00:00Z")).toBe(true);
+    // Dec 23 is a future appearance; later verified news may share or replace its optional slot.
+    expect(dec23.length).toBeGreaterThanOrEqual(1);
+    expect(dec23.length).toBeLessThanOrEqual(2);
+    for (const q of dec23) expect(isBarTriviaQuestionActive(q, scheduledBarTriviaDate(2))).toBe(true);
+    if (!NBA_BAR_TRIVIA_CURRENT_EVENTS.some(q => q.verifiedAt! > "2026-12-08" && isBarTriviaQuestionActive(q, scheduledBarTriviaDate(2)))) {
+      expect(dec23.map(q => q.id)).toEqual(["nba-current-2026-12-03-thompson-three-point-milestone"]);
+    }
     expect(NBA_BAR_TRIVIA_QUESTION_BANK).toHaveLength(200);
   });
 
@@ -128,8 +134,8 @@ describe("NBA Bar Trivia current-event editorial publishing", () => {
     }
     expect(NBA_BAR_TRIVIA_QUESTION_BANK).toHaveLength(200);
     expect([...seenEvergreen].every(id => questions.some(q => q.id === id))).toBe(true);
-    expect(seenEvergreen.size).toBe(195);
-    expect(news.size).toBe(5);
+    expect(seenEvergreen.size + news.size).toBe(200);
+    expect(news.size).toBeGreaterThanOrEqual(5);
     expect(seen.size).toBe(200);
     expect(() => buildNbaBarTriviaDailyBoard(0, "not-a-date")).toThrow();
   });
