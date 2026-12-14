@@ -1270,3 +1270,39 @@
 .crowns-original-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:7px;}
 .crowns-original-actions .crowns-action {min-height:44px;padding:8px 11px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;text-align:center;}
 .crowns-original-actions button:disabled {opacity:.5;cursor:default;}
+
+
+/* Clear, removable one-touch magnetic holders. The original artwork is never filtered,
+   cropped, composited or included in the acrylic reflections. */
+.crowns-well.crowns-magnetic-case {
+  aspect-ratio: 5/7; isolation:isolate; overflow:visible;
+  border-radius:5px; background:linear-gradient(125deg,#e6f0f02b,#a8c6d510 25%,#53657919 74%,#eef8ff32);
+  box-shadow:inset 0 0 0 1px #c9e1ec8c,inset 0 0 0 3px #8fa8b22e,0 2px 0 #75848b,0 4px 5px #0009;
+}
+.crowns-well.crowns-magnetic-case[data-orientation=landscape] {aspect-ratio:7/5;}
+.crowns-magnetic-case__recess {
+  position:absolute;inset:13% 4.5% 4%;border:1px solid #e5f6ff45;border-radius:2px;
+  background:#11151b44;box-shadow:inset 0 1px 3px #0008;pointer-events:none;
+}
+.crowns-well.crowns-magnetic-case img {inset:14% 5% 5%;width:90%;height:81%;object-fit:contain;z-index:1;}
+.crowns-magnetic-case__placeholder {position:absolute;inset:14% 5% 5%;display:grid;place-items:center;text-align:center;}
+.crowns-magnetic-case__lid {
+  position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;transform-origin:50% 100%;
+  border:1px solid #b6d0e6aa;
+  box-shadow:inset 1px 1px 0 #fbffffb0,inset -2px -2px 0 #7794ad77,inset 0 -4px 0 #d6edf62b,0 1px 1px #0008;
+  background:linear-gradient(115deg,#e6faff2b 0%,#e6faff06 9%,transparent 14%,transparent 85%,#cfefff12 92%,#f6ffff28 100%);
+}
+.crowns-magnetic-case__lid::after {
+  content:"";position:absolute;bottom:1%;left:12%;right:12%;height:2%;
+  border-radius:1px;border-top:1px solid #f1ffffb0;box-shadow:0 1px 0 #364a64;
+}
+.crowns-magnetic-case__magnet {
+  position:absolute;left:50%;top:2.3%;transform:translateX(-50%);width:10%;max-width:17px;aspect-ratio:1;
+  border-radius:50%;background:radial-gradient(circle at 34% 29%,#fff2b0,#cfad5e 40%,#86622b 78%,#bc9956);
+  border:1px solid #d8bd80;box-shadow:0 0 0 1px #24323d,0 0 0 3px #d7eef444,inset 0 1px 1px #fff7d0;
+}
+.crowns-magnetic-case[data-orientation=landscape] .crowns-magnetic-case__magnet {width:6%;}
+.crowns-focus-card .crowns-well.crowns-magnetic-case {overflow:visible;}
+@media(prefers-reduced-motion:reduce) {
+  .crowns-magnetic-case__lid {animation:none!important;transition:none!important;}
+}

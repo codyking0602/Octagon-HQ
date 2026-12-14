@@ -149,3 +149,19 @@ it("identifies the unique owned edition and animates a loaded Rushmore slot only
   fireEvent.click(screen.getByRole("button",{name:"Edit"}));
   expect(favorite.querySelector("img")).toBe(art);
 });
+
+it("uses the same acrylic holder and separate gold magnet for owned vault and Rushmore artwork",async()=>{
+ const open=vi.fn();
+ mount(open);
+ const buttons=await waitFor(()=>{
+   const matches=screen.getAllByRole("button",{name:/View Brian Orakpo.*Blue Moon/});
+   expect(matches).toHaveLength(2);return matches;
+ });
+ for(const button of buttons){
+   expect(button.querySelector(".crowns-magnetic-case__lid")).not.toBeNull();
+   expect(button.querySelector(".crowns-magnetic-case__magnet")).not.toBeNull();
+   expect(button.querySelector("img")).not.toBeNull();
+ }
+ fireEvent.click(buttons[0]!);
+ expect(open).toHaveBeenCalledWith(1,10,1);
+});

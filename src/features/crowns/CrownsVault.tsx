@@ -46,6 +46,13 @@ export function OwnedArtwork({ item, urls, onOpen, hero = false, slot, seen }: D
   const queue = useContext(ArtworkQueue);
   const visible = queue?.visible;
   const well = useRef<HTMLSpanElement>(null);
+  const lid = useRef<HTMLSpanElement>(null);
+  const opening = useRef<Animation | null>(null);
+  const openingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (openingTimeout.current !== null) clearTimeout(openingTimeout.current);
+    opening.current?.cancel();opening.current = null;
+  }, []);
   const [entrance, setEntrance] = useState(false);
   const entryKey = `${slot}:${copy.copy_id}:${front}`;
   const [failed, setFailed] = useState("");
@@ -69,16 +76,43 @@ export function OwnedArtwork({ item, urls, onOpen, hero = false, slot, seen }: D
     const timer = setTimeout(() => { setRetried(src); setFailed(""); }, 600);
     return () => clearTimeout(timer);
   }, [src, failed, retried]);
+  const open = () => {
+    if (opening.current) return;
+    const select = () => onOpen(copy.card_id, copy.variant_id, copy.serial_number);
+    const panel = lid.current;
+    if (!src || failed === src || !panel?.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      select();return;
+    }
+    // The removable acrylic lid lifts from its bottom tabs; only the lid moves.
+    const animation = panel.animate([
+      {transform:"perspective(460px) rotateX(0deg)",opacity:1},
+      {transform:"perspective(460px) translateY(-12%) rotateX(-38deg)",opacity:.86,offset:.48},
+      {transform:"perspective(460px) translateY(-38%) rotateX(-82deg)",opacity:0},
+    ],{duration:360,easing:"cubic-bezier(.22,.68,.32,1)",fill:"forwards"});
+    opening.current = animation;
+    const finish = () => {
+      if (opening.current !== animation) return;
+      if (openingTimeout.current !== null) clearTimeout(openingTimeout.current);
+      openingTimeout.current = null;
+      opening.current = null;
+      select();
+      animation.cancel();
+    };
+    animation.onfinish = finish;
+    openingTimeout.current = setTimeout(finish, 420);
+  };
   return <button type="button" className={hero ? "crowns-focus-card" : "crowns-case"}
     data-special={special} data-finish={finish} data-family={family} aria-label={"View " + item.label}
-    onClick={() => onOpen(copy.card_id, copy.variant_id, copy.serial_number)}>
-    <span ref={well} className="crowns-well" data-orientation={orientation}>
+    onClick={open}>
+    <span ref={well} className="crowns-well crowns-magnetic-case" data-orientation={orientation}>
+      <span className="crowns-magnetic-case__recess" aria-hidden="true"/>
       {src && failed !== src
         ? <img src={src} alt={title} fetchPriority={hero ? "high" : "auto"} loading={hero ? "eager" : "lazy"} decoding="async" className={entrance ? "crowns-rushmore-arrival" : undefined}
           style={hero ? {animationDelay: `${((slot ?? 1)-1)*100}ms`} : undefined}
           onLoad={() => { if (hero && seen && !seen.has(entryKey)) { seen.add(entryKey); setEntrance(true); } }}
           onError={() => setFailed(src)} />
-        : <span>{waiting || (src && retried !== src) ? "Loading…" : "Artwork unavailable"}</span>}
+        : <span className="crowns-magnetic-case__placeholder">{waiting || (src && retried !== src) ? "Loading…" : "Artwork unavailable"}</span>}
+      <span ref={lid} className="crowns-magnetic-case__lid" aria-hidden="true"><span className="crowns-magnetic-case__magnet"/></span>
     </span>
     {!hero && <span className="crowns-plate">
       <strong>{title}</strong>
