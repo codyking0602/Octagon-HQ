@@ -120,6 +120,7 @@ export default function CrownsPage() {
   const [rarity, setRarity] = useState("all");
   const [sport, setSport] = useState("all");
   const [edition, setEdition] = useState<number | null>(null);
+  const [ownedSerial, setOwnedSerial] = useState<number | null>(null);
   const artworkKey = selectedId + ":" + edition;
   const history = useSpotlightHistory(artworkKey);
   const [moreFilters,setMoreFilters] = useState(false);
@@ -193,7 +194,7 @@ export default function CrownsPage() {
     setSearch(""); setFamily("all"); setStatus("all"); setSpecial("all"); setRarity("all"); setSport("all"); setParams({});
   };
   const openCard = (id: number) => {
-    setSelectedId(id); setFace("front"); setCopyFeedback("");
+    setSelectedId(id); setOwnedSerial(null); setFace("front"); setCopyFeedback("");
     const card = data?.cards.find(c=>c.id===id);
     setEdition(card && !card.front_path && !card.back_path ? data?.variants.find(v=>v.card_id===id && (v.front_path||v.back_path))?.id ?? null : null);
   };
@@ -245,7 +246,7 @@ export default function CrownsPage() {
           <>
             {artworkError && <div className="crowns-message" role="status">Some artwork couldn’t load. <button type="button" onClick={() => setAttempt(n => n + 1)}>Retry artwork</button></div>}
             {page === "home" && homeFeatures && <CrownsHome onOpen={openCard} data={data} urls={urls} features={homeFeatures} seen={homeSeen.current} signing={signing} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
-            {page === "my-cards" && <ArtworkQueue.Provider value={{visible, signing}}><CrownsMyCards data={data} urls={urls} owner={access.is_owner} onOpen={(id,variant)=>{setSelectedId(id);setEdition(variant);setFace("front");setCopyFeedback("");}} /></ArtworkQueue.Provider>}
+            {page === "my-cards" && <ArtworkQueue.Provider value={{visible, signing}}><CrownsMyCards data={data} urls={urls} owner={access.is_owner} onOpen={(id,variant,serial)=>{setSelectedId(id);setEdition(variant);setOwnedSerial(serial ?? null);setFace("front");setCopyFeedback("");}} /></ArtworkQueue.Provider>}
             {page === "collections" && <CrownsCollectionDirectory data={data} />}
             {page === "family" && route.slug && (
               <CrownsFamilyDetail family={route.slug} data={data} urls={urls} year={year} owner={access.is_owner} />
@@ -337,21 +338,21 @@ export default function CrownsPage() {
         )}
 
       {selectedCard && data && (edition === null || selectedVariant) && (
-        <CrownsViewer key={artworkKey} {...spotlightArtwork(selectedCard, selectedVariant, data, urls)}
+        <CrownsViewer key={artworkKey} {...spotlightArtwork(selectedCard, selectedVariant, data, urls, ownedSerial)}
           history={history} signing={preparing} face={face} onFaceChange={setFace} onClose={()=>setSelectedId(null)}>
             <div className="crowns-modal__copy">
               <div className="crowns-official-name"><span className="crowns-eyebrow">OFFICIAL CARD NAME</span><strong>{crownsOfficialName(selectedCard,data,selectedVariant)}</strong><button type="button" className="crowns-action crowns-action--outline" onClick={async()=>{try { await navigator.clipboard.writeText(crownsOfficialName(selectedCard,data,selectedVariant)); setCopyFeedback("Copied"); } catch { setCopyFeedback("Copy unavailable — select the name above."); }}}>COPY CARD NAME</button><small role="status">{copyFeedback}</small></div>
               <p>{[selectedCard.classification,humanize(selectedVariant?.status ?? selectedCard.status)].filter(Boolean).join(" · ")}</p>
               {selectedCard.subject_match && <div className="crowns-special-pill">SUBJECT MATCH — permanent checklist number matches the jersey.</div>}
               <p>{data.series.find(s=>s.slug===selectedCard.series_slug)?.rarity ? crownsRarityLabel(data.series.find(s=>s.slug===selectedCard.series_slug)!.rarity) + " series" : ""}</p>
-              {selectedCard.legacy && <div className="crowns-special-pill">LEGACY {selectedCard.legacy_reason ? `— ${selectedCard.legacy_reason}` : ""}</div>}
+              {(selectedVariant?.legacy ?? selectedCard.legacy) && <div className="crowns-special-pill">LEGACY {!selectedVariant && selectedCard.legacy_reason ? `— ${selectedCard.legacy_reason}` : ""}</div>}
               <CrownsContextHelp label="Card details" terms={["subject-number","rarity",...(selectedCard.subject_match ? ["subject-match"] as const : []),...(selectedCard.legacy || data.variants.some(v=>v.card_id===selectedCard.id && v.legacy) ? ["legacy"] as const : []),...(data.variants.some(v=>v.card_id===selectedCard.id) ? ["parallel","color-match","numbered-edition"] as const : selectedCard.standard_serial_limit ? ["numbered-edition"] as const : [])]} />
               {access.is_owner && <Link className="crowns-action crowns-action--outline" to={`/crowns/studio?card=${selectedCard.id}`} onClick={()=>setSelectedId(null)}>UPLOAD ARTWORK</Link>}
               {data.variants.some(v=>v.card_id===selectedCard.id) && <h3>PARALLELS & EDITIONS</h3>}
-              {data.variants.some(v=>v.card_id===selectedCard.id) && <button type="button" className="crowns-action crowns-action--outline" onClick={()=>{setEdition(null);setFace("front");setCopyFeedback("");}}>VIEW STANDARD ARTWORK</button>}
+              {data.variants.some(v=>v.card_id===selectedCard.id) && <button type="button" className="crowns-action crowns-action--outline" onClick={()=>{setEdition(null);setOwnedSerial(null);setFace("front");setCopyFeedback("");}}>VIEW STANDARD ARTWORK</button>}
               {data.variants.filter(v=>v.card_id===selectedCard.id).map(v=>(
-                <div key={v.id}><button type="button" className="crowns-edition-row" aria-pressed={edition===v.id} onClick={()=>{setEdition(v.id);setFace("front");setCopyFeedback("");}}><strong>{v.name}</strong>
-                  <span>{v.signature_one_of_one?"Planned 1/1":v.serial_limit?`/${v.serial_limit}`:humanize(v.variant_kind)}</span></button>{v.notes && <p>{v.notes}</p>}</div>
+                <div key={v.id}><button type="button" className="crowns-edition-row" aria-pressed={edition===v.id} onClick={()=>{setEdition(v.id);setOwnedSerial(null);setFace("front");setCopyFeedback("");}}><strong>{v.name}</strong>
+                  <span>{v.signature_one_of_one?(v.status==="finished"||v.status==="printed"?"1/1":"Planned 1/1"):v.serial_limit?`/${v.serial_limit}`:humanize(v.variant_kind)}</span></button>{v.notes && <p>{v.notes}</p>}</div>
               ))}
               <CrownsWishlistButton key={selectedCard.id+":"+edition} card={selectedCard} variant={selectedVariant} onNavigate={()=>setSelectedId(null)}/>
               {selectedCard.notes && <><h3>COLLECTION NOTES</h3><p>{selectedCard.notes}</p></>}
