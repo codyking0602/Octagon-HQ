@@ -33,6 +33,7 @@ ADDITIONS = (
     ("Joshua Van", "joshua-van"),
     ("Ciryl Gane", "ciryl-gane"),
     ("Natalia Silva", "natalia-silva"),
+    ("Diego Lopes", "diego-lopes"),
 )
 # An alternate ESPN professional name may be used only with an explicitly
 # audited alias; do not use approximate/fuzzy matching or surname-only hits.

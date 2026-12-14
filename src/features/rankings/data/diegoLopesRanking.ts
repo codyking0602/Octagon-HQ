@@ -149,6 +149,8 @@ export const diegoLopesRankingInput = {
     ],
     photoUrl: "assets/fighters/diego-lopes-spotlight.webp",
     thumbUrl: "assets/fighters/diego-lopes-thumb.webp",
+    watchUrl: "https://www.youtube.com/watch?v=m2jR2sNE76w",
+    watchLabel: "Watch: Diego Lopes vs. Charles Oliveira at UFC 335",
     signatureFightUrl: "https://www.ufc.com/video/162680",
     signatureFightLabel: "Signature Fight: Diego Lopes",
   },

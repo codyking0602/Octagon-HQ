@@ -59,6 +59,12 @@ describe("UFC Home-only ranked fighter sourced portraits", () => {
       .toHaveAttribute("src", "/assets/fighters/kayla-harrison.home.webp");
   });
 
+  it("uses the canonical Lopes thumbnail until a dedicated Home portrait is verified", () => {
+    render(<UfcHomeFighterPortrait fighter={fighter("diego-lopes")} />);
+    expect(screen.getByTestId("canonical-thumb-fallback"))
+      .toHaveAttribute("src", "/assets/fighters/diego-lopes-thumb.webp");
+  });
+
   it("keeps unlisted fighters on the canonical thumbnails", () => {
     render(<UfcHomeFighterPortrait fighter={fighter("not-an-hq-ranked-fighter")} />);
     expect(screen.getByTestId("canonical-thumb-fallback"))
