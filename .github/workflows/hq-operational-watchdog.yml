@@ -1,0 +1,43 @@
+name: HQ Operational Watchdog
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hq-operational-watchdog.yml'
+      - 'scripts/hq-watchdog*.mjs'
+permissions:
+  contents: read
+  actions: write
+  issues: write
+  pull-requests: read
+concurrency:
+  group: hq-operational-watchdog
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify watchdog policy offline
+        run: node --test scripts/hq-watchdog-policy.nodecheck.mjs
+      - name: Inspect production, request bounded recovery and reconcile incidents
+        uses: actions/github-script@v7
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        with:
+          script: |
+            const {pathToFileURL}=require("node:url");
+            const {resolve}=require("node:path");
+            const {runWatchdog}=await import(pathToFileURL(resolve("scripts/hq-watchdog.mjs")).href);
+            await runWatchdog({github,context,core});

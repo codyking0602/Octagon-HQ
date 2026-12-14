@@ -113,6 +113,9 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_football_editorial_recovery.py'
           python3 -m unittest discover -s scripts -p 'test_resume_football_editorial_asset.py'
 
+      - name: Verify HQ operational watchdog policy
+        run: node --test scripts/hq-watchdog-policy.nodecheck.mjs
+
       - name: Verify NBA spotlight scheduler and current or future weekly content
         run: node --test scripts/nba-weekly-clock.fixtures.mjs scripts/generate-nba-weekly-spotlight.fixtures.mjs
 

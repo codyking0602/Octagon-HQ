@@ -1,0 +1,100 @@
+import { finishedWeek } from "./generate-nba-weekly-spotlight.mjs";
+export const HOUR=3600000;
+const stamp=v=>Date.parse(v??"");
+export const age=(v,now)=>Number.isFinite(stamp(v))?now.getTime()-stamp(v):Infinity;
+const dateText=d=>d.toISOString().slice(0,10);
+export function central(now) {
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
+  const get=k=>Number(parts.find(x=>x.type===k).value);
+  const d=new Date(Date.UTC(get("year"),get("month")-1,get("day"),12));
+  return {date:d,day:d.getUTCDay(),month:get("month"),minutes:get("hour")*60+get("minute")};
+}
+export function nbaExpectation(now) {
+  const c=central(now);
+  // Regular season is the guaranteed weekly editorial window. The generator
+  // requires at least eight games; playoff/offseason coverage is conditional.
+  if(c.month<10&&c.month>4) return null;
+  if(c.day===1&&c.minutes<9*60) return null;
+  return finishedWeek(now).weekEnd;
+}
+export function footballExpectation(now) {
+  const c=central(now);
+  if(c.day===2&&c.minutes<7*60) return null;
+  c.date.setUTCDate(c.date.getUTCDate()-((c.day-2+7)%7));
+  return dateText(c.date);
+}
+export function footballInSeason(sport,now) {
+  const {month}=central(now);
+  return month>=8||month===1||(sport==="nfl"&&month===2);
+}
+export function workflowHealth(runs,now,{maxAge=2*HOUR}={}) {
+  if(!Array.isArray(runs)||!runs.length) return "missing";
+  const recent=runs.filter(r=>age(r.created_at,now)<maxAge)
+    .sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+  // A newer real failure supersedes an older green result; cancelled/skipped
+  // duplicate triggers are not independent health probes.
+  const actual=recent.find(r=>r.status!=="completed"||!["cancelled","skipped","neutral"].includes(r.conclusion));
+  if(actual?.status!=="completed"&&actual) return "pending";
+  return actual?.conclusion==="success"?"healthy":"failed";
+}
+export function recoveryDecision(runs,now,{cooldown=45*60000,limit=2,window=24*HOUR,dispatches=runs}={}) {
+  if(!Array.isArray(runs)||!Array.isArray(dispatches)) return "unavailable";
+  const current=runs.filter(r=>age(r.created_at,now)<3*HOUR);
+  const failed=current.filter(r=>r.status==="completed"&&["failure","timed_out","startup_failure","action_required"].includes(r.conclusion));
+  // Busy automatic retries must not postpone escalation indefinitely.
+  if(failed.length>=3&&current.every(r=>r.conclusion!=="success")) return "exhausted";
+  const active=runs.filter(r=>r.status!=="completed");
+  if(active.length) return active.some(r=>age(r.created_at,now)>=4*HOUR)?"exhausted":"pending";
+  if(dispatches.filter(r=>r.event==="workflow_dispatch"&&age(r.created_at,now)<window).length>=limit) return "exhausted";
+  if(runs.some(r=>age(r.created_at,now)<cooldown)) return "cooldown";
+  return "dispatch";
+}
+export function footballHealth(sport,expected,live,pkg) {
+  if(live?.week_of===expected&&pkg?.production?.[sport]?.published_at&&
+     live.spotlight?.name&&live.spotlight?.photo_asset_path==="/assets/football/weekly/"+expected+"/"+sport+"/spotlight.webp") return "verify-photo";
+  if(!pkg?.proposals?.[sport]) return "missing-shortlist";
+  if(!pkg?.choices?.[sport]) return "owner-choice";
+  if(!pkg?.production?.[sport]?.prepared_at) return "missing-preparation";
+  if(!pkg?.production?.[sport]?.ready_at) return "missing-readiness";
+  return "missing-publication";
+}
+export function cronHealth(row,now) {
+  return row?.active===true&&row.last==="succeeded"&&age(row.ended,now)>=-60000&&age(row.ended,now)<20*60000;
+}
+
+export const EDITORIAL_TASKS={
+  "football-weekly":{weekday:1,minutes:21*60,first:"2026-12-14"},
+  "football-completion":{weekday:2,minutes:3*60,first:"2026-12-15"},
+  "bar-trivia":{weekday:2,minutes:8*60,first:"2026-12-15"},
+  "ufc-picks-prep":{weekday:null,minutes:5*60,first:"2026-12-15"},
+};
+export function latestTaskDue(task,now) {
+  const rule=EDITORIAL_TASKS[task];
+  if(!rule) throw Error("Unknown editorial task");
+  const c=central(now);
+  let days=rule.weekday===null?0:(c.day-rule.weekday+7)%7;
+  if(days===0&&c.minutes<rule.minutes+120)days=rule.weekday===null?1:7;
+  c.date.setUTCDate(c.date.getUTCDate()-days);
+  const date=dateText(c.date);
+  return date<rule.first?null:date;
+}
+export function editorialReceiptHealth(task,due,receipt,now) {
+  if(!due) return "not-due";
+  const rule=EDITORIAL_TASKS[task];
+  const receiptDate=receipt?.scheduled_date;
+  const scheduled=new Date(receiptDate+"T12:00:00Z");
+  // A task may finish its next occurrence before the two-hour grace ends.
+  // Accept that newer valid occurrence rather than falsely alerting on the
+  // previous one it intentionally replaced.
+  if(!rule||!receipt||receipt.version!==1||receipt.task!==task||
+    !/^\d{4}-\d{2}-\d{2}$/.test(receiptDate??"")||!Number.isFinite(scheduled.getTime())||
+    dateText(scheduled)!==receiptDate||receiptDate<due||receiptDate>dateText(central(now).date)||
+    (rule.weekday!==null&&scheduled.getUTCDay()!==rule.weekday)||
+    !Number.isFinite(stamp(receipt.observed_at))||age(receipt.observed_at,now)<-60000||
+    dateText(central(new Date(receipt.observed_at)).date)<receiptDate||
+    typeof receipt.evidence!=="string"||receipt.evidence.trim().length<8) return "missing";
+  if(["completed","no-work","awaiting-owner"].includes(receipt.outcome))return "recorded";
+  if(receipt.outcome==="blocked")return "blocked";
+  if(receipt.outcome==="pending")return age(receipt.observed_at,now)<4*HOUR?"pending":"overdue";
+  return "missing";
+}
