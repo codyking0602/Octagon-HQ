@@ -131,7 +131,7 @@ it("opens an untransformed original back for QR actions and returns to the same 
   render(<Gallery front="https://example.test/front.png" back="https://example.test/back.png"/>);
   const dialog=open();loaded("https://example.test/front.png");loaded("https://example.test/back.png");await phase(dialog,"revealing");
   fireEvent.click(screen.getByText("Skip reveal"));
-  fireEvent.click(screen.getByRole("button",{name:"Back",exact:true}));
+  fireEvent.click(screen.getByRole("button",{name:"Back"}));
   fireEvent.click(screen.getByRole("button",{name:"Share / QR"}));
   expect(dialog).toHaveClass("crowns-viewer--original");
   const image=screen.getByRole("img",{name:"Subject — back original artwork"});
