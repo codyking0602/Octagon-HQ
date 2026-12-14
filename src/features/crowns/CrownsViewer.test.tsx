@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CrownsViewer } from "./CrownsViewer";
 import { spotlightArtwork, useSpotlightHistory } from "./crownsSpotlight";
@@ -124,4 +124,31 @@ describe("CROWNS Spotlight", () => {
     });
     expect(spotlightArtwork(card,undefined,data,urls).experience.tier).toBe("one-of-one");
   });
+});
+
+it("opens an untransformed original back for QR actions and returns to the same 3D view",async()=>{
+  vi.stubGlobal("fetch",vi.fn().mockRejectedValue(new Error("Offline")));
+  render(<Gallery front="https://example.test/front.png" back="https://example.test/back.png"/>);
+  const dialog=open();loaded("https://example.test/front.png");loaded("https://example.test/back.png");await phase(dialog,"revealing");
+  fireEvent.click(screen.getByText("Skip reveal"));
+  fireEvent.click(screen.getByRole("button",{name:"Back"}));
+  fireEvent.click(screen.getByRole("button",{name:"Share / QR"}));
+  expect(dialog).toHaveClass("crowns-viewer--original");
+  const image=screen.getByRole("img",{name:"Subject — back original artwork"});
+  expect(image).toHaveAttribute("src","https://example.test/back.png");
+  expect(image.closest(".crowns-full-artwork__stage")).toBeNull();
+  expect(fireEvent.contextMenu(image)).toBe(true);
+  expect(screen.getByRole("link",{name:"Open original ↗"})).toHaveAttribute("href","https://example.test/back.png");
+  await screen.findByText(/Image sharing unavailable/);
+  const side=within(screen.getByRole("group",{name:"Original image side"}));
+  fireEvent.click(side.getByRole("button",{name:"Front"}));
+  expect(screen.getByRole("img",{name:"Subject — front original artwork"})).toBeVisible();
+  fireEvent.click(screen.getByRole("button",{name:"Return to card viewer"}));
+  expect(dialog).not.toHaveClass("crowns-viewer--original");
+  fireEvent.click(screen.getByRole("button",{name:"View front artwork full screen"}));
+  fireEvent.click(screen.getByRole("button",{name:"Share or scan QR"}));
+  expect(dialog).toHaveClass("crowns-viewer--original");
+  fireEvent.click(screen.getByRole("button",{name:"Return to card viewer"}));
+  expect(dialog).toHaveClass("crowns-viewer--expanded");
+  expect(dialog).not.toHaveClass("crowns-viewer--original");
 });

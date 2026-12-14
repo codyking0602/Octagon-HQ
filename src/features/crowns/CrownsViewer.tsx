@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as Reac
 import { crownsExperience, type CrownsExperience } from "./crownsExperience";
 import { useArtworkReady, useReducedMotion, type useSpotlightHistory } from "./crownsSpotlight";
 import { CrownsWordmark } from "./CrownsWordmark";
+import { CrownsOriginalArtwork } from "./CrownsOriginalArtwork";
 
 type Face = "front" | "back";
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -43,6 +44,8 @@ export function CrownsViewer({
   const backRef = useRef<HTMLButtonElement>(null);
 
   const [expanded, setExpanded] = useState(false);
+  const [original, setOriginal] = useState(false);
+  const originalTrigger = useRef<HTMLButtonElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLButtonElement>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -253,7 +256,7 @@ export function CrownsViewer({
     return () => { mounted.current = false; cancelAnimationFrame(raf.current); };
   }, []);
   useEffect(() => {
-    if (!motion || !expanded || reduced || dragging || coasting) { clearSensor(); return; }
+    if (!motion || !expanded || original || reduced || dragging || coasting) { clearSensor(); return; }
     let baseline: { beta: number; gamma: number } | null = null;
     const update = (event: DeviceOrientationEvent) => {
       if (event.beta === null || event.gamma === null || points.current.size) return;
@@ -268,7 +271,7 @@ export function CrownsViewer({
     };
     window.addEventListener("deviceorientation", update);
     return () => window.removeEventListener("deviceorientation", update);
-  }, [motion, expanded, reduced, dragging, coasting]);
+  }, [motion, expanded, original, reduced, dragging, coasting]);
   useLayoutEffect(() => {
     if (ready && available && !ready[face]) selectFace(ready.front ? "front" : "back");
   }, [ready, available, face]);
@@ -358,6 +361,13 @@ export function CrownsViewer({
     }
   }, [expanded]);
 
+  const openOriginal = () => {
+    stopEntrance(); stopSpin(); setSettingsOpen(false); setOriginal(true);
+  };
+  const returnOriginal = () => {
+    setOriginal(false);
+    requestAnimationFrame(() => originalTrigger.current?.focus({preventScroll:true}));
+  };
   const back = () => {
     if (!expanded) return close();
     setExpanded(false);
@@ -380,14 +390,14 @@ export function CrownsViewer({
   </div>;
   const opening = entering || (!ready && reveal);
   return (
-    <dialog ref={dialogRef} className={`crowns-viewer${expanded ? " crowns-viewer--expanded" : ""}`}
+    <dialog ref={dialogRef} className={`crowns-viewer${expanded ? " crowns-viewer--expanded" : ""}${original ? " crowns-viewer--original" : ""}`}
       data-single={available && !both}
       data-phase={!ready ? "loading" : entering ? "revealing" : "ready"}
       data-finish={experience.tier === "one-of-one" ? "unique" : parallel ? "parallel" : "standard"}
-      aria-label={expanded ? `${title} full-screen artwork` : title}
-      onCancel={e => { e.preventDefault(); if (immersive) toggleImmersive(); else if (settingsOpen) {setSettingsOpen(false);settingsRef.current?.focus();} else back(); }}
-      onClick={e => { if (e.target === e.currentTarget) back(); }}>
-      <div className="crowns-viewer__frame">
+      aria-label={original ? `${title} original artwork` : expanded ? `${title} full-screen artwork` : title}
+      onCancel={e => { e.preventDefault(); if (original) returnOriginal(); else if (immersive) toggleImmersive(); else if (settingsOpen) {setSettingsOpen(false);settingsRef.current?.focus();} else back(); }}
+      onClick={e => { if (e.target === e.currentTarget) { if (original) returnOriginal(); else back(); } }}>
+      <div className="crowns-viewer__frame" hidden={original}>
         <header className="crowns-viewer__bar" hidden={expanded && immersive}>
           {expanded ? <button ref={backRef} type="button" onClick={back} aria-label="Back to card details">‹ Back</button>
             : <div className="crowns-spotlight-brand"><CrownsWordmark />Spotlight</div>}
@@ -442,6 +452,7 @@ export function CrownsViewer({
               <button type="button" onClick={activate} disabled={!available}>Inspect in 3D
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg>
               </button>
+              <button ref={originalTrigger} type="button" className="crowns-original-trigger" onClick={openOriginal} disabled={!available}>Share / QR</button>
             </div>
             <section className="crowns-spotlight-info" inert={opening}>
               <h2>{title}</h2>
@@ -459,6 +470,9 @@ export function CrownsViewer({
           {expanded && <footer className="crowns-full-artwork__controls crowns-signature-controls" hidden={immersive}>
             <div className="crowns-signature-toolbar">
             {sides}
+            <button ref={originalTrigger} type="button" className="crowns-signature-icon crowns-original-trigger" aria-label="Share or scan QR" title="Share / QR" disabled={!available} onClick={openOriginal}>
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>
+            </button>
             <button ref={settingsRef} type="button" className="crowns-signature-icon" aria-label="Artwork settings" aria-expanded={settingsOpen} aria-controls="crowns-artwork-settings" onClick={()=>setSettingsOpen(value=>!value)}>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#17191d"/><circle cx="15" cy="12" r="2" fill="#17191d"/><circle cx="10" cy="18" r="2" fill="#17191d"/></svg>
             </button>
@@ -483,6 +497,7 @@ export function CrownsViewer({
           </footer>}
         </div>
       </div>
+      {original && <CrownsOriginalArtwork title={title} face={face} frontSrc={ready?.front ? frontSrc : undefined} backSrc={ready?.back ? backSrc : undefined} onFaceChange={selectFace} onReturn={returnOriginal}/>}
     </dialog>
   );
 }

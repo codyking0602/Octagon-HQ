@@ -1247,3 +1247,26 @@
   .crowns-page--home .crowns-masthead__brand .crowns-official-wordmark {width:clamp(112px,35vw,140px);}
   .crowns-case-finish {font-size:8px;letter-spacing:.035em;}
 }
+
+
+/* Keep the interactive 3D stage intact. Native image actions belong to actual
+   hit-testable artwork, not the transform wrapper or the optical layers. */
+.crowns-full-artwork__stage {-webkit-user-select:none;user-select:none;}
+.crowns-viewer:not(.crowns-viewer--expanded)[data-phase=ready] .crowns-full-artwork__stage .crowns-foil-card__face--back[aria-hidden=false] img {
+  pointer-events:auto;touch-action:pan-y pinch-zoom;-webkit-touch-callout:default;
+}
+.crowns-spotlight-controls {gap:4px;flex-wrap:wrap;}
+.crowns-spotlight-controls>button {gap:4px;padding-inline:5px;font-size:12px;}
+.crowns-spotlight-controls .crowns-full-artwork__sides {width:clamp(104px,36vw,152px);}
+.crowns-signature-toolbar {grid-template-columns:minmax(0,1fr) repeat(3,44px);}
+.crowns-viewer__frame[hidden] {display:none!important;}
+.crowns-viewer--original {touch-action:auto;}
+.crowns-original-pane {display:flex;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0;background:#101114;touch-action:pan-y pinch-zoom;overflow:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
+.crowns-original-pane .crowns-viewer__bar {border-bottom:1px solid #35312b;}
+.crowns-original-pane .crowns-viewer__bar button:last-of-type {font-size:15px;color:var(--c-gold);}
+.crowns-original-body {display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;overflow:auto;min-height:0;touch-action:pan-y pinch-zoom;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.crowns-original-image {display:block;width:auto;height:auto;max-width:100%;max-height:65svh;object-fit:contain;flex:none;pointer-events:auto;touch-action:pan-y pinch-zoom;-webkit-touch-callout:default;}
+.crowns-original-hint,.crowns-original-body p[role=status] {max-width:480px;font-size:12px;line-height:1.5;text-align:center;color:#d2c7b4;margin:0;}
+.crowns-original-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:7px;}
+.crowns-original-actions .crowns-action {min-height:44px;padding:8px 11px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;text-align:center;}
+.crowns-original-actions button:disabled {opacity:.5;cursor:default;}

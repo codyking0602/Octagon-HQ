@@ -1,0 +1,70 @@
+import { useEffect, useState } from "react";
+import { shareArtworkFiles } from "../../app/nativeShare";
+
+type Face = "front" | "back";
+type Prepared = { source: string; file: File; download: string };
+const extensions: Record<string,string> = {"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif","image/avif":"avif","image/heic":"heic"};
+export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,onReturn}: {
+  title:string; face:Face; frontSrc?:string; backSrc?:string;
+  onFaceChange:(face:Face)=>void; onReturn:()=>void;
+}) {
+  const source = face === "front" ? frontSrc : backSrc;
+  const [prepared,setPrepared] = useState<Prepared|null>(null);
+  const [problem,setProblem] = useState("");
+  const [feedback,setFeedback] = useState("");
+  const [busy,setBusy] = useState(false);
+  const [attempt,setAttempt] = useState(0);
+  useEffect(()=>{
+    setPrepared(null);setProblem("");setFeedback("");setBusy(false);
+    if (!source) return;
+    const controller = new AbortController();
+    let download = "";
+    void (async()=>{
+      try {
+        const response=await fetch(source,{signal:controller.signal});
+        if(!response.ok) throw Error("Artwork could not be retrieved.");
+        const blob=await response.blob();
+        if(controller.signal.aborted) return;
+        const extension=extensions[blob.type];
+        if(!extension || !blob.size) throw Error("Image file type unavailable.");
+        const safeTitle=title.replace(/[^a-zA-Z0-9 -]/g,"").trim().slice(0,100)||"Crowns card";
+        const file=new File([blob],safeTitle+" - "+face+"."+extension,{type:blob.type});
+        download=URL.createObjectURL(file);
+        setPrepared({source,file,download});
+      } catch {
+        if(!controller.signal.aborted) setProblem("Image sharing unavailable. Open the original image to save or share it.");
+      }
+    })();
+    return()=>{controller.abort();if(download)URL.revokeObjectURL(download);};
+  },[source,title,face,attempt]);
+  const current=prepared?.source===source?prepared:null;
+  async function share() {
+    if(!current||busy)return;
+    setBusy(true);setFeedback("");
+    const outcome=await shareArtworkFiles([current.file]);
+    if(outcome==="unavailable")setFeedback("Use Save image or Open original to share on this device.");
+    setBusy(false);
+  }
+  return <div className="crowns-original-pane">
+    <header className="crowns-viewer__bar">
+      <button type="button" onClick={onReturn} autoFocus aria-label="Return to card viewer">‹ Back</button>
+      <strong>{title} · Original</strong>
+    </header>
+    <div className="crowns-original-body">
+      {source?<img className="crowns-original-image" src={source} alt={title+" — "+face+" original artwork"}/>:<p>Artwork unavailable</p>}
+      <p className="crowns-original-hint">{face==="back"?"Touch and hold the QR code to open its link. If your browser does not recognize it here, use Open original.":"Touch and hold the image to use your device’s image actions."}</p>
+      <div className="crowns-full-artwork__sides" role="group" aria-label="Original image side">
+        {(["front","back"] as const).map(side=><button key={side} type="button" aria-pressed={face===side}
+          disabled={!(side==="front"?frontSrc:backSrc)||busy} onClick={()=>onFaceChange(side)}>{side==="front"?"Front":"Back"}</button>)}
+      </div>
+      <div className="crowns-original-actions">
+        <button type="button" className="crowns-action" disabled={!current||busy} onClick={()=>void share()}>{busy?"Sharing…":"Share image"}</button>
+        {current&&<a className="crowns-action crowns-action--outline" href={current.download} download={current.file.name}>Save image</a>}
+        {source&&<a className="crowns-action crowns-action--outline" href={source} target="_blank" rel="noopener noreferrer">Open original ↗</a>}
+      </div>
+      {source&&!current&&!problem&&<p role="status">Preparing image for sharing…</p>}
+      {problem&&<p role="status">{problem} <button type="button" onClick={()=>setAttempt(n=>n+1)}>Retry</button></p>}
+      {feedback&&<p role="status">{feedback}</p>}
+    </div>
+  </div>;
+}
