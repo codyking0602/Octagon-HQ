@@ -1,3 +1,4 @@
+import { RankingsReveal } from "../rankings/reveal/RankingsReveal";
 import { SkcsFightWeek } from "./SkcsFightWeek";
 import { Fragment, useEffect, useState } from "react";
 import { useOptionalSport } from "../../app/SportProvider";
@@ -6,7 +7,7 @@ import { useOptionalNotifications } from "../notifications/NotificationProvider"
 import { useOptionalPlayChallenges } from "../challenges/ChallengeProvider";
 import { challengeIsHidden, type PlayChallenge } from "../challenges/challengeModel";
 import { challengeSport } from "../challenges/challengeRuntime";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
 import {
   eventPicksLocked,
@@ -167,6 +168,7 @@ export function outstandingUfcChallengeCount(challenges: readonly PlayChallenge[
 
 export default function HomePage() {
   const identity = useIdentity();
+  const location = useLocation();
   const [closeoutVisible, setCloseoutVisible] = useState(() => canViewMlbCloseoutBanner(identity.profile));
   useEffect(() => {
     setCloseoutVisible(canViewMlbCloseoutBanner(identity.profile));
@@ -456,6 +458,8 @@ export default function HomePage() {
         </section>
       </section>
       )}
+
+      {identity.ready && <RankingsReveal key={profileId + location.key} />}
 
       {closeoutVisible ? (
         <section className="mlb-closeout-banner" aria-label="2026 MLB postseason complete">

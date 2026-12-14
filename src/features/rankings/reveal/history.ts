@@ -71,7 +71,8 @@ export function highlights(edition: Edition) {
     if (!change.previous) return 90;
     if (change.milestones.includes("Top 5")) return 80;
     if (change.milestones.includes("Top 10")) return 70;
-    return (change.scoreChanged ? 20 : 0) + Math.min(15, Math.abs(change.movement));
+    const weight = change.previous.ovr > change.ovr && change.movement < 0 ? 23 : change.scoreChanged ? 20 : 0;
+    return weight + Math.min(15, Math.abs(change.movement));
   }
   return edition.changes.filter(c => !c.previous || c.movement || c.previous.ovr !== c.ovr)
     .sort((a, b) => priority(b) - priority(a) || a.rank - b.rank).slice(0, 5);
