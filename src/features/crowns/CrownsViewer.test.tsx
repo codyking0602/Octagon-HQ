@@ -32,8 +32,8 @@ const phase = (dialog: HTMLElement, value: string) => waitFor(() => expect(dialo
 beforeEach(() => {
   // jsdom has no native top layer.
   Object.assign(HTMLDialogElement.prototype, {
-    showModal() { this.open = true; },
-    close() { this.open = false; },
+    showModal(this: HTMLDialogElement) { this.open = true; },
+    close(this: HTMLDialogElement) { this.open = false; },
   });
 });
 afterEach(() => {
