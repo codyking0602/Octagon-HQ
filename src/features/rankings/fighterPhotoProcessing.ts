@@ -75,3 +75,11 @@ export function blackCompositeEdgeBackground(image: MutablePixelImage) {
 
   return image;
 }
+
+/** Lopes's square source has a blank lower band. Crop it from the original pixels,
+ * keeping the head and shoulders centered and leaving every other thumb untouched. */
+export function thumbnailCropFor(src: string, width: number, height: number) {
+  if (!/(?:^|\/)diego-lopes-thumb\.webp(?:[?#].*)?$/i.test(src)) return null;
+  const side = Math.max(1, Math.round(Math.min(width, height) * 0.8));
+  return { x: Math.round((width - side) / 2), y: 0, size: side };
+}

@@ -16,6 +16,13 @@ describe("UFC fighter profile photo framing", () => {
     });
   });
 
+  it("fills Lopes’s landscape belt photo while preserving his face and raised belt", () => {
+    expect(fighterProfilePhotoFraming("diego-lopes")).toEqual({
+      objectFit: "cover",
+      objectPosition: "45% 50%",
+    });
+  });
+
   it("leaves existing fighters on their previously approved default framing", () => {
     expect(fighterProfilePhotoFraming("jon-jones")).toBeUndefined();
     expect(fighterProfilePhotoFraming("alexander-volkanovski")).toBeUndefined();

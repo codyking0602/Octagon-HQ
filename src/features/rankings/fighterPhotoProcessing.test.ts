@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blackCompositeEdgeBackground } from "./fighterPhotoProcessing";
+import { blackCompositeEdgeBackground, thumbnailCropFor } from "./fighterPhotoProcessing";
 
 function image(width: number, height: number, pixels: number[][]) {
   return {
@@ -53,5 +53,18 @@ describe("blackCompositeEdgeBackground", () => {
 
     expect(pixel(source.data, 0)).toEqual([0, 0, 0, 255]);
     expect(pixel(source.data, 1)).toEqual([180, 110, 80, 255]);
+  });
+});
+
+describe("thumbnail crop framing", () => {
+  it("removes Lopes's lower blank band while keeping his head near the top", () => {
+    expect(thumbnailCropFor("/assets/fighters/diego-lopes-thumb.webp", 320, 320)).toEqual({ x: 32, y: 0, size: 256 });
+    expect(thumbnailCropFor("assets/fighters/diego-lopes-thumb.webp?v=2", 320, 320)).toEqual({ x: 32, y: 0, size: 256 });
+  });
+
+  it("preserves other approved fighter portraits and the Lopes spotlight", () => {
+    expect(thumbnailCropFor("/assets/fighters/brock-lesnar-thumb.webp", 320, 320)).toBeNull();
+    expect(thumbnailCropFor("/assets/fighters/dan-henderson-thumb.webp", 320, 320)).toBeNull();
+    expect(thumbnailCropFor("/assets/fighters/diego-lopes-spotlight.webp", 2048, 1075)).toBeNull();
   });
 });
