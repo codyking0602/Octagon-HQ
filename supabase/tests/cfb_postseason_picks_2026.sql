@@ -20,9 +20,11 @@ begin
  perform set_config('request.jwt.claim.sub',a::text,true);
  snapshot:=public.save_cfb_postseason_2026('bowl','{"b1":"Kennesaw State Owls"}');
  if snapshot->'picks'<>'{"b1":"Kennesaw State Owls"}'::jsonb then raise exception 'Saved pick did not round-trip'; end if;
- if exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text) then raise exception 'Unlocked entry revealed'; end if;
+ if not exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='bowl' and x->>'completed'='1' and x->'revealed_picks'='{}'::jsonb and x->>'points'='0' and x->>'settled'='0') then raise exception 'Pre-lock bowl progress missing or choice revealed'; end if;
  perform set_config('request.jwt.claim.sub',b::text,true);
- if public.get_cfb_postseason_2026()->'picks'<>'{}'::jsonb then raise exception 'Private picks leaked'; end if;
+ snapshot:=public.get_cfb_postseason_2026();
+ if snapshot->'picks'<>'{}'::jsonb then raise exception 'Private picks leaked'; end if;
+ if not exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='bowl' and x->>'completed'='1' and x->'revealed_picks'='{}'::jsonb) then raise exception 'Other member cannot see safe pre-lock progress'; end if;
  begin
   perform public.save_cfb_postseason_2026('bowl','{"b1":"Georgia Bulldogs"}');
  exception when others then blocked:=true;
@@ -50,9 +52,9 @@ begin
  perform set_config('request.jwt.claim.sub',b::text,true);
  snapshot:=public.get_cfb_postseason_2026();
  if snapshot->'picks'<>'{}'::jsonb then raise exception 'Viewer private picks contaminated'; end if;
- if not exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='bowl' and x->'revealed_picks'='{"b1":"Kennesaw State Owls"}'::jsonb) then raise exception 'Bowl reveal leaked future picks or omitted locked picks'; end if;
+ if not exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='bowl' and x->>'completed'='2' and x->'revealed_picks'='{"b1":"Kennesaw State Owls"}'::jsonb) then raise exception 'Bowl reveal leaked future picks or omitted locked picks'; end if;
  if now()<'2026-12-19T01:00:00Z' then
-  if exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='cfp') then raise exception 'CFP predictions revealed before bracket lock'; end if;
+  if not exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='cfp' and x->>'completed'='1' and x->'revealed_picks'='{}'::jsonb and x->>'points'='0' and x->>'settled'='0') then raise exception 'CFP progress missing or predictions revealed before bracket lock'; end if;
  else
   if not exists(select 1 from jsonb_array_elements(snapshot->'standings') x where x->>'profile_id'=a::text and x->>'contest'='cfp' and x->'revealed_picks'->>'r1'='Texas Longhorns') then raise exception 'CFP predictions missing after bracket lock'; end if;
  end if;
