@@ -6,7 +6,7 @@ export type Owned = {
   copy_id: number; profile_id: string; card_id: number; variant_id: number | null;
   serial_number: number | null; confirmed_at: string;
 };
-type DisplayProps = { urls: Record<string, string>; onOpen: (id: number, variant: number | null) => void };
+type DisplayProps = { urls: Record<string, string>; onOpen: (id: number, variant: number | null, serial?: number | null) => void };
 
 export function resolveOwned(copy: Owned, data: CrownsData) {
   const card = data.cards.find(c => c.id === copy.card_id);
@@ -71,7 +71,7 @@ export function OwnedArtwork({ item, urls, onOpen, hero = false, slot, seen }: D
   }, [src, failed, retried]);
   return <button type="button" className={hero ? "crowns-focus-card" : "crowns-case"}
     data-special={special} data-finish={finish} data-family={family} aria-label={"View " + item.label}
-    onClick={() => onOpen(copy.card_id, copy.variant_id)}>
+    onClick={() => onOpen(copy.card_id, copy.variant_id, copy.serial_number)}>
     <span ref={well} className="crowns-well" data-orientation={orientation}>
       {src && failed !== src
         ? <img src={src} alt={title} fetchPriority={hero ? "high" : "auto"} loading={hero ? "eager" : "lazy"} decoding="async" className={entrance ? "crowns-rushmore-arrival" : undefined}
