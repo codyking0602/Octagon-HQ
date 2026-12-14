@@ -281,6 +281,7 @@ describe("Auction catalog expansion migration", () => {
       },
       // Silva's October 2026 ranking addition advances the global model date;
       // this pre-existing auction card retains its original Heart 71 grade.
+      "Kayla Harrison": { overall: 86, Striking: 58, Grappling: 96, Frame: 72, Power: 86, Heart: 85 },
       "Sean Strickland": {
         overall: 89,
         Striking: 58,
@@ -328,6 +329,7 @@ describe("Auction catalog expansion migration", () => {
       "Sean O'Malley",
       "Brandon Moreno",
       "Alexa Grasso",
+      "Kayla Harrison",
       "Sean Strickland",
     ]);
   });
