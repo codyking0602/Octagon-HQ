@@ -10,7 +10,7 @@ import "../../styles/crowns.css";
 
 export type SharedCollector={profile_id:string;display_name:string;normalized_name:string;initials:string;card_count:number;rushmore_count:number};
 export type SharedCard={profile_id:string;copy_id:number;card_id:number;variant_id:number|null;serial_number:number|null;rushmore_slot:number|null};
-type ArtworkProps={data:CrownsData;urls:Record<string,string>;onOpen:(id:number,variant:number|null)=>void};
+type ArtworkProps={data:CrownsData;urls:Record<string,string>;onOpen:(id:number,variant:number|null,serial?:number|null)=>void};
 const errorText=(e:unknown)=>typeof e==="object"&&e&&"message" in e?String(e.message):"Could not load collector profiles.";
 const collectorPath=(id:string)=>"/crowns/my-cards?view=collectors&collector="+encodeURIComponent(id);
 const isProfileId=(id:string|null)=>!!id&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
