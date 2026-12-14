@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth } from "./hq-watchdog-policy.mjs";
+import { HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth } from "./hq-watchdog-policy.mjs";
 const ORIGIN="https://the.hq-app.workers.dev";
 const SHA=/^[a-f0-9]{40}$/;
 const WORKFLOWS={
@@ -170,6 +170,34 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     else if(latest?.status!=="completed"&&latest&&age(latest.created_at,now)<HOUR) report("notifications","recovering","Notification proof pending");
     else report("notifications","incident","Latest notification proof missing or failed; review exact proof");
   }catch(e){report("notifications","incident","Notification proof history unavailable");}
+  // The separate non-production branch records execution attempts from the
+  // existing ChatGPT tasks. No new scheduled task or approval authority.
+  for(const task of Object.keys(EDITORIAL_TASKS)){
+    const id="editorial-"+task;
+    const due=latestTaskDue(task,now);
+    if(!due){report(id,"not-due","First scheduled run not yet due");continue;}
+    try{
+      const {data}=await github.rest.repos.getContent({...repo,ref:"ops/hq-editorial-receipts",path:".hq-watchdog/"+task+".json"});
+      if(Array.isArray(data)||data.type!=="file"||data.encoding!=="base64")throw Error("Invalid receipt");
+      const receipt=JSON.parse(Buffer.from(data.content,"base64").toString("utf8"));
+      const state=editorialReceiptHealth(task,due,receipt,now);
+      if(state==="recorded")report(id,"healthy","Execution receipt "+due+" ("+receipt.outcome+"); publication checked separately");
+      else if(state==="pending")report(id,"recovering","Recorded editorial work still pending for "+due);
+      else if(state==="overdue"&&task==="bar-trivia"&&Number.isInteger(receipt.pr_number)&&receipt.pr_number>0&&liveSha){
+        // Only the task's existing PR, not an arbitrary rerun or merge.
+        const {data:pr}=await github.rest.pulls.get({...repo,pull_number:receipt.pr_number});
+        if(pr.merged&&pr.base.ref==="main"&&pr.head.repo?.full_name===repo.owner+"/"+repo.repo&&SHA.test(pr.merge_commit_sha??"")){
+          const diff=await github.paginate(github.rest.pulls.listFiles,{...repo,pull_number:receipt.pr_number,per_page:100});
+          const paths=new Set(diff.map(x=>x.filename));
+          const bank=paths.has("src/features/play/barTriviaCurrentEvents.ts")||paths.has("src/features/nba/nbaBarTriviaCurrentEvents.ts");
+          const compare=await github.rest.repos.compareCommitsWithBasehead({...repo,basehead:pr.merge_commit_sha+"..."+liveSha});
+          if(bank&&paths.has("docs/bar-trivia-autonomous-receipts.json")&&["ahead","identical"].includes(compare.data.status)&&compare.data.merge_base_commit.sha===pr.merge_commit_sha)
+            report(id,"healthy","Recorded Bar Trivia PR merged and present in verified live source");
+          else report(id,"incident","Recorded Bar Trivia PR #"+receipt.pr_number+" lacks verified live publication");
+        }else report(id,"incident","Recorded Bar Trivia PR #"+receipt.pr_number+" still unresolved");
+      }else report(id,"incident","Editorial execution "+state+" for "+due+"; inspect existing task and durable receipts");
+    }catch(e){report(id,"incident","Editorial execution receipt unavailable for "+due+"; inspect existing task");}
+  }
   // Only escalate actionable failures. Existing incident remains open while
   // recovering or unobservable. A positive outcome, not a successful retry,
   // is required to close. No comments/duplicates on unchanged incidents.

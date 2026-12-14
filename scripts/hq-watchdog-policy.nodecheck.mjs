@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {nbaExpectation,footballExpectation,footballHealth,cronHealth,recoveryDecision,workflowHealth} from "./hq-watchdog-policy.mjs";
+import {nbaExpectation,footballExpectation,footballHealth,cronHealth,recoveryDecision,workflowHealth,latestTaskDue,editorialReceiptHealth} from "./hq-watchdog-policy.mjs";
 const d=s=>new Date(s);
 test("Central release windows respect winter and summer, and no fabricated offseason NBA week",()=>{
   assert.equal(nbaExpectation(d("2026-12-14T14:59:00Z")),null);
@@ -28,6 +28,7 @@ test("recovery is bounded and never competes with existing active jobs",()=>{
   const now=d("2026-12-14T18:00:00Z");
   const r=(time,status="completed",event="schedule",conclusion="failure")=>({created_at:"2026-12-14T"+time+":00Z",status,event,conclusion});
   assert.equal(recoveryDecision([r("17:00","in_progress")],now),"pending");
+  assert.equal(recoveryDecision([r("12:00","in_progress")],now),"exhausted");
   assert.equal(recoveryDecision([r("17:45")],now),"cooldown");
   assert.equal(recoveryDecision([r("16:00")],now),"dispatch");
   assert.equal(recoveryDecision([r("16:00","completed","workflow_dispatch"),r("14:00","completed","workflow_dispatch")],now),"exhausted");
@@ -38,4 +39,20 @@ test("recovery is bounded and never competes with existing active jobs",()=>{
   assert.equal(recoveryDecision([r("16:00")],now,{dispatches:[r("16:00","completed","workflow_dispatch"),r("14:00","completed","workflow_dispatch")]}),"exhausted");
   assert.equal(cronHealth({active:true,last:"succeeded",ended:"2026-12-14T17:55:00Z"},now),true);
   assert.equal(cronHealth({active:true,last:"succeeded",ended:"2026-12-14T16:55:00Z"},now),false);
+});
+
+test("existing scheduled tasks have grace windows, no retroactive incidents and no-work receipts",()=>{
+  assert.equal(latestTaskDue("ufc-picks-prep",d("2026-12-14T18:00:00Z")),null);
+  assert.equal(latestTaskDue("football-weekly",d("2026-12-15T04:59:00Z")),null);
+  assert.equal(latestTaskDue("football-weekly",d("2026-12-15T05:00:00Z")),"2026-12-14");
+  assert.equal(latestTaskDue("bar-trivia",d("2026-12-15T15:59:00Z")),null);
+  const now=d("2026-12-15T16:00:00Z");
+  const due=latestTaskDue("bar-trivia",now);
+  assert.equal(due,"2026-12-15");
+  const receipt={version:1,task:"bar-trivia",scheduled_date:due,observed_at:"2026-12-15T14:45:00Z",outcome:"no-work",evidence:"All four sports researched; no qualifying questions."};
+  assert.equal(editorialReceiptHealth("bar-trivia",due,receipt,now),"recorded");
+  assert.equal(editorialReceiptHealth("bar-trivia",due,{...receipt,scheduled_date:"2026-12-08"},now),"missing");
+  assert.equal(editorialReceiptHealth("bar-trivia",due,{...receipt,outcome:"blocked"},now),"blocked");
+  assert.equal(editorialReceiptHealth("bar-trivia",due,{...receipt,outcome:"pending"},now),"pending");
+  assert.equal(editorialReceiptHealth("bar-trivia",due,{...receipt,outcome:"pending"},d("2026-12-15T20:00:00Z")),"overdue");
 });

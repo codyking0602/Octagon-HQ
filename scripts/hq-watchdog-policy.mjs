@@ -43,7 +43,8 @@ export function recoveryDecision(runs,now,{cooldown=45*60000,limit=2,window=24*H
   const failed=current.filter(r=>r.status==="completed"&&["failure","timed_out","startup_failure","action_required"].includes(r.conclusion));
   // Busy automatic retries must not postpone escalation indefinitely.
   if(failed.length>=3&&current.every(r=>r.conclusion!=="success")) return "exhausted";
-  if(runs.some(r=>r.status!=="completed"&&age(r.created_at,now)<4*HOUR)) return "pending";
+  const active=runs.filter(r=>r.status!=="completed");
+  if(active.length) return active.some(r=>age(r.created_at,now)>=4*HOUR)?"exhausted":"pending";
   if(dispatches.filter(r=>r.event==="workflow_dispatch"&&age(r.created_at,now)<window).length>=limit) return "exhausted";
   if(runs.some(r=>age(r.created_at,now)<cooldown)) return "cooldown";
   return "dispatch";
@@ -59,4 +60,32 @@ export function footballHealth(sport,expected,live,pkg) {
 }
 export function cronHealth(row,now) {
   return row?.active===true&&row.last==="succeeded"&&age(row.ended,now)>=-60000&&age(row.ended,now)<20*60000;
+}
+
+export const EDITORIAL_TASKS={
+  "football-weekly":{weekday:1,minutes:21*60,first:"2026-12-14"},
+  "football-completion":{weekday:2,minutes:3*60,first:"2026-12-15"},
+  "bar-trivia":{weekday:2,minutes:8*60,first:"2026-12-15"},
+  "ufc-picks-prep":{weekday:null,minutes:5*60,first:"2026-12-15"},
+};
+export function latestTaskDue(task,now) {
+  const rule=EDITORIAL_TASKS[task];
+  if(!rule) throw Error("Unknown editorial task");
+  const c=central(now);
+  let days=rule.weekday===null?0:(c.day-rule.weekday+7)%7;
+  if(days===0&&c.minutes<rule.minutes+120)days=rule.weekday===null?1:7;
+  c.date.setUTCDate(c.date.getUTCDate()-days);
+  const date=dateText(c.date);
+  return date<rule.first?null:date;
+}
+export function editorialReceiptHealth(task,due,receipt,now) {
+  if(!due) return "not-due";
+  if(!receipt||receipt.version!==1||receipt.task!==task||receipt.scheduled_date!==due||
+    !Number.isFinite(stamp(receipt.observed_at))||age(receipt.observed_at,now)<-60000||
+    dateText(central(new Date(receipt.observed_at)).date)<due||
+    typeof receipt.evidence!=="string"||receipt.evidence.trim().length<8) return "missing";
+  if(["completed","no-work","awaiting-owner"].includes(receipt.outcome))return "recorded";
+  if(receipt.outcome==="blocked")return "blocked";
+  if(receipt.outcome==="pending")return age(receipt.observed_at,now)<4*HOUR?"pending":"overdue";
+  return "missing";
 }
