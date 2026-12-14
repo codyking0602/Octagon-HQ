@@ -22,12 +22,13 @@ export function resolveOwned(copy: Owned, data: CrownsData) {
   const edition = variant?.name ?? "Standard";
   const title = cardLabel(card, data.subjects);
   const limit = variant ? variant.serial_limit : card.standard_serial_limit;
-  const serial = copy.serial_number == null ? "" : `#${copy.serial_number}/${limit ?? "?"}`;
+  const serial = copy.serial_number == null ? "" : `#${copy.serial_number}${limit != null ? `/${limit}` : ""}`;
+  const finish = variant?.signature_one_of_one || limit === 1 ? "unique" : variant?.variant_kind === "parallel" ? "parallel" : limit != null ? "numbered" : "standard";
   const label = [title, design, edition, serial, year].filter(Boolean).join(" · ");
   const familyLabel = CROWNS_FAMILIES[family]?.label ?? humanize(family);
   const subject = data.subjects.find(s => s.id === card.subject_id);
   return {
-    copy, title, label, family, familyLabel, design, edition, year, serial,
+    copy, title, label, family, familyLabel, design, edition, year, serial, finish,
     order: series?.sort_order ?? Number.MAX_SAFE_INTEGER,
     front: variant ? variant.front_path : card.front_path,
     orientation: cardOrientation(card, data.series),
@@ -39,12 +40,14 @@ type Item = NonNullable<ReturnType<typeof resolveOwned>>;
 
 export const ArtworkQueue = createContext<{visible:Set<string>; signing:boolean} | null>(null);
 
-export function OwnedArtwork({ item, urls, onOpen, hero = false }: DisplayProps & { item: Item; hero?: boolean }) {
-  const { copy, title, front, orientation, edition, serial, design, special } = item;
+export function OwnedArtwork({ item, urls, onOpen, hero = false, slot, seen }: DisplayProps & { item: Item; hero?: boolean; slot?: number; seen?: Set<string> }) {
+  const { copy, title, front, orientation, edition, serial, design, special, finish, family } = item;
   const src = front && urls[front];
   const queue = useContext(ArtworkQueue);
   const visible = queue?.visible;
   const well = useRef<HTMLSpanElement>(null);
+  const [entrance, setEntrance] = useState(false);
+  const entryKey = `${slot}:${copy.copy_id}:${front}`;
   const [failed, setFailed] = useState("");
   const [retried, setRetried] = useState("");
   const waiting = front && queue?.signing && urls[front] === undefined;
@@ -67,17 +70,21 @@ export function OwnedArtwork({ item, urls, onOpen, hero = false }: DisplayProps 
     return () => clearTimeout(timer);
   }, [src, failed, retried]);
   return <button type="button" className={hero ? "crowns-focus-card" : "crowns-case"}
-    data-special={special} aria-label={"View " + item.label}
+    data-special={special} data-finish={finish} data-family={family} aria-label={"View " + item.label}
     onClick={() => onOpen(copy.card_id, copy.variant_id)}>
     <span ref={well} className="crowns-well" data-orientation={orientation}>
       {src && failed !== src
-        ? <img src={src} alt={title} fetchPriority={hero ? "high" : "auto"} loading={hero ? "eager" : "lazy"} decoding="async" onError={() => setFailed(src)} />
+        ? <img src={src} alt={title} fetchPriority={hero ? "high" : "auto"} loading={hero ? "eager" : "lazy"} decoding="async" className={entrance ? "crowns-rushmore-arrival" : undefined}
+          style={hero ? {animationDelay: `${((slot ?? 1)-1)*100}ms`} : undefined}
+          onLoad={() => { if (hero && seen && !seen.has(entryKey)) { seen.add(entryKey); setEntrance(true); } }}
+          onError={() => setFailed(src)} />
         : <span>{waiting || (src && retried !== src) ? "Loading…" : "Artwork unavailable"}</span>}
     </span>
     {!hero && <span className="crowns-plate">
       <strong>{title}</strong>
       <small>{design}</small>
       {(copy.variant_id !== null || serial) && <small>{[copy.variant_id !== null && edition, serial].filter(Boolean).join(" · ")}</small>}
+      {finish === "unique" && <span className="crowns-case-finish">ONE OF ONE</span>}
     </span>}
   </button>;
 }
@@ -104,7 +111,7 @@ const sorts = {
   "Edition": (a: Item, b: Item) => compare(a.edition, b.edition),
 };
 
-export function CrownsVault({ items, total, urls, onOpen }: DisplayProps & { items: Item[]; total: number }) {
+export function CrownsVault({ items, total, urls, onOpen, shared = false }: DisplayProps & { items: Item[]; total: number; shared?: boolean }) {
   const [large, setLarge] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
@@ -151,7 +158,7 @@ export function CrownsVault({ items, total, urls, onOpen }: DisplayProps & { ite
       </div>
       <div id="vault-options" hidden={!expanded}>
         <label>Sort by<select value={sort} onChange={e => setSort(e.target.value as keyof typeof sorts)}>
-          {Object.keys(sorts).map(name => <option key={name}>{name}</option>)}
+          {Object.keys(sorts).filter(name => !shared || name !== "Newest owned").map(name => <option key={name}>{name}</option>)}
         </select></label>
         {options.map(({key, values}) => <label key={key}>{facets[key]}
           <select aria-label={facets[key]} value={filters[key] ?? ""} onChange={e => setFilters({...filters, [key]: e.target.value})}>
