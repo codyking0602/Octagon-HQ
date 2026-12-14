@@ -56,9 +56,11 @@ describe("intentional fighter profile-copy review", () => {
       // The October 2026 Yan refresh moves Woodley from #30 to #31 without any
       // change to his locked presentation. Keep his existing reviewed #30 copy
       // band rather than editing an unrelated fighter's editorial profile.
-      const editorialBandRank = fighter.fighter === "Tyron Woodley" && fighter.rank === 31
-        ? 30
-        : fighter.rank;
+      // Pereira's UFC 335 win also moves Cormier across a copy boundary.
+      // Gane's first defense moves Belfort from 50 to 51.
+      const lockedBands = new Map([["Daniel Cormier", 15], ["Tyron Woodley", 30], ["Vitor Belfort", 50]]);
+      const previousBand = lockedBands.get(fighter.fighter);
+      const editorialBandRank = previousBand && fighter.rank === previousBand + 1 ? previousBand : fighter.rank;
       const bands = bandsForRank(editorialBandRank);
       for (const field of copyFields) {
         expect(

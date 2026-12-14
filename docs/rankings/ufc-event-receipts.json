@@ -1,0 +1,86 @@
+{
+  "event/ufc-335": {
+    "date": "2026-12-12",
+    "fingerprint": "be300674731c36a2f13e957c57088538105baa2b403a1b5b87f817d82eb67859",
+    "fights": {
+      "alex-pereira": "2026-12-12-sergei-pavlovich",
+      "brandon-moreno": "2026-12-12-charles-johnson",
+      "charles-oliveira": "2026-12-12-diego-lopes"
+    },
+    "summary": "UFC 335 results are in for Alex Pereira, Brandon Moreno and Charles Oliveira. The rankings also include the UFC 334 title defenses by Ciryl Gane and Kayla Harrison."
+  },
+  "event/ufc-fight-night-december-05-2026": {
+    "date": "2026-12-05",
+    "fingerprint": "2b62ec29adb7a2e4b8d33e3826f8c0fa4b864ae198fd33a5c74be4e25407d9ae",
+    "fights": {
+      "israel-adesanya": "2026-12-05-roman-kopylov"
+    }
+  },
+  "event/ufc-fight-night-november-21-2026": {
+    "date": "2026-11-21",
+    "fingerprint": "a75566307610daa8a77f38739d640516768af21e7012e65462913c717540cfa2",
+    "fights": {
+      "aljamain-sterling": "2026-11-21-kevin-vallejos"
+    }
+  },
+  "event/ufc-334": {
+    "date": "2026-11-14",
+    "fingerprint": "9e1b488f7999f3833a1b9ae9f98c8fa1ef4e173f338a4702ebc2973ba6f3ab84",
+    "fights": {
+      "amanda-nunes": "2026-11-14-kayla-harrison",
+      "ciryl-gane": "2026-11-14-josh-hokit",
+      "kayla-harrison": "2026-11-14-amanda-nunes"
+    }
+  },
+  "event/ufc-fight-night-november-07-2026": {
+    "date": "2026-11-07",
+    "fingerprint": "78466c7a99d1919c9ae22f4243627081c7ffe6af84cb827a2f5f8e4a5b677ff4",
+    "fights": {}
+  },
+  "event/ufc-fight-night-october-31-2026": {
+    "date": "2026-10-31",
+    "fingerprint": "bd80ce7cd57823810bff8b3376591f60feaa40aa31749de77ffc9a915d2c57a2",
+    "fights": {}
+  },
+  "event/ufc-333": {
+    "date": "2026-10-24",
+    "fingerprint": "3c4ca42ae05544693c614bdbc0b8ea785c633b8e9110e3d31182353b33dd6c50",
+    "fights": {
+      "alexander-volkanovski": "2026-10-24-movsar-evloev",
+      "merab-dvalishvili": "2026-10-24-petr-yan",
+      "petr-yan": "2026-10-24-merab-dvalishvili"
+    }
+  },
+  "event/ufc-fight-night-october-17-2026": {
+    "date": "2026-10-17",
+    "fingerprint": "03425a5f446f2627e876bb5e4b354e200db6c3f31e72ce453ff707428d820fb9",
+    "fights": {}
+  },
+  "event/ufc-fight-night-october-10-2026": {
+    "date": "2026-10-10",
+    "fingerprint": "847da812dc448d6fa8601f18dbf49df0d73cfe3c00ba388d50a54b836dabb7aa",
+    "fights": {}
+  },
+  "event/ufc-332": {
+    "date": "2026-10-03",
+    "fingerprint": "f26e94c48dec25186daa031491fab664fb43619263c1f5c51f3b2d322eab89ee",
+    "fights": {
+      "deiveson-figueiredo": "2026-10-03-payton-talbott",
+      "natalia-silva": "2026-10-03-wang-cong",
+      "rafael-dos-anjos": "2026-10-03-alexander-hernandez"
+    }
+  },
+  "event/ufc-fight-night-september-26-2026": {
+    "date": "2026-09-26",
+    "fingerprint": "b6c265074692407e00ecdd5888703a9d6f318ec2e54ee5c800842fef3bd9d177",
+    "fights": {}
+  },
+  "event/cryptocom-ufc-331": {
+    "date": "2026-09-19",
+    "fingerprint": "28afcfb706b4833f1ee6c0604cc120c95a6e7e916268626c61b719c365e0351e",
+    "fights": {
+      "alex-pantoja": "2026-09-19-joshua-van",
+      "joshua-van": "2026-09-19-alexandre-pantoja"
+    }
+  }
+}

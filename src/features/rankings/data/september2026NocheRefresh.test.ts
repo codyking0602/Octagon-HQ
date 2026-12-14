@@ -31,7 +31,7 @@ describe("September 12, 2026 Noche ranking repair", () => {
       open: false,
     });
     expect(getFighter("brandon-moreno")?.visibleStats).toMatchObject({
-      ufcRecord: "12-7-2",
+      ufcRecord: "13-7-2",
       primeRecord: "7-4-1",
     });
   });
@@ -92,11 +92,11 @@ describe("September 12, 2026 Noche ranking repair", () => {
     expect(grasso.presentation.finalTakeaway).toContain("No. 2 Manon Fiorot");
   });
 
-  it("preserves September repair content as the October ranking date advances", () => {
+  it("preserves September repair content as the ranking date advances", () => {
     expect(canonicalRankingInputs.source).toMatchObject({
-      modelAsOfDate: "2026-10-27",
-      factsVersion: "octagon-hq-v2-natalia-silva-facts-20261027",
-      judgmentVersion: "octagon-hq-v2-natalia-silva-judgments-20261027",
+      modelAsOfDate: "2026-12-12",
+      factsVersion: "octagon-hq-v2-ufc331-335-facts-20261212",
+      judgmentVersion: "octagon-hq-v2-ufc331-335-judgments-20261212",
     });
   });
 });

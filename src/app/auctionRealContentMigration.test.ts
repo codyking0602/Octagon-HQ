@@ -114,6 +114,8 @@ describe("Auction PR 5 private content and grader", () => {
       // The October 2026 all-time refresh moves live OVR, not sealed Auction cards.
       "Alexander Volkanovski": { overall: 93 },
       "Petr Yan": { overall: 89 },
+      "Charles Oliveira": { overall: 91 },
+      "Zhang Weili": { overall: 92 },
     };
     const mismatches: string[] = [];
     for (const item of ultimate) {
