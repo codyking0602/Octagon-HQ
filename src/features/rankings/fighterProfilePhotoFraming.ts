@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
  */
 const FIGHTER_PROFILE_FRAMING: Record<string, CSSProperties> = {
   "ciryl-gane": { objectFit: "cover", objectPosition: "51% 34%" },
+  "diego-lopes": { objectFit: "cover", objectPosition: "45% 50%" },
   "natalia-silva": { objectFit: "cover", objectPosition: "50% 16%" },
 };
 
