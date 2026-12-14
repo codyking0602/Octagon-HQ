@@ -1364,3 +1364,61 @@
 .crowns-daily-display__lid {position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;transform-origin:50% 100%;box-shadow:inset 0 0 0 1px #e4eff144;}
 .crowns-daily-display .crowns-home-display {z-index:3;transform-origin:50% 50%;}
 @media(prefers-reduced-motion:reduce) {.crowns-home-art-arrival,.crowns-rushmore-arrival {animation:none!important;}}
+
+/* Collector polish: shared masthead, two equal lead panels and compact Spotlight. */
+.crowns-page .crowns-masthead {padding-block:6px 10px;}
+.crowns-page .crowns-masthead__aside {display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:clamp(5px,1.6vw,12px);}
+.crowns-page .crowns-masthead__brand .crowns-official-wordmark {width:clamp(100px,32vw,210px);}
+.crowns-page .crowns-masthead__aside .crowns-back {white-space:nowrap;}
+.crowns-home-lead {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;}
+.crowns-home-lead[data-daily=false] {grid-template-columns:minmax(0,1fr);}
+.crowns-home-lead > * {min-width:0;border-radius:12px;}
+.crowns-home-lead .crowns-intro-hero {display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;}
+.crowns-home-lead .crowns-intro-wordmark {width:min(94%,280px);}
+.crowns-home-lead .crowns-intro-company {font-size:clamp(7px,1.8vw,11px);letter-spacing:.21em;margin:4px 0 12px;}
+.crowns-home-lead .crowns-intro-hero .crowns-eyebrow {font-size:clamp(8px,2vw,12px);letter-spacing:.12em;}
+.crowns-home-lead .crowns-home-daily {display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 7px;gap:5px;}
+.crowns-home-lead .crowns-home-section-heading {width:100%;align-items:center;margin:0;gap:3px;}
+.crowns-home-lead .crowns-home-section-heading h2 {font-size:clamp(13px,3.4vw,22px);}
+.crowns-home-lead .crowns-home-daily-arrow {font-size:12px;}
+.crowns-home-lead .crowns-home-daily-content {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;}
+.crowns-home-lead .crowns-daily-display {width:min(74%,144px);padding:7% 6%;}
+.crowns-home-lead .crowns-daily-display[data-orientation=landscape] {width:min(95%,184px);padding:5%;}
+.crowns-home-lead .crowns-home-daily-copy {text-align:center;width:100%;}
+.crowns-home-lead .crowns-home-daily-copy h3 {font-size:clamp(14px,3.5vw,20px);margin:2px 0;}
+.crowns-home-lead .crowns-home-daily-copy p {font-size:10px;margin:0;}
+.crowns-home-lead .crowns-home-daily-copy small {font-size:10px;}
+.crowns-daily-display {
+ --wood-grain:repeating-linear-gradient(93deg,#160c081e 0 1px,transparent 2px 4px,#b08c6520 5px,transparent 7px 11px),linear-gradient(104deg,#2b1b14,#513927 31%,#352319 58%,#624531 83%,#2f2119);
+ border-color:#69503b;border-bottom-color:#21150e;
+ box-shadow:inset 1px 1px 0 #b79a7050,inset -2px -2px 2px #170f0baa,2px 5px 8px #000a;
+}
+.crowns-daily-display__alcove {background:radial-gradient(ellipse at 50% 0%,#e9d4ae55,transparent 68%),repeating-linear-gradient(3deg,#24170f28 0 1px,transparent 2px 6px),linear-gradient(110deg,#38271e,#735740 51%,#302016);box-shadow:inset 3px 0 6px #1c100bb0,inset -3px 0 6px #1c100bb0,inset 0 4px 8px #1c100bcc,0 1px #8f7155;}
+.crowns-daily-display__light {background:#f5ead6;box-shadow:0 1px 3px 1px #e4cfaa99,0 3px 8px 2px #e5cda74d;}
+.crowns-viewer .crowns-viewer__bar > button:last-child {font-size:21px;width:44px;height:44px;border-radius:7px;}
+.crowns-viewer .crowns-viewer__bar > button:last-child:focus-visible {outline:2px solid var(--c-gold);outline-offset:-7px;}
+.crowns-spotlight-controls {padding-block:2px;gap:5px;}
+.crowns-spotlight-controls .crowns-full-artwork__sides {width:clamp(96px,32vw,132px);padding:2px;gap:2px;}
+.crowns-spotlight-controls .crowns-full-artwork__sides button {font-size:12px;}
+.crowns-spotlight-info {padding-block:5px 16px;}
+.crowns-viewer .crowns-spotlight-meta p {margin:4px 0;}
+.crowns-spotlight-meta .crowns-finish-mark {margin-top:9px;}
+.crowns-spotlight-actions {margin-top:12px;padding-top:8px;}
+.crowns-spotlight-actions .crowns-official-name {gap:3px;margin:3px 0 8px;grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+.crowns-spotlight-actions .crowns-official-name > .crowns-eyebrow {grid-column:1/-1;font-size:10px;}
+.crowns-spotlight-actions .crowns-official-name strong {font-size:12px;line-height:1.35;}
+.crowns-spotlight-actions .crowns-official-name button {font-size:10px;letter-spacing:.03em;min-height:44px;padding:4px 8px;}
+.crowns-spotlight-actions .crowns-official-name small {grid-column:1/-1;}
+.crowns-spotlight-admin {margin:5px 0;font-size:12px;color:var(--c-gold);}
+.crowns-spotlight-admin summary {cursor:pointer;min-height:44px;align-content:center;}
+.crowns-spotlight-admin a {margin-bottom:5px;}
+.crowns-viewer .crowns-modal__copy h3 {margin-top:12px;}
+@media(prefers-reduced-motion:no-preference) {
+ .crowns-home-art-arrival,.crowns-rushmore-arrival {animation-duration:1.35s;}
+}
+@media(max-width:360px) {
+ .crowns-page .crowns-masthead {gap:5px;}
+ .crowns-page .crowns-masthead__aside {gap:5px;}
+ .crowns-page .crowns-admin {font-size:11px;}
+ .crowns-page .crowns-share-button {padding-inline:7px;}
+}

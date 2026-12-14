@@ -54,7 +54,7 @@ describe("Crowns personal collection",()=>{
   });
 });
 
-describe("The CROWNS Vault", () => {
+describe("The CROWNS Showcase", () => {
   it("groups owned copies, preserves orientation and combines filters without changing Rushmore", async () => {
     const data: CrownsData = {
       ...catalog,
@@ -66,7 +66,7 @@ describe("The CROWNS Vault", () => {
     render(<MemoryRouter><CrownsMyCards data={data} urls={urls} owner={false} onOpen={vi.fn()} /></MemoryRouter>);
     const hero = await screen.findByRole("heading",{name:"Mount Rushmore"});
     expect(hero.compareDocumentPosition(screen.getByRole("navigation")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const vault = screen.getByRole("region",{name:"The CROWNS Vault"});
+    const vault = screen.getByRole("region",{name:"The CROWNS Showcase"});
     const images = () => Array.from(vault.querySelectorAll("img"), img => img.alt);
     expect(images()).toEqual(["Finals","Brian Orakpo"]);
     expect(vault.querySelector("img")?.parentElement).toHaveAttribute("data-orientation","landscape");
@@ -181,7 +181,7 @@ it("opens the acrylic lid before passing the exact edition to the existing viewe
  expect(open).not.toHaveBeenCalled();
  fireEvent.click(button);
  expect(lid.animate).toHaveBeenCalledTimes(1);
- expect(lid.animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({duration:1200}));
+ expect(lid.animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({duration:1550}));
  animation.onfinish?.();
  expect(open).toHaveBeenCalledTimes(1);
  expect(open).toHaveBeenCalledWith(1,10,1);

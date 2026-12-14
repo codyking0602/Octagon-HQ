@@ -19,7 +19,7 @@ import {
 import { crownsRoute, filterCrownsCatalog, crownsSeriesFilterLabel, crownsSeriesFilterOptions } from "./crownsCatalog";
 import {
   type CrownsCard, type CrownsData, type CrownsSeries,
-  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, officialCrownsCatalog, crownsCardFaces, crownsRarityLabel, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsPlanningCards, crownsPotentialYear, crownsReleaseCounts, crownsOfficialName,
+  cardLabel, cardOrientation, humanize, loadCrowns, signedCrownsImages, officialCrownsCatalog, crownsCardFaces, crownsReleaseYears, crownsReleaseCatalog, crownsStudioCatalog, crownsPlanningCards, crownsPotentialYear, crownsReleaseCounts, crownsOfficialName,
 } from "./crownsData";
 import { CrownsContextHelp } from "./CrownsCollectorHelp";
 import { CrownsOwnerStudio } from "./CrownsOwnerStudio";
@@ -65,7 +65,7 @@ function CardTile({
       <span className="crowns-tile__info">
         <strong>{cardLabel(card, data.subjects)}</strong>
         <span>{series?.name ?? "Series not assigned"}</span>
-        <small className={`crowns-status crowns-status--${card.status}`}>{humanize(card.status)}{card.legacy ? " · LEGACY" : ""}{card.subject_match ? " · SUBJECT MATCH" : ""}</small>
+        {(card.legacy || card.subject_match) && <small>{[card.legacy && "LEGACY",card.subject_match && "SUBJECT MATCH"].filter(Boolean).join(" · ")}</small>}
       </span>
     </button>
   );
@@ -120,7 +120,6 @@ export default function CrownsPage() {
   const [family, setFamily] = useState("all");
   const [status, setStatus] = useState("all");
   const [special, setSpecial] = useState("all");
-  const [rarity, setRarity] = useState("all");
   const [sport, setSport] = useState("all");
   const [edition, setEdition] = useState<number | null>(null);
   const [ownedSerial, setOwnedSerial] = useState<number | null>(null);
@@ -200,14 +199,14 @@ export default function CrownsPage() {
   const sports = [...new Set(data?.cards.map(c=>data.subjects.find(s=>s.id===c.subject_id)?.sport || c.classification).filter((s):s is string=>Boolean(s)) ?? [])].sort();
   const filtered = useMemo(
     () => data ? filterCrownsCatalog(data.cards, data.subjects, data.series, {
-      search, family, status, series: activeSeries, special, rarity, sport,
+      search, family, status, series: activeSeries, special, sport,
     }, data.variants) : [],
-    [data, search, family, status, activeSeries, special, rarity, sport],
+    [data, search, family, status, activeSeries, special, sport],
   );
   const filteredArtwork = filtered.filter(card => data && crownsCardFaces(card,data.variants).front_path);
-  const anyGalleryFilters = Boolean(search.trim()) || family !== "all" || status !== "all" || activeSeries !== "all" || special !== "all" || rarity !== "all" || sport !== "all";
+  const anyGalleryFilters = Boolean(search.trim()) || family !== "all" || status !== "all" || activeSeries !== "all" || special !== "all" || sport !== "all";
   const clearGalleryFilters = () => {
-    setSearch(""); setFamily("all"); setStatus("all"); setSpecial("all"); setRarity("all"); setSport("all"); setParams({});
+    setSearch(""); setFamily("all"); setStatus("all"); setSpecial("all"); setSport("all"); setParams({});
   };
   const openCard = (id: number) => {
     setSelectedId(id); setOwnedSerial(null); setFace("front"); setCopyFeedback("");
@@ -227,8 +226,7 @@ export default function CrownsPage() {
         </Link>
         <div className="crowns-masthead__aside">
           <CrownsShareButton />
-          {page === "my-cards" ? <CrownsAdminMenu owner={access.is_owner} /> :
-            access.is_owner && <Link className="crowns-back crowns-upload-link" to="/crowns/studio?view=dashboard">STUDIO</Link>}
+          <CrownsAdminMenu owner={access.is_owner} />
           <Link to="/" className="crowns-back">THE HQ ↗</Link>
         </div>
       </header>
@@ -240,7 +238,7 @@ export default function CrownsPage() {
           setPreferredYear(next);
           try { localStorage.setItem("crowns-release-year",next); } catch { /* session state still works */ }
           setSelectedId(null); setEdition(null); setCopyFeedback("");
-          setFamily("all"); setStatus("all"); setSpecial("all"); setRarity("all"); setSport("all"); setParams(page === "studio" && params.get("view") ? {view:params.get("view")!} : {});
+          setFamily("all"); setStatus("all"); setSpecial("all"); setSport("all"); setParams(page === "studio" && params.get("view") ? {view:params.get("view")!} : {});
         }}>
           {years.map(y=><option key={y} value={y}>{y}</option>)}
           <option value="all">All Years</option>
@@ -302,19 +300,16 @@ export default function CrownsPage() {
                   </select>
                   <button type="button" className="crowns-more-filters" aria-expanded={moreFilters} onClick={()=>setMoreFilters(!moreFilters)}>{moreFilters?"Fewer filters":"More filters"}</button>
                   {moreFilters && <>
-                  <select aria-label="Filter status" value={status} onChange={e => setStatus(e.target.value)}>
+                  {access.is_owner && <select aria-label="Filter status" value={status} onChange={e => setStatus(e.target.value)}>
                     <option value="all">All statuses</option>{["planned","designing","finished","printed"].map(s=><option key={s} value={s}>{humanize(s)}</option>)}
-                  </select>
+                  </select>}
                   <select aria-label="Filter sport" value={sport} onChange={e=>setSport(e.target.value)}>
                     <option value="all">All sports / categories</option>{sports.map(s=><option key={s} value={s}>{s}</option>)}
-                  </select>
-                  <select aria-label="Filter rarity" value={rarity} onChange={e=>setRarity(e.target.value)}>
-                    <option value="all">All rarity tiers</option>{["standard","signature","premium","ultra-rare"].map(s=><option key={s} value={s}>{crownsRarityLabel(s)}</option>)}
                   </select>
 
                   </>}
                 </div>
-                <CrownsContextHelp terms={["subject-number","subject-match","parallel","color-match","numbered-edition","legacy","rarity"]} label="Checklist terms" />
+                <CrownsContextHelp terms={["subject-number","subject-match","parallel","color-match","numbered-edition","legacy"]} label="Checklist terms" />
                 <div className="crowns-gallery-toolbar">
                   <span><strong>{filtered.length}</strong> MATCHING CARDS</span>
                   <div className="crowns-gallery-modes" aria-label="Gallery display mode">
@@ -359,12 +354,9 @@ export default function CrownsPage() {
           history={history} signing={preparing} face={face} onFaceChange={setFace} onClose={closeCard}>
             <div className="crowns-modal__copy">
               <div className="crowns-official-name"><span className="crowns-eyebrow">OFFICIAL CARD NAME</span><strong>{crownsOfficialName(selectedCard,data,selectedVariant)}</strong><button type="button" className="crowns-action crowns-action--outline" onClick={async()=>{try { await navigator.clipboard.writeText(crownsOfficialName(selectedCard,data,selectedVariant)); setCopyFeedback("Copied"); } catch { setCopyFeedback("Copy unavailable — select the name above."); }}}>COPY CARD NAME</button><small role="status">{copyFeedback}</small></div>
-              <p>{[selectedCard.classification,humanize(selectedVariant?.status ?? selectedCard.status)].filter(Boolean).join(" · ")}</p>
               {selectedCard.subject_match && <div className="crowns-special-pill">SUBJECT MATCH — permanent checklist number matches the jersey.</div>}
-              <p>{data.series.find(s=>s.slug===selectedCard.series_slug)?.rarity ? crownsRarityLabel(data.series.find(s=>s.slug===selectedCard.series_slug)!.rarity) + " series" : ""}</p>
               {(selectedVariant?.legacy ?? selectedCard.legacy) && <div className="crowns-special-pill">LEGACY {!selectedVariant && selectedCard.legacy_reason ? `— ${selectedCard.legacy_reason}` : ""}</div>}
-              <CrownsContextHelp label="Card details" terms={["subject-number","rarity",...(selectedCard.subject_match ? ["subject-match"] as const : []),...(selectedCard.legacy || data.variants.some(v=>v.card_id===selectedCard.id && v.legacy) ? ["legacy"] as const : []),...(data.variants.some(v=>v.card_id===selectedCard.id) ? ["parallel","color-match","numbered-edition"] as const : selectedCard.standard_serial_limit ? ["numbered-edition"] as const : [])]} />
-              {access.is_owner && <Link className="crowns-action crowns-action--outline" to={`/crowns/studio?card=${selectedCard.id}`} onClick={()=>setSelectedId(null)}>UPLOAD ARTWORK</Link>}
+              {access.is_owner && <details className="crowns-spotlight-admin"><summary>Admin</summary><Link className="crowns-action crowns-action--outline" to={`/crowns/studio?card=${selectedCard.id}`} onClick={()=>setSelectedId(null)}>UPLOAD ARTWORK</Link></details>}
               {data.variants.some(v=>v.card_id===selectedCard.id) && <h3>PARALLELS & EDITIONS</h3>}
               {data.variants.some(v=>v.card_id===selectedCard.id) && <button type="button" className="crowns-action crowns-action--outline" onClick={()=>{setEdition(null);setOwnedSerial(null);setFace("front");setCopyFeedback("");}}>VIEW STANDARD ARTWORK</button>}
               {data.variants.filter(v=>v.card_id===selectedCard.id).map(v=>(

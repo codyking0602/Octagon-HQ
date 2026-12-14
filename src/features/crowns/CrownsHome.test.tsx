@@ -64,6 +64,10 @@ describe("Crowns Home",()=>{
     fireEvent.click(screen.getByRole("button",{name:"Open Card of the Day: Card 1"}));
     expect(onOpen.mock.calls).toEqual([[5],[1]]);
     expect(screen.getByText("Collection reveal coming soon.")).toBeVisible();
+    const lead=screen.getByRole("region",{name:"CROWNS Card Company"}).parentElement;
+    expect(lead).toContainElement(screen.getByRole("region",{name:"Card of the Day"}));
+    expect(screen.queryByText("More than a card.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link",{name:"Explore the 2026 Collection"})).not.toBeInTheDocument();
     view.unmount();
     render(mount(urls,false));
     const revisited=screen.getByAltText("Card 5");
@@ -120,8 +124,8 @@ it("lifts the daily magnetic case from its wood display before opening the lid a
  const target=screen.getByRole("button",{name:"Open Card of the Day: Card 1"});
  fireEvent.click(target);
  if(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){expect(onOpen).toHaveBeenCalledWith(1);return;}
- expect(holder.animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({duration:500}));
- expect(lid.animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({delay:500,duration:1000}));
+ expect(holder.animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({duration:650}));
+ expect(lid.animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({delay:650,duration:1300}));
  expect(onOpen).not.toHaveBeenCalled();
  fireEvent.click(target);
  expect(lid.animate).toHaveBeenCalledTimes(1);
