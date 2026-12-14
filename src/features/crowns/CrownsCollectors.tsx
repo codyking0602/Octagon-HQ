@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
 import { memberProfilePath, normalizeMemberName } from "../members/memberProfilesModel";
-import { cardLabel, cardOrientation, crownsClient, loadCrowns, signedCrownsImages, type CrownsData } from "./crownsData";
+import { cardLabel, crownsClient, loadCrowns, signedCrownsImages, type CrownsData } from "./crownsData";
 import { CrownsViewer } from "./CrownsViewer";
 import { spotlightArtwork, useSpotlightHistory } from "./crownsSpotlight";
+import { CrownsVault, OwnedArtwork, resolveOwned } from "./CrownsVault";
 import "../../styles/crowns.css";
 
 export type SharedCollector={profile_id:string;display_name:string;normalized_name:string;initials:string;card_count:number;rushmore_count:number};
@@ -24,21 +25,17 @@ function resolve(row:SharedCard,data:CrownsData){
  const series=data.series.find(s=>s.slug===card.series_slug);
  return {card,variant,series,title:cardLabel(card,data.subjects),front:variant?variant.front_path:card.front_path,back:variant?variant.back_path:card.back_path,limit:variant?variant.serial_limit:card.standard_serial_limit};
 }
-function SharedArtwork({row,data,urls,onOpen,onOpenCopy,hero=false}:ArtworkProps&{row:SharedCard;hero?:boolean;onOpenCopy?:(row:SharedCard)=>void}){
- const r=resolve(row,data);
- if(!r)return <div className="crowns-personal-unavailable">Artwork unavailable</div>;
- const label=[r.title,r.series?.name,r.variant?.name??"Standard",row.serial_number!==null?`#${row.serial_number}/${r.limit??"?"}`:null].filter(Boolean).join(" · ");
- return <button type="button" className={`crowns-personal-art${hero?" crowns-personal-art--hero":""}`} onClick={()=>onOpenCopy?onOpenCopy(row):onOpen(row.card_id,row.variant_id)} aria-label={"View "+label}>
- <span className={`crowns-personal-image crowns-personal-image--${cardOrientation(r.card,data.series)}`}>{r.front&&urls[r.front]?<img src={urls[r.front]} alt={r.title} loading="lazy"/>:<span>Artwork unavailable</span>}</span>
- <strong>{r.title}</strong><small>{r.series?.name??"Crowns"}{r.variant?" · "+r.variant.name:""}{row.serial_number!==null?` · ${row.serial_number}/${r.limit??"?"}`:""}</small>
- </button>;
-}
+// Shared records intentionally omit confirmation timestamps. Never infer a
+// received date or ownership from catalog artwork.
+const sharedItem = (row: SharedCard, data: CrownsData) => resolveOwned({...row, confirmed_at:""},data);
 export function SharedRushmore({rows,data,urls,onOpen,onOpenCopy}:ArtworkProps&{rows:SharedCard[];onOpenCopy?:(row:SharedCard)=>void}){
+ const [seen] = useState(() => new Set<string>());
  return <section className="crowns-rushmore crowns-shared-rushmore">
    <span className="crowns-eyebrow">THE PERSONAL FOUR</span><h2>Mount Rushmore</h2>
    <div className="crowns-rushmore-grid">{[1,2,3,4].map(slot=>{
      const row=rows.find(r=>r.rushmore_slot===slot);
-     return <div key={slot} className="crowns-rushmore-slot">{row?<SharedArtwork row={row} data={data} urls={urls} onOpen={onOpen} onOpenCopy={onOpenCopy} hero/>:<div className="crowns-rushmore-empty"><span aria-hidden="true">♛</span><small>Slot {slot}</small></div>}</div>;
+     const item=row && sharedItem(row,data);
+     return <div key={slot} className="crowns-rushmore-slot">{row&&item?<OwnedArtwork key={row.copy_id} item={item} urls={urls} onOpen={onOpenCopy?()=>onOpenCopy(row):onOpen} hero slot={slot} seen={seen}/>:row?<div className="crowns-personal-unavailable">Artwork unavailable</div>:<div className="crowns-rushmore-empty"><span aria-hidden="true">♛</span><small>Slot {slot}</small></div>}</div>;
    })}</div>
  </section>;
 }
@@ -80,9 +77,10 @@ export function CrownsCollectors({data,urls,onOpen,collectorId,onSelect}:Artwork
    {loading?<p>Loading collectors…</p>:target?(!collector?<div className="crowns-compact-empty">This collection is unavailable.</div>:<>
       <div className="crowns-collector-hero"><span className="crowns-collector-initials">{collector.initials}</span><div><h2>{collector.display_name}</h2><p>{collector.card_count} {collector.card_count===1?"card":"cards"} owned · {collector.rushmore_count}/4 favorites</p><Link className="crowns-link-subtle" to={memberProfilePath(collector.display_name)}>View HQ profile ↗</Link></div></div>
       {detailError?<p role="alert" className="crowns-alert crowns-alert--error">{detailError} <button type="button" onClick={()=>setRevision(v=>v+1)}>Retry</button></p>:detailLoading?<p>Loading collection…</p>:<>
-      <SharedRushmore rows={rows} data={data} urls={urls} onOpen={onOpen}/>
-      <div className="crowns-personal-heading"><h2>Collection</h2><span>{rows.length} confirmed</span></div>
-      {rows.length?<div className="crowns-personal-grid">{rows.map(row=><SharedArtwork key={row.copy_id} row={row} data={data} urls={urls} onOpen={onOpen}/>)}</div>:<div className="crowns-compact-empty">No released physical cards confirmed yet.</div>}
+      <SharedRushmore key={target} rows={rows} data={data} urls={urls} onOpen={onOpen}/>
+      <CrownsVault key={target} items={rows.map(row=>sharedItem(row,data)).filter(item=>item!==null)} total={rows.length} urls={urls} onOpen={onOpen} shared/>
+      {!rows.length&&<div className="crowns-compact-empty">No released physical cards confirmed yet.</div>}
+      {rows.some(row=>!sharedItem(row,data))&&<p className="crowns-rushmore-note">Some confirmed cards are not currently available in the artwork catalog.</p>}
       </>}
    </>):<>
      <p>Explore the HQ community’s collections.</p>
