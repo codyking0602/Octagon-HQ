@@ -142,9 +142,9 @@ export function CrownsVault({ items, total, urls, onOpen, shared = false }: Disp
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(item);
   }
-  return <section className="crowns-vault" data-large={large} aria-label="The CROWNS Vault">
+  return <section className="crowns-vault" data-large={large} aria-label="The CROWNS Showcase">
     <div className="crowns-personal-heading">
-      <h2>The CROWNS Vault</h2>
+      <h2>The CROWNS Showcase</h2>
       <span role="status">{filtered ? results.length + " of " : ""}{total} {total === 1 ? "card" : "cards"} owned</span>
     </div>
     {items.length > 0 && <>

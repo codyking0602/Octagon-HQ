@@ -37,7 +37,7 @@ export function CrownsChecklist({
                   variants.some(v=>v.signature_one_of_one) && "PLANNED 1/1",
                   variants.some(v=>v.variant_kind==="parallel") && "PARALLEL"].filter(Boolean).join(" · ")}</small>
               </span>
-              <span className={`crowns-status crowns-status--${card.status}`}>{humanize(card.status)}</span>
+              {owner && <span className={`crowns-status crowns-status--${card.status}`}>{humanize(card.status)}</span>}
               <span className="crowns-checklist-row__chevron" aria-hidden="true">›</span>
             </button>
             {owner && <Link className="crowns-checklist-row__edit" to={`/crowns/studio?card=${card.id}`} aria-label={`Upload artwork for ${cardLabel(card,data.subjects)}`}>UPLOAD</Link>}

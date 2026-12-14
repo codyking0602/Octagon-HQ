@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { SyntheticEvent } from "react";
 
-export const CASE_OPEN_MS = 1200;
-export const DISPLAY_LIFT_MS = 500;
-export const DISPLAY_LID_MS = 1000;
-export const ARTWORK_STAGGER_MS = 150;
+export const CASE_OPEN_MS = 1550;
+export const DISPLAY_LIFT_MS = 650;
+export const DISPLAY_LID_MS = 1300;
+export const ARTWORK_STAGGER_MS = 180;
 
 const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 

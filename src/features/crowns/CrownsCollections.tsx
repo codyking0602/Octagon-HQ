@@ -3,7 +3,7 @@ import { CrownsAvatarCycle, CrownsContextHelp } from "./CrownsCollectorHelp";
 import { Link } from "react-router-dom";
 import { crownsGalleryUrl, crownsSeriesPreview, crownsSeriesLifecycle } from "./crownsCatalog";
 import type { CrownsCard, CrownsData, CrownsSeries, CrownsVariant } from "./crownsData";
-import { crownsRarityLabel, crownsCardFaces, cardLabel, updateCrownsRow } from "./crownsData";
+import { crownsCardFaces, cardLabel, updateCrownsRow } from "./crownsData";
 
 export const CROWNS_FAMILIES: Record<string, { label: string; tagline: string; kicker: string }> = {
   classic: { label: "CROWNS Classic", tagline: "Traditional and timeless.", kicker: "THE FOUNDATION" },
@@ -108,10 +108,10 @@ export function CrownsFamilyDetail({
         {series.map(s => {
           const count = data.cards.filter(c => c.series_slug === s.slug).length;
           return (
-            <Link to={`/crowns/series/${s.slug}`} className={`crowns-family-series crowns-rarity--${s.rarity}`} key={s.slug}>
+            <Link to={`/crowns/series/${s.slug}`} className="crowns-family-series" key={s.slug}>
               <CrownsSeriesVisual series={s} cards={data.cards} urls={urls} variants={data.variants} year={year} />
               <div className="crowns-family-series__detail">
-                <span className="crowns-eyebrow">{s.series_kind === "base" ? "BASE SERIES" : `${s.series_kind.toUpperCase()} · ${crownsRarityLabel(s.rarity).toUpperCase()}`}{(owner || crownsSeriesLifecycle(s.slug) === "Retired") && crownsSeriesLifecycle(s.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(s.slug)}</small>}</span>
+                <span className="crowns-eyebrow">{s.series_kind === "base" ? "BASE SERIES" : s.series_kind.toUpperCase()}{(owner || crownsSeriesLifecycle(s.slug) === "Retired") && crownsSeriesLifecycle(s.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(s.slug)}</small>}</span>
                 <h3>{s.name}</h3>
                 <p>{s.description}</p>
                 <span className="crowns-family-series__footer">
@@ -140,11 +140,11 @@ export function CrownsSeriesDetail({
     <>
       <section className="crowns-series-heading">
         <Link className="crowns-breadcrumb" to={`/crowns/family/${series.family}`}>‹ {CROWNS_FAMILIES[series.family]?.label ?? "COLLECTIONS"}</Link>
-        <span className="crowns-eyebrow">{series.series_kind === "base" ? "BASE SERIES" : `${series.series_kind.toUpperCase()} · ${crownsRarityLabel(series.rarity).toUpperCase()}`}{(owner || crownsSeriesLifecycle(series.slug) === "Retired") && crownsSeriesLifecycle(series.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(series.slug)}</small>}</span>
+        <span className="crowns-eyebrow">{series.series_kind === "base" ? "BASE SERIES" : series.series_kind.toUpperCase()}{(owner || crownsSeriesLifecycle(series.slug) === "Retired") && crownsSeriesLifecycle(series.slug) && <small className="crowns-lifecycle">{crownsSeriesLifecycle(series.slug)}</small>}</span>
         <h1>{series.name}</h1>
         <p>{series.description || "An original CROWNS design series."}</p>
       </section>
-      <div className={`crowns-design-profile crowns-rarity--${series.rarity}`}>
+      <div className="crowns-design-profile">
         <CrownsSeriesVisual series={series} cards={data.cards} urls={urls} variants={data.variants} year={year} />
         <div className="crowns-design-profile__copy">
           <span className="crowns-eyebrow">SERIES PROFILE</span>
@@ -152,10 +152,9 @@ export function CrownsSeriesDetail({
           
           <div className="crowns-design-facts">
             <span>TYPE <strong>{series.series_kind.toUpperCase()}</strong></span>
-            <span>RARITY <strong>{crownsRarityLabel(series.rarity).toUpperCase()}</strong></span>
             <span>ASSIGNED <strong>{assigned.length}</strong></span>
           </div>
-          <CrownsContextHelp label="Series terms" terms={[series.series_kind === "base" ? "base" : series.series_kind === "insert" ? "insert" : "collection","rarity"]} />
+          <CrownsContextHelp label="Series terms" terms={[series.series_kind === "base" ? "base" : series.series_kind === "insert" ? "insert" : "collection"]} />
           <Link className="crowns-action crowns-action--outline" to={crownsGalleryUrl(slug)}>VIEW SERIES CHECKLIST ↗</Link>
           {owner && year !== "all" && completed.length > 0 && refresh && <FeaturedExamplePicker key={`${slug}:${year}`} series={series} year={year} cards={completed} data={data} refresh={refresh} />}
         </div>

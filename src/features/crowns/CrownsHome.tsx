@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ARTWORK_STAGGER_MS, useCaseOpening, useDecodedEntrance } from "./crownsMotion";
 import { Link } from "react-router-dom";
 import { CrownsWordmark } from "./CrownsWordmark";
-import { cardLabel, cardOrientation, crownsSubjectNumber, type CrownsCard, type CrownsData } from "./crownsData";
+import { cardLabel, cardOrientation, type CrownsCard, type CrownsData } from "./crownsData";
 import { type crownsHomeFeatures } from "./crownsHomeFeatures";
 
 type HomeFeatures = ReturnType<typeof crownsHomeFeatures>;
@@ -58,13 +58,35 @@ export function CrownsHome({data,urls,onExplore2026,onOpen,features,seen,signing
   };
   const dailySeries = daily && data.series.find(s=>s.slug===daily.series_slug);
   return <div className="crowns-introduction">
+    <div className="crowns-home-lead" data-daily={!!daily}>
     <section className="crowns-intro-hero" aria-label="CROWNS Card Company">
       <CrownsWordmark className="crowns-intro-wordmark" />
       <div className="crowns-intro-company">CARD COMPANY</div>
       <div className="crowns-eyebrow">ESTABLISHED 2022</div>
-      <h1>More than a card.</h1>
-      <p>Inspired by greatness. Built with passion. Collected with purpose.</p>
     </section>
+    {daily && <section className="crowns-home-daily" aria-labelledby="crowns-card-of-day">
+      <div className="crowns-home-section-heading">
+        <h2 id="crowns-card-of-day">Card of the Day</h2>
+        <span className="crowns-home-daily-arrow" aria-hidden="true">↗</span>
+      </div>
+      <div className="crowns-home-daily-content" data-orientation={cardOrientation(daily,data.series)}>
+        <div ref={displayRef} className="crowns-daily-display" data-orientation={cardOrientation(daily,data.series)}>
+          <span className="crowns-daily-display__hardware" aria-hidden="true"><i/><i/><i/><i/></span>
+          <div className="crowns-daily-display__alcove">
+            <span className="crowns-daily-display__light" aria-hidden="true"/>
+            <DisplayArtwork key={daily.id} card={daily} data={data} urls={urls} onOpen={onOpen}
+              seen={seen} slot="daily" index={0} signing={signing} passive/>
+          </div>
+        </div>
+        <div className="crowns-home-daily-copy">
+          <small>{dailySeries?.name}</small>
+          <h3>{cardLabel(daily,data.subjects)}</h3>
+          <p>{daily.release_year}</p>
+        </div>
+      </div>
+      <button type="button" className="crowns-home-daily-target" aria-label={"Open Card of the Day: "+cardLabel(daily,data.subjects)} onClick={openDaily}/>
+    </section>}
+    </div>
     <section aria-labelledby="crowns-our-collections">
       <div className="crowns-home-section-heading">
         <h2 id="crowns-our-collections">Our Collections</h2>
@@ -83,31 +105,7 @@ export function CrownsHome({data,urls,onExplore2026,onOpen,features,seen,signing
           </div>;
         })}
       </div>
-      <Link className="crowns-action crowns-intro-explore" to="/crowns/collections" onClick={onExplore2026}>Explore the 2026 Collection</Link>
     </section>
-    {daily && <section className="crowns-home-daily" aria-labelledby="crowns-card-of-day">
-      <div className="crowns-home-section-heading">
-        <h2 id="crowns-card-of-day">Card of the Day</h2>
-        <span className="crowns-home-daily-arrow" aria-hidden="true">↗</span>
-      </div>
-      <div className="crowns-home-daily-content" data-orientation={cardOrientation(daily,data.series)}>
-        <div ref={displayRef} className="crowns-daily-display" data-orientation={cardOrientation(daily,data.series)}>
-          <span className="crowns-daily-display__hardware" aria-hidden="true"><i/><i/><i/><i/></span>
-          <div className="crowns-daily-display__alcove">
-            <span className="crowns-daily-display__light" aria-hidden="true"/>
-            <DisplayArtwork key={daily.id} card={daily} data={data} urls={urls} onOpen={onOpen}
-              seen={seen} slot="daily" index={4} signing={signing} passive/>
-          </div>
-        </div>
-        <div className="crowns-home-daily-copy">
-          <small>{dailySeries?.name}</small>
-          <h3>{cardLabel(daily,data.subjects)}</h3>
-          <p>{[daily.release_year, crownsSubjectNumber(daily)].filter(Boolean).join(" · ")}</p>
-          <span className="crowns-home-daily-hint">View artwork</span>
-        </div>
-      </div>
-      <button type="button" className="crowns-home-daily-target" aria-label={"Open Card of the Day: "+cardLabel(daily,data.subjects)} onClick={openDaily}/>
-    </section>}
     <section className="crowns-next-chapter" aria-label="The next chapter">
       <span className="crowns-eyebrow">THE NEXT CHAPTER</span>
       <h2>2027</h2>
