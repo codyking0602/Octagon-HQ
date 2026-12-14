@@ -14,12 +14,12 @@ describe("UFC factual ledger", () => {
     expect(ufcFactualExpansion.targetTotalSubjects).toBe(
       ufcFactualExpansion.rankedSubjectCountAtGeneration + ufcFactualExpansion.expansionSubjectCount,
     );
-    // Ciryl Gane was previously in the expansion, but now comes from the
-    // canonical ranked ledger; his pinned expansion source is not deleted.
+    // Gane and Lopes were previously in the expansion and now come from the
+    // canonical ranked ledger; their pinned expansion sources are preserved.
     const promoted = ufcFactualExpansion.subjects.filter((subject) =>
       ranked.some((fighter) => fighter.id === subject.id),
     );
-    expect(promoted.map((subject) => subject.id)).toEqual(["ufc:ciryl-gane"]);
+    expect(promoted.map((subject) => subject.id)).toEqual(["ufc:ciryl-gane", "ufc:diego-lopes"]);
     expect(expansion).toHaveLength(ufcFactualExpansion.expansionSubjectCount - promoted.length);
     expect(ufcFactualLedgerSubjects).toHaveLength(
       ufcFactualExpansion.targetTotalSubjects
@@ -29,6 +29,9 @@ describe("UFC factual ledger", () => {
     );
     expect(ufcFactualLedgerSubjects.filter((subject) => subject.slug === "ciryl-gane")).toEqual([
       expect.objectContaining({ name: "Ciryl Gane", scope: "ranked-core", gender: "men" }),
+    ]);
+    expect(ufcFactualLedgerSubjects.filter((subject) => subject.slug === "diego-lopes")).toEqual([
+      expect.objectContaining({ name: "Diego Lopes", scope: "ranked-core", gender: "men" }),
     ]);
     expect(ufcFactualLedgerSubjects.filter((subject) => subject.slug === "natalia-silva")).toEqual([
       expect.objectContaining({ name: "Natalia Silva", scope: "ranked-core", gender: "women" }),

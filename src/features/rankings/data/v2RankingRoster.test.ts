@@ -43,7 +43,7 @@ describe("V2 ranking roster overlay", () => {
         historicalRankingMigrationInputs.fighters.map(({ fighter }) => fighter),
       ),
     );
-    expect(v2RankingRoster.additions).toHaveLength(4);
+    expect(v2RankingRoster.additions).toHaveLength(5);
     expect(canonicalRankingInputs.counts.fighters).toBe(
       canonicalRankingInputs.fighters.length,
     );
@@ -104,10 +104,10 @@ describe("V2 ranking roster overlay", () => {
   it("advances source versions and owns the V2 additions", () => {
     expect(v2RankingRoster).toMatchObject({
       modelAsOfDate: "2026-12-12",
-      factsVersion: "octagon-hq-v2-ufc331-335-facts-20261212",
-      judgmentVersion: "octagon-hq-v2-ufc331-335-judgments-20261212",
-      eraDepthVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
-      eraDepthResolutionVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
+      factsVersion: "octagon-hq-v2-diego-lopes-facts-20261214",
+      judgmentVersion: "octagon-hq-v2-diego-lopes-judgments-20261214",
+      eraDepthVersion: "octagon-hq-v2-diego-lopes-era-depth-20261214",
+      eraDepthResolutionVersion: "octagon-hq-v2-diego-lopes-era-depth-20261214",
     });
     expect(
       canonicalRankingInputs.fighters.some(

@@ -1,3 +1,4 @@
+import { diegoLopesRankingInput } from "./diegoLopesRanking";
 import historicalMigrationSeedJson from "./generated/canonical-ranking-inputs-842ba06e.json";
 import { nataliaSilvaRankingInput } from "./nataliaSilvaRanking";
 import { cirylGaneV2 } from "./cirylGaneV2";
@@ -2057,6 +2058,7 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
     joshuaVan,
     ganeAfterDefense,
     nataliaSilvaRankingInput,
+    diegoLopesRankingInput,
   ],
   replacements: {
     "Jon Jones": intentionalEditorialReview(
@@ -2949,6 +2951,7 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
     ),
   },
   eraMembership: {
+    "Diego Lopes": { primary: "new-blood", secondary: null },
     "Rafael dos Anjos": {
       primary: "golden-age",
       secondary: "superstar",
@@ -2967,8 +2970,8 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
     },
   },
   modelAsOfDate: ufc335Date,
-  factsVersion: "octagon-hq-v2-ufc331-335-facts-20261212",
-  judgmentVersion: "octagon-hq-v2-ufc331-335-judgments-20261212",
-  eraDepthVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
-  eraDepthResolutionVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
+  factsVersion: "octagon-hq-v2-diego-lopes-facts-20261214",
+  judgmentVersion: "octagon-hq-v2-diego-lopes-judgments-20261214",
+  eraDepthVersion: "octagon-hq-v2-diego-lopes-era-depth-20261214",
+  eraDepthResolutionVersion: "octagon-hq-v2-diego-lopes-era-depth-20261214",
 };

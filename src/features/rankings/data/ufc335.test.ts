@@ -13,10 +13,16 @@ it("reconciles every UFC 335 receipt with a single ledger result and only earned
     const fights = fighter.facts.fights.filter((fight) => fight.id === id);
     expect(fights).toHaveLength(1);
     expect(fights[0].championshipType).toBe("none");
+    const credits = fighter.judgments.opponentQuality.inputs.filter((entry) => entry.fightId === id);
+    if (slug === "diego-lopes") {
+      expect(original).toBeUndefined();
+      expect(fighter.judgments.championship.inputs).toEqual([]);
+      expect(credits.map((entry) => entry.finalCredit)).toEqual([1]);
+      continue;
+    }
     expect(fighter.judgments.championship).toEqual(original.judgments.championship);
     expect(fighter.judgments.apex).toEqual(original.judgments.apex);
     expect(fighter.facts.primeWindow).toEqual(original.facts.primeWindow);
-    const credits = fighter.judgments.opponentQuality.inputs.filter((entry) => entry.fightId === id);
     expect(credits.map((entry) => entry.finalCredit)).toEqual(
       slug === "alex-pereira" ? [1] : slug === "brandon-moreno" ? [0.65] : [],
     );

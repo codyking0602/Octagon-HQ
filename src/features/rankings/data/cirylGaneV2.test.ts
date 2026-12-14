@@ -20,7 +20,7 @@ describe("October 2026 isolated Ciryl Gane V2 all-time addition", () => {
       primary: "new-blood",
       secondary: null,
     });
-    expect(canonicalRankingInputs.counts.fighters).toBe(84);
+    expect(canonicalRankingInputs.counts.fighters).toBe(85);
     expect(canonicalRankingInputs.counts.men).toBe(
       canonicalRankingInputs.fighters.filter((f) => f.board === "men").length,
     );

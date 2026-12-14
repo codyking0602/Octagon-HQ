@@ -11224,6 +11224,272 @@
         }
       }
     },
+    "diego-lopes": {
+      "2023-05-06-movsar-evloev": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "3c6976f8182d9527",
+          "fightId": "069ab7e7b8b5d262",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": false
+        },
+        "bonuses": {
+          "status": "verified",
+          "values": [
+            "fight-of-the-night"
+          ]
+        },
+        "finish": {
+          "status": "not-applicable"
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 0,
+          "against": 0
+        }
+      },
+      "2023-08-05-gavin-tucker": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "6f81b6de2557739a",
+          "fightId": "79bfba62da6242a6",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": false
+        },
+        "bonuses": {
+          "status": "verified",
+          "values": [
+            "performance-of-the-night"
+          ]
+        },
+        "finish": {
+          "status": "not-applicable"
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 0,
+          "against": 0
+        }
+      },
+      "2023-11-11-pat-sabatini": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "5a558ba1ff5e9121",
+          "fightId": "128ab9aa4802c73f",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": false
+        },
+        "bonuses": {
+          "status": "verified",
+          "values": [
+            "performance-of-the-night"
+          ]
+        },
+        "finish": {
+          "status": "verified",
+          "round": 1,
+          "timeSeconds": 90
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 1,
+          "against": 0
+        }
+      },
+      "2024-04-13-sodiq-yusuff": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "6750e338922a099d",
+          "fightId": "538ca98010ed00ec",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": false
+        },
+        "bonuses": {
+          "status": "verified",
+          "values": []
+        },
+        "finish": {
+          "status": "verified",
+          "round": 1,
+          "timeSeconds": 89
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 2,
+          "against": 0
+        }
+      },
+      "2024-06-29-dan-ige": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "f3743d8ef5dde970",
+          "fightId": "fc8ad0c7fc70dde7",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": false
+        },
+        "bonuses": {
+          "status": "verified",
+          "values": []
+        },
+        "finish": {
+          "status": "not-applicable"
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 0,
+          "against": 0
+        }
+      },
+      "2024-09-14-brian-ortega": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "0c01568b1ac77bff",
+          "fightId": "2335e75ce63805b6",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": false
+        },
+        "bonuses": {
+          "status": "verified",
+          "values": []
+        },
+        "finish": {
+          "status": "not-applicable"
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 0,
+          "against": 0
+        }
+      },
+      "2025-04-12-alexander-volkanovski": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "22f4b6cb6b1bd7fd",
+          "fightId": "e733f148060bef2a",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": true
+        },
+        "bonuses": {
+          "status": "verified",
+          "values": [
+            "fight-of-the-night"
+          ]
+        },
+        "finish": {
+          "status": "not-applicable"
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 1,
+          "against": 0
+        }
+      },
+      "2025-09-13-jean-silva": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "5efaaf313b652dd7",
+          "fightId": "de1a3734be60e6a1",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": true
+        },
+        "bonuses": {
+          "status": "unavailable"
+        },
+        "finish": {
+          "status": "verified",
+          "round": 2,
+          "timeSeconds": 288
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 1,
+          "against": 0
+        }
+      },
+      "2026-01-31-alexander-volkanovski": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "30ad2050273d016a",
+          "fightId": "b06b43670238c2d8",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": true
+        },
+        "bonuses": {
+          "status": "verified",
+          "values": [
+            "fight-of-the-night"
+          ]
+        },
+        "finish": {
+          "status": "not-applicable"
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 0,
+          "against": 0
+        }
+      },
+      "2026-06-14-steve-garcia": {
+        "source": {
+          "provider": "ufcstats",
+          "eventId": "48544433372ecfa6",
+          "fightId": "127ba4a1ccb3d4a6",
+          "checkedAt": "2026-08-18"
+        },
+        "mainEvent": {
+          "status": "verified",
+          "value": false
+        },
+        "bonuses": {
+          "status": "unavailable"
+        },
+        "finish": {
+          "status": "verified",
+          "round": 2,
+          "timeSeconds": 162
+        },
+        "knockdowns": {
+          "status": "verified",
+          "for": 1,
+          "against": 0
+        }
+      },
+      "2026-12-12-charles-oliveira": {
+        "reconciliation": "unavailable",
+        "source": {
+          "provider": "ufcstats",
+          "checkedAt": "2026-12-14"
+        },
+        "reason": "source-export-predates-fight"
+      }
+    },
     "dominick-cruz": {
       "2011-07-02-urijah-faber-ii": {
         "source": {

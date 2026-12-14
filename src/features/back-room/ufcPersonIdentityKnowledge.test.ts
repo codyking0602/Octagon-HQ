@@ -150,7 +150,7 @@ describe("Who Am I PR10 UFC person identity knowledge", () => {
       .toHaveLength(canonicalRankingInputs.counts.fighters);
 
     const expansion = ufcFactualLedgerSubjects.filter((subject) => subject.scope === "recognizable-expansion");
-    expect(promotedSubjectIds).toEqual(new Set(["ufc:ciryl-gane"]));
+    expect(promotedSubjectIds).toEqual(new Set(["ufc:ciryl-gane", "ufc:diego-lopes"]));
     expect(expansion).toHaveLength(ufcFactualExpansion.expansionSubjectCount - promotedSubjectIds.size);
     expect(expansion.every((subject) => subject.recognizabilityTier === "A")).toBe(true);
   });

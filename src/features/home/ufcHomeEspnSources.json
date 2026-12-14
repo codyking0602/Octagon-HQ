@@ -1,5 +1,5 @@
 {
-  "rankedTotal": 84,
+  "rankedTotal": 85,
   "sources": {
     "alex-pantoja": {
       "name": "Alexandre Pantoja",
@@ -833,6 +833,11 @@
     }
   },
   "blocked": [
+    {
+      "name": "Diego Lopes",
+      "slug": "diego-lopes",
+      "reason": "Dedicated 640px Home portrait not generated or verified yet; use the existing ESPN-sourced canonical ranking thumbnail."
+    },
     {
       "name": "Frank Shamrock",
       "slug": "frank-shamrock",
