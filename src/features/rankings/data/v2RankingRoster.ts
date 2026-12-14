@@ -1686,6 +1686,104 @@ const morenoUfc335 = ufc335Refresh(brandonMorenoSeptemberRefresh, morenoJohnsonF
   note: "Unanimous decision over UFC No. 14 flyweight Charles Johnson after Moreno's closed championship prime.",
 });
 
+// UFC 334 scorecards give Gane rounds two, four and five by majority.
+// Harrison swept the first three by majority and finished in the fourth.
+const ganeDefense = reviewedFight({
+  id: "2026-11-14-josh-hokit", date: "2026-11-14", opponent: "Josh Hokit",
+  division: "Heavyweight", result: "win", qualityTier: "top-five",
+  championshipType: "normal", championshipManualCredit: 1, rounds: [3, 2],
+});
+const harrisonDefense = reviewedFight({
+  id: "2026-11-14-amanda-nunes", date: "2026-11-14", opponent: "Amanda Nunes",
+  division: "Bantamweight", result: "win", method: "submission", qualityTier: "champion-level",
+  championshipType: "normal", championshipManualCredit: 1, rounds: [4, 0],
+});
+
+function defenseInputs(fight: ReturnType<typeof reviewedFight>, note: string) {
+  const reference = { fightId: fight.id, opponent: fight.opponent, date: fight.date };
+  return {
+    championship: {
+      ...reference, titleType: "normal", officialTitleFight: true,
+      finalAdjustedCredit: 1, notes: note,
+    },
+    quality: {
+      ...reference, division: fight.division, finalCredit: 1,
+      judgmentStatus: "audited", judgmentSource: "octagon-hq-ufc-334",
+      provenance: "https://www.ufc.com/news/polymarket-ufc-334-gane-vs-hokit-results",
+      note,
+    },
+  };
+}
+
+const ganeCredit = defenseInputs(ganeDefense, "First undisputed defense against No. 4 heavyweight Hokit.");
+const ganeAfterDefense = {
+  ...cirylGaneV2,
+  facts: { ...cirylGaneV2.facts, fights: [...cirylGaneV2.facts.fights, ganeDefense] },
+  judgments: {
+    ...cirylGaneV2.judgments,
+    championship: {
+      ...cirylGaneV2.judgments.championship,
+      inputs: [...cirylGaneV2.judgments.championship.inputs, ganeCredit.championship],
+    },
+    opponentQuality: {
+      ...cirylGaneV2.judgments.opponentQuality,
+      inputs: [...cirylGaneV2.judgments.opponentQuality.inputs, ganeCredit.quality],
+    },
+  },
+  presentation: {
+    ...cirylGaneV2.presentation,
+    resumeTag: "Two interim heavyweight titles and an undisputed defense",
+    oneLiner: "Gane uses quick feet, long kicks and changing angles to keep heavyweights chasing him. His movement, footwork and patience carry deep into championship rounds.",
+    whyRankedHere: "Gane stopped Derrick Lewis and Alex Pereira for interim titles, beat Alexander Volkov twice in close heavyweight decisions and defended the undisputed heavyweight belt against Josh Hokit, taking the final two rounds on every card.",
+    whyNotHigher: "Francis Ngannou beat Gane over five rounds and Jon Jones submitted him in the first. His fight with Tom Aspinall ended in a no contest. One successful defense leaves him behind the longer-reigning heavyweight champions.",
+    finalTakeaway: "Gane backed up his elevation to undisputed champion with a five-round win over Josh Hokit.",
+    keyJudgmentCalls: [
+      "Only the Hokit win counts as an undisputed defense. The September elevation earned no fight credit.",
+      ...cirylGaneV2.presentation.keyJudgmentCalls.slice(1),
+    ],
+  },
+};
+
+const harrisonCredit = defenseInputs(harrisonDefense,
+  "First defense against a former two-division champion returning after three years away. Credit reflects the layoff.");
+const kayla = kaylaHarrisonBaseline.judgments;
+const harrisonAfterDefense = {
+  ...kaylaHarrisonBaseline,
+  facts: { ...kaylaHarrisonBaseline.facts, fights: [...kaylaHarrisonBaseline.facts.fights, harrisonDefense] },
+  judgments: {
+    championship: { ...kayla.championship, inputs: [...kayla.championship.inputs, harrisonCredit.championship] },
+    opponentQuality: { ...kayla.opponentQuality, inputs: [...kayla.opponentQuality.inputs, harrisonCredit.quality] },
+    apex: {
+      ...kayla.apex,
+      performances: [
+        kayla.apex.performances[0],
+        { fightId: harrisonDefense.id, date: harrisonDefense.date, opponent: harrisonDefense.opponent, rating: 9.2 },
+      ],
+      components: { ...kayla.apex.components, twoPerformanceStrength: 1.8 },
+      notes: "The four-round submission of returning champion Nunes replaces Vieira as peak evidence alongside Holm.",
+    },
+  },
+  presentation: {
+    ...kaylaHarrisonBaseline.presentation,
+    finalTakeaway: "Harrison followed her title win over Pena with a submission of Nunes in her first defense.",
+    keyJudgmentCalls: ["Four UFC wins include a championship and a defense.", ...kaylaHarrisonBaseline.presentation.keyJudgmentCalls.slice(1)],
+  },
+};
+
+const nunesReturn = reviewedFight({
+  id: "2026-11-14-kayla-harrison", date: "2026-11-14", opponent: "Kayla Harrison",
+  division: "Bantamweight", result: "loss", method: "submission", qualityTier: "champion-level",
+  championshipType: "normal", championshipManualCredit: 0, rounds: [0, 4],
+});
+const sterlingLoss = reviewedFight({
+  id: "2026-11-21-kevin-vallejos", date: "2026-11-21", opponent: "Kevin Vallejos",
+  division: "Featherweight", result: "loss", qualityTier: "top-ten", rounds: [0, 3], upward: true,
+});
+const adesanyaLoss = reviewedFight({
+  id: "2026-12-05-roman-kopylov", date: "2026-12-05", opponent: "Roman Kopylov",
+  division: "Middleweight", result: "loss", qualityTier: "ranked", rounds: [2, 3],
+});
+
 const grassoBaseline = baselineFighter("Alexa Grasso");
 const grassoFiorotFight = reviewedFight({
   id: "2026-09-12-manon-fiorot",
@@ -1957,7 +2055,7 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
       },
     ),
     joshuaVan,
-    cirylGaneV2,
+    ganeAfterDefense,
     nataliaSilvaRankingInput,
   ],
   replacements: {
@@ -2105,14 +2203,16 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
       },
     ),
     "Israel Adesanya": intentionalEditorialReview(
-      baselineFighter("Israel Adesanya"),
+      rankingDataRefresh(israelAdesanyaBaseline, {
+        facts: { ...israelAdesanyaBaseline.facts, fights: [...israelAdesanyaBaseline.facts.fights, adesanyaLoss] },
+      }),
       {
         oneLiner:
           "Adesanya made distance feel like a trap. Feints, stance changes, kicks, and elite counterstriking punished hesitation, while his reads let him turn impatient entries into clean counters and sudden knockdowns without surrendering control of the fight.",
         whyRankedHere:
           "Adesanya won the interim middleweight title, knocked out Robert Whittaker to become undisputed champion, made five successful defenses, and later knocked out Alex Pereira to regain the belt. Two wins over Whittaker plus victories over Paulo Costa, Marvin Vettori, Jared Cannonier, Kelvin Gastelum, and Yoel Romero give his middleweight run exceptional depth.",
         whyNotHigher:
-          "The later championship years became uneven. Pereira ended the first reign, Sean Strickland clearly took the belt from him, and Dricus du Plessis submitted him in another title fight. Adesanya also fell short against Jan Blachowicz at light heavyweight, leaving a great middleweight reign without the second-division success that could have strengthened the case.",
+          "The later championship years became uneven. Pereira ended the first reign, Sean Strickland clearly took the belt from him, and Dricus du Plessis submitted him in another title fight. His light heavyweight bid also fell short. A later decision loss to Roman Kopylov came after his championship prime.",
       },
     ),
     "Daniel Cormier": intentionalEditorialReview(
@@ -2226,14 +2326,16 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
       },
     ),
     "Aljamain Sterling": intentionalEditorialReview(
-      aljamainSterlingFactsCorrected,
+      rankingDataRefresh(aljamainSterlingFactsCorrected, {
+        facts: { ...aljamainSterlingFactsCorrected.facts, fights: [...aljamainSterlingFactsCorrected.facts.fights, sterlingLoss] },
+      }),
       {
         oneLiner:
           "Sterling turned awkward movement, long-range kicking, back takes, and suffocating grappling into one of bantamweight's strangest championship puzzles. His title run was effective, but unusual fight circumstances kept following it.",
         whyRankedHere:
           "Sterling logged four bantamweight title-fight wins, including a clear rematch victory over Petr Yan, a defense against Henry Cejudo, and a dominant win over T.J. Dillashaw. His quick submission of Cory Sandhagen and later featherweight victories add elite depth beyond the championship stretch.",
         whyNotHigher:
-          "The first Yan title win came by disqualification, and Dillashaw entered their defense with a badly compromised shoulder, so two championship results carry unusual context. Sean O'Malley then stopped Sterling to end the reign, while the later Movsar Evloev loss prevented a second title run at featherweight.",
+          "The first Yan title win came by disqualification, and Dillashaw entered their defense with a badly compromised shoulder, so two championship results carry unusual context. Sean O'Malley then stopped Sterling to end the reign, and featherweight losses to Movsar Evloev and Kevin Vallejos slowed his pursuit of another belt.",
       },
     ),
     "Junior dos Santos": intentionalEditorialReview(
@@ -2677,14 +2779,16 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
       },
     ),
     "Amanda Nunes": intentionalEditorialReview(
-      baselineFighter("Amanda Nunes"),
+      rankingDataRefresh(baselineFighter("Amanda Nunes"), {
+        facts: { ...baselineFighter("Amanda Nunes").facts, fights: [...baselineFighter("Amanda Nunes").facts.fights, nunesReturn] },
+      }),
       {
         oneLiner:
           "Nunes became the standard for complete women's MMA: crushing power, patient boxing, strong wrestling, submission skill, and the composure to punish mistakes instantly. At her peak, champions from two divisions looked like they had nowhere safe to fight.",
         whyRankedHere:
           "Nunes built the strongest UFC resume in women's MMA, winning championships at bantamweight and featherweight and beating nearly every defining champion of her era. She stopped Ronda Rousey, Cris Cyborg, Holly Holm, and Miesha Tate, beat Valentina Shevchenko twice, and later reclaimed the bantamweight title from Julianna Pena after a shocking upset.",
         whyNotHigher:
-          "The Julianna Pena loss is the clearest blemish because it abruptly ended a dominant reign, even though Nunes avenged it decisively. She also lost several UFC fights before reaching her championship peak, and the second Shevchenko decision was extremely close. Those imperfections keep the case from being flawless, but none seriously undermine her championship separation.",
+          "The Julianna Pena loss is the clearest blemish because it abruptly ended a dominant reign, even though Nunes avenged it decisively. She also lost several UFC fights before reaching her championship peak, and the second Shevchenko decision was extremely close. After three years away, she returned to challenge Kayla Harrison and lost by fourth-round submission.",
       },
     ),
     "Valentina Shevchenko": intentionalEditorialReview(
@@ -2800,14 +2904,14 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
       },
     ),
     "Kayla Harrison": intentionalEditorialReview(
-      baselineFighter("Kayla Harrison"),
+      harrisonAfterDefense,
       {
         oneLiner:
           "Harrison's UFC identity is physical control: relentless takedowns, crushing top position, submission pressure, and the confidence to force elite bantamweights into grappling exchanges they know are coming but still struggle to stop.",
         whyRankedHere:
-          "Harrison's first three UFC appearances produced wins over Holly Holm, Ketlen Vieira, and Julianna Pena, with the Pena victory delivering the bantamweight title. Reaching championship success that quickly against a former champion, a ranked contender, and the reigning champion gives the short UFC run exceptional quality.",
+          "Harrison beat Holly Holm and Ketlen Vieira before submitting Julianna Pena for the bantamweight championship. In her first successful defense, she controlled the returning Amanda Nunes through three rounds and finished the former two-division champion with a rear-naked choke in the fourth at UFC 334.",
         whyNotHigher:
-          "The limitation is straightforward: only three UFC fights, one title-fight win, and no successful defense. The champions above Harrison accumulated years of elite results and far more title volume. Her broader career cannot substitute for UFC accomplishments when evaluating this resume.",
+          "Harrison has only four UFC appearances and one successful title defense in the Octagon so far. Nunes returned after more than three years away, and the champions above Harrison sustained their success across more fights, deeper fields of contenders and longer title runs.",
       },
     ),
     "Julianna Pe\u00f1a": intentionalEditorialReview(
@@ -2863,8 +2967,8 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
     },
   },
   modelAsOfDate: ufc335Date,
-  factsVersion: "octagon-hq-v2-ufc335-facts-20261212",
-  judgmentVersion: "octagon-hq-v2-ufc335-judgments-20261212",
+  factsVersion: "octagon-hq-v2-ufc331-335-facts-20261212",
+  judgmentVersion: "octagon-hq-v2-ufc331-335-judgments-20261212",
   eraDepthVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
   eraDepthResolutionVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
 };

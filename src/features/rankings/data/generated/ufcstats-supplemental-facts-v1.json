@@ -1681,6 +1681,14 @@
       }
     },
     "aljamain-sterling": {
+      "2026-11-21-kevin-vallejos": {
+        "reconciliation": "unavailable",
+        "source": {
+          "provider": "ufcstats",
+          "checkedAt": "2026-12-14"
+        },
+        "reason": "source-export-predates-fight"
+      },
       "2014-02-22-cody-gibson": {
         "source": {
           "provider": "ufcstats",
@@ -2244,6 +2252,14 @@
       }
     },
     "amanda-nunes": {
+      "2026-11-14-kayla-harrison": {
+        "reconciliation": "unavailable",
+        "source": {
+          "provider": "ufcstats",
+          "checkedAt": "2026-12-14"
+        },
+        "reason": "source-export-predates-fight"
+      },
       "2013-08-03-sheila-gaff": {
         "source": {
           "provider": "ufcstats",
@@ -17347,6 +17363,14 @@
       }
     },
     "israel-adesanya": {
+      "2026-12-05-roman-kopylov": {
+        "reconciliation": "unavailable",
+        "source": {
+          "provider": "ufcstats",
+          "checkedAt": "2026-12-14"
+        },
+        "reason": "source-export-predates-fight"
+      },
       "2018-02-10-rob-wilkinson": {
         "source": {
           "provider": "ufcstats",
@@ -22001,6 +22025,14 @@
       }
     },
     "kayla-harrison": {
+      "2026-11-14-amanda-nunes": {
+        "reconciliation": "unavailable",
+        "source": {
+          "provider": "ufcstats",
+          "checkedAt": "2026-12-14"
+        },
+        "reason": "source-export-predates-fight"
+      },
       "2024-04-13-holly-holm": {
         "source": {
           "provider": "ufcstats",

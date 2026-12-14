@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer } from "vite";
 
-// Start with the first production acceptance card. Walk to
+// Include the Van–Pantoja title rematch and every subsequent card. Walk to
 // this boundary each time so a skipped or failed run cannot advance past a card.
-const firstDate = "2026-12-12";
+const firstDate = "2026-09-19";
 const receipts = JSON.parse(await readFile(
   new URL("../docs/rankings/ufc-event-receipts.json", import.meta.url), "utf8",
 ));
@@ -72,7 +72,16 @@ try {
     const dateQuery = [date, metadata.starts_at.slice(0, 10)].sort()
       .map((day) => day.replaceAll("-", "")).join("-");
     const scoreboard = await source(`${ESPN_UFC_SCOREBOARD_URL}?dates=${dateQuery}`, true);
-    const nameOf = (competitor) => competitor.athlete?.fullName || competitor.athlete?.displayName;
+    const aliases = new Map([
+      ["zach reese", "Zachary Reese"],
+      ["mehemmedeli osmanli", "Mahammadali Osmanli"],
+      ["ilimbek akylbek uulu", "Ilimbek Akylbek"],
+      ["matthieu letho duclos", "Matthieu Duclos"],
+    ]);
+    const nameOf = (competitor) => {
+      const name = competitor.athlete?.displayName || competitor.athlete?.fullName;
+      return aliases.get(normalizeFighter(name)) ?? name;
+    };
     const pairOf = (bout) => canonicalFightPair(bout.red_fighter_name, bout.blue_fighter_name);
     const main = card.bouts[0];
     const espnCards = scoreboard.events?.filter((event) => (
@@ -94,10 +103,16 @@ try {
       const matches = competitions.filter((competition) => (
         competition.competitors?.length === 2 && canonicalFightPair(...competition.competitors.map(nameOf)) === pair
       ));
-      const rows = officialRows.filter((row) => [bout.red_fighter_source_id, bout.blue_fighter_source_id]
-        .every((id) => id && row.includes(`/athlete/${id}"`)));
+      const rows = officialRows.filter((row) => {
+        const corners = [...row.matchAll(/class="c-listing-fight__corner-name [^"]+">([\s\S]+?)<\/div>/g)]
+          .map((match) => match[1].replace(/<[^>]*>/g, " ").replaceAll("&#039;", "'").trim());
+        return names.every((name, index) => {
+          const id = [bout.red_fighter_source_id, bout.blue_fighter_source_id][index];
+          return (id && row.includes(`/athlete/${id}"`)) || (corners[index] && fighterMatch(name, corners[index]));
+        });
+      });
       if (matches.length !== 1 || rows.length !== 1 || competitionState(matches[0]) !== "final") {
-        throw new Error(`Missing uniquely verified final bout for ${names.join(" vs ")}`);
+        throw new Error(`Missing uniquely verified final bout (UFC ${rows.length}, ESPN ${matches.length}) for ${names.join(" vs ")}`);
       }
       const [row] = rows;
       const id = /^\d+/.exec(row)[0];

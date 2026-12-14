@@ -95,8 +95,8 @@ describe("September 12, 2026 Noche ranking repair", () => {
   it("preserves September repair content as the ranking date advances", () => {
     expect(canonicalRankingInputs.source).toMatchObject({
       modelAsOfDate: "2026-12-12",
-      factsVersion: "octagon-hq-v2-ufc335-facts-20261212",
-      judgmentVersion: "octagon-hq-v2-ufc335-judgments-20261212",
+      factsVersion: "octagon-hq-v2-ufc331-335-facts-20261212",
+      judgmentVersion: "octagon-hq-v2-ufc331-335-judgments-20261212",
     });
   });
 });

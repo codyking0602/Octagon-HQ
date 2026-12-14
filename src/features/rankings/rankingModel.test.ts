@@ -12,6 +12,8 @@ const parityByFighter = new Map(
   v1ProductionRankingParityFixture.fighters.map((fighter) => [fighter.fighter, fighter]),
 );
 const refreshedFighters = new Set([
+  "Israel Adesanya",
+  "Amanda Nunes",
   "Aljamain Sterling",
   "B.J. Penn",
   "Conor McGregor",

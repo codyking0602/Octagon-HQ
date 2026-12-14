@@ -38,25 +38,25 @@ describe("October 2026 isolated Ciryl Gane V2 all-time addition", () => {
     expect(getFighter("ciryl-gane")?.fighter).toBe("Ciryl Gane");
   });
 
-  it("reconciles 14 chronological UFC fights without phantom fights or wins", () => {
+  it("reconciles 15 chronological UFC fights without phantom fights or wins", () => {
     const fights = current!.facts.fights;
-    expect(fights).toHaveLength(14);
-    expect(new Set(fights.map((fight) => fight.id)).size).toBe(14);
+    expect(fights).toHaveLength(15);
+    expect(new Set(fights.map((fight) => fight.id)).size).toBe(15);
     expect(fights.map((fight) => fight.date)).toEqual(fights.map((fight) => fight.date).sort());
-    expect(fights.filter((fight) => fight.officialResult === "win")).toHaveLength(11);
+    expect(fights.filter((fight) => fight.officialResult === "win")).toHaveLength(12);
     expect(fights.filter((fight) => fight.officialResult === "loss")).toHaveLength(2);
     expect(fights.filter((fight) => fight.officialResult === "no-contest")).toHaveLength(1);
     expect(fights.every((fight) => fight.division === "Heavyweight")).toBe(true);
-    expect(fights.every((fight) => fight.date <= "2026-10-27")).toBe(true);
-    expect(fights.some((fight) => fight.opponent === "Josh Hokit")).toBe(false);
+    expect(fights.every((fight) => fight.date <= "2026-11-14")).toBe(true);
+    expect(fights.some((fight) => fight.opponent === "Josh Hokit")).toBe(true);
     expect(fights.filter((fight) => fight.opponent === "Alexander Volkov")).toHaveLength(2);
     expect(fights.filter((fight) => fight.opponent === "Alex Pereira")).toHaveLength(1);
-    expect(getFighter("ciryl-gane")?.visibleStats.ufcRecord).toBe("11-2, 1 NC");
+    expect(getFighter("ciryl-gane")?.visibleStats.ufcRecord).toBe("12-2, 1 NC");
   });
 
-  it("credits precisely two interim wins, zero defense wins, two title losses and one excluded title NC", () => {
+  it("credits precisely two interim wins, one defense, two title losses and one excluded title NC", () => {
     const titleFights = current!.facts.fights.filter((f) => f.championshipType !== "none");
-    expect(titleFights).toHaveLength(5);
+    expect(titleFights).toHaveLength(6);
     expect(titleFights.filter((f) => f.championshipType === "interim" && f.officialResult === "win").map((f) => f.opponent)).toEqual(["Derrick Lewis", "Alex Pereira"]);
     expect(titleFights.filter((f) => f.officialResult === "loss").map((f) => f.opponent)).toEqual(["Francis Ngannou", "Jon Jones"]);
     const aspinall = titleFights.find((f) => f.opponent === "Tom Aspinall");
@@ -66,9 +66,9 @@ describe("October 2026 isolated Ciryl Gane V2 all-time addition", () => {
       championshipType: "normal",
       rounds: { status: "unavailable" },
     });
-    expect(getFighter("ciryl-gane")?.visibleStats.titleFightWins).toBe(2);
-    expect(current!.judgments.championship.inputs).toHaveLength(2);
-    expect(current!.judgments.championship.inputs.map((x) => x.finalAdjustedCredit)).toEqual([0.65, 0.75]);
+    expect(getFighter("ciryl-gane")?.visibleStats.titleFightWins).toBe(3);
+    expect(current!.judgments.championship.inputs).toHaveLength(3);
+    expect(current!.judgments.championship.inputs.map((x) => x.finalAdjustedCredit)).toEqual([0.65, 0.75, 1]);
     expect(current!.presentation.keyJudgmentCalls.some((x) => x.includes("elevation"))).toBe(true);
   });
 
@@ -80,8 +80,8 @@ describe("October 2026 isolated Ciryl Gane V2 all-time addition", () => {
       expect(ref?.opponent).toBe(row.opponent);
       expect(ref?.date).toBe(row.date);
     }
-    expect(current!.judgments.opponentQuality.inputs).toHaveLength(11);
-    expect(new Set(current!.judgments.opponentQuality.inputs.map((row) => row.fightId)).size).toBe(11);
+    expect(current!.judgments.opponentQuality.inputs).toHaveLength(12);
+    expect(new Set(current!.judgments.opponentQuality.inputs.map((row) => row.fightId)).size).toBe(12);
     for (const perf of current!.judgments.apex.performances) {
       expect(ledger.get(perf.fightId)?.officialResult).toBe("win");
     }
