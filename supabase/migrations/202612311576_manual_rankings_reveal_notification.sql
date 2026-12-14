@@ -303,17 +303,17 @@ begin
   if inaugural then
     -- Only the confirmed UFC 335 edition and explicitly approved 7↔4 swap.
     -- Pin the original board so later events still accumulate independently.
-    select max(seq) into through_seq from private.ufc_ranking_snapshots where edition='ufc-335';
+    select max(seq) into through_seq from private.ufc_ranking_snapshots where private.ufc_ranking_snapshots.edition='ufc-335';
     if through_seq is null then return null; end if;
     through_ranks:='{"quillan-salkilld":1,"abdul-rakhman-yakhyaev":2,"raul-rosas-jr":3,"damian-pinas":4,"fatima-kline":5,"daniil-donchenko":6,"bilal-hasan":7,"ty-miller":8,"ateba-gautier":9,"gable-steveson":10,"alice-pereira":11}'::jsonb;
     label:='UFC 335'; edition_id:='ufc-335-v2';
     select coalesce(jsonb_agg(move order by seq,ord),'[]'::jsonb) into all_moves
     from private.ufc_ranking_snapshots cross join lateral jsonb_array_elements(changes) with ordinality as m(move,ord)
-    where edition='ufc-335';
+    where private.ufc_ranking_snapshots.edition='ufc-335';
     skcs_moves:='[{"slug":"damian-pinas","rank":4,"previousRank":7,"event":"UFC 335","reason":"4–0 UFC · 4 first-round finishes"},{"slug":"bilal-hasan","rank":7,"previousRank":4,"event":"UFC 335","reason":"SKCS rank change"}]'::jsonb;
   else
     through_seq:=current_seq; through_ranks:=current_ranks;
-    select event into label from private.ufc_ranking_snapshots where seq>last_seq and edition is not null order by seq desc limit 1;
+    select event into label from private.ufc_ranking_snapshots where seq>last_seq and private.ufc_ranking_snapshots.edition is not null order by seq desc limit 1;
     label:=coalesce(label,'SKCS update');
     all_moves:=private.ufc_reveal_net_moves(last_seq,current_seq,label);
     select coalesce(jsonb_agg(jsonb_build_object(
