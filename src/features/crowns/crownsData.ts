@@ -121,17 +121,61 @@ export async function uploadCardFace(
   return path;
 }
 
-export async function signedCrownsImages(data: CrownsData): Promise<Record<string, string>> {
-  const paths = [...new Set([...data.cards, ...data.variants]
-    .flatMap(item => [item.front_path, item.back_path]).filter((path): path is string => Boolean(path)))];
-  if (paths.length === 0) return {};
-  const { data: signed, error } = await crownsClient().storage.from(CROWNS_ASSETS_BUCKET)
-    .createSignedUrls(paths, 3600);
-  if (error) throw new Error(error.message);
+type ImageLoadOptions = {
+  priority?: () => Iterable<string>;
+  onBatch?: (urls: Record<string, string>, missing: string[]) => void;
+  signal?: AbortSignal;
+};
+
+export async function signedCrownsImages(data: CrownsData, options: ImageLoadOptions = {}) {
+  const artwork = [...data.cards, ...data.variants];
+  const pending = new Set<string>();
+  // Issue front links before unused backs. Only paths from this authorized
+  // catalog can enter the queue, even when a higher-priority request arrives.
+  for (const side of ["front_path", "back_path"] as const) {
+    for (const item of artwork) if (item[side]) pending.add(item[side]);
+  }
   const urls: Record<string, string> = {};
-  (signed ?? []).forEach((item, index) => {
-    if (item.signedUrl) urls[paths[index]!] = item.signedUrl;
-  });
+  if (!pending.size) return urls;
+  const bucket = crownsClient().storage.from(CROWNS_ASSETS_BUCKET);
+  async function worker() {
+    while (pending.size && !options.signal?.aborted) {
+      const batch = new Set<string>();
+      for (const path of options.priority?.() ?? []) {
+        if (pending.delete(path)) batch.add(path);
+        if (batch.size === 48) break;
+      }
+      for (const path of pending) {
+        if (batch.size === 48) break;
+        pending.delete(path);
+        batch.add(path);
+      }
+      for (let attempt = 0; batch.size && attempt < 2; attempt++) {
+        let timeout: ReturnType<typeof setTimeout> | undefined;
+        const result: Record<string,string> = {};
+        try {
+          const response = await Promise.race([
+            bucket.createSignedUrls([...batch], 3600),
+            new Promise<null>(resolve => { timeout = setTimeout(() => resolve(null), 6000); }),
+          ]);
+          for (const item of response?.data ?? []) {
+            if (item.path && item.signedUrl && batch.delete(item.path)) {
+              result[item.path] = item.signedUrl;
+            }
+          }
+        } catch { /* Retry only unresolved links. Successful batches stay usable. */ }
+        finally { clearTimeout(timeout); }
+        if (options.signal?.aborted) return;
+        Object.assign(urls, result);
+        options.onBatch?.(result, attempt === 1 ? [...batch] : []);
+        if (batch.size && attempt === 0) {
+          await new Promise(resolve => setTimeout(resolve, 350));
+          if (options.signal?.aborted) return;
+        }
+      }
+    }
+  }
+  await Promise.all([worker(), worker()]);
   return urls;
 }
 

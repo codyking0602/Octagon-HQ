@@ -275,15 +275,18 @@ try {
       const images=Array.from(card.querySelectorAll("img"));
       const entrance=card.getAnimations().find(a=>a.animationName==="crowns-card-entrance");
       return {loaded:images.every(i=>i.complete && i.naturalWidth>0),width:card.offsetWidth,
+        duration:document.querySelector(".crowns-spotlight-actions").getAnimations()[0]?.effect.getComputedTiming().endTime,
         first:entrance?.effect.getKeyframes()[0].transform,skip:!!document.querySelector(".crowns-skip")};
     })()`);
-    if(!spotlight.loaded || !spotlight.skip || spotlight.width<width*.86 || !spotlight.first?.includes("rotateY(-186deg)"))throw new Error("CROWNS Spotlight must open back first with decoded faces: "+JSON.stringify(spotlight));
+    if(spotlight.duration!==2500 || !spotlight.loaded || !spotlight.skip || spotlight.width<width*.86 || !spotlight.first?.includes("rotateY(-186deg)"))throw new Error("CROWNS Spotlight must open back first with decoded faces: "+JSON.stringify(spotlight));
     const foil = await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card");return {faces:card?.querySelectorAll("img").length,sheen:card?.querySelectorAll(".crowns-foil-card__sheen").length,ratio:card?.offsetWidth/card?.offsetHeight}})()');
     if(foil.faces!==2 || foil.sheen!==2 || Math.abs(foil.ratio-11/15)>.02) throw new Error("CROWNS 3D card faces/ratio: "+JSON.stringify(foil));
     const opening=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card"),stage=document.querySelector(".crowns-full-artwork__stage");return {entrance:card.classList.contains("crowns-foil-card--entering"),animation:getComputedStyle(card).animationName,ambient:!!stage.querySelector(".crowns-stage__ambient"),shadow:!!stage.querySelector(".crowns-stage__shadow"),holograms:card.querySelectorAll(".crowns-foil-card__hologram").length,glints:card.querySelectorAll(".crowns-foil-card__glint").length}})()');
     if(!opening.entrance || opening.animation!=="crowns-card-entrance" || !opening.ambient || !opening.shadow || opening.holograms!==2 || opening.glints!==2)throw new Error("CROWNS cinematic entrance/optical layers missing: "+JSON.stringify(opening));
     await waitFor('document.querySelector("dialog")?.dataset.phase==="ready"');
     await assertFits();
+    const idleSpotlight=await evaluate('(()=>{const c=document.querySelector(".crowns-foil-card");return [getComputedStyle(c).animationName,getComputedStyle(c.querySelector(".crowns-foil-card__sheen")).animationName]})()');
+    if(idleSpotlight[0]!=="crowns-card-float" || idleSpotlight[1]!=="crowns-foil-rest")throw new Error("CROWNS Spotlight needs visible floating and foil");
     const spotlightShot=await client.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
     writeFileSync(join(proofDir,`crowns-spotlight-${width}.png`),Buffer.from(spotlightShot.data,"base64"));
     await tap(".crowns-artwork-expand");

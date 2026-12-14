@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
 import { CrownsHome } from "./CrownsHome";
@@ -7,6 +7,7 @@ import { CrownsWishlistButton } from "./CrownsRequests";
 import { CrownsWordmark } from "./CrownsWordmark";
 import { CrownsShareButton } from "./CrownsShareButton";
 import { CrownsChecklist } from "./CrownsChecklist";
+import { ArtworkQueue } from "./CrownsVault";
 import { CrownsViewer } from "./CrownsViewer";
 import { spotlightArtwork, useSpotlightHistory } from "./crownsSpotlight";
 import {
@@ -85,8 +86,11 @@ export default function CrownsPage() {
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;
   const [copyFeedback,setCopyFeedback] = useState("");
-  const history = useSpotlightHistory();
   const [signing, setSigning] = useState(true);
+  const [artworkError, setArtworkError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [visible] = useState(() => new Set<string>());
+  const priority = useRef<string[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -99,6 +103,8 @@ export default function CrownsPage() {
   const [rarity, setRarity] = useState("all");
   const [sport, setSport] = useState("all");
   const [edition, setEdition] = useState<number | null>(null);
+  const artworkKey = selectedId + ":" + edition;
+  const history = useSpotlightHistory(artworkKey);
   const [moreFilters,setMoreFilters] = useState(false);
   const [galleryMode, setGalleryMode] = useState<"checklist" | "artwork">("checklist");
 
@@ -117,18 +123,45 @@ export default function CrownsPage() {
   useEffect(() => { if (!access.loading && access.can_view) void refresh(); }, [refresh, access.loading, access.can_view]);
   useEffect(() => {
     if (!allData || access.loading || !access.can_view) return;
-    let live = true;
+    const controller = new AbortController();
+    const catalog = access.is_owner ? crownsStudioCatalog(allData, officialCrownsCatalog(allData), "all") : crownsReleaseCatalog(allData,"2026");
     setSigning(true);
-    void signedCrownsImages(access.is_owner ? crownsStudioCatalog(allData, officialCrownsCatalog(allData), "all") : crownsReleaseCatalog(allData,"2026")).then(next => {
-      if (live) setUrls(next);
-    }).catch(() => { if (live) setUrls({}); }).finally(() => { if (live) setSigning(false); });
-    return () => { live = false; };
-  }, [allData, access.is_owner, access.loading, access.can_view]);
+    setArtworkError(false);
+    void signedCrownsImages(catalog, {
+      signal: controller.signal,
+      priority: () => [...priority.current, ...visible],
+      onBatch: (links, missing) => {
+        if (missing.length) setArtworkError(true);
+        setUrls(current => {
+          const next = {...current, ...links};
+          for (const path of missing) next[path] ??= "";
+          return next;
+        });
+      },
+    }).catch(() => {
+      if (!controller.signal.aborted) setArtworkError(true);
+    }).finally(() => {
+      if (!controller.signal.aborted) setSigning(false);
+    });
+    const renew = () => setAttempt(value => value + 1);
+    const timer = setTimeout(renew, 50 * 60 * 1000);
+    window.addEventListener("online", renew);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      window.removeEventListener("online", renew);
+    };
+  }, [allData, access.is_owner, access.loading, access.can_view, attempt, visible]);
 
   const route = crownsRoute(location.pathname);
   const page = route.page;
   const selectedCard = data?.cards.find(card => card.id === selectedId) ?? null;
   const selectedVariant = data?.variants.find(v=>v.card_id===selectedId && v.id===edition);
+  const selectedArtwork = selectedVariant ?? selectedCard;
+  useEffect(() => {
+    priority.current = [selectedArtwork?.front_path, selectedArtwork?.back_path].filter((p): p is string => !!p);
+  }, [selectedArtwork]);
+  const preparing = signing && [selectedArtwork?.front_path, selectedArtwork?.back_path].some(path => path && urls[path] === undefined);
   const seriesOptions = crownsSeriesFilterOptions(data?.series ?? [], family);
   const requestedSeries = params.get("series") || "all";
   const activeSeries = seriesOptions.some(s=>s.slug===requestedSeries) ? requestedSeries : "all";
@@ -205,8 +238,9 @@ export default function CrownsPage() {
         ? <div className="crowns-message" role="alert">{error} <button onClick={() => void refresh()}>Retry</button></div>
         : data && (
           <>
+            {artworkError && <div className="crowns-message" role="status">Some artwork couldn’t load. <button type="button" onClick={() => setAttempt(n => n + 1)}>Retry artwork</button></div>}
             {page === "home" && <CrownsHome onOpen={openCard} data={data} urls={urls} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
-            {page === "my-cards" && <CrownsMyCards data={data} urls={urls} owner={access.is_owner} onOpen={(id,variant)=>{setSelectedId(id);setEdition(variant);setFace("front");setCopyFeedback("");}} />}
+            {page === "my-cards" && <ArtworkQueue.Provider value={{visible, signing}}><CrownsMyCards data={data} urls={urls} owner={access.is_owner} onOpen={(id,variant)=>{setSelectedId(id);setEdition(variant);setFace("front");setCopyFeedback("");}} /></ArtworkQueue.Provider>}
             {page === "collections" && <CrownsCollectionDirectory data={data} />}
             {page === "family" && route.slug && (
               <CrownsFamilyDetail family={route.slug} data={data} urls={urls} year={year} owner={access.is_owner} />
@@ -298,8 +332,8 @@ export default function CrownsPage() {
         )}
 
       {selectedCard && data && (edition === null || selectedVariant) && (
-        <CrownsViewer key={selectedCard.id} {...spotlightArtwork(selectedCard, selectedVariant, data, urls)}
-          history={history} signing={signing} face={face} onFaceChange={setFace} onClose={()=>setSelectedId(null)}>
+        <CrownsViewer key={artworkKey} {...spotlightArtwork(selectedCard, selectedVariant, data, urls)}
+          history={history} signing={preparing} face={face} onFaceChange={setFace} onClose={()=>setSelectedId(null)}>
             <div className="crowns-modal__copy">
               <div className="crowns-official-name"><span className="crowns-eyebrow">OFFICIAL CARD NAME</span><strong>{crownsOfficialName(selectedCard,data,selectedVariant)}</strong><button type="button" className="crowns-action crowns-action--outline" onClick={async()=>{try { await navigator.clipboard.writeText(crownsOfficialName(selectedCard,data,selectedVariant)); setCopyFeedback("Copied"); } catch { setCopyFeedback("Copy unavailable — select the name above."); }}}>COPY CARD NAME</button><small role="status">{copyFeedback}</small></div>
               <p>{[selectedCard.classification,humanize(selectedVariant?.status ?? selectedCard.status)].filter(Boolean).join(" · ")}</p>

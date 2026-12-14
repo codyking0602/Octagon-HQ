@@ -559,10 +559,10 @@
   min-width:0; overflow:hidden; box-sizing:border-box; color:var(--c-white);
   background:radial-gradient(ellipse at 40% 0%,#1a1917,transparent 60%),#090a0c;
   -webkit-text-size-adjust:100%; text-size-adjust:100%;
-  --finish-strength:.56;
+  --finish-strength:.69;--foil-time:5.8s;--foil-light:.56;
 }
-.crowns-viewer[data-finish="parallel"] {--finish-strength:.74;}
-.crowns-viewer[data-finish="unique"] {--finish-strength:.93;}
+.crowns-viewer[data-finish="parallel"] {--finish-strength:.9;--foil-time:4.9s;--foil-light:.8;--rim:185 210 230;}
+.crowns-viewer[data-finish="unique"] {--finish-strength:1;--foil-time:4.4s;--foil-light:1;--rim:244 202 129;}
 .crowns-viewer::backdrop {background:#050506e6;}
 .crowns-viewer__frame {
   display:flex; flex-direction:column; width:100%; height:100%; overflow:hidden;
@@ -593,7 +593,7 @@
 .crowns-spotlight-info {position:relative;min-width:0;overflow-wrap:anywhere;text-align:center;padding:12px 20px 30px;}
 .crowns-viewer .crowns-spotlight-info h2 {margin:0;font:normal clamp(29px,4.2vw,52px)/1.08 Georgia,serif;letter-spacing:-.03em;}
 .crowns-viewer .crowns-spotlight-meta p {margin:7px 0;color:var(--c-muted);font-size:12px;line-height:1.45;letter-spacing:.04em;}
-.crowns-viewer .crowns-spotlight-meta p:first-child {color:var(--c-gold);font-size:14px;}
+.crowns-viewer .crowns-spotlight-meta p:first-of-type {color:var(--c-gold);font-size:14px;}
 .crowns-spotlight-actions {margin:22px auto 0;text-align:left;max-width:510px;border-top:1px solid #d9c39a33;padding-top:12px;}
 .crowns-spotlight-actions .crowns-official-name {padding:0;border:0;margin:6px 0 16px;}
 .crowns-viewer button.crowns-edition-row {width:100%;min-height:44px;background:none;color:inherit;border:0;border-bottom:1px solid #343437;cursor:pointer;}
@@ -912,21 +912,39 @@
   background:linear-gradient(109deg, transparent 22%,#b8bfc518 37%,#fffae95e 48%,#fff4ce78 49%,#e8e4d530 51%,transparent 73%);
 }
 .crowns-stage--plain :is(.crowns-stage__ambient,.crowns-stage__signature,.crowns-stage__shadow,.crowns-foil-card__face span) {display:none;}
+/* Polished silver for parallels, warm champagne for a sole copy. */
+.crowns-finish-mark {display:inline-flex;align-items:center;gap:10px;margin-top:14px;color:rgb(var(--rim));font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.2em;}
+.crowns-finish-mark::before,.crowns-finish-mark::after {content:"";width:27px;height:1px;background:currentColor;opacity:.65;}
+.crowns-viewer:is([data-finish=parallel],[data-finish=unique]) .crowns-stage--living .crowns-foil-card__face {
+  box-shadow:0 0 0 1px rgb(var(--rim)/.85),0 0 0 3px #151516,0 0 0 4px rgb(var(--rim)/.32),0 16px 42px #000b,0 0 42px rgb(var(--rim)/.27);
+}
+.crowns-viewer[data-finish=parallel] .crowns-foil-card__sheen {
+  background:linear-gradient(112deg,transparent 24%,#90bdff40 39%,#e8f8ffc7 46%,#b0eada52 49%,#ffeccd69 53%,#cfbcff40 57%,transparent 71%);
+}
+.crowns-viewer[data-finish=unique] .crowns-foil-card__sheen {
+  background:linear-gradient(112deg,transparent 21%,#efb95025 32%,#ffdc8e96 39%,#fffbeaab 40%,#f8cc7760 42%,transparent 51%,#ffeab66b 56%,#fffcefbd 57%,#ffd17945 59%,transparent 75%);
+}
+.crowns-viewer:is([data-finish=parallel],[data-finish=unique]) .crowns-stage__ambient {
+  background:radial-gradient(ellipse at 50% 46%,rgb(var(--rim)/.48),rgb(var(--rim)/.18) 45%,transparent 73%);
+}
 @media(prefers-reduced-motion:no-preference) {
   .crowns-viewer[open] {animation:crowns-dim .24s ease-out both;}
   /* WebKit can composite the reverse image through the front. Switch faces at
      the edge of the turn, including when the browser flattens the 3D layers. */
-  .crowns-foil-card--entering .crowns-foil-card__face--front {animation:crowns-show-front 1.28s steps(1,end) both;}
-  .crowns-foil-card--entering .crowns-foil-card__face--back {animation:crowns-hide-back 1.28s steps(1,end) both;}
+  .crowns-foil-card--entering .crowns-foil-card__face--front {animation:crowns-show-front 1.95s steps(1,end) both;}
+  .crowns-foil-card--entering .crowns-foil-card__face--back {animation:crowns-hide-back 1.95s steps(1,end) both;}
   [data-phase=ready][data-single=false] .crowns-foil-card:not(.crowns-foil-card--dragging) .crowns-foil-card__face {transition:visibility 0s .23s;}
-  .crowns-foil-card--entering {animation:crowns-card-entrance 1.28s linear both;}
-  .crowns-foil-card--entering .crowns-foil-card__face--front .crowns-foil-card__sheen {animation:crowns-metal-pass .62s .69s cubic-bezier(.3,.1,.28,1) both;}
+  .crowns-foil-card--entering {animation:crowns-card-entrance 1.95s linear both;}
+  .crowns-foil-card--entering .crowns-foil-card__face--front .crowns-foil-card__sheen {animation:crowns-metal-pass .98s 1.02s cubic-bezier(.3,.1,.28,1) both;}
   [data-phase=revealing] .crowns-spotlight-controls,
-  [data-phase=revealing] .crowns-spotlight-info>* {animation:crowns-detail-arrival .36s 1.08s cubic-bezier(.2,.65,.22,1) both;}
-  [data-phase=revealing] .crowns-spotlight-info .crowns-spotlight-meta {animation-delay:1.19s;}
-  [data-phase=revealing] .crowns-spotlight-info .crowns-spotlight-actions {animation-delay:1.29s;}
-  .crowns-foil-card--idle .crowns-foil-card__glint {animation:crowns-foil-rest 8s ease-in-out infinite;}
-  .crowns-foil-card--idle {animation:crowns-card-float 8s ease-in-out infinite;}
+  [data-phase=revealing] .crowns-spotlight-info>* {animation:crowns-detail-arrival .5s 1.65s cubic-bezier(.2,.65,.22,1) both;}
+  [data-phase=revealing] .crowns-spotlight-info .crowns-spotlight-meta {animation-delay:1.83s;}
+  [data-phase=revealing] .crowns-spotlight-info .crowns-spotlight-actions {animation-delay:2s;}
+  .crowns-viewer:is([data-finish=parallel],[data-finish=unique]) .crowns-stage--entering .crowns-stage__ambient {animation:crowns-halo 2.25s ease-in-out both;}
+  .crowns-viewer[data-finish=unique] .crowns-foil-card--entering .crowns-foil-card__face--front .crowns-foil-card__glint {animation:crowns-return-pass .85s 1.61s ease-in-out both;}
+  .crowns-foil-card--idle .crowns-foil-card__sheen {animation:crowns-foil-rest var(--foil-time) ease-in-out infinite;}
+  .crowns-foil-card--idle .crowns-foil-card__glint {animation:crowns-soft-glint 5.8s ease-in-out infinite;}
+  .crowns-foil-card--idle {animation:crowns-card-float 5.8s ease-in-out infinite;}
 }
 .crowns-foil-card__face[aria-hidden=true] {visibility:hidden;}
 @keyframes crowns-show-front {0% {visibility:hidden;} 46%,100% {visibility:visible;}}
@@ -945,15 +963,31 @@
   100% {transform:translate3d(100%,0,0);opacity:0;}
 }
 @keyframes crowns-detail-arrival {from{transform:translateY(9px);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes crowns-foil-rest {
+@keyframes crowns-halo {
+  0% {opacity:.25;transform:scale(.72);}
+  58% {opacity:.65;transform:scale(.85);}
+  76% {opacity:1;transform:scale(1.12);}
+  100% {opacity:1;transform:scale(1);}
+}
+@keyframes crowns-return-pass {
+  from {transform:translateX(85%);opacity:0;}
+  50% {opacity:1;}
+  to {transform:translateX(-85%);opacity:0;}
+}
+@keyframes crowns-soft-glint {
   0%,50%,100% {opacity:0;transform:translateX(0);}
-  25% {opacity:.09;transform:translateX(11%);}
-  75% {opacity:.07;transform:translateX(-11%);}
+  25% {opacity:.4;transform:translateX(23%);}
+  75% {opacity:.32;transform:translateX(-23%);}
+}
+@keyframes crowns-foil-rest {
+  0%,12% {opacity:0;transform:translate3d(-95%,0,0);}
+  28%,44% {opacity:var(--foil-light);}
+  62%,100% {opacity:0;transform:translate3d(95%,0,0);}
 }
 @keyframes crowns-card-float {
   0%,50%,100% {translate:0 0 0;rotate:1 1 0 0deg;}
-  25% {translate:0 -2px 0;rotate:1 1 0 var(--crowns-idle-angle);}
-  75% {translate:0 2px 0;rotate:1 1 0 var(--crowns-idle-angle-reverse);}
+  25% {translate:0 -7px 0;rotate:1 1 0 var(--crowns-idle-angle);}
+  75% {translate:0 6px 0;rotate:1 1 0 var(--crowns-idle-angle-reverse);}
 }
 @media(prefers-reduced-motion:reduce) {.crowns-foil-card {transition:none;}}
 @media(max-height:500px) {

@@ -8,7 +8,7 @@ import type { CrownsCard, CrownsData, CrownsVariant } from "./crownsData";
 function Gallery({ front = "front", back = "back" }: { front?: string; back?: string }) {
   const [open,setOpen] = useState(false);
   const [face,setFace] = useState<"front"|"back">("front");
-  const history = useSpotlightHistory();
+  const history = useSpotlightHistory(front);
   return <>
     <button onClick={() => {setOpen(true);setFace("front");}}>Open</button>
     {open && <CrownsViewer title="Subject" face={face} frontSrc={front} backSrc={back}
@@ -40,12 +40,13 @@ afterEach(() => {
   cleanup();
   Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
   Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 describe("CROWNS Spotlight", () => {
   it("waits for both faces, skips on demand, flips by keyboard and avoids a second entrance", async () => {
-    render(<Gallery/>);
+    const gallery = render(<Gallery/>);
     const dialog = open();
     loaded("front");
     await act(async () => {});
@@ -65,6 +66,24 @@ describe("CROWNS Spotlight", () => {
     loaded("front"); loaded("back");
     await phase(next,"ready");
     expect(screen.queryByText("Skip reveal")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Close card details"));
+    gallery.rerender(<Gallery front="other"/>);
+    const other = open();
+    loaded("other"); loaded("back");
+    await phase(other,"revealing");
+  });
+
+  it("keeps the visible side usable and recovers a slow second face after timeout", async () => {
+    vi.useFakeTimers();
+    render(<Gallery/>);
+    const dialog = open();
+    await act(async () => { loaded("front"); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(8100); });
+    expect(dialog).toHaveAttribute("data-phase","ready");
+    expect(screen.getByText("Back")).toBeDisabled();
+    await act(async () => { loaded("back"); });
+    expect(screen.getByText("Back")).toBeEnabled();
+    expect(dialog).toHaveAttribute("data-phase","ready");
   });
 
   it("handles interruption while loading and a failed front without mixing editions", async () => {

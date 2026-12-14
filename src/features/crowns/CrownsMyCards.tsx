@@ -27,17 +27,25 @@ function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:s
   const [slots,setSlots]=useState<Slot[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
+  const [slotsReady,setSlotsReady]=useState(false);
   const [edit,setEdit]=useState(false);
   const [busy,setBusy]=useState(false);
   const [version,setVersion]=useState(0);
   const lock=useRef(false);
   const reload=()=>setVersion(v=>v+1);
   useEffect(()=>{
-    let live=true;setLoading(true);setError("");
+    let live=true;setLoading(true);setSlotsReady(false);setEdit(false);setError("");
     if(!profile){setCopies([]);setSlots([]);setLoading(false);return;}
-    void Promise.all([readCollection(profile),crownsClient().from("crowns_rushmore").select("profile_id,slot,copy_id").eq("profile_id",profile)]).then(([owned,result])=>{
-      if(!live)return;if(result.error)throw result.error;setCopies(owned);setSlots((result.data??[]) as Slot[]);
-    }).catch(e=>{if(live)setError(getError(e));}).finally(()=>{if(live)setLoading(false);});
+    // A slow or failed favorites query must not withhold confirmed copies.
+    void readCollection(profile).then(owned => {
+      if (live) setCopies(owned);
+    }).catch(e => { if (live) setError(getError(e)); }).finally(() => { if (live) setLoading(false); });
+    void Promise.resolve(crownsClient().from("crowns_rushmore").select("profile_id,slot,copy_id").eq("profile_id",profile)).then(result => {
+      if (!live) return;
+      if (result.error) throw result.error;
+      setSlots((result.data ?? []) as Slot[]);
+      setSlotsReady(true);
+    }).catch(e => { if (live) setError(getError(e)); });
     return()=>{live=false;};
   },[profile,version]);
   const valid = useMemo(() => copies.map(copy => resolveOwned(copy, data)).filter(item => item !== null), [copies, data]);
@@ -53,9 +61,9 @@ function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:s
   };
   return <section className="crowns-my-cards">
     {error&&<p className="crowns-alert crowns-alert--error" role="alert">{error} <button type="button" onClick={reload}>Retry</button></p>}
-    {loading?<p className="crowns-message">Loading your cards…</p>:<>
+    {loading && !copies.length?<p className="crowns-message">Loading your cards…</p>:<>
       <section className="crowns-rushmore crowns-my-four">
-        <div className="crowns-rushmore-heading"><div><h1>Mount Rushmore</h1></div><button type="button" className="crowns-action crowns-action--outline" disabled={!valid.length} aria-expanded={edit} onClick={()=>setEdit(v=>!v)}>{edit?"Done":"Edit"}</button></div>
+        <div className="crowns-rushmore-heading"><div><h1>Mount Rushmore</h1></div><button type="button" className="crowns-action crowns-action--outline" disabled={!slotsReady || !valid.length} aria-expanded={edit} onClick={()=>setEdit(v=>!v)}>{edit?"Done":"Edit"}</button></div>
         <div className="crowns-rushmore-grid">{[1,2,3,4].map(slot=>{
           const row=slots.find(s=>s.slot===slot);const item=valid.find(c=>c.copy.copy_id===row?.copy_id);
           return <div className="crowns-rushmore-slot" key={slot}>
@@ -76,7 +84,7 @@ function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:s
     {view==="requests"&&owner&&<CrownsRequestInbox data={data} urls={urls} onOpen={onOpen} focusId={params.get("request")} onFulfilled={reload}/>}
     {view==="collectors"&&<CrownsCollectors data={data} urls={urls} onOpen={onOpen} collectorId={params.get("collector")} onSelect={id=>setParams(id?{view:"collectors",collector:id}:{view:"collectors"})}/>}
     {view==="ownership" && owner && <OwnershipManager data={data} ownProfile={profile} onChange={reload}/>}
-    {view==="collection" && !loading && <>
+    {view==="collection" && (!loading || copies.length > 0) && <>
       <CrownsVault items={valid} total={copies.length} urls={urls} onOpen={onOpen}/>
       {!copies.length && !error && <div className="crowns-compact-empty"><strong>No confirmed cards yet.</strong><p>Cards appear here when Crowns confirms you have received them.</p><Link className="crowns-action crowns-action--outline" to="/crowns/gallery">Explore the checklist</Link></div>}
       {copies.length>valid.length&&<p className="crowns-rushmore-note">Some owned cards are not currently available in the artwork catalog.</p>}

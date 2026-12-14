@@ -75,7 +75,7 @@ export function CrownsViewer({
     if (reduced || (ready && !both)) stopEntrance();
     if (!entering) return;
     // Keep the controls usable even if animationend is suppressed by the browser.
-    const timeout = setTimeout(stopEntrance, 1800);
+    const timeout = setTimeout(stopEntrance, 2700);
     return () => clearTimeout(timeout);
   }, [entering, reduced, ready, both]);
   const toggleEffects = () => {
@@ -296,8 +296,8 @@ export function CrownsViewer({
   const active = dragging || coasting || motion;
   const cinematic = effects && !inspecting && !reduced && available;
   const faceOn = Math.abs(wrap(pose.x)) < 20 && Math.abs(wrap(pose.y - (face === "front" ? 0 : 180))) < 20;
-  const idleDegrees = experience.tier === "one-of-one" ? 3 : 2;
-  const idle = expanded && cinematic && !active && !entering;
+  const idleDegrees = experience.tier === "one-of-one" ? 6 : parallel ? 5 : 4;
+  const idle = cinematic && !active && !entering;
   const pointerLightX = motion && !dragging ? clamp(50 + sensor.y * 1.5, 0, 100) : pose.lightX;
   const pointerLightY = motion && !dragging ? clamp(50 - sensor.x * 1.5, 0, 100) : pose.lightY;
   const lightX = clamp(pointerLightX * .48 + (50 + tiltX * 46) * .52, 0, 100);
@@ -313,7 +313,7 @@ export function CrownsViewer({
     "--crowns-light-x": `${lightX}%`,
     "--crowns-light-y": `${lightY}%`,
     "--crowns-foil-angle": `${112 + tiltX * 18 - tiltY * 12}deg`,
-    "--crowns-foil-strength": .08 + .26 * Math.max(Math.abs(tiltX), Math.abs(tiltY)),
+    "--crowns-foil-strength": .14 + .40 * Math.max(Math.abs(tiltX), Math.abs(tiltY)),
     "--crowns-idle-angle": faceOn ? `${idleDegrees}deg` : "0deg",
     "--crowns-idle-angle-reverse": faceOn ? `-${idleDegrees}deg` : "0deg",
     "--crowns-zoom": pose.zoom,
@@ -425,7 +425,7 @@ export function CrownsViewer({
                 const image = side === "front" ? frontSrc : backSrc;
                 return <div key={side} className={`crowns-foil-card__face crowns-foil-card__face--${side}`} aria-hidden={side !== face}>
                   {image && <img key={image} ref={side === "front" ? frontRef : backImageRef}
-                    src={image} alt={`${title} — ${side}`} draggable={false} hidden={!!ready && !ready[side]} />}
+                    src={image} fetchPriority="high" alt={`${title} — ${side}`} draggable={false} hidden={!!ready && !ready[side]} />}
                   {ready?.[side] ? <>
                     <span className="crowns-foil-card__sheen" aria-hidden="true" />
                     <span className="crowns-foil-card__hologram" aria-hidden="true" />
@@ -446,6 +446,7 @@ export function CrownsViewer({
             <section className="crowns-spotlight-info" inert={opening}>
               <h2>{title}</h2>
               <div className="crowns-spotlight-meta">
+                {(experience.tier === "one-of-one" || parallel) && <span className="crowns-finish-mark">{experience.tier === "one-of-one" ? "One of One" : "Parallel"}</span>}
                 {collection && <p>{collection}</p>}
                 {detail && <p>{detail}</p>}
                 {ready && !both && <p role="status">{!available ? "Artwork unavailable" : ready.front ? "Back artwork unavailable" : "Front artwork unavailable"}</p>}
