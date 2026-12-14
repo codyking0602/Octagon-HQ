@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { shareArtworkFiles } from "../../app/nativeShare";
+import { shareAppLink, shareArtworkFiles } from "../../app/nativeShare";
+import type { CrownsCardShare } from "./crownsCardShare";
 
 type Face = "front" | "back";
 type Prepared = { source: string; file: File; download: string };
 const extensions: Record<string,string> = {"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif","image/avif":"avif","image/heic":"heic"};
-export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,onReturn}: {
-  title:string; face:Face; frontSrc?:string; backSrc?:string;
+export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,onReturn,shareCard}: {
+  title:string; shareCard?:CrownsCardShare; face:Face; frontSrc?:string; backSrc?:string;
   onFaceChange:(face:Face)=>void; onReturn:()=>void;
 }) {
   const source = face === "front" ? frontSrc : backSrc;
@@ -45,6 +46,16 @@ export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,
     if(outcome==="unavailable")setFeedback("Use Save image or Open original to share on this device.");
     setBusy(false);
   }
+  async function shareWithDetails() {
+    if (!shareCard || !current || busy) return;
+    setBusy(true);setFeedback("");
+    const message=shareCard.title+" — See more about this card on The HQ.";
+    try {
+      const result=await shareAppLink({title:shareCard.title,text:message,url:shareCard.url,files:[current.file],fallbackText:message});
+      if(result==="copied")setFeedback("Card link and name copied. Use Share image to send the original artwork.");
+      if(result==="unavailable")setFeedback("Share unavailable. Use Share image or open the card link below.");
+    } finally {setBusy(false);}
+  }
   return <div className="crowns-original-pane">
     <header className="crowns-viewer__bar">
       <button type="button" onClick={onReturn} autoFocus aria-label="Return to card viewer">‹ Back</button>
@@ -58,13 +69,14 @@ export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,
           disabled={!(side==="front"?frontSrc:backSrc)||busy} onClick={()=>onFaceChange(side)}>{side==="front"?"Front":"Back"}</button>)}
       </div>
       <div className="crowns-original-actions">
+        {shareCard&&<button type="button" className="crowns-action" disabled={!current||busy} onClick={()=>void shareWithDetails()}>Share card</button>}
         <button type="button" className="crowns-action" disabled={!current||busy} onClick={()=>void share()}>{busy?"Sharing…":"Share image"}</button>
         {current&&<a className="crowns-action crowns-action--outline" href={current.download} download={current.file.name}>Save image</a>}
         {source&&<a className="crowns-action crowns-action--outline" href={source} target="_blank" rel="noopener noreferrer">Open original ↗</a>}
       </div>
       {source&&!current&&!problem&&<p role="status">Preparing image for sharing…</p>}
       {problem&&<p role="status">{problem} <button type="button" onClick={()=>setAttempt(n=>n+1)}>Retry</button></p>}
-      {feedback&&<p role="status">{feedback}</p>}
+      {feedback&&<p role="status">{feedback}{shareCard&&feedback.startsWith("Share unavailable")&&<> <a href={shareCard.url}>Card link</a></>}</p>}
     </div>
   </div>;
 }

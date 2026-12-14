@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cardLabel, cardOrientation, crownsSubjectNumber, humanize, type CrownsCard, type CrownsData, type CrownsVariant } from "./crownsData";
 import { crownsExperience } from "./crownsExperience";
+import { crownsCardShare } from "./crownsCardShare";
 
 export function spotlightArtwork(card: CrownsCard, variant: CrownsVariant | undefined, data: CrownsData, urls: Record<string,string>, serial?: number | null) {
   const series = data.series.find(s => s.slug === card.series_slug);
@@ -15,7 +16,7 @@ export function spotlightArtwork(card: CrownsCard, variant: CrownsVariant | unde
   const number = serial != null ? `#${serial}${limit != null ? `/${limit}` : ""}` :
     experience.tier === "one-of-one" ? "1/1" : limit ? `/${limit}` : null;
   return {
-    title, experience, orientation: cardOrientation(card, data.series),
+    title, shareCard: crownsCardShare(card,data,variant), experience, orientation: cardOrientation(card, data.series),
     frontSrc: artwork.front_path ? urls[artwork.front_path] : undefined,
     backSrc: artwork.back_path ? urls[artwork.back_path] : undefined,
     parallel: variant?.variant_kind === "parallel",

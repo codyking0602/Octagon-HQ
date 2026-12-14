@@ -24,6 +24,7 @@ import {
 import { CrownsContextHelp } from "./CrownsCollectorHelp";
 import { CrownsOwnerStudio } from "./CrownsOwnerStudio";
 import { artworkDraftYear } from "./crownsArtwork";
+import { resolveCrownsCardShare } from "./crownsCardShare";
 import "../../styles/crowns.css";
 
 function CrownSymbol({ size = 24 }: { size?: number }) {
@@ -86,7 +87,8 @@ export default function CrownsPage() {
     if(!access.is_owner || crownsRoute(location.pathname).page!=="studio") return official;
     return [...new Set([...official,...crownsPlanningCards(allData,"all").map(c=>crownsPotentialYear(c)??artworkDraftYear(c)??"").filter(Boolean)])].sort();
   }, [allData,access.is_owner,location.pathname]);
-  const year = crownsRoute(location.pathname).page === "my-cards" ? "all" : !access.is_owner || crownsRoute(location.pathname).page === "home" ? "2026" : preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
+  const sharedCardQuery = page === "gallery" && params.has("card") ? params.toString() : "";
+  const year = sharedCardQuery ? "2026" : crownsRoute(location.pathname).page === "my-cards" ? "all" : !access.is_owner || crownsRoute(location.pathname).page === "home" ? "2026" : preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;
   const [homeDay, setHomeDay] = useState(crownsHomeDay);
@@ -171,6 +173,19 @@ export default function CrownsPage() {
     };
   }, [allData, access.is_owner, access.loading, access.can_view, attempt, visible]);
 
+  const sharedCard = useMemo(()=>data && sharedCardQuery ? resolveCrownsCardShare(data,new URLSearchParams(sharedCardQuery)) : null,[data,sharedCardQuery]);
+  useEffect(()=>{
+    if (!data || !sharedCardQuery) return;
+    setSelectedId(sharedCard?.card.id ?? null);
+    setEdition(sharedCard?.variant?.id ?? null);
+    setOwnedSerial(null);setFace("front");setCopyFeedback("");
+  },[data,sharedCardQuery,sharedCard]);
+  const closeCard = () => {
+    setSelectedId(null);
+    if (sharedCardQuery) setParams(current=>{
+      const next = new URLSearchParams(current);next.delete("card");next.delete("edition");return next;
+    },{replace:true});
+  };
   const selectedCard = data?.cards.find(card => card.id === selectedId) ?? null;
   const selectedVariant = data?.variants.find(v=>v.card_id===selectedId && v.id===edition);
   const selectedArtwork = selectedVariant ?? selectedCard;
@@ -255,6 +270,7 @@ export default function CrownsPage() {
               <CrownsSeriesDetail onOpen={openCard} slug={route.slug} data={data} urls={urls} owner={access.is_owner} year={year} refresh={refresh} />
             )}
 
+            {sharedCardQuery && !sharedCard && <div className="crowns-message" role="status">This card or edition is not available in the released checklist.</div>}
             {page === "gallery" && (
               <>
                 <section className="crowns-page-intro crowns-page-intro--compact">
@@ -339,7 +355,7 @@ export default function CrownsPage() {
 
       {selectedCard && data && (edition === null || selectedVariant) && (
         <CrownsViewer key={artworkKey} {...spotlightArtwork(selectedCard, selectedVariant, data, urls, ownedSerial)}
-          history={history} signing={preparing} face={face} onFaceChange={setFace} onClose={()=>setSelectedId(null)}>
+          history={history} signing={preparing} face={face} onFaceChange={setFace} onClose={closeCard}>
             <div className="crowns-modal__copy">
               <div className="crowns-official-name"><span className="crowns-eyebrow">OFFICIAL CARD NAME</span><strong>{crownsOfficialName(selectedCard,data,selectedVariant)}</strong><button type="button" className="crowns-action crowns-action--outline" onClick={async()=>{try { await navigator.clipboard.writeText(crownsOfficialName(selectedCard,data,selectedVariant)); setCopyFeedback("Copied"); } catch { setCopyFeedback("Copy unavailable — select the name above."); }}}>COPY CARD NAME</button><small role="status">{copyFeedback}</small></div>
               <p>{[selectedCard.classification,humanize(selectedVariant?.status ?? selectedCard.status)].filter(Boolean).join(" · ")}</p>
