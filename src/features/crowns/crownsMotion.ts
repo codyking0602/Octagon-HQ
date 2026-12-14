@@ -11,7 +11,7 @@ const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: redu
 // An image stays invisible from its first paint until its actual pixels are
 // decoded. Cached loads use the same path, and stale requests cannot reveal
 // a replacement image or consume its one-time entrance.
-export function useDecodedEntrance(source: string | undefined, key: string, seen?: Set<string>) {
+export function useDecodedEntrance(source: string | null | undefined, key: string, seen?: Set<string>) {
   const imageRef = useRef<HTMLImageElement>(null);
   const pending = useRef<{image: HTMLImageElement; source: string} | null>(null);
   const [result, setResult] = useState<{source: string; key: string; animate: boolean} | null>(null);
