@@ -142,7 +142,7 @@ it("identifies the unique owned edition and animates a loaded Rushmore slot only
   const art=favorite.querySelector("img")!;
   fireEvent.load(art);
   expect(art).toHaveClass("crowns-rushmore-arrival");
-  expect(art.style.animationDelay).toBe("300ms");
+  expect(art.style.animationDelay).toBe("360ms");
   expect(screen.getByText("ONE OF ONE")).toBeVisible();
   fireEvent.click(favorite);
   expect(open).toHaveBeenCalledWith(1,10,1);
