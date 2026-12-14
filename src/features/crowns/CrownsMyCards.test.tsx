@@ -142,7 +142,7 @@ it("identifies the unique owned edition and animates a loaded Rushmore slot only
   const art=favorite.querySelector("img")!;
   fireEvent.load(art);
   expect(art).toHaveClass("crowns-rushmore-arrival");
-  expect(art.style.animationDelay).toBe("200ms");
+  expect(art.style.animationDelay).toBe("300ms");
   expect(screen.getByText("ONE OF ONE")).toBeVisible();
   fireEvent.click(favorite);
   expect(open).toHaveBeenCalledWith(1,10,1);
@@ -173,6 +173,7 @@ it("opens the acrylic lid before passing the exact edition to the existing viewe
  const lid=button.querySelector<HTMLElement>(".crowns-magnetic-case__lid")!;
  const animation={onfinish:null as (()=>void)|null,cancel:vi.fn()};
  Object.defineProperty(lid,"animate",{value:vi.fn(()=>animation),configurable:true});
+ fireEvent.load(button.querySelector("img")!);
  fireEvent.click(button);
  if(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
    expect(open).toHaveBeenCalledWith(1,10,1);return;
@@ -180,6 +181,7 @@ it("opens the acrylic lid before passing the exact edition to the existing viewe
  expect(open).not.toHaveBeenCalled();
  fireEvent.click(button);
  expect(lid.animate).toHaveBeenCalledTimes(1);
+ expect(lid.animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({duration:1200}));
  animation.onfinish?.();
  expect(open).toHaveBeenCalledTimes(1);
  expect(open).toHaveBeenCalledWith(1,10,1);

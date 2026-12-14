@@ -93,6 +93,7 @@ export default function CrownsPage() {
   const counts = data ? crownsReleaseCounts(data) : null;
   const [homeDay, setHomeDay] = useState(crownsHomeDay);
   const homeSeen = useRef(new Set<string>());
+  const rushmoreSeen = useRef(new Set<string>());
   const homePriority = useRef<string[]>([]);
   const homeFeatures = useMemo(() => data && page === "home" ? crownsHomeFeatures(data, homeDay) : null, [data, page, homeDay]);
   useEffect(() => {
@@ -261,7 +262,7 @@ export default function CrownsPage() {
           <>
             {artworkError && <div className="crowns-message" role="status">Some artwork couldn’t load. <button type="button" onClick={() => setAttempt(n => n + 1)}>Retry artwork</button></div>}
             {page === "home" && homeFeatures && <CrownsHome onOpen={openCard} data={data} urls={urls} features={homeFeatures} seen={homeSeen.current} signing={signing} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
-            {page === "my-cards" && <ArtworkQueue.Provider value={{visible, signing}}><CrownsMyCards data={data} urls={urls} owner={access.is_owner} onOpen={(id,variant,serial)=>{setSelectedId(id);setEdition(variant);setOwnedSerial(serial ?? null);setFace("front");setCopyFeedback("");}} /></ArtworkQueue.Provider>}
+            {page === "my-cards" && <ArtworkQueue.Provider value={{visible, signing}}><CrownsMyCards data={data} urls={urls} owner={access.is_owner} seen={rushmoreSeen.current} onOpen={(id,variant,serial)=>{setSelectedId(id);setEdition(variant);setOwnedSerial(serial ?? null);setFace("front");setCopyFeedback("");}} /></ArtworkQueue.Provider>}
             {page === "collections" && <CrownsCollectionDirectory data={data} />}
             {page === "family" && route.slug && (
               <CrownsFamilyDetail family={route.slug} data={data} urls={urls} year={year} owner={access.is_owner} />
