@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { shareAppLink, shareCanonicalDestination } from "./nativeShare";
+import { shareAppLink, shareArtworkFiles, shareCanonicalDestination } from "./nativeShare";
 
 const fighterDestination = { kind: "fighter", fighterSlug: "jon-jones" } as const;
 const runtimeToken = "fresh123";
@@ -159,5 +159,23 @@ describe("shareAppLink", () => {
 
     expect(share).not.toHaveBeenCalled();
     expect(writeText).not.toHaveBeenCalled();
+  });
+});
+
+describe("shareArtworkFiles", () => {
+  it("shares actual original files with no signed URL or private metadata", async () => {
+    const file = new File(["original bytes"], "Card - back.png", {type:"image/png"});
+    const share=vi.fn().mockResolvedValue(undefined),canShare=vi.fn().mockReturnValue(true);
+    await expect(shareArtworkFiles([file],{navigator:{share,canShare}})).resolves.toBe("shared");
+    expect(canShare).toHaveBeenCalledWith({files:[file]});
+    expect(share).toHaveBeenCalledWith({files:[file]});
+  });
+  it("does not silently share an app link when files are unsupported",async()=>{
+    const file=new File(["image"],"card.png",{type:"image/png"});
+    const share=vi.fn(),writeText=vi.fn();
+    await expect(shareArtworkFiles([file],{navigator:{share,canShare:()=>false,clipboard:{writeText}}})).resolves.toBe("unavailable");
+    expect(share).not.toHaveBeenCalled();expect(writeText).not.toHaveBeenCalled();
+    const error=new Error("Cancelled");error.name="AbortError";
+    await expect(shareArtworkFiles([file],{navigator:{share:vi.fn().mockRejectedValue(error),canShare:()=>true}})).resolves.toBe("cancelled");
   });
 });
