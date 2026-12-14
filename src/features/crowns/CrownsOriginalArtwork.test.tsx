@@ -2,8 +2,8 @@ import {useState} from "react";
 import {cleanup,fireEvent,render,screen,waitFor} from "@testing-library/react";
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import {CrownsOriginalArtwork} from "./CrownsOriginalArtwork";
-import {shareArtworkFiles} from "../../app/nativeShare";
-vi.mock("../../app/nativeShare",()=>({shareArtworkFiles:vi.fn()}));
+import {shareAppLink,shareArtworkFiles} from "../../app/nativeShare";
+vi.mock("../../app/nativeShare",()=>({shareArtworkFiles:vi.fn(),shareAppLink:vi.fn()}));
 const front="https://example.test/front.png?token=private";
 const back="https://example.test/back.png?token=private";
 function Fixture(){
@@ -46,4 +46,19 @@ it("offers a local save when the native sheet cannot share files",async()=>{
  fireEvent.click(screen.getByRole("button",{name:"Share image"}));
  expect(await screen.findByText(/Use Save image or Open original/)).toBeVisible();
  expect(screen.getByRole("link",{name:"Save image"})).toHaveAttribute("href","blob:test-image");
+});
+
+it("shares the unchanged current file together with the official name and catalog link",async()=>{
+ const url="/crowns/gallery?card=14&edition=28";
+ const title="2026 CROWNS Nova Base Card Gold";
+ vi.mocked(shareAppLink).mockResolvedValue("shared");
+ render(<CrownsOriginalArtwork title="Card" shareCard={{title,url}} face="back" frontSrc={front} backSrc={back} onFaceChange={vi.fn()} onReturn={vi.fn()}/>);
+ const button=screen.getByRole("button",{name:"Share card"});
+ await waitFor(()=>expect(button).toBeEnabled());
+ fireEvent.click(button);
+ await waitFor(()=>expect(shareAppLink).toHaveBeenCalledWith(expect.objectContaining({title,url,text:title+" — See more about this card on The HQ.",files:[expect.any(File)]})));
+ const request=vi.mocked(shareAppLink).mock.calls[0]![0];
+ expect(request.files?.[0]?.size).toBe("back bytes".length);
+ expect(JSON.stringify(request)).not.toContain("token=private");
+ expect(screen.getByRole("button",{name:"Share image"})).toBeVisible();
 });

@@ -4,6 +4,7 @@ import { crownsExperience, type CrownsExperience } from "./crownsExperience";
 import { useArtworkReady, useReducedMotion, type useSpotlightHistory } from "./crownsSpotlight";
 import { CrownsWordmark } from "./CrownsWordmark";
 import { CrownsOriginalArtwork } from "./CrownsOriginalArtwork";
+import type { CrownsCardShare } from "./crownsCardShare";
 
 type Face = "front" | "back";
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -18,9 +19,10 @@ const degreesPerPixel = 1.15 / 2;
 
 export function CrownsViewer({
   title, face, frontSrc, backSrc, orientation = "portrait", experience = crownsExperience(),
-  collection, detail, parallel, history, signing, children, onFaceChange, onClose,
+  collection, detail, parallel, history, signing, children, onFaceChange, onClose, shareCard,
 }: {
   title: string;
+  shareCard?: CrownsCardShare;
   face: Face;
   frontSrc?: string;
   backSrc?: string;
@@ -497,7 +499,7 @@ export function CrownsViewer({
           </footer>}
         </div>
       </div>
-      {original && <CrownsOriginalArtwork title={title} face={face} frontSrc={ready?.front ? frontSrc : undefined} backSrc={ready?.back ? backSrc : undefined} onFaceChange={selectFace} onReturn={returnOriginal}/>}
+      {original && <CrownsOriginalArtwork title={title} shareCard={shareCard} face={face} frontSrc={ready?.front ? frontSrc : undefined} backSrc={ready?.back ? backSrc : undefined} onFaceChange={selectFace} onReturn={returnOriginal}/>}
     </dialog>
   );
 }
