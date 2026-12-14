@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type CSSProperties, type ReactNode } from "react";
 
 import { crownsExperience, type CrownsExperience } from "./crownsExperience";
+import { useArtworkReady, useReducedMotion, type useSpotlightHistory } from "./crownsSpotlight";
+import { CrownsWordmark } from "./CrownsWordmark";
 
 type Face = "front" | "back";
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -11,25 +13,35 @@ const wrap = (angle: number) => ((angle + 180) % 360 + 360) % 360 - 180;
 const visibleSide = (x: number, y: number): Face => Math.cos(x * Math.PI / 180) * Math.cos(y * Math.PI / 180) >= 0 ? "front" : "back";
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const degreesPerPixel = 1.15 / 2;
 
-
-export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation = "portrait", experience = crownsExperience(), preview, children, onFaceChange, onClose }: {
+export function CrownsViewer({
+  title, face, frontSrc, backSrc, orientation = "portrait", experience = crownsExperience(),
+  collection, detail, parallel, history, signing, children, onFaceChange, onClose,
+}: {
   title: string;
   face: Face;
-  src?: string;
   frontSrc?: string;
   backSrc?: string;
+  signing?: boolean;
   orientation?: "portrait" | "landscape";
   experience?: CrownsExperience;
-  preview: ReactNode;
+  collection?: string;
+  detail?: string;
+  parallel?: boolean;
+  history?: ReturnType<typeof useSpotlightHistory>;
   children: ReactNode;
   onFaceChange: (face: Face) => void;
   onClose: () => void;
 }) {
+  const reduced = useReducedMotion();
+  const { ready, frontRef, backRef: backImageRef } = useArtworkReady(frontSrc, backSrc, signing);
+  const both = !!(ready?.front && ready.back);
+  const available = !!(ready?.front || ready?.back);
+  const close = () => { history?.dismissed(); onClose(); };
   const dialogRef = useRef<HTMLDialogElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
-  const previewRef = useRef<HTMLButtonElement>(null);
+
   const [expanded, setExpanded] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLButtonElement>(null);
@@ -56,13 +68,16 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     try { return window.localStorage.getItem("crowns-artwork-effects") !== "off"; }
     catch { return true; }
   });
-  const [entering, setEntering] = useState(false);
-  const entranceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const stopEntrance = () => {
-    if (entranceTimer.current !== null) clearTimeout(entranceTimer.current);
-    entranceTimer.current = null;
-    setEntering(false);
-  };
+  const [reveal, setReveal] = useState(() => effects && !reduced && (history?.reveal ?? true));
+  const entering = reveal && both && !reduced;
+  const stopEntrance = () => setReveal(false);
+  useEffect(() => {
+    if (reduced || (ready && !both)) stopEntrance();
+    if (!entering) return;
+    // Keep the controls usable even if animationend is suppressed by the browser.
+    const timeout = setTimeout(stopEntrance, 1800);
+    return () => clearTimeout(timeout);
+  }, [entering, reduced, ready, both]);
   const toggleEffects = () => {
     stopEntrance();
     const next = !effects;
@@ -84,7 +99,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
   const publish = (next: Pose) => {
     poseRef.current = next;
     setPose(next);
-    const side = visibleSide(next.x + sensorRef.current.x, next.y + sensorRef.current.y);
+    const side = visibleSide(next.x, next.y);
     if (side !== lastFace.current) {
       lastFace.current = side;
       notify.current(side);
@@ -95,6 +110,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     setSensor(sensorRef.current);
   };
   const selectFace = (next: Face) => {
+    if (!ready?.[next]) return;
     stopEntrance();
     stopSpin();
     clearSensor();
@@ -102,7 +118,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     const target = next === "front" ? 0 : 180;
     publish({ ...home(next), x: p.x - wrap(p.x), y: p.y + wrap(target - p.y) });
   };
-  const flip = () => selectFace(face === "front" ? "back" : "front");
+
   const reset = () => selectFace(lastFace.current);
   const pan = (p: Pose, x: number, y: number) => {
     const stage = stageRef.current;
@@ -115,28 +131,45 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     const [a, b] = points.current.values();
     pinch.current = { distance: Math.max(1, distance(a, b)), center: midpoint(a, b), pose: poseRef.current };
   };
-  const startSpin = () => {
+  // Settle to the side reached by hand. Flick velocity may ease the return
+  // but never carries a small inspection gesture through the edge of the card.
+  const settle = (cancelled = false) => {
+    const start = poseRef.current;
+    const target = { ...home(lastFace.current), x: start.x - wrap(start.x * 2) / 2, y: start.y - wrap(start.y * 2) / 2 };
     const v = velocity.current;
-    if (reducedMotion() || performance.now() - v.time > 150 || Math.hypot(v.x, v.y) < .04) return;
+    const since = performance.now();
+    const recent = !cancelled && since - v.time < 120;
+    const ease = (delta: number, speed: number, t: number) => {
+      const impulse = recent ? clamp(speed * 34, -7, 7) : 0;
+      const residual = (delta * (1 + t) + impulse * t) * Math.exp(-t);
+      return clamp(residual, -89, 89);
+    };
+    if (reduced || cancelled) { publish(target); return; }
     setCoasting(true);
-    let vx = clamp(v.x, -.65, .65), vy = clamp(v.y, -.65, .65);
-    let last = performance.now();
     const tick = (now: number) => {
-      const dt = clamp(now - last, 0, 32);
-      last = now;
-      const p = poseRef.current;
-      publish({ ...p, x: p.x + vx * dt, y: p.y + vy * dt });
-      const decay = Math.exp(-dt / 180);
-      vx *= decay; vy *= decay;
-      if (Math.hypot(vx, vy) > .012) raf.current = requestAnimationFrame(tick);
-      else { raf.current = 0; setCoasting(false); }
+      const t = Math.max(0, now - since) / 62;
+      if (t >= 8) {
+        publish(target);
+        raf.current = 0;
+        setCoasting(false);
+        return;
+      }
+      publish({
+        ...target,
+        x: target.x + ease(start.x - target.x, v.x, t),
+        y: target.y + ease(start.y - target.y, v.y, t),
+        lightX: 50 + (start.lightX - 50) * Math.exp(-t),
+        lightY: 50 + (start.lightY - 50) * Math.exp(-t),
+      });
+      raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
   };
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if ((e.pointerType === "mouse" && e.button !== 0) || points.current.size >= 2 || points.current.has(e.pointerId)) return;
+    if (!expanded || (e.pointerType === "mouse" && e.button !== 0) || points.current.size >= 2 || points.current.has(e.pointerId)) return;
     stopEntrance();
     stopSpin();
+    clearSensor();
     if (points.current.size === 0) tapCandidate.current = {id:e.pointerId,x:e.clientX,y:e.clientY,valid:true};
     else if (tapCandidate.current) tapCandidate.current.valid = false;
     points.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -150,7 +183,10 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     if (!old) return;
     const point = { x: e.clientX, y: e.clientY };
     const tap = tapCandidate.current;
-    if (tap && Math.hypot(point.x - tap.x, point.y - tap.y) > 8) tap.valid = false;
+    if (tap?.valid && points.current.size === 1) {
+      if (Math.hypot(point.x - tap.x, point.y - tap.y) <= 8) return;
+      tap.valid = false;
+    }
     points.current.set(e.pointerId, point);
     const bounds = e.currentTarget.getBoundingClientRect();
     const light = { lightX: clamp((point.x - bounds.left) / bounds.width * 100, 0, 100), lightY: clamp((point.y - bounds.top) / bounds.height * 100, 0, 100) };
@@ -168,9 +204,13 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
       return;
     }
     const now = performance.now(), dt = Math.max(8, now - velocity.current.time);
-    const rx = -dy * 1.15, ry = dx * 1.15;
+    const rx = -dy * degreesPerPixel, ry = dx * degreesPerPixel;
     velocity.current = { x: rx / dt, y: ry / dt, time: now };
-    publish({ ...p, ...light, x: p.x + rx, y: p.y + ry });
+    const base = face === "front" ? 0 : 180;
+    publish({ ...p, ...light,
+      x: both ? p.x + rx : clamp(p.x + rx, -32, 32),
+      y: both ? p.y + ry : base + clamp(p.y + ry - base, -32, 32),
+    });
   };
   const finish = (e: ReactPointerEvent<HTMLDivElement>, cancelled = false) => {
     if (!points.current.delete(e.pointerId)) return;
@@ -186,7 +226,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
       toggleImmersive();
       return;
     }
-    if (!cancelled && !wasPinching && poseRef.current.zoom === 1) startSpin();
+    if (poseRef.current.zoom === 1) settle(cancelled);
   };
   const zoomBy = (delta: number) => {
     stopEntrance();
@@ -210,24 +250,36 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
   };
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; cancelAnimationFrame(raf.current); if (entranceTimer.current !== null) clearTimeout(entranceTimer.current); };
+    return () => { mounted.current = false; cancelAnimationFrame(raf.current); };
   }, []);
   useEffect(() => {
-    if (!motion || !expanded) { clearSensor(); return; }
+    if (!motion || !expanded || reduced || dragging || coasting) { clearSensor(); return; }
     let baseline: { beta: number; gamma: number } | null = null;
     const update = (event: DeviceOrientationEvent) => {
       if (event.beta === null || event.gamma === null || points.current.size) return;
       if (!baseline) { baseline = { beta: event.beta, gamma: event.gamma }; return; }
-      const next = { x: clamp(wrap(event.beta - baseline.beta) * .65, -24, 24), y: clamp(wrap(event.gamma - baseline.gamma) * .65, -24, 24) };
-      sensorRef.current = next;
-      setSensor(next);
-      const p = poseRef.current;
-      const side = visibleSide(p.x + next.x, p.y + next.y);
-      if (side !== lastFace.current) { lastFace.current = side; notify.current(side); }
+      const smooth = (current: number, delta: number) =>
+        current + .22 * (clamp(wrap(delta) * .325, -12, 12) - current);
+      sensorRef.current = {
+        x: smooth(sensorRef.current.x, event.beta - baseline.beta),
+        y: smooth(sensorRef.current.y, event.gamma - baseline.gamma),
+      };
+      setSensor(sensorRef.current);
     };
     window.addEventListener("deviceorientation", update);
     return () => window.removeEventListener("deviceorientation", update);
-  }, [motion, expanded]);
+  }, [motion, expanded, reduced, dragging, coasting]);
+  useLayoutEffect(() => {
+    if (ready && available && !ready[face]) selectFace(ready.front ? "front" : "back");
+  }, [ready, available, face]);
+  useEffect(() => {
+    if (reduced) {
+      if (raf.current) { stopSpin(); publish(home(lastFace.current)); }
+      ++motionRequest.current;
+      setMotion(false);
+      setMotionMessage("");
+    }
+  }, [reduced]);
   useLayoutEffect(() => {
     if (lastFace.current === face) return;
     lastFace.current = face;
@@ -242,17 +294,15 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
   const tiltX = Math.sin(yaw), tiltY = Math.sin(pitch);
   const inspecting = pose.zoom > 1;
   const active = dragging || coasting || motion;
-  const cinematic = effects && !inspecting;
+  const cinematic = effects && !inspecting && !reduced && available;
   const faceOn = Math.abs(wrap(pose.x)) < 20 && Math.abs(wrap(pose.y - (face === "front" ? 0 : 180))) < 20;
-  const idleDegrees = experience.tier === "one-of-one" ? 18 : experience.tier === "ultra" ? 16 : 13;
-  const idle = cinematic && !active && !entering;
+  const idleDegrees = experience.tier === "one-of-one" ? 3 : 2;
+  const idle = expanded && cinematic && !active && !entering;
   const pointerLightX = motion && !dragging ? clamp(50 + sensor.y * 1.5, 0, 100) : pose.lightX;
   const pointerLightY = motion && !dragging ? clamp(50 - sensor.x * 1.5, 0, 100) : pose.lightY;
   const lightX = clamp(pointerLightX * .48 + (50 + tiltX * 46) * .52, 0, 100);
   const lightY = clamp(pointerLightY * .48 + (50 - tiltY * 46) * .52, 0, 100);
   const stageStyle = {
-    "--crowns-stage-light-x": `${lightX}%`,
-    "--crowns-stage-light-y": `${lightY}%`,
     "--crowns-shadow-x": `${-tiltX * 24}px`,
     "--crowns-shadow-y": `${tiltY * 12}px`,
     "--crowns-shadow-width": .62 + .38 * Math.abs(Math.cos(yaw)),
@@ -262,8 +312,8 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     "--crowns-rotate-y": `${pose.y + sensor.y}deg`,
     "--crowns-light-x": `${lightX}%`,
     "--crowns-light-y": `${lightY}%`,
-    "--crowns-foil-angle": `${112 + tiltX * 34 - tiltY * 23}deg`,
-    "--crowns-foil-strength": .22 + .38 * Math.max(Math.abs(tiltX), Math.abs(tiltY)),
+    "--crowns-foil-angle": `${112 + tiltX * 18 - tiltY * 12}deg`,
+    "--crowns-foil-strength": .08 + .26 * Math.max(Math.abs(tiltX), Math.abs(tiltY)),
     "--crowns-idle-angle": faceOn ? `${idleDegrees}deg` : "0deg",
     "--crowns-idle-angle-reverse": faceOn ? `-${idleDegrees}deg` : "0deg",
     "--crowns-zoom": pose.zoom,
@@ -291,7 +341,6 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
   }, []);
 
   useLayoutEffect(() => {
-    stopEntrance();
     points.current.clear();
     tapCandidate.current = null;
     setImmersive(false);
@@ -304,82 +353,111 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
     poseRef.current = home(lastFace.current);
     setPose(poseRef.current);
     if (expanded) {
+      stopEntrance();
       backRef.current?.focus({ preventScroll: true });
-      if (effects && !reducedMotion()) {
-        setEntering(true);
-        entranceTimer.current = setTimeout(() => { entranceTimer.current = null; setEntering(false); }, 800);
-      }
     }
-    return () => { if (entranceTimer.current !== null) clearTimeout(entranceTimer.current); entranceTimer.current = null; };
   }, [expanded]);
 
   const back = () => {
-    if (expanded) {
-      setExpanded(false);
-      // The artwork button is still mounted, so restore focus without scrolling.
-      requestAnimationFrame(() => previewRef.current?.focus({ preventScroll: true }));
-    } else onClose();
+    if (!expanded) return close();
+    setExpanded(false);
+    requestAnimationFrame(() => stageRef.current?.focus({preventScroll:true}));
   };
-
+  const activate = () => {
+    if (!available) return;
+    if (expanded) toggleImmersive();
+    else { stopEntrance(); setExpanded(true); }
+  };
+  const skip = () => {
+    stopEntrance();
+    backRef.current?.focus({preventScroll:true});
+  };
+  const sides = <div className="crowns-full-artwork__sides" role="group" aria-label="Card side">
+    {(["front", "back"] as const).map(side => <button key={side} type="button"
+      aria-pressed={face === side} disabled={!ready?.[side]} onClick={() => selectFace(side)}>
+      {side === "front" ? "Front" : "Back"}
+    </button>)}
+  </div>;
+  const opening = entering || (!ready && reveal);
   return (
     <dialog ref={dialogRef} className={`crowns-viewer${expanded ? " crowns-viewer--expanded" : ""}`}
+      data-single={available && !both}
+      data-phase={!ready ? "loading" : entering ? "revealing" : "ready"}
+      data-finish={experience.tier === "one-of-one" ? "unique" : parallel ? "parallel" : "standard"}
       aria-label={expanded ? `${title} full-screen artwork` : title}
       onCancel={e => { e.preventDefault(); if (immersive) toggleImmersive(); else if (settingsOpen) {setSettingsOpen(false);settingsRef.current?.focus();} else back(); }}
       onClick={e => { if (e.target === e.currentTarget) back(); }}>
       <div className="crowns-viewer__frame">
         <header className="crowns-viewer__bar" hidden={expanded && immersive}>
-          <button ref={backRef} type="button" onClick={back} aria-label={expanded ? "Back to card details" : "Close card details"}>‹ Back</button>
-          <strong>{title}</strong>
-          <button type="button" onClick={onClose} aria-label="Close viewer">×</button>
+          {expanded ? <button ref={backRef} type="button" onClick={back} aria-label="Back to card details">‹ Back</button>
+            : <div className="crowns-spotlight-brand"><CrownsWordmark />Spotlight</div>}
+          {expanded ? <strong>{title}</strong> : opening
+            ? <button className="crowns-skip" type="button" onClick={skip}>Skip reveal</button>
+            : <span/>}
+          <button ref={expanded ? undefined : backRef} type="button" onClick={close}
+            aria-label={expanded ? "Close viewer" : "Close card details"}>×</button>
         </header>
-        <div className="crowns-viewer__scroll" hidden={expanded}>
-          <div className="crowns-modal__image">
-            <button ref={previewRef} type="button" className="crowns-artwork-expand"
-              aria-label={`View ${face} artwork full screen`} disabled={!src}
-              onClick={() => setExpanded(true)}>
-              {preview}
-              {src && <span className="crowns-artwork-expand__hint" aria-hidden="true">⛶ VIEW FULL SCREEN</span>}
-            </button>
-            <div className="crowns-flip">
-              <button type="button" onClick={flip}>↻ SHOW {face === "front" ? "BACK" : "FRONT"}</button>
-            </div>
-          </div>
-          {children}
-        </div>
-        {expanded && <div className="crowns-full-artwork">
-          <div ref={stageRef} className={`crowns-full-artwork__stage${cinematic ? " crowns-stage--living" : " crowns-stage--plain"}${entering && cinematic ? " crowns-stage--entering" : ""}${idle ? " crowns-stage--idle" : ""}`} style={stageStyle}
+        <div className={expanded ? "crowns-full-artwork" : "crowns-viewer__scroll"}>
+          <div className={`crowns-full-artwork__stage${!expanded ? " crowns-artwork-expand" : ""}${cinematic ? " crowns-stage--living" : " crowns-stage--plain"}${entering ? " crowns-stage--entering" : ""}${idle ? " crowns-stage--idle" : ""}`}
+            ref={stageRef} style={stageStyle} data-orientation={orientation}
             data-experience={experience.theme} data-tier={experience.tier}
-            role="button" tabIndex={0} aria-label={immersive ? "Show artwork controls" : "Hide artwork controls"} aria-pressed={immersive}
-            onKeyDown={e => {if(e.key==="Enter" || e.key===" "){e.preventDefault();toggleImmersive();}}}
+            role="button" tabIndex={available ? 0 : -1} aria-disabled={!available}
+            aria-label={expanded ? (immersive ? "Show artwork controls" : "Hide artwork controls") : `View ${face} artwork full screen`}
+            aria-pressed={expanded ? immersive : undefined}
+            onKeyDown={e => {
+              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                selectFace(e.key === "ArrowLeft" ? "front" : "back");
+              }
+            }}
+            onClick={e => { if (!expanded || e.detail === 0) activate(); }}
             onPointerDown={down} onPointerMove={move}
             onPointerUp={e => finish(e)} onPointerCancel={e => finish(e, true)}
             onLostPointerCapture={e => finish(e, true)}>
             <div className="crowns-stage__ambient" aria-hidden="true" />
             <div className="crowns-stage__signature" aria-hidden="true"><span/><span/><span/></div>
             <div className="crowns-stage__shadow" aria-hidden="true" />
-            <div className="crowns-stage__reveal" aria-hidden="true" />
-            <div className={`crowns-foil-card crowns-foil-card--${orientation}${active ? " crowns-foil-card--dragging" : ""}${entering && cinematic ? " crowns-foil-card--entering" : ""}${idle ? " crowns-foil-card--idle" : ""}`} style={style}>
+            {!ready && <span className="crowns-preparing">Preparing artwork…</span>}
+            <div className={`crowns-foil-card crowns-foil-card--${orientation}${active ? " crowns-foil-card--dragging" : ""}${entering ? " crowns-foil-card--entering" : ""}${idle ? " crowns-foil-card--idle" : ""}`} style={style}>
               {["left", "right", "top", "bottom"].map(edge => <span key={edge} className={`crowns-foil-card__edge crowns-foil-card__edge--${edge}`} aria-hidden="true" />)}
               {(["front", "back"] as const).map(side => {
-                const image = (side === "front" ? frontSrc : backSrc) ?? (side === face ? src : undefined);
+                const image = side === "front" ? frontSrc : backSrc;
                 return <div key={side} className={`crowns-foil-card__face crowns-foil-card__face--${side}`} aria-hidden={side !== face}>
-                  {image ? <>
-                    <img src={image} alt={`${title} — ${side}`} draggable={false} />
+                  {image && <img key={image} ref={side === "front" ? frontRef : backImageRef}
+                    src={image} alt={`${title} — ${side}`} draggable={false} hidden={!!ready && !ready[side]} />}
+                  {ready?.[side] ? <>
                     <span className="crowns-foil-card__sheen" aria-hidden="true" />
                     <span className="crowns-foil-card__hologram" aria-hidden="true" />
                     <span className="crowns-foil-card__reflection" aria-hidden="true" />
                     <span className="crowns-foil-card__glint" aria-hidden="true" />
-                  </> : <div className="crowns-full-artwork__empty">{side === "back" ? "Back artwork not uploaded" : "Front artwork not uploaded"}</div>}
+                  </> : <div className="crowns-full-artwork__empty">Artwork unavailable</div>}
                 </div>;
               })}
             </div>
           </div>
-          <footer className="crowns-full-artwork__controls crowns-signature-controls" hidden={immersive}>
-            <div className="crowns-signature-toolbar">
-            <div className="crowns-full-artwork__sides" aria-label="Card side">
-              <button type="button" aria-pressed={face === "front"} onClick={() => selectFace("front")}>Front</button>
-              <button type="button" aria-pressed={face === "back"} onClick={() => selectFace("back")}>Back</button>
+          {!expanded && <>
+            <div className="crowns-spotlight-controls">
+              {sides}
+              <button type="button" onClick={activate} disabled={!available}>Inspect in 3D
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg>
+              </button>
             </div>
+            <section className="crowns-spotlight-info" inert={opening}>
+              <h2>{title}</h2>
+              <div className="crowns-spotlight-meta">
+                {collection && <p>{collection}</p>}
+                {detail && <p>{detail}</p>}
+                {ready && !both && <p role="status">{!available ? "Artwork unavailable" : ready.front ? "Back artwork unavailable" : "Front artwork unavailable"}</p>}
+              </div>
+              <div className="crowns-spotlight-actions" onAnimationEnd={e => {
+                if (e.target === e.currentTarget && e.animationName === "crowns-detail-arrival") stopEntrance();
+              }}>{children}</div>
+            </section>
+          </>}
+          {expanded && <footer className="crowns-full-artwork__controls crowns-signature-controls" hidden={immersive}>
+            <div className="crowns-signature-toolbar">
+            {sides}
             <button ref={settingsRef} type="button" className="crowns-signature-icon" aria-label="Artwork settings" aria-expanded={settingsOpen} aria-controls="crowns-artwork-settings" onClick={()=>setSettingsOpen(value=>!value)}>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#17191d"/><circle cx="15" cy="12" r="2" fill="#17191d"/><circle cx="10" cy="18" r="2" fill="#17191d"/></svg>
             </button>
@@ -392,7 +470,7 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
               <button type="button" onClick={() => zoomBy(-.5)} disabled={pose.zoom <= 1} aria-label="Zoom out">−</button>
               <button type="button" onClick={reset} aria-label="Reset card view">Reset · {pose.zoom.toFixed(1)}×</button>
               <button type="button" onClick={() => zoomBy(.5)} disabled={pose.zoom >= 3.5} aria-label="Zoom in">+</button>
-              <button type="button" onClick={toggleMotion} aria-pressed={motion}>Motion {motion ? "on" : "off"}</button>
+              <button type="button" disabled={reduced} onClick={toggleMotion} aria-pressed={motion}>Motion {motion ? "on" : "off"}</button>
             </div>
             <div className="crowns-inspect-caption">
               <small>{inspecting ? "Drag to pan · Pinch to zoom out" : "Spin freely · Pinch to zoom"}</small>
@@ -401,8 +479,8 @@ export function CrownsViewer({ title, face, src, frontSrc, backSrc, orientation 
             {motionMessage && <small role="status">{motionMessage}</small>}
             </div>
             <small className="crowns-signature-hint">{inspecting ? "Pinch to fit · Drag to pan" : "Drag to spin · Tap to immerse"}</small>
-          </footer>
-        </div>}
+          </footer>}
+        </div>
       </div>
     </dialog>
   );

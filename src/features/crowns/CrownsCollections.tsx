@@ -130,8 +130,8 @@ export function CrownsFamilyDetail({
 }
 
 export function CrownsSeriesDetail({
-  slug, data, urls, owner, year = "all", refresh,
-}: { slug: string; data: CrownsData; urls: Record<string, string>; owner: boolean; year?: string; refresh?: () => Promise<void> }) {
+  slug, data, urls, owner, year = "all", refresh, onOpen,
+}: { slug: string; data: CrownsData; urls: Record<string, string>; owner: boolean; year?: string; refresh?: () => Promise<void>; onOpen:(id:number)=>void }) {
   const series = data.series.find(s => s.slug === slug);
   if (!series) return <div className="crowns-empty">Design not available in this release. <Link to="/crowns/collections">Back to collections ↗</Link></div>;
   const assigned = data.cards.filter(c => c.series_slug === slug);
@@ -166,9 +166,9 @@ export function CrownsSeriesDetail({
         {completed.length > 0 ? (
           <div className="crowns-series-thumbnails">
             {completed.map(c => c.front_path && urls[c.front_path] ? (
-              <Link key={c.id} to={crownsGalleryUrl(slug)} aria-label="Open series checklist">
+              <button type="button" key={c.id} onClick={()=>onOpen(c.id)} aria-label={"Open Spotlight for "+cardLabel(c,data.subjects)}>
                 <img src={urls[c.front_path]} alt={data.subjects.find(s=>s.id===c.subject_id)?.name ?? "Finished CROWNS card"} loading="lazy" />
-              </Link>
+              </button>
             ) : null)}
           </div>
         ) : (
