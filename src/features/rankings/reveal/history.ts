@@ -77,3 +77,20 @@ export function highlights(edition: Edition) {
   return edition.changes.filter(c => !c.previous || c.movement || c.previous.ovr !== c.ovr)
     .sort((a, b) => priority(b) - priority(a) || a.rank - b.rank).slice(0, 5);
 }
+
+export function editionLabel(edition: Edition) {
+  return edition.id === "ufc-335" ? "Through UFC 335" : edition.event;
+}
+
+export function headline(move: Movement, fighterName: (slug: string) => string) {
+  const name = fighterName(move.slug);
+  if (!move.previous) return `${name} debuts at No. ${move.rank}`;
+  if (move.milestones.includes("New No. 1")) return `${name} takes No. 1`;
+  if (move.milestones.includes("Top 5")) return `${name} breaks into the Top 5`;
+  if (move.milestones.includes("Top 10")) return `${name} enters the Top 10`;
+  if (move.milestones.includes("Overtake") && !move.milestones.includes("Major climb")) {
+    return `${name} passes ${fighterName(move.passed[0])} for No. ${move.rank}`;
+  }
+  if (move.movement) return `${name} ${move.movement > 0 ? "climbs" : "drops"} ${Math.abs(move.movement)} to No. ${move.rank}`;
+  return `${name} moves to ${move.ovr} OVR`;
+}

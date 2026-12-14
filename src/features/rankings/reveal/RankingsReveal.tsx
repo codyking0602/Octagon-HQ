@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useIdentity } from "../../identity/IdentityProvider";
-import { highlights, type Edition, type Movement } from "./history";
+import { editionLabel, highlights, type Edition, type Movement } from "./history";
 import { fighterName, portraits } from "./portraits";
 import { record, seen, useRankingHistory } from "./repository";
+import { LatestMovement } from "./RankingMovement";
 import "./reveal.css";
 
 const modal = 'dialog[open],[aria-modal="true"],[role="dialog"]';
@@ -53,9 +54,11 @@ export function RankingsReveal() {
     return () => { active = false; window.clearTimeout(timer); };
   }, [edition, moves, member, status, signingIn, dialogOpen, requested, location.search, location.hash, images, closed]);
 
-  if (!edition || !images || closed) return null;
-  return <Broadcast edition={edition} moves={moves} images={images} member={member}
-    onClose={() => setClosed(true)} replay={!!requested} />;
+  return <>
+    <LatestMovement edition={history?.[0]} />
+    {edition && images && !closed && <Broadcast edition={edition} moves={moves} images={images} member={member}
+      onClose={() => setClosed(true)} replay={!!requested} />}
+  </>;
 }
 
 function Broadcast({ edition, moves, images, member, onClose, replay }: {
@@ -102,7 +105,7 @@ function Broadcast({ edition, moves, images, member, onClose, replay }: {
       </div>
       <div className="rr-body" aria-live="polite" aria-atomic="true">
         {done ? <section className="rr-wrap">
-          <small>{edition.event} &nbsp; / &nbsp; ALL-TIME</small>
+          <small>{editionLabel(edition)} &nbsp; / &nbsp; ALL-TIME</small>
           <h2>Rankings recap</h2>
           {moves.map(m => <div className="rr-line" key={m.slug}>
             <span>{fighterName(m.slug)}</span>
@@ -115,7 +118,7 @@ function Broadcast({ edition, moves, images, member, onClose, replay }: {
           <div className="rr-cage" aria-hidden="true" />
           {move ? <Fighter move={move} image={images.get(move.slug)} /> :
             <div className="rr-title">
-              <small>{edition.event}</small>
+              <small>{editionLabel(edition)}</small>
               <h1>The<br />Rankings<br /><em>Reveal</em></h1>
               <span>UFC &nbsp; / &nbsp; ALL-TIME SERIES</span>
             </div>}

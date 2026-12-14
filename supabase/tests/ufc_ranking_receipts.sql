@@ -38,6 +38,16 @@ begin
     or public.last_ufc_ranking_snapshot()->>'sha' <> repeat('a',40) then raise exception 'snapshot replay'; end if;
   insert into auth.users(id,email) values(member,member::text||'@ranking.example');
   insert into public.profiles(id,display_name,normalized_name,initials) values(member,'Ranking QA','RANKING QA','RQ');
+  if public.sync_ufc_ranking_notices(repeat('c',40),baseline,
+    '{"event/proof":{"title":"New No. 1","summary":"Proof recap","edition":"proof"}}') <> 1
+    then raise exception 'missing reveal notice'; end if;
+  if public.sync_ufc_ranking_notices(repeat('d',40),baseline,
+    '{"event/proof":{"title":"New No. 1","summary":"Proof recap","edition":"proof"}}') <> 0
+    then raise exception 'duplicate reveal notice'; end if;
+  if (select count(*) from private.notification_groups where recipient_profile_id=member
+    and aggregation_key='ranking-refresh:event/proof' and route='/?rankings-reveal=proof'
+    and title='New No. 1' and priority='in_app' and aggregate_count=1) <> 1
+    then raise exception 'reveal notification delivery'; end if;
   perform set_config('request.jwt.claim.role','authenticated',true);
   perform set_config('request.jwt.claim.sub',member::text,true);
   execute 'set local role authenticated';

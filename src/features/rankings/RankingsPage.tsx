@@ -1,3 +1,5 @@
+import { LatestMovement, RankChange } from "./reveal/RankingMovement";
+import { useRankingHistory } from "./reveal/repository";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { FighterPhoto } from "./FighterPhoto";
@@ -69,6 +71,8 @@ function validGender(value: string | null): CategoryGender {
 }
 
 export default function RankingsPage() {
+  const latest = useRankingHistory()?.[0];
+  const movements = useMemo(() => new Map(latest?.changes.map(m => [m.slug, m])), [latest]);
   const [searchParams, setSearchParams] = useSearchParams();
   const destination = useMemo(() => resolveRankingDestination(searchParams), [searchParams]);
   const rankingTarget = destination.kind === "fighter" ? destination.fighter : null;
@@ -233,6 +237,8 @@ export default function RankingsPage() {
         </div>
       </section>
 
+      {searchableBoard && !canClear && <LatestMovement edition={latest} />}
+
       <nav className="ranking-view-tabs" aria-label="Ranking boards">
         {rankingViewOptions.map((option) => (
           <button
@@ -379,6 +385,9 @@ export default function RankingsPage() {
 
       <section className="ranking-list" aria-label={`${heading.title} list`}>
         {filteredRows.map((row) => {
+          const change = searchableBoard ? movements.get(row.fighter.slug) : undefined;
+          const movementLabel = !change ? undefined : change.previous
+            ? `Previously #${change.previous.rank}, now #${change.rank}` : `New at #${change.rank}`;
           const linked = rankingTargetSlug === row.fighter.slug;
           return (
             <article
@@ -392,10 +401,11 @@ export default function RankingsPage() {
             >
               <Link
                 className="ranking-row__profile"
+                aria-description={movementLabel}
                 to={`/fighters/${row.fighter.slug}`}
                 aria-label={`View ${row.fighter.displayName} profile`}
               >
-                <span className="ranking-row__rank">{row.displayRank}</span>
+                <span className="ranking-row__rank">{row.displayRank}<RankChange change={change} /></span>
                 <FighterPhoto
                   name={row.fighter.displayName}
                   src={row.fighter.thumbUrl}
@@ -404,6 +414,7 @@ export default function RankingsPage() {
                 <span className="ranking-row__identity">
                   <strong>{row.fighter.displayName}</strong>
                   <span className="ranking-row__meta">{row.meta}</span>
+                  {change?.movement && change.previous ? <span className="ranking-row__detail">Previously #{change.previous.rank}</span> : null}
                   {row.detail ? <span className="ranking-row__detail">{row.detail}</span> : null}
                 </span>
                 {row.score !== undefined ? (

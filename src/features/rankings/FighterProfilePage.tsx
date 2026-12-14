@@ -1,3 +1,4 @@
+import { FighterRankingHistory } from "./reveal/RankingMovement";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { shareCanonicalDestination } from "../../app/nativeShare";
@@ -110,6 +111,8 @@ export default function FighterProfilePage() {
         {watchAction ? <a href={watchAction.url} target="_blank" rel="noreferrer" aria-label={watchAction.label}>Watch Fight</a> : null}
         <button type="button" onClick={() => void handleShare()}><svg className="profile-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 5 5m-5-5-5 5"/><path d="M5 12v7h14v-7"/></svg>{shareLabel}</button>
       </section>
+
+      <FighterRankingHistory fighter={fighter} />
 
       <section className="surface-card resume-snapshot" aria-labelledby="resume-title">
         <h2 id="resume-title">Resume Snapshot</h2>
