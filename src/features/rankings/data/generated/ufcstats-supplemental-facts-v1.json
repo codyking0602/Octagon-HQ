@@ -484,6 +484,14 @@
       }
     },
     "alex-pereira": {
+      "2026-12-12-sergei-pavlovich": {
+        "reconciliation": "unavailable",
+        "source": {
+          "provider": "ufcstats",
+          "checkedAt": "2026-12-13"
+        },
+        "reason": "source-export-predates-fight"
+      },
       "2021-11-06-andreas-michailidis": {
         "source": {
           "provider": "ufcstats",
@@ -4882,6 +4890,14 @@
       }
     },
     "brandon-moreno": {
+      "2026-12-12-charles-johnson": {
+        "reconciliation": "unavailable",
+        "source": {
+          "provider": "ufcstats",
+          "checkedAt": "2026-12-13"
+        },
+        "reason": "source-export-predates-fight"
+      },
       "2016-10-01-louis-smolka": {
         "source": {
           "provider": "ufcstats",
@@ -6735,6 +6751,14 @@
       }
     },
     "charles-oliveira": {
+      "2026-12-12-diego-lopes": {
+        "reconciliation": "unavailable",
+        "source": {
+          "provider": "ufcstats",
+          "checkedAt": "2026-12-13"
+        },
+        "reason": "source-export-predates-fight"
+      },
       "2010-08-01-darren-elkins": {
         "source": {
           "provider": "ufcstats",

@@ -9,7 +9,7 @@ import { calculateWeightedScore } from "../engine/rankingEngine";
 import { rankingContract } from "../engine/rankingContract";
 
 const name = "Natalia Silva";
-const asOf = "2026-10-27";
+const asOf = "2026-12-12";
 
 describe("Natalia Silva UFC V2 all-time ranking dossier", () => {
   const fighter = canonicalRankingInputs.fighters.find((entry) => entry.fighter === name);
@@ -100,9 +100,9 @@ describe("Natalia Silva UFC V2 all-time ranking dossier", () => {
     expect(projected!.totals.totalScore).toBeGreaterThan(25);
     expect(projected!.totals.totalScore).toBeLessThan(55);
     expect(fighter!.presentation.whyNotHigher).toMatch(/has yet to defend it/i);
-    expect(projected!.categories).toEqual({ championship: 1.75, opponentQuality: 10.78, primeDominance: 22.18, longevity: 11.18 });
+    expect(projected!.categories).toEqual({ championship: 1.75, opponentQuality: 10.78, primeDominance: 22.18, longevity: 11.5 });
     expect(projected!.modifiers).toEqual({ apex: 4.44, penalty: 0, eraDepth: 0.18 });
-    expect(projected!.totals.totalScore).toBe(41.55);
+    expect(projected!.totals.totalScore).toBe(41.65);
     expect(projected!.ovr).toBe(88);
     expect(fighter!.presentation.photoUrl).toBe("assets/fighters/natalia-silva-profile.webp");
     expect(existsSync(resolve("public", fighter!.presentation.photoUrl!))).toBe(true);

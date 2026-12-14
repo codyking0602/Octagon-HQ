@@ -3,6 +3,10 @@ import { canonicalRankingInputs } from "./rankingInputs";
 import { ufcStatsSupplementalFactsSnapshot } from "./ufcStatsSupplementalFacts";
 
 const EXPECTED_UNRECONCILED = [
+  "Charles Oliveira|2026-12-12-diego-lopes",
+  "Alex Pereira|2026-12-12-sergei-pavlovich",
+  "Brandon Moreno|2026-12-12-charles-johnson",
+
   "Petr Yan|2026-10-24-merab-dvalishvili",
   "Merab Dvalishvili|2026-10-24-petr-yan",
   "Alexander Volkanovski|2026-10-24-movsar-evloev",
@@ -107,7 +111,8 @@ describe("canonical UFCStats supplemental fight snapshot", () => {
               : "no-unique-source-match",
           });
           expect(snapshotRow.source.checkedAt).toBe(
-            fight.date >= "2026-10-03" && fighter.fighter !== "Natalia Silva"
+            fight.date === "2026-12-12" ? "2026-12-13"
+            : fight.date >= "2026-10-03" && fighter.fighter !== "Natalia Silva"
               ? "2026-10-27"
               : fighter.fighter === "Royce Gracie"
               ? "2026-08-18"

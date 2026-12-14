@@ -1607,6 +1607,85 @@ const brandonMorenoSeptemberRefresh = rankingDataRefresh(morenoBaseline, {
   },
 });
 
+// UFC 335 official results, judges' scorecards and UFC divisional rankings.
+const ufc335Date = "2026-12-12";
+const ufc335Source = "https://www.ufc.com/news/ufc-335-oliveira-vs-lopes-official-judges-scorecards";
+
+const pereiraPavlovichFight = reviewedFight({
+  id: "2026-12-12-sergei-pavlovich",
+  date: ufc335Date,
+  opponent: "Sergei Pavlovich",
+  division: "Heavyweight",
+  result: "win",
+  method: "ko-tko",
+  qualityTier: "top-five",
+  // All three judges gave Pereira the first round. The engine counts the finish round.
+  rounds: [2, 0],
+  upward: true,
+});
+const oliveiraLopesFight = reviewedFight({
+  id: "2026-12-12-diego-lopes",
+  date: ufc335Date,
+  opponent: "Diego Lopes",
+  division: "Lightweight",
+  result: "loss",
+  method: "ko-tko",
+  qualityTier: "top-five",
+  // The BMF belt is a separate accolade with no divisional title credit.
+  rounds: [0, 1],
+});
+const morenoJohnsonFight = reviewedFight({
+  id: "2026-12-12-charles-johnson",
+  date: ufc335Date,
+  opponent: "Charles Johnson",
+  division: "Flyweight",
+  result: "win",
+  qualityTier: "ranked",
+  rounds: [2, 1],
+});
+
+function ufc335Refresh(
+  fighter: Pick<ReturnType<typeof baselineFighter>, "fighter" | "judgments" | "presentation"> & { facts: { fights: readonly unknown[] } },
+  fight: ReturnType<typeof reviewedFight>,
+  winReview?: { credit: number; note: string },
+) {
+  return rankingDataRefresh(fighter, {
+    facts: { ...fighter.facts, fights: [...fighter.facts.fights, fight] },
+    judgments: {
+      ...fighter.judgments,
+      opponentQuality: {
+        ...fighter.judgments.opponentQuality,
+        inputs: [
+          ...fighter.judgments.opponentQuality.inputs,
+          ...(winReview ? [{
+            fighter: fighter.fighter,
+            fightId: fight.id,
+            opponent: fight.opponent,
+            date: fight.date,
+            division: fight.division,
+            finalCredit: winReview.credit,
+            reviewStatus: "locked",
+            judgmentSource: "octagon-hq-ufc-335",
+            judgmentStatus: "audited",
+            provenance: ufc335Source,
+            note: winReview.note,
+          }] : []),
+        ],
+      },
+    },
+  });
+}
+
+const pereiraUfc335 = ufc335Refresh(alexPereiraBaseline, pereiraPavlovichFight, {
+  credit: 1,
+  note: "Knocked out UFC No. 3 heavyweight and former interim title challenger Sergei Pavlovich.",
+});
+const oliveiraUfc335 = ufc335Refresh(charlesOliveiraBaseline, oliveiraLopesFight);
+const morenoUfc335 = ufc335Refresh(brandonMorenoSeptemberRefresh, morenoJohnsonFight, {
+  credit: 0.65,
+  note: "Unanimous decision over UFC No. 14 flyweight Charles Johnson after Moreno's closed championship prime.",
+});
+
 const grassoBaseline = baselineFighter("Alexa Grasso");
 const grassoFiorotFight = reviewedFight({
   id: "2026-09-12-manon-fiorot",
@@ -2048,12 +2127,12 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
       },
     ),
     "Alex Pereira": intentionalEditorialReview(
-      baselineFighter("Alex Pereira"),
+      pereiraUfc335,
       {
         oneLiner:
           "Pereira fights with the calm of someone who knows one clean read can end everything. His pressure, calf kicks, feints, and devastating left hook steadily narrow opponents' options until the knockout opening appears.",
         whyRankedHere:
-          "Pereira's UFC rise produced championship success at a historic pace. He stopped Israel Adesanya for middleweight gold, then moved up and beat Jiri Prochazka for the light heavyweight title before adding championship wins over Prochazka again, Jamahal Hill, Khalil Rountree Jr., and Magomed Ankalaev.",
+          "Pereira stopped Israel Adesanya for middleweight gold and Jiri Prochazka for the light heavyweight title. He added championship wins over Prochazka, Jamahal Hill, Khalil Rountree Jr., and Magomed Ankalaev, then knocked out third-ranked heavyweight Sergei Pavlovich in the second round at UFC 335 for his first UFC heavyweight victory.",
         whyNotHigher:
           "The elite UFC window remains compact. Adesanya knocked Pereira out in their title rematch, Magomed Ankalaev beat him before Pereira won the rematch, and Ciryl Gane later stopped him at heavyweight. Those setbacks and the shorter overall UFC career leave less sustained dominance than the longer championship runs above.",
       },
@@ -2070,14 +2149,14 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
       },
     ),
     "Charles Oliveira": intentionalEditorialReview(
-      baselineFighter("Charles Oliveira"),
+      oliveiraUfc335,
       {
         oneLiner:
           "Oliveira makes every exchange feel dangerous. Pressure, knees, elbows, fearless scrambles, and elite jiu-jitsu create constant chaos, and he can turn one bad reaction into a submission or a finishing combination almost instantly.",
         whyRankedHere:
           "Oliveira stopped Michael Chandler to win the lightweight title, then finished Dustin Poirier and Justin Gaethje in consecutive championship fights. His record-setting UFC submission and finish totals add historic depth, while later victories over Mateusz Gamrot and Max Holloway extended his relevance long after his first contender rise.",
         whyNotHigher:
-          "Oliveira lost eight UFC fights before becoming champion, Islam Makhachev decisively ended his title run, and later defeats to Arman Tsarukyan and Ilia Topuria blocked another sustained reign. The spectacular finishing record is undeniable, but the full career contains more meaningful setbacks than the champions above him.",
+          "Oliveira lost eight UFC fights before becoming champion. Islam Makhachev decisively ended his title run, and defeats to Arman Tsarukyan and Ilia Topuria blocked another sustained reign. Diego Lopes added a first-round knockout at UFC 335, taking the BMF belt Oliveira had won from Max Holloway.",
       },
     ),
     "T.J. Dillashaw": intentionalEditorialReview(
@@ -2400,12 +2479,12 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
       },
     ),
     "Brandon Moreno": intentionalEditorialReview(
-      brandonMorenoSeptemberRefresh,
+      morenoUfc335,
       {
         oneLiner:
           "Moreno's career is defined by resilience: cut once from the UFC, he returned to become a two-time flyweight champion through sharp boxing, scrambles, submissions, and a willingness to keep rebuilding after setbacks.",
         whyRankedHere:
-          "Moreno won UFC flyweight gold twice, submitted Deiveson Figueiredo in their rivalry, reclaimed the title in their fourth meeting, and added an interim championship finish over Kai Kara-France. Wins over Brandon Royval and other ranked flyweights give the two-reign story depth beyond the belt changes.",
+          "Moreno won UFC flyweight gold twice against Deiveson Figueiredo and stopped Kai Kara-France for the interim belt. Wins over Brandon Royval and Amir Albazi deepen that championship resume. He added a unanimous decision over ranked flyweight Charles Johnson at UFC 335.",
         whyNotHigher:
           "Moreno never completed a successful undisputed title defense and lost both UFC meetings with Alexandre Pantoja. The Figueiredo rivalry also produced a loss and a draw, leaving more volatility than dominant champions. He repeatedly returned to the top, but never held it for long.",
       },
@@ -2783,9 +2862,9 @@ export const v2RankingRoster: V2RankingRosterOverlay = {
       secondary: null,
     },
   },
-  modelAsOfDate: "2026-10-27",
-  factsVersion: "octagon-hq-v2-natalia-silva-facts-20261027",
-  judgmentVersion: "octagon-hq-v2-natalia-silva-judgments-20261027",
+  modelAsOfDate: ufc335Date,
+  factsVersion: "octagon-hq-v2-ufc335-facts-20261212",
+  judgmentVersion: "octagon-hq-v2-ufc335-judgments-20261212",
   eraDepthVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
   eraDepthResolutionVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
 };

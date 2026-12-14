@@ -9,6 +9,8 @@ import { v2RankingRoster } from "./v2RankingRoster";
 
 const projectRoot = resolve(process.cwd());
 const refreshedRankingData = new Set([
+  "Alex Pereira",
+  "Charles Oliveira",
   "Dricus du Plessis",
   "Kamaru Usman",
   "Mackenzie Dern",
@@ -98,9 +100,9 @@ describe("V2 ranking roster overlay", () => {
 
   it("advances source versions and owns the V2 additions", () => {
     expect(v2RankingRoster).toMatchObject({
-      modelAsOfDate: "2026-10-27",
-      factsVersion: "octagon-hq-v2-natalia-silva-facts-20261027",
-      judgmentVersion: "octagon-hq-v2-natalia-silva-judgments-20261027",
+      modelAsOfDate: "2026-12-12",
+      factsVersion: "octagon-hq-v2-ufc335-facts-20261212",
+      judgmentVersion: "octagon-hq-v2-ufc335-judgments-20261212",
       eraDepthVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
       eraDepthResolutionVersion: "octagon-hq-v2-natalia-silva-era-depth-20261027",
     });

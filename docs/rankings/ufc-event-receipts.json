@@ -1,0 +1,12 @@
+{
+  "event/ufc-335": {
+    "date": "2026-12-12",
+    "fingerprint": "be300674731c36a2f13e957c57088538105baa2b403a1b5b87f817d82eb67859",
+    "fights": {
+      "alex-pereira": "2026-12-12-sergei-pavlovich",
+      "brandon-moreno": "2026-12-12-charles-johnson",
+      "charles-oliveira": "2026-12-12-diego-lopes"
+    },
+    "summary": "Pereira climbs to #14 after stopping Pavlovich. Moreno rises to #46 with a decision over Johnson. Oliveira moves to #19 after his loss to Lopes."
+  }
+}
