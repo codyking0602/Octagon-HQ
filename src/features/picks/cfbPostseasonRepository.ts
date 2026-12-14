@@ -1,6 +1,6 @@
 import {getSupabaseClient} from "../../lib/supabase";
 import type {Contest,PostseasonGame,PostseasonPicks,ChampionshipOdds} from "./cfbPostseason";
-export type PostseasonStanding={contest:Contest;profile_id:string;display_name:string;points:number;settled:number;revealed_picks?:PostseasonPicks};
+export type PostseasonStanding={contest:Contest;profile_id:string;display_name:string;points:number;settled:number;completed?:number;revealed_picks?:PostseasonPicks};
 export type PostseasonSnapshot={games:PostseasonGame[];picks:PostseasonPicks;server_now:string;championship_odds?:ChampionshipOdds|null;logos?:Record<string,string>;standings:PostseasonStanding[]};
 async function request(p?:{p_contest:Contest;p_picks:PostseasonPicks}):Promise<PostseasonSnapshot>{
  const client=getSupabaseClient();if(!client)throw new Error("Postseason unavailable");
