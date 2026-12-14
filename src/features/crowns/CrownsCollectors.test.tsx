@@ -65,7 +65,7 @@ describe("Crowns collector profiles",()=>{
 it("uses the shared collector vault with exact editions and no invented acquisition dates",async()=>{
   mock.members=[collector];mock.cards=[row];const open=vi.fn();
   render(<MemoryRouter><CrownsCollectors data={data} urls={urls} onOpen={open} collectorId={otherId} onSelect={vi.fn()}/></MemoryRouter>);
-  const vault=await screen.findByRole("region",{name:"The CROWNS Vault"});
+  const vault=await screen.findByRole("region",{name:"The CROWNS Showcase"});
   expect(vault).toHaveTextContent("1 card owned");
   const button=Array.from(vault.querySelectorAll("button")).find(b=>b.getAttribute("aria-label")?.startsWith("View Brian Orakpo"))!;
   expect(button).toHaveAttribute("data-finish","unique");
