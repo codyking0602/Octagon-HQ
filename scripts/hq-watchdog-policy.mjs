@@ -80,9 +80,18 @@ export function latestTaskDue(task,now) {
 }
 export function editorialReceiptHealth(task,due,receipt,now) {
   if(!due) return "not-due";
-  if(!receipt||receipt.version!==1||receipt.task!==task||receipt.scheduled_date!==due||
+  const rule=EDITORIAL_TASKS[task];
+  const receiptDate=receipt?.scheduled_date;
+  const scheduled=new Date(receiptDate+"T12:00:00Z");
+  // A task may finish its next occurrence before the two-hour grace ends.
+  // Accept that newer valid occurrence rather than falsely alerting on the
+  // previous one it intentionally replaced.
+  if(!rule||!receipt||receipt.version!==1||receipt.task!==task||
+    !/^\d{4}-\d{2}-\d{2}$/.test(receiptDate??"")||!Number.isFinite(scheduled.getTime())||
+    dateText(scheduled)!==receiptDate||receiptDate<due||receiptDate>dateText(central(now).date)||
+    (rule.weekday!==null&&scheduled.getUTCDay()!==rule.weekday)||
     !Number.isFinite(stamp(receipt.observed_at))||age(receipt.observed_at,now)<-60000||
-    dateText(central(new Date(receipt.observed_at)).date)<due||
+    dateText(central(new Date(receipt.observed_at)).date)<receiptDate||
     typeof receipt.evidence!=="string"||receipt.evidence.trim().length<8) return "missing";
   if(["completed","no-work","awaiting-owner"].includes(receipt.outcome))return "recorded";
   if(receipt.outcome==="blocked")return "blocked";

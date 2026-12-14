@@ -56,3 +56,12 @@ test("existing scheduled tasks have grace windows, no retroactive incidents and 
   assert.equal(editorialReceiptHealth("bar-trivia",due,{...receipt,outcome:"pending"},now),"pending");
   assert.equal(editorialReceiptHealth("bar-trivia",due,{...receipt,outcome:"pending"},d("2026-12-15T20:00:00Z")),"overdue");
 });
+
+test("a completed next occurrence inside grace is not a missed prior receipt",()=>{
+  const now=d("2026-12-16T11:45:00Z");
+  const due=latestTaskDue("ufc-picks-prep",now);
+  assert.equal(due,"2026-12-15");
+  const receipt={version:1,task:"ufc-picks-prep",scheduled_date:"2026-12-16",observed_at:"2026-12-16T11:35:00Z",outcome:"no-work",evidence:"No selected UFC event due."};
+  assert.equal(editorialReceiptHealth("ufc-picks-prep",due,receipt,now),"recorded");
+  assert.equal(editorialReceiptHealth("ufc-picks-prep",due,{...receipt,scheduled_date:"2026-12-17"},now),"missing");
+});
