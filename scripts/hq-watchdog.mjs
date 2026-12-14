@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth } from "./hq-watchdog-policy.mjs";
+import { HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,latestMaintenanceDue,maintenanceReceiptHealth,watchdogIncidentAssignees } from "./hq-watchdog-policy.mjs";
 const ORIGIN="https://the.hq-app.workers.dev";
 const SHA=/^[a-f0-9]{40}$/;
 const WORKFLOWS={
@@ -198,6 +198,18 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       }else report(id,"incident","Editorial execution "+state+" for "+due+"; inspect existing task and durable receipts");
     }catch(e){report(id,"incident","Editorial execution receipt unavailable for "+due+"; inspect existing task");}
   }
+  const maintenanceDue=latestMaintenanceDue(now);
+  if(!maintenanceDue)report("maintenance-agent","not-due","First maintenance slot still within grace");
+  else{
+    try{
+      const {data}=await github.rest.repos.getContent({...repo,ref:"ops/hq-editorial-receipts",path:".hq-watchdog/maintenance.json"});
+      if(Array.isArray(data)||data.type!=="file"||data.encoding!=="base64")throw Error("Invalid maintenance receipt");
+      const receipt=JSON.parse(Buffer.from(data.content,"base64").toString("utf8"));
+      if(maintenanceReceiptHealth(maintenanceDue,receipt,now)==="recorded")
+        report("maintenance-agent","healthy","Maintenance execution recorded for "+receipt.scheduled_slot+" ("+receipt.outcome+"); domain recovery checked separately");
+      else report("maintenance-agent","incident","Maintenance execution missing for Central slot "+maintenanceDue+"; inspect scheduled task");
+    }catch(e){report("maintenance-agent","incident","Maintenance receipt unavailable for Central slot "+maintenanceDue+"; inspect scheduled task");}
+  }
   // Only escalate actionable failures. Existing incident remains open while
   // recovering or unobservable. A positive outcome, not a successful retry,
   // is required to close. No comments/duplicates on unchanged incidents.
@@ -208,7 +220,7 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     const existing=issues.find(i=>!i.pull_request&&i.title===title);
     const body="<!-- hq-watchdog:"+result.id+" -->\n"+result.detail+"\n\nEvidence: "+url+"\n\nNo owner approval, content, picks, scores or code was changed by this check.";
     if(result.status==="incident"){
-      if(!existing) await github.rest.issues.create({...repo,title,body,assignees:["codyking0602"]});
+      if(!existing) await github.rest.issues.create({...repo,title,body,assignees:watchdogIncidentAssignees(result.id)});
     }else if(result.status==="healthy"&&existing) await github.rest.issues.update({...repo,issue_number:existing.number,state:"closed",state_reason:"completed"});
   }
   core.info(JSON.stringify([...results.values()]));
