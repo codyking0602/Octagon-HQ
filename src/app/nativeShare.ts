@@ -145,3 +145,17 @@ export async function shareCanonicalDestination(
     return "unavailable";
   }
 }
+
+/** Share private artwork as actual files, never as expiring storage URLs.
+ * No link-only fallback: callers can offer a local download if unavailable. */
+export async function shareArtworkFiles(files: File[], runtime: NativeShareRuntime = {}): Promise<"shared" | "cancelled" | "unavailable"> {
+  const { activeNavigator } = activeRuntime(runtime);
+  if (!files.length || !activeNavigator?.share || !activeNavigator.canShare) return "unavailable";
+  try {
+    if (!activeNavigator.canShare({ files })) return "unavailable";
+    await activeNavigator.share({ files });
+    return "shared";
+  } catch (error) {
+    return isAbortError(error) ? "cancelled" : "unavailable";
+  }
+}
