@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { CrownsHome } from "../../src/features/crowns/CrownsHome";
+import { crownsHomeFeatures } from "../../src/features/crowns/crownsHomeFeatures";
+import type { CrownsData } from "../../src/features/crowns/crownsData";
 import { createRoot } from "react-dom/client";
 import { CrownsViewer } from "../../src/features/crowns/CrownsViewer";
 import { crownsExperience } from "../../src/features/crowns/crownsExperience";
@@ -21,4 +25,26 @@ function Fixture() {
     </CrownsViewer>}
   </main>;
 }
-createRoot(document.getElementById("root")!).render(<Fixture/>);
+function HomeFixture() {
+  const [seen] = useState(() => new Set<string>());
+  const [selected,setSelected] = useState<number|null>(null);
+  const series = ["classic-base","eclipse-base","nova-base","poster-collection"].map((slug,i)=>({
+    slug, family:["classic","eclipse","nova","independent"][i],name:["Classic Base","Eclipse Base","Nova Base","Poster Collection"][i],
+    orientation:i===3?"landscape":"portrait",sort_order:i,
+  }));
+  const cards = series.map((item,i)=>({
+    id:i+1,subject_id:i+1,title:["Vince Young","Jon Jones","Joe Rogan","Good Will Hunting"][i],series_slug:item.slug,
+    status:"finished",release_year:2026,subject_number:i+1,front_path:"front-"+i,back_path:"back-"+i,
+  }));
+  const data = {cards,series,subjects:[],variants:[],templates:[],copies:[]} as unknown as CrownsData;
+  const urls = Object.fromEntries(cards.map((card,i)=>{
+    const width=i===3?375:275,height=i===3?275:375;
+    const artwork='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><rect width="'+width+'" height="'+height+'" fill="'+["#876441","#343b4a","#524077","#765c45"][i]+'"/><text x="15" y="44" fill="white">'+card.title+'</text></svg>';
+    return [card.front_path,"data:image/svg+xml,"+encodeURIComponent(artwork)];
+  }));
+  return <MemoryRouter><main className="crowns-page crowns-page--home" data-crowns-home-fixture="ready" data-selected-card={selected}>
+    <CrownsHome data={data} urls={urls} features={crownsHomeFeatures(data,3)} seen={seen} signing={false}
+      onOpen={setSelected} onExplore2026={()=>{}}/>
+  </main></MemoryRouter>;
+}
+createRoot(document.getElementById("root")!).render(new URLSearchParams(location.search).has("home") ? <HomeFixture/> : <Fixture/>);
