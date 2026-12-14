@@ -1,0 +1,72 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CrownsHome } from "./CrownsHome";
+import { crownsHomeDay, crownsHomeFeatures } from "./crownsHomeFeatures";
+import type { CrownsCard, CrownsData, CrownsSeries } from "./crownsData";
+
+const series = ["classic-base","eclipse-base","nova-base","poster-collection"].map((slug,i)=>({
+  slug, family:["classic","eclipse","nova","independent"][i],name:slug,
+  orientation:i===3?"landscape":"portrait",sort_order:i,featured_card_ids:{},
+})) as CrownsSeries[];
+const card = (id:number, slug:string, extra:Partial<CrownsCard>={}) => ({
+  id, subject_id:id, title:"Card "+id, series_slug:slug, release_year:2026, status:"finished",
+  front_path:"front"+id, back_path:"back"+id, subject_number:id, ...extra,
+}) as CrownsCard;
+const cards = [
+  card(1,"classic-base"),card(2,"eclipse-base"),card(3,"nova-base"),card(4,"poster-collection"),
+  card(5,"classic-base"),card(6,"classic-base",{release_year:2027}),
+  card(7,"classic-base",{release_year:null}),card(8,"classic-base",{retired_at:"2026-12-01"}),
+  card(9,"classic-base",{status:"designing"}),card(10,"classic-base",{back_path:null}),
+];
+const catalog={cards,series:[{...series[0]!,featured_card_ids:{"2026":5}},...series.slice(1)],subjects:[],variants:[],templates:[],copies:[]} as CrownsData;
+const urls=Object.fromEntries(cards.map(c=>[c.front_path!, "https://example.test/"+c.front_path+".png"]));
+afterEach(cleanup);
+
+describe("Crowns Home",()=>{
+  it("honors explicit family examples and rotates only complete released 2026 artwork",()=>{
+    expect(crownsHomeFeatures(catalog,0).families.map(f=>f.card?.id)).toEqual([5,2,3,4]);
+    const days = Array.from({length:5},(_,day)=>crownsHomeFeatures(catalog,day).daily?.id);
+    expect(days).toEqual([1,2,3,4,5]);
+    expect(crownsHomeFeatures({...catalog,cards:[...cards].reverse()},2).daily?.id).toBe(3);
+    expect(crownsHomeFeatures(catalog,0).paths).toEqual(["front5","front2","front3","front4","front1","back1"]);
+    expect(crownsHomeFeatures({...catalog,cards:cards.slice(5)},0).daily).toBeNull();
+  });
+  it("changes the shared daily choice at Central midnight, not UTC midnight",()=>{
+    const before=crownsHomeDay(new Date("2026-12-14T05:59:59Z"));
+    expect(crownsHomeDay(new Date("2026-12-14T00:00:00Z"))).toBe(before);
+    expect(crownsHomeDay(new Date("2026-12-14T06:00:00Z"))).toBe(before+1);
+    expect(crownsHomeDay(new Date("2026-07-01T05:00:00Z"))-crownsHomeDay(new Date("2026-07-01T04:59:59Z"))).toBe(1);
+  });
+  it("uses one complete variant when base artwork is absent, not mixed sides",()=>{
+    const only=card(20,"classic-base",{front_path:null,back_path:null});
+    const data={...catalog,cards:[only],variants:[
+      {id:1,card_id:20,front_path:"variant-front",back_path:null,status:"finished"},
+      {id:2,card_id:20,front_path:"other-front",back_path:"other-back",status:"finished"},
+    ]} as CrownsData;
+    expect(crownsHomeFeatures(data,0).daily).toBeNull();
+    expect(crownsHomeFeatures({...data,variants:data.variants.slice(1)},0).daily?.front_path).toBe("other-front");
+  });
+  it("keeps loading slots visible, opens the shared spotlight, and animates each slot once per visit",()=>{
+    const features=crownsHomeFeatures(catalog,0), seen=new Set<string>(), onOpen=vi.fn();
+    const mount=(links:Record<string,string>,signing:boolean)=><MemoryRouter>
+      <CrownsHome data={catalog} urls={links} features={features} seen={seen} signing={signing} onOpen={onOpen} onExplore2026={vi.fn()}/>
+    </MemoryRouter>;
+    const view=render(mount({},true));
+    expect(screen.getAllByText("Loading artwork…")).toHaveLength(5);
+    expect(screen.getByRole("link",{name:"Independent Collections"})).toHaveAttribute("href","/crowns/family/independent");
+    view.rerender(mount(urls,false));
+    const art=screen.getByAltText("Card 5");
+    fireEvent.load(art);
+    expect(art).toHaveClass("crowns-home-art-arrival");
+    fireEvent.click(screen.getByRole("button",{name:"Open Spotlight for Card 5"}));
+    fireEvent.click(screen.getByRole("button",{name:"View card ↗"}));
+    expect(onOpen.mock.calls).toEqual([[5],[1]]);
+    expect(screen.getByText("Collection reveal coming soon.")).toBeVisible();
+    view.unmount();
+    render(mount(urls,false));
+    const revisited=screen.getByAltText("Card 5");
+    fireEvent.load(revisited);
+    expect(revisited).not.toHaveClass("crowns-home-art-arrival");
+  });
+});
