@@ -29,15 +29,22 @@ export function footballInSeason(sport,now) {
 }
 export function workflowHealth(runs,now,{maxAge=2*HOUR}={}) {
   if(!Array.isArray(runs)||!runs.length) return "missing";
-  const recent=runs.filter(r=>age(r.created_at,now)<maxAge);
-  if(recent.some(r=>r.status==="completed"&&r.conclusion==="success")) return "healthy";
-  if(recent.some(r=>r.status!=="completed")) return "pending";
-  return "failed";
+  const recent=runs.filter(r=>age(r.created_at,now)<maxAge)
+    .sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+  // A newer real failure supersedes an older green result; cancelled/skipped
+  // duplicate triggers are not independent health probes.
+  const actual=recent.find(r=>r.status!=="completed"||!["cancelled","skipped","neutral"].includes(r.conclusion));
+  if(actual?.status!=="completed"&&actual) return "pending";
+  return actual?.conclusion==="success"?"healthy":"failed";
 }
-export function recoveryDecision(runs,now,{cooldown=45*60000,limit=2,window=24*HOUR}={}) {
-  if(!Array.isArray(runs)) return "unavailable";
+export function recoveryDecision(runs,now,{cooldown=45*60000,limit=2,window=24*HOUR,dispatches=runs}={}) {
+  if(!Array.isArray(runs)||!Array.isArray(dispatches)) return "unavailable";
+  const current=runs.filter(r=>age(r.created_at,now)<3*HOUR);
+  const failed=current.filter(r=>r.status==="completed"&&["failure","timed_out","startup_failure","action_required"].includes(r.conclusion));
+  // Busy automatic retries must not postpone escalation indefinitely.
+  if(failed.length>=3&&current.every(r=>r.conclusion!=="success")) return "exhausted";
   if(runs.some(r=>r.status!=="completed"&&age(r.created_at,now)<4*HOUR)) return "pending";
-  if(runs.filter(r=>r.event==="workflow_dispatch"&&age(r.created_at,now)<window).length>=limit) return "exhausted";
+  if(dispatches.filter(r=>r.event==="workflow_dispatch"&&age(r.created_at,now)<window).length>=limit) return "exhausted";
   if(runs.some(r=>age(r.created_at,now)<cooldown)) return "cooldown";
   return "dispatch";
 }

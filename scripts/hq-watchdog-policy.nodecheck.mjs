@@ -33,6 +33,9 @@ test("recovery is bounded and never competes with existing active jobs",()=>{
   assert.equal(recoveryDecision([r("16:00","completed","workflow_dispatch"),r("14:00","completed","workflow_dispatch")],now),"exhausted");
   assert.equal(workflowHealth([r("17:30","completed","schedule","success")],now),"healthy");
   assert.equal(workflowHealth([r("17:30")],now),"failed");
+  assert.equal(workflowHealth([r("17:30"),r("17:00","completed","schedule","success")],now),"failed");
+  assert.equal(recoveryDecision([r("17:50"),r("17:40"),r("17:30")],now),"exhausted");
+  assert.equal(recoveryDecision([r("16:00")],now,{dispatches:[r("16:00","completed","workflow_dispatch"),r("14:00","completed","workflow_dispatch")]}),"exhausted");
   assert.equal(cronHealth({active:true,last:"succeeded",ended:"2026-12-14T17:55:00Z"},now),true);
   assert.equal(cronHealth({active:true,last:"succeeded",ended:"2026-12-14T16:55:00Z"},now),false);
 });

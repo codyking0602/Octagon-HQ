@@ -1,6 +1,7 @@
 // Trusted main only. Read-only probes; recovery delegates to existing workflow owners.
 import { isDeepStrictEqual } from "node:util";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth } from "./hq-watchdog-policy.mjs";
 const ORIGIN="https://the.hq-app.workers.dev";
 const SHA=/^[a-f0-9]{40}$/;
@@ -44,6 +45,7 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
   const url=context.serverUrl+"/"+repo.owner+"/"+repo.repo+"/actions/runs/"+context.runId;
   const results=new Map();
   const runs=new Map();
+  const dispatched=new Set();
   const report=(id,status,detail)=>results.set(id,{id,status,detail:safe(detail)});
   async function history(key) {
     if(!runs.has(key)){
@@ -55,9 +57,16 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
   async function recover(id,key,detail) {
     if(!RECOVERY.has(key)) throw Error("Recovery target not allowed");
     try{
-      const decision=recoveryDecision(await history(key),now);
+      if(dispatched.has(key)){report(id,"recovering",detail+"; shared recovery already requested");return;}
+      // Query explicit dispatch history independently so a busy scheduled
+      // workflow cannot bury its retry budget in the first page.
+      const dispatches=await github.paginate(github.rest.actions.listWorkflowRuns,{
+        ...repo,workflow_id:WORKFLOWS[key],branch:"main",event:"workflow_dispatch",
+        created:">="+new Date(now.getTime()-24*HOUR).toISOString(),per_page:100});
+      const decision=recoveryDecision(await history(key),now,{dispatches});
       if(decision==="dispatch"){
         await github.rest.actions.createWorkflowDispatch({...repo,workflow_id:WORKFLOWS[key],ref:"main"});
+        dispatched.add(key);
         report(id,"recovering",detail+"; requested existing "+key+" workflow");
       } else if(decision==="pending"||decision==="cooldown"){
         // Recent successful run is NOT proof that an overdue outcome recovered.
@@ -100,14 +109,17 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     if(!expected) report("nba-weekly","not-due","Outside guaranteed regular-season release window or Monday grace");
     else {
       const live=await json(ORIGIN+"/nba-weekly/active.json?watchdog="+now.getTime(),{headers:{"Cache-Control":"no-cache"}});
+      const checkedOut=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
       const source=JSON.parse(readFileSync("public/nba-weekly/active.json","utf8"));
-      if(live.weekEnd===expected&&source.weekEnd===expected&&isDeepStrictEqual(live,source)&&live.player?.highlightSourceChannelId==="UCWJ2lWNubArHWmf3FIHbfcQ"&&live.player?.highlightUrl&&live.team?.standingsAsOf)
+      if(mainSha!==checkedOut) report("nba-weekly","unknown","Main advanced during probe; next run verifies fresh source");
+      else if(live.weekEnd===expected&&source.weekEnd===expected&&isDeepStrictEqual(live,source)&&live.player?.highlightSourceChannelId==="UCWJ2lWNubArHWmf3FIHbfcQ"&&live.player?.highlightUrl&&live.team?.standingsAsOf)
         report("nba-weekly","healthy","Verified live player/team week "+expected);
       else await recover("nba-weekly","nba","NBA package overdue or differs from main for "+expected);
     }
   }catch(e){report("nba-weekly","incident","NBA publication probe unavailable: "+safe(e.message));}
   try{
     const db=await database();
+    report("database","healthy","Canonical operational query reachable");
     for(const name of CRON){
       const id="scheduler-"+name;
       if(cronHealth(db.cron?.find(x=>x.name===name),now)) report(id,"healthy","Recent successful scheduler wake");
@@ -168,7 +180,7 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     const existing=issues.find(i=>!i.pull_request&&i.title===title);
     const body="<!-- hq-watchdog:"+result.id+" -->\n"+result.detail+"\n\nEvidence: "+url+"\n\nNo owner approval, content, picks, scores or code was changed by this check.";
     if(result.status==="incident"){
-      if(!existing) await github.rest.issues.create({...repo,title,body});
+      if(!existing) await github.rest.issues.create({...repo,title,body,assignees:["codyking0602"]});
     }else if(result.status==="healthy"&&existing) await github.rest.issues.update({...repo,issue_number:existing.number,state:"closed",state_reason:"completed"});
   }
   core.info(JSON.stringify([...results.values()]));
