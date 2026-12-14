@@ -11,6 +11,9 @@ class Recovery(unittest.TestCase):
         self.assertFalse(eligible(r,"asset-ingest.yml","2026-12-01","repo"))
         self.assertFalse(eligible(dict(r,run_attempt=3),"asset-ingest.yml","2026-12-08","repo"))
         self.assertFalse(eligible(dict(r,event="workflow_dispatch"),"asset-ingest.yml","2026-12-08","repo"))
+        self.assertTrue(eligible(dict(r,conclusion="cancelled"),"asset-ingest.yml","2026-12-08","repo"))
+        self.assertFalse(eligible(dict(r,conclusion="success"),"asset-ingest.yml","2026-12-08","repo"))
+        self.assertFalse(eligible(dict(r,conclusion="cancelled",run_attempt=3),"asset-ingest.yml","2026-12-08","repo"))
     def test_no_stale_or_unrelated_handoff(self):
         r={"head_sha":"a"*40}
         def git(*args):
@@ -21,5 +24,22 @@ class Recovery(unittest.TestCase):
         self.assertFalse(same_current_handoff(r,"2026-12-01",git))
         def stale(*args):
             return "old" if args[0]=="rev-parse" and args[1].startswith("a") else git(*args)
+        self.assertFalse(same_current_handoff(r,"2026-12-08",stale))
+    def test_safe_first_parent_merge_and_stale_merge(self):
+        r={"head_sha":"a"*40}
+        def git(*args):
+            if args[0]=="show": return "b"*40+" "+"c"*40
+            if args[0]=="diff":
+                self.assertEqual(args[2],"b"*40)
+                return ".football-editorial/2026-12-08-nfl.json"
+            return "blob"
+        self.assertTrue(same_current_handoff(r,"2026-12-08",git))
+        def unrelated(*args):
+            if args[0]=="diff": return ".football-editorial/2026-12-08-nfl.json\nsrc/app.ts"
+            return git(*args)
+        self.assertFalse(same_current_handoff(r,"2026-12-08",unrelated))
+        def stale(*args):
+            if args[0]=="rev-parse" and args[1].startswith("a"): return "old"
+            return git(*args)
         self.assertFalse(same_current_handoff(r,"2026-12-08",stale))
 if __name__=="__main__": unittest.main()

@@ -1,6 +1,7 @@
 """Preflight canonical Football editorial manifests; no network or writes."""
 import re
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit
 
 def require(ok, message):
@@ -22,8 +23,9 @@ def kickoff(v):
     require(dt.tzinfo is not None, "Kickoff must include timezone")
     return dt
 
-def validate(data, filename):
-    require(obj(data) and not set(data)-{"week_of","sport","candidates","selection","preparation"}, "Unexpected manifest fields")
+def validate_candidate_data(data, filename, partial=False):
+    fields={"week_of","sport","candidates"}
+    require(obj(data) and (set(data)==fields if partial else not set(data)-(fields|{"selection","preparation"})), "Unexpected manifest fields")
     week, sport = data.get("week_of"), data.get("sport")
     require(isinstance(week,str) and re.fullmatch(r"20\d{2}-\d{2}-\d{2}",week) and date.fromisoformat(week).weekday()==1, "Week must be Tuesday")
     require(sport in ("cfb","nfl") and filename==f"{week}-{sport}.json", "Manifest path/data mismatch")
@@ -32,7 +34,7 @@ def validate(data, filename):
     spotlight_only = sport=="cfb" and week >= "2026-12-08" and candidates["games"] == []
     for kind in ("players","games"):
         rows = candidates[kind]
-        require(isinstance(rows,list) and (len(rows)==5 or (spotlight_only and kind=="games" and len(rows)==0)) and all(obj(row) for row in rows), f"Exactly five {kind}")
+        require(isinstance(rows,list) and (len(rows)<=5 if partial else (len(rows)==5 or (spotlight_only and kind=="games" and len(rows)==0))) and all(obj(row) for row in rows), f"Invalid {kind} count")
         require(all(isinstance(row.get("id"),str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}",row["id"]) and nonblank(row.get("summary")) for row in rows), f"Invalid {kind} identity/summary")
         require(len({row["id"] for row in rows})==len(rows), f"Duplicate {kind}")
         for row in rows:
@@ -40,7 +42,25 @@ def validate(data, filename):
             require(all(nonblank(row.get(k)) for k in fields), f"Incomplete {kind} identity")
             if kind=="games":
                 require(row["away_team"]!=row["home_team"], "Teams must differ")
-                kickoff(row.get("kickoff_at"))
+                kickoff_at=kickoff(row.get("kickoff_at"))
+                if week >= "2026-12-15":
+                    require(kickoff_at.astimezone(ZoneInfo("America/Chicago")).date()>=date.fromisoformat(week), "Game kickoff predates editorial week")
+            if week >= "2026-12-15":
+                urls=re.findall(r"https://[^\s<>]+",row["summary"])
+                require(any(https(url) and urlsplit(url).path not in ("","/") and not urlsplit(url).username and not urlsplit(url).password for url in urls), "Candidate needs a specific HTTPS source in summary")
+        if week >= "2026-12-15":
+            normalize=lambda value: " ".join(value.casefold().split())
+            keys=[(normalize(row["name"]),normalize(row["team"])) if kind=="players"
+                  else tuple(sorted((normalize(row["home_team"]),normalize(row["away_team"])))) for row in rows]
+            require(len(set(keys))==len(keys), f"Duplicate {kind} identities")
+    return week,sport,candidates,spotlight_only
+
+def validate_research_checkpoint(data, filename):
+    """A partial research checkpoint has no approval or preparation authority."""
+    validate_candidate_data(data, filename, partial=True)
+
+def validate(data, filename):
+    week,sport,candidates,spotlight_only=validate_candidate_data(data, filename)
     choice = data.get("selection")
     if choice is not None:
         require(obj(choice) and set(choice)=={"player_id","game_id"}, "Invalid selection shape")
@@ -91,3 +111,15 @@ def validate(data, filename):
     require(isinstance(setup,list) and len(setup)==1 and nonblank(setup[0]) and len(setup[0].strip())>=40,"One researched Setup paragraph required")
     require(isinstance(things,list) and len(things)==3 and all(obj(t) and set(t)=={"title","body"} and nonblank(t["title"]) and nonblank(t["body"]) and len(t["body"].strip())>=35 for t in things),"Exactly three titled Things That Matter")
     require(nonblank(bottom) and len(bottom.strip())>=40,"Bottom Line must be one researched string")
+
+if __name__=="__main__":
+    import argparse
+    import json
+    from pathlib import Path
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest",type=Path)
+    parser.add_argument("--research",action="store_true")
+    args=parser.parse_args()
+    data=json.loads(args.manifest.read_text(encoding="utf-8"))
+    (validate_research_checkpoint if args.research else validate)(data,args.manifest.name)
+    print("Validated "+str(args.manifest))
