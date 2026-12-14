@@ -7,7 +7,7 @@ import { cardLabel, crownsClient, type CrownsCard, type CrownsData, type CrownsV
 import { CrownsVault, OwnedArtwork, resolveOwned, type Owned } from "./CrownsVault";
 type Slot = {profile_id:string; slot:number; copy_id:number};
 type Collector = {id:string;display_name:string};
-type Props = {data:CrownsData; urls:Record<string,string>; owner:boolean; onOpen:(id:number,variant:number|null,serial?:number|null)=>void};
+type Props = {data:CrownsData; urls:Record<string,string>; owner:boolean; seen?:Set<string>; onOpen:(id:number,variant:number|null,serial?:number|null)=>void};
 const getError=(cause:unknown)=>cause instanceof Error?cause.message:typeof cause==="object"&&cause&&"message" in cause?String(cause.message):"Unable to save your collection.";
 const ready=(item:CrownsCard|CrownsVariant)=>["finished","printed"].includes(item.status)&&!!item.front_path&&!!item.back_path;
 async function readCollection(profile:string):Promise<Owned[]>{
@@ -19,7 +19,7 @@ export function CrownsMyCards(props: Props) {
   return <PersonalCollection key={profile} profile={profile} {...props} />;
 }
 
-function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:string}) {
+function PersonalCollection({data,urls,owner,onOpen,profile,seen}: Props & {profile:string}) {
   const [params,setParams]=useSearchParams();
   const viewParam=params.get("view");
   const view=viewParam==="wishlist"||viewParam==="subjects"||viewParam==="collectors"||(owner&&(viewParam==="requests"||viewParam==="ownership"))?viewParam:"collection";
@@ -32,7 +32,8 @@ function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:s
   const [busy,setBusy]=useState(false);
   const [version,setVersion]=useState(0);
   const lock=useRef(false);
-  const [rushmoreSeen] = useState(() => new Set<string>());
+  const [localSeen] = useState(() => new Set<string>());
+  const rushmoreSeen = seen ?? localSeen;
   const reload=()=>setVersion(v=>v+1);
   useEffect(()=>{
     let live=true;setLoading(true);setSlotsReady(false);setEdit(false);setError("");
@@ -92,7 +93,7 @@ function PersonalCollection({data,urls,owner,onOpen,profile}: Props & {profile:s
     </nav>
     {view==="wishlist"&&<CrownsCollectorRequests key="wishlist" kind="wishlist" data={data} urls={urls} onOpen={onOpen}/>}
     {view==="subjects"&&<CrownsCollectorRequests key="subjects" kind="subject" data={data} urls={urls} onOpen={onOpen}/>}
-    {view==="collectors"&&<CrownsCollectors data={data} urls={urls} onOpen={onOpen} collectorId={params.get("collector")} onSelect={id=>setParams(id?{view:"collectors",collector:id}:{view:"collectors"})}/>}
+    {view==="collectors"&&<CrownsCollectors data={data} urls={urls} onOpen={onOpen} seen={rushmoreSeen} collectorId={params.get("collector")} onSelect={id=>setParams(id?{view:"collectors",collector:id}:{view:"collectors"})}/>}
     {view==="collection" && (!loading || copies.length > 0) && <>
       <CrownsVault items={valid} total={copies.length} urls={urls} onOpen={onOpen}/>
       {!copies.length && !error && <div className="crowns-compact-empty"><strong>No confirmed cards yet.</strong><p>Cards appear here when Crowns confirms you have received them.</p><Link className="crowns-action crowns-action--outline" to="/crowns/gallery">Explore the checklist</Link></div>}

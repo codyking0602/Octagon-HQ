@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CrownsHome } from "./CrownsHome";
@@ -90,4 +90,41 @@ it("frames the daily card in its own lit display without changing family example
  expect(panel.querySelector("img")).toHaveAttribute("src",urls.front4);
  fireEvent.click(screen.getByRole("button",{name:"Open Card of the Day: Card 4"}));
  expect(onOpen).toHaveBeenLastCalledWith(4);
+});
+
+it("waits for decode before revealing a home preview and keeps it hidden while decoding",async()=>{
+ const seen=new Set<string>(),onOpen=vi.fn();
+ render(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,0)} seen={seen} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
+ const art=screen.getByAltText("Card 5");
+ let decoded!:()=>void;
+ Object.defineProperty(art,"decode",{value:()=>new Promise<void>(resolve=>{decoded=resolve;}),configurable:true});
+ expect(art).toHaveAttribute("data-crowns-pending","true");
+ fireEvent.load(art);
+ expect(art).not.toHaveClass("crowns-home-art-arrival");
+ expect(seen.size).toBe(0);
+ await act(async()=>decoded());
+ await waitFor(()=>expect(art).toHaveAttribute("data-crowns-pending","false"));
+ expect(art).toHaveClass("crowns-home-art-arrival");
+});
+it("lifts the daily magnetic case from its wood display before opening the lid and viewer",()=>{
+ const onOpen=vi.fn();
+ render(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,0)} seen={new Set()} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
+ const panel=screen.getByRole("region",{name:"Card of the Day"});
+ const holder=panel.querySelector<HTMLElement>(".crowns-home-display")!;
+ const lid=panel.querySelector<HTMLElement>(".crowns-daily-display__lid")!;
+ const animation={onfinish:null as (()=>void)|null,cancel:vi.fn()};
+ const lift={cancel:vi.fn()};
+ Object.defineProperty(holder,"animate",{value:vi.fn(()=>lift),configurable:true});
+ Object.defineProperty(lid,"animate",{value:vi.fn(()=>animation),configurable:true});
+ fireEvent.load(panel.querySelector("img")!);
+ const target=screen.getByRole("button",{name:"Open Card of the Day: Card 1"});
+ fireEvent.click(target);
+ if(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){expect(onOpen).toHaveBeenCalledWith(1);return;}
+ expect(holder.animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({duration:500}));
+ expect(lid.animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({delay:500,duration:1000}));
+ expect(onOpen).not.toHaveBeenCalled();
+ fireEvent.click(target);
+ expect(lid.animate).toHaveBeenCalledTimes(1);
+ animation.onfinish?.();
+ expect(onOpen).toHaveBeenCalledExactlyOnceWith(1);
 });

@@ -1196,11 +1196,10 @@
 .crowns-next-chapter {padding:22px 12px;}
 .crowns-next-chapter h2 {font-size:clamp(32px,8vw,56px);}
 @media(prefers-reduced-motion:no-preference) {
-  .crowns-home-art-arrival {animation:crowns-home-slot-arrival .72s cubic-bezier(.2,.75,.25,1) both;}
+  .crowns-home-art-arrival {animation:crowns-home-slot-arrival 1s cubic-bezier(.22,.61,.36,1) both;}
   @keyframes crowns-home-slot-arrival {
-    from {transform:translate3d(0,17%,0) scale(.91);opacity:.55;}
-    72% {transform:translate3d(0,-1.2%,0) scale(1.006);opacity:1;}
-    to {transform:translate3d(0,0,0) scale(1);opacity:1;}
+    from {transform:translate3d(0,5%,0);opacity:0;}
+    to {transform:translate3d(0,0,0);opacity:1;}
   }
 }
 @media(max-width:360px) {
@@ -1240,7 +1239,7 @@
 .crowns-shared-rushmore .crowns-rushmore-grid {gap:clamp(5px,2vw,20px);}
 .crowns-shared-rushmore .crowns-focus-card {height:auto;}
 @media(prefers-reduced-motion:no-preference) {
-  .crowns-rushmore-arrival {animation:crowns-home-slot-arrival .72s cubic-bezier(.2,.75,.25,1) both;}
+  .crowns-rushmore-arrival {animation:crowns-home-slot-arrival 1s cubic-bezier(.22,.61,.36,1) both;}
 }
 @media(max-width:360px) {
   .crowns-page--home .crowns-masthead__aside {column-gap:5px;}
@@ -1347,8 +1346,8 @@
   border:1px solid #e4eff1b0;background:linear-gradient(125deg,#d9edff38,#c3dae51a 30%,#8b9baf16 70%,#e9faff38);
   box-shadow:inset 1px 1px #f8ffffb0,inset -2px -2px #d4e8f144,0 2px 0 #a9a9a57d,0 4px 6px #1f120da8;
 }
-.crowns-daily-display .crowns-home-well::before {
-  content:"";position:absolute;left:50%;top:2%;transform:translateX(-50%);width:9%;aspect-ratio:1;border-radius:50%;
+.crowns-daily-display__magnet {
+  position:absolute;left:50%;top:2%;transform:translateX(-50%);width:9%;aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#fff0b2,#bb9650 45%,#79542d);
   box-shadow:0 0 0 1px #d6e5ef99,0 0 0 2px #6269646b;
 }
@@ -1356,6 +1355,12 @@
 .crowns-daily-display[data-orientation=landscape] {padding:8% 7%;}
 .crowns-daily-display[data-orientation=landscape] .crowns-daily-display__alcove {padding:9% 7% 6%;}
 .crowns-daily-display[data-orientation=landscape] .crowns-home-well {aspect-ratio:7/5;padding:9% 4% 4%;}
-.crowns-daily-display[data-orientation=landscape] .crowns-home-well::before {width:6%;}
+.crowns-daily-display[data-orientation=landscape] .crowns-daily-display__magnet {width:6%;}
 .crowns-home-daily-content {grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:12px;}
 .crowns-home-daily-content[data-orientation=landscape] {grid-template-columns:minmax(0,48%) minmax(0,1fr);}
+
+/* Decode before first paint, including cached images and signed URL refreshes. */
+.crowns-home-display img[data-crowns-pending=true],.crowns-well img[data-crowns-pending=true] {opacity:0;}
+.crowns-daily-display__lid {position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;transform-origin:50% 100%;box-shadow:inset 0 0 0 1px #e4eff144;}
+.crowns-daily-display .crowns-home-display {z-index:3;transform-origin:50% 50%;}
+@media(prefers-reduced-motion:reduce) {.crowns-home-art-arrival,.crowns-rushmore-arrival {animation:none!important;}}
