@@ -1,8 +1,8 @@
 import { barTriviaQuestion, type BarTriviaQuestion } from "../games/barTriviaEngine";
 
 /**
- * Editorially approved NBA current events, never an automatic news-question generator.
- * Ingest new rows only after checking the league report, choices, and factual result.
+ * Verified NBA current events; the autonomous editorial owner publishes via the Phase 5.2 receipt gate.
+ * Append new rows only after independent factual verification and duplicate review.
  * Each story has a short explicit window. Expired stories are never playable.
  */
 export const NBA_BAR_TRIVIA_CURRENT_EVENTS: readonly BarTriviaQuestion[] = [

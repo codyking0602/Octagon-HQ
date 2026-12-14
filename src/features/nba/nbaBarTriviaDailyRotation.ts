@@ -41,7 +41,7 @@ function toPublicationTime(asOf: Date | string): Date {
  * A single cycle must be built chronologically, using the same cumulative
  * no-repeat set even when news eligibility changes between publication days.
  */
-function scheduledBarTriviaDate(appearance: number): Date {
+export function scheduledBarTriviaDate(appearance: number): Date {
   let seen = 0;
   for (let slot = 0; slot < (appearance + 1) * NBA_DAILY_WEIGHTED_CYCLE.length; slot++) {
     if (NBA_DAILY_WEIGHTED_CYCLE[slot % NBA_DAILY_WEIGHTED_CYCLE.length] !== "bar_trivia") continue;
