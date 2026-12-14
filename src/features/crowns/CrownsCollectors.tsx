@@ -100,7 +100,7 @@ export function CrownsProfileShowcase({displayName,isOwnProfile}:{displayName:st
  const [ownAvailable,setOwnAvailable]=useState(false);
  const [selected,setSelected]=useState<SharedCard|null>(null);
  const [face,setFace]=useState<"front"|"back">("front");
- const history=useSpotlightHistory();
+ const history=useSpotlightHistory(String(selected?.copy_id));
  const [revision,setRevision]=useState(0);
  useEffect(()=>{
    const refresh=()=>setRevision(v=>v+1);window.addEventListener("focus",refresh);return()=>window.removeEventListener("focus",refresh);

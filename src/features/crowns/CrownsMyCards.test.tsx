@@ -4,13 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CrownsData } from "./crownsData";
 import { CrownsMyCards } from "./CrownsMyCards";
 
-const mock=vi.hoisted(()=>({copies:[] as unknown[],slots:[] as unknown[],upsert:vi.fn(),profile:"collector-a"}));
+const mock=vi.hoisted(()=>({copies:[] as unknown[],slots:[] as unknown[],slotError:false,upsert:vi.fn(),profile:"collector-a"}));
 vi.mock("../identity/IdentityProvider",()=>({useIdentity:()=>({profile:{id:mock.profile}})}));
 vi.mock("./crownsData",async importOriginal=>{
   const real=await importOriginal<typeof import("./crownsData")>();
   return {...real,crownsClient:()=>({from:(table:string)=>{
     if(table==="crowns_collection_cards")return {select:()=>({eq:()=>({order:()=>({order:()=>Promise.resolve({data:mock.copies,error:null})})})})};
-    if(table==="crowns_rushmore")return {select:()=>({eq:()=>Promise.resolve({data:mock.slots,error:null})}),upsert:mock.upsert};
+    if(table==="crowns_rushmore")return {select:()=>({eq:()=>Promise.resolve({data:mock.slots,error:mock.slotError ? {message:"Favorites offline"} : null})}),upsert:mock.upsert};
     throw new Error("Unexpected table "+table);
   }})};
 });
@@ -20,7 +20,7 @@ const catalog={cards:[{id:1,subject_id:1,series_slug:"lunar",title:null,front_pa
 const owned={copy_id:50,profile_id:"collector-a",card_id:1,variant_id:10,serial_number:1,confirmed_at:"2026-12-13"};
 const urls={"standard-front":"https://example.test/standard.png","variant-front":"https://example.test/variant.png"};
 function mount(onOpen=vi.fn()){return render(<MemoryRouter><CrownsMyCards data={catalog} urls={urls} owner={false} onOpen={onOpen}/></MemoryRouter>);}
-beforeEach(()=>{mock.copies=[];mock.slots=[];mock.upsert.mockReset().mockResolvedValue({error:null});});
+beforeEach(()=>{mock.copies=[];mock.slots=[];mock.slotError=false;mock.upsert.mockReset().mockResolvedValue({error:null});});
 afterEach(cleanup);
 describe("Crowns personal collection",()=>{
   it("does not infer physical ownership from catalog artwork",async()=>{
@@ -29,6 +29,13 @@ describe("Crowns personal collection",()=>{
     expect(screen.queryByText("Manage ownership")).toBeNull();
     expect(screen.getByRole("button",{name:"Edit"})).toBeDisabled();
     expect(screen.getAllByText(/Slot [1-4]/)).toHaveLength(4);
+  });
+  it("keeps owned cards visible when Mount Rushmore fails to load",async()=>{
+    mock.copies=[owned];mock.slotError=true;
+    mount();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Favorites offline");
+    expect(await screen.findByRole("button",{name:/View Brian Orakpo.*Blue Moon/})).toBeVisible();
+    expect(screen.getByRole("button",{name:"Edit"})).toBeDisabled();
   });
   it("opens the exact owned parallel and saves a Rushmore slot",async()=>{
     mock.copies=[owned];const open=vi.fn();mount(open);
@@ -77,6 +84,9 @@ describe("The CROWNS Vault", () => {
     expect(screen.getByRole("button",{name:/View Brian Orakpo/})).toBeVisible();
     fireEvent.click(screen.getByRole("button",{name:"Clear filters"}));
     expect(images()).toHaveLength(2);
+    fireEvent.error(vault.querySelector("img")!);
+    expect(screen.getByText("Loading…")).toBeVisible();
+    await waitFor(() => expect(images()).toHaveLength(2), {timeout:2000});
     fireEvent.error(vault.querySelector("img")!);
     expect(screen.getByText("Artwork unavailable")).toBeVisible();
   });

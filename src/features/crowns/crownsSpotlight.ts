@@ -24,12 +24,12 @@ export function spotlightArtwork(card: CrownsCard, variant: CrownsVariant | unde
   };
 }
 
-// A quick return to the grid is browsing. Keep this history local to the host page.
-export function useSpotlightHistory() {
-  const lastClose = useRef(-Infinity);
+// Only suppress an immediate return to the same artwork on this page.
+export function useSpotlightHistory(key: string) {
+  const last = useRef<{ key: string; at: number } | null>(null);
   return {
-    reveal: performance.now() - lastClose.current > 4500,
-    dismissed: () => { lastClose.current = performance.now(); },
+    reveal: last.current?.key !== key || performance.now() - last.current.at > 4500,
+    dismissed: () => { last.current = { key, at: performance.now() }; },
   };
 }
 
@@ -54,15 +54,14 @@ export function useArtworkReady(front?: string, back?: string, signing = false) 
   const [ready, setReady] = useState<Ready | null>(null);
   useLayoutEffect(() => {
     setReady(null);
-    if (signing) return;
     let live = true;
     const result = { front: false, back: false };
     const finish = () => {
       if (!live) return;
-      live = false;
       clearTimeout(timeout);
-      setReady(result);
+      setReady({ ...result });
     };
+    // Offer a decoded side after the wait limit, but accept a late face too.
     const timeout = setTimeout(finish, 8000);
     const images = { front: frontRef.current, back: backRef.current };
     const load = async (side: Face) => {
@@ -76,7 +75,7 @@ export function useArtworkReady(front?: string, back?: string, signing = false) 
       } catch { /* A broken face must not block the other side. */ }
       if (live) result[side] = image.complete && image.naturalWidth > 0;
     };
-    void Promise.all([load("front"), load("back")]).then(finish);
+    void Promise.all([load("front"), load("back")]).then(() => { if (!signing) finish(); });
     return () => {
       live = false;
       clearTimeout(timeout);

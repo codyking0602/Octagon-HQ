@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { CROWNS_FAMILIES } from "./CrownsCollections";
 import { cardLabel, cardOrientation, crownsSubjectNumber, humanize, type CrownsData } from "./crownsData";
 
@@ -37,17 +37,42 @@ export function resolveOwned(copy: Owned, data: CrownsData) {
 }
 type Item = NonNullable<ReturnType<typeof resolveOwned>>;
 
+export const ArtworkQueue = createContext<{visible:Set<string>; signing:boolean} | null>(null);
+
 export function OwnedArtwork({ item, urls, onOpen, hero = false }: DisplayProps & { item: Item; hero?: boolean }) {
   const { copy, title, front, orientation, edition, serial, design, special } = item;
   const src = front && urls[front];
+  const queue = useContext(ArtworkQueue);
+  const visible = queue?.visible;
+  const well = useRef<HTMLSpanElement>(null);
   const [failed, setFailed] = useState("");
+  const [retried, setRetried] = useState("");
+  const waiting = front && queue?.signing && urls[front] === undefined;
+  useEffect(() => {
+    if (!front || !visible || !well.current || !waiting) return;
+    if (hero || typeof IntersectionObserver === "undefined") {
+      visible.add(front);
+      return () => { visible.delete(front); };
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) visible.add(front);
+      else visible.delete(front);
+    }, {rootMargin:"200px"});
+    observer.observe(well.current);
+    return () => { observer.disconnect(); visible.delete(front); };
+  }, [front, hero, visible, waiting]);
+  useEffect(() => {
+    if (!src || failed !== src || retried === src) return;
+    const timer = setTimeout(() => { setRetried(src); setFailed(""); }, 600);
+    return () => clearTimeout(timer);
+  }, [src, failed, retried]);
   return <button type="button" className={hero ? "crowns-focus-card" : "crowns-case"}
     data-special={special} aria-label={"View " + item.label}
     onClick={() => onOpen(copy.card_id, copy.variant_id)}>
-    <span className="crowns-well" data-orientation={orientation}>
+    <span ref={well} className="crowns-well" data-orientation={orientation}>
       {src && failed !== src
-        ? <img src={src} alt={title} loading={hero ? "eager" : "lazy"} decoding="async" onError={() => setFailed(src)} />
-        : <span>Artwork unavailable</span>}
+        ? <img src={src} alt={title} fetchPriority={hero ? "high" : "auto"} loading={hero ? "eager" : "lazy"} decoding="async" onError={() => setFailed(src)} />
+        : <span>{waiting || (src && retried !== src) ? "Loading…" : "Artwork unavailable"}</span>}
     </span>
     {!hero && <span className="crowns-plate">
       <strong>{title}</strong>
