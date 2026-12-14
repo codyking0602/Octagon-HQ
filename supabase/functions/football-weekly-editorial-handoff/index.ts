@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.110.7";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@6.1.0";
+import { verifyEditorialStaging, verifyEditorialPreparation } from "./receipt.ts";
 
 // No GitHub secret, personal token or Supabase service-role key leaves this function.
 // OIDC credentials are issued to the exact reviewed workflow running on main.
@@ -96,16 +97,9 @@ export async function handleFootballHandoff(req: Request) {
     });
     return respond({ error: error?.message ?? "Canonical readback failed" }, 409);
   }
-  const proposals = isObject(saved.proposals) ? saved.proposals : {};
-  const choices = isObject(saved.choices) ? saved.choices : {};
-  const staged = isObject(proposals[String(data.sport)]);
-  const choice = isObject(choices[String(data.sport)]) ? choices[String(data.sport)] as Payload : null;
-  const selected = choice && isObject(choice.player) &&
-    choice.player.id === (isObject(selection) ? selection.player_id : undefined) &&
-    (spotlightOnly ? choice.game === null : isObject(choice.game) && choice.game.id === (isObject(selection) ? selection.game_id : undefined));
-  if (!staged || (selection && !selected)) {
-    return respond({ error: "Post-write canonical verification failed" }, 503);
-  }
+  let staging: ReturnType<typeof verifyEditorialStaging>;
+  try { staging = verifyEditorialStaging(data, saved); }
+  catch { return respond({ error: "Post-write canonical shortlist or selection verification failed" }, 503); }
   let prepared = false;
   if (preparation && isObject(preparation)) {
     const preparedResult = await admin.rpc("ingest_football_weekly_editorial_preparation", {
@@ -114,23 +108,16 @@ export async function handleFootballHandoff(req: Request) {
       p_editorial: preparation.editorial, p_actor_id: String(claims.actor_id),
       p_source_sha: String(claims.sha),
     });
-    const preparedProduction = isObject(preparedResult.data) &&
-      isObject(preparedResult.data.production)
-      ? preparedResult.data.production : {};
-    prepared = isObject(preparedProduction[String(data.sport)]) &&
-      Boolean(preparedProduction[String(data.sport)].prepared_at);
-    if (preparedResult.error || !prepared) {
-      console.error("Canonical Football preparation rejected", {
-        week: data.week_of, sport: data.sport,
-        error: preparedResult.error?.message ?? "no receipt",
-      });
+    if (preparedResult.error || !isObject(preparedResult.data)) {
+      console.error("Canonical Football preparation rejected", { week: data.week_of, sport: data.sport, error: preparedResult.error?.message ?? "no receipt" });
       return respond({ error: preparedResult.error?.message ?? "Canonical preparation readback failed" }, 409);
     }
+    try { prepared = verifyEditorialPreparation(data, preparedResult.data); }
+    catch { return respond({ error: "Canonical preparation differs from signed manifest" }, 503); }
   }
   return respond({
     status: "verified", week_of: data.week_of, sport: data.sport,
-    staged_players: 5, staged_games: data.candidates.games.length,
-    selection_recorded: Boolean(selection && selected),
+    ...staging,
     preparation_recorded: prepared,
     source_sha: String(claims.sha),
   });

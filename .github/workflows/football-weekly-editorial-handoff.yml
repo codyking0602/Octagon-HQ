@@ -105,7 +105,10 @@ jobs:
                       try:
                           with urllib.request.urlopen(req, timeout=45) as response:
                               receipt = json.load(response)
-                          if receipt.get("status") != "verified" or receipt.get("week_of") != data["week_of"] or receipt.get("sport") != data["sport"]:
+                          if (receipt.get("status") != "verified" or receipt.get("week_of") != data["week_of"] or receipt.get("sport") != data["sport"]
+                              or receipt.get("source_sha") != os.environ["GITHUB_SHA"]
+                              or receipt.get("staged_players") != len(data["candidates"]["players"])
+                              or receipt.get("staged_games") != len(data["candidates"]["games"])):
                               raise RuntimeError("Canonical Supabase readback mismatch")
                           if bool(data.get("selection")) != bool(receipt.get("selection_recorded")):
                               raise RuntimeError("Owner approval not persisted")

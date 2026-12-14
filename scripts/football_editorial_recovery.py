@@ -19,7 +19,7 @@ def week_of(now):
 def eligible(run, workflow, week, repo):
     if (run.get("head_repository") or {}).get("full_name")!=repo or run.get("status")!="completed":
         return False
-    if run.get("conclusion") not in ("failure","timed_out","startup_failure") or run.get("run_attempt",1)>=MAX_ATTEMPTS:
+    if run.get("conclusion") not in ("failure","timed_out","startup_failure","cancelled") or run.get("run_attempt",1)>=MAX_ATTEMPTS:
         return False
     if run.get("event")!="push" or not re.fullmatch(r"[a-f0-9]{40}",run.get("head_sha","")):
         return False
@@ -29,10 +29,10 @@ def eligible(run, workflow, week, repo):
 
 def current_handoff_paths(run, week, git):
     sha=run["head_sha"]
-    # Only rerun an original single-commit, same-week manifest write.
-    # Skip merges or any push whose current manifest is no longer identical.
+    # First parent is the previous main for a normal/squash/merge commit.
+    # Never replay root/octopus commits or a manifest changed since that push.
     parents=git("show","-s","--format=%P",sha).strip().split()
-    if len(parents)!=1:
+    if len(parents) not in (1,2):
         return set()
     paths=git("diff","--name-only",parents[0],sha).splitlines()
     allowed={f".football-editorial/{week}-{s}.json" for s in SPORTS}
@@ -54,6 +54,7 @@ def main():
         return subprocess.check_output(["gh","api",path,*args],text=True)
     def git(*args):
         return subprocess.check_output(["git",*args],text=True,stderr=subprocess.DEVNULL)
+    failures=[]
     for workflow in ("football-weekly-editorial-handoff.yml","asset-ingest.yml"):
         runs=json.loads(api(f"repos/{repo}/actions/workflows/{workflow}/runs?per_page=50"))["workflow_runs"]
         # If another run for the same branch is active, let its existing owner finish.
@@ -94,7 +95,16 @@ def main():
             if not isinstance(run_id,int):
                 continue
             print(f"Retrying original {workflow} run {run_id} attempt {run['run_attempt']+1}")
-            # GitHub retains original actor and commit SHA; do not dispatch a new owner action.
-            api(f"repos/{repo}/actions/runs/{run_id}/rerun-failed-jobs","--method","POST")
+            # A cancelled pending job may never have started: rerun the original
+            # workflow in that case, otherwise retry its failed jobs only.
+            # GitHub retains the original actor and SHA; no fresh owner action.
+            endpoint="rerun" if run["conclusion"]=="cancelled" else "rerun-failed-jobs"
+            try:
+                api(f"repos/{repo}/actions/runs/{run_id}/{endpoint}","--method","POST")
+            except subprocess.CalledProcessError:
+                failures.append(f"{workflow} run {run_id}")
+                print(f"::error::Could not retry {workflow} run {run_id}; continuing other sports")
+    if failures:
+        raise SystemExit("Recovery retry requests failed: "+", ".join(failures))
 if __name__=="__main__":
     main()

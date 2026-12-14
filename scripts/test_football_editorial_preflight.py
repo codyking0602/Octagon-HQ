@@ -2,7 +2,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
-from football_editorial_preflight import validate
+from football_editorial_preflight import validate, validate_research_checkpoint
 
 class Preflight(unittest.TestCase):
     def setUp(self):
@@ -51,5 +51,20 @@ class Preflight(unittest.TestCase):
     def test_not_direct_video(self):
         self.data["preparation"]["spotlight"]["highlight_url"]="https://www.youtube.com/results?search_query=player"
         with self.assertRaises(ValueError): self.check(self.data)
+
+    def test_future_checkpoint_is_data_only_and_sourced(self):
+        data={"week_of":"2026-12-15","sport":"nfl","candidates":{
+            "players":[{"id":"test-player","name":"Example Player","team":"Example Team","position":"QB","summary":"Fixture performance: https://example.com/verified-result"}],
+            "games":[{"id":"test-game","home_team":"Home","away_team":"Away","kickoff_at":"2026-12-20T19:20:00-06:00","summary":"Fixture schedule: https://example.com/verified-schedule"}]}}
+        validate_research_checkpoint(data,"2026-12-15-nfl.json")
+        with self.assertRaises(ValueError): validate(data,"2026-12-15-nfl.json")
+        for bad in (dict(data,selection={"player_id":"test-player","game_id":"test-game"}),dict(data,preparation={})):
+            with self.assertRaises(ValueError): validate_research_checkpoint(bad,"2026-12-15-nfl.json")
+        bad=copy.deepcopy(data); bad["candidates"]["players"][0]["summary"]="No source"
+        with self.assertRaises(ValueError): validate_research_checkpoint(bad,"2026-12-15-nfl.json")
+        bad=copy.deepcopy(data); bad["candidates"]["games"][0]["kickoff_at"]="2026-12-13T19:20:00-06:00"
+        with self.assertRaises(ValueError): validate_research_checkpoint(bad,"2026-12-15-nfl.json")
+        bad=copy.deepcopy(data); bad["candidates"]["players"].append(dict(bad["candidates"]["players"][0],id="other-id"))
+        with self.assertRaises(ValueError): validate_research_checkpoint(bad,"2026-12-15-nfl.json")
 
 if __name__=="__main__": unittest.main()
