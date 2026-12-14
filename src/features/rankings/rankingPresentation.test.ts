@@ -46,6 +46,17 @@ describe("ranking profile watch actions", () => {
     });
   });
 
+  it("uses the owner-approved Lopes moment and full-fight destinations", () => {
+    expect(resolveWatchMomentAction("diego-lopes")).toMatchObject({
+      source: "watch-moment",
+      url: "https://youtube.com/shorts/_ifTsrtDYxA?si=OvlZpKEn_lHGmzmK",
+    });
+    expect(resolveProfileWatchAction("diego-lopes")).toMatchObject({
+      source: "signature",
+      url: "https://youtu.be/0FlMvfWELZ8?si=9VdI8hx1btujIFlz",
+    });
+  });
+
   it("never routes a signature-fight action to UFC Fight Pass search", () => {
     actions.forEach(({ action }) => {
       expect(action?.url).not.toContain("ufcfightpass.com");
