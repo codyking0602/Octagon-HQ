@@ -542,7 +542,7 @@ const rafaelDosAnjos = {
       "Michael Chiesa and every later loss are treated as post-prime.",
       "Only UFC accomplishments are scored.",
     ],
-    photoUrl: "assets/fighters/rafael-dos-anjos-profile.webp",
+    photoUrl: "assets/fighters/rafael-dos-anjos.webp",
     thumbUrl: "assets/fighters/rafael-dos-anjos-thumb.webp",
     watchUrl: "https://youtube.com/shorts/L7CYUtF5RQM?is=TomljbeaWRIB7BRV",
     watchLabel: "Watch: Benson Henderson moment",

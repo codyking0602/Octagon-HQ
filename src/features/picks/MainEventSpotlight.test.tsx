@@ -95,4 +95,19 @@ describe("MainEventSpotlight", () => {
     expect(screen.getByRole("link", { name: "RED SPOTLIGHT ↗" })).toHaveAttribute("href", "https://youtu.be/future-red");
     expect(screen.getByRole("link", { name: "BLUE SPOTLIGHT ↗" })).toHaveAttribute("href", "https://youtu.be/future-blue");
   });
+
+  it("never substitutes Lopes's profile or thumbnail for a missing dedicated spotlight", () => {
+    const lopesBout = { ...futureBout, redFighterSlug: "diego-lopes", redFighterName: "Diego Lopes" };
+    const lopesSpotlight = { ...generated, red: { ...generated.red, fighterSlug: "diego-lopes" }, watchSpotlights: [] };
+    render(<MainEventSpotlight bout={lopesBout} spotlight={lopesSpotlight} />);
+    fireEvent.click(screen.getByRole("button", { name: /View matchup breakdown/i }));
+    const dialog = screen.getByRole("dialog", { name: "Diego Lopes vs. Future Blue" });
+    const image = dialog.querySelector<HTMLImageElement>('img[alt="Diego Lopes"]');
+    if (image) {
+      expect(image.getAttribute("src")).toBe("/assets/fighters/diego-lopes-spotlight.webp");
+    } else {
+      expect(dialog.querySelector(".main-event-spotlight__fighter.is-red .main-event-spotlight__photo-fallback")).not.toBeNull();
+    }
+  });
+
 });
