@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {nbaExpectation,footballExpectation,footballHealth,cronHealth,recoveryDecision,workflowHealth,latestTaskDue,editorialReceiptHealth} from "./hq-watchdog-policy.mjs";
+import {nbaExpectation,footballExpectation,footballHealth,cronHealth,recoveryDecision,workflowHealth,latestTaskDue,editorialReceiptHealth,maintenanceSlot,latestMaintenanceDue,maintenanceReceiptHealth,watchdogIncidentAssignees} from "./hq-watchdog-policy.mjs";
 const d=s=>new Date(s);
 test("Central release windows respect winter and summer, and no fabricated offseason NBA week",()=>{
   assert.equal(nbaExpectation(d("2026-12-14T14:59:00Z")),null);
@@ -64,4 +64,30 @@ test("a completed next occurrence inside grace is not a missed prior receipt",()
   const receipt={version:1,task:"ufc-picks-prep",scheduled_date:"2026-12-16",observed_at:"2026-12-16T11:35:00Z",outcome:"no-work",evidence:"No selected UFC event due."};
   assert.equal(editorialReceiptHealth("ufc-picks-prep",due,receipt,now),"recorded");
   assert.equal(editorialReceiptHealth("ufc-picks-prep",due,{...receipt,scheduled_date:"2026-12-17"},now),"missing");
+});
+
+test("maintenance agent respects Central three-hour slots and two-hour grace",()=>{
+  assert.equal(latestMaintenanceDue(d("2026-12-14T22:59:00Z")),null);
+  assert.equal(latestMaintenanceDue(d("2026-12-14T23:00:00Z")),"2026-12-14T15:00");
+  assert.equal(latestMaintenanceDue(d("2026-12-15T01:59:00Z")),"2026-12-14T15:00");
+  assert.equal(latestMaintenanceDue(d("2026-12-15T02:00:00Z")),"2026-12-14T18:00");
+  assert.equal(latestMaintenanceDue(d("2026-12-15T11:00:00Z")),"2026-12-15T03:00");
+  assert.equal(maintenanceSlot(d("2027-07-13T08:00:00Z")),"2027-07-13T03:00");
+});
+test("maintenance receipt accepts current or early next slot, rejects stale/future or fabricated evidence",()=>{
+  const now=d("2026-12-15T01:30:00Z"),due=latestMaintenanceDue(now);
+  const receipt={version:1,task:"hq-maintenance",scheduled_slot:"2026-12-14T18:00",observed_at:"2026-12-15T00:10:00Z",outcome:"pending",evidence:"Repair PR remains in exact-head CI.",active_repair:null,incidents:[]};
+  assert.equal(maintenanceReceiptHealth(due,receipt,now),"recorded");
+  assert.equal(maintenanceReceiptHealth(due,{...receipt,outcome:"blocked"},now),"recorded");
+  assert.equal(maintenanceReceiptHealth(due,{...receipt,scheduled_slot:"2026-12-14T12:00"},now),"missing");
+  assert.equal(maintenanceReceiptHealth(due,{...receipt,scheduled_slot:"2026-12-14T21:00"},now),"missing");
+  assert.equal(maintenanceReceiptHealth(due,{...receipt,observed_at:"2026-12-14T23:00:00Z"},now),"missing");
+  assert.equal(maintenanceReceiptHealth(due,{...receipt,observed_at:"2026-12-15T03:00:00Z"},now),"missing");
+  assert.equal(maintenanceReceiptHealth(due,{...receipt,evidence:""},now),"missing");
+  assert.equal(maintenanceReceiptHealth(due,null,now),"missing");
+});
+test("only absent maintenance agent is assigned to Cody; normal operational tickets stay internal",()=>{
+  assert.deepEqual(watchdogIncidentAssignees("maintenance-agent"),["codyking0602"]);
+  assert.deepEqual(watchdogIncidentAssignees("nba-weekly"),[]);
+  assert.deepEqual(watchdogIncidentAssignees("editorial-football-completion"),[]);
 });

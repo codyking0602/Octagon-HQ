@@ -98,3 +98,36 @@ export function editorialReceiptHealth(task,due,receipt,now) {
   if(receipt.outcome==="pending")return age(receipt.observed_at,now)<4*HOUR?"pending":"overdue";
   return "missing";
 }
+
+
+// Every three hours in Central time. The task retains the separate weekly
+// football-completion receipt; this only proves execution of its maintenance loop.
+const MAINTENANCE_FIRST_SLOT="2026-12-14T15:00";
+export function maintenanceSlot(now) {
+  const c=central(now);
+  const hour=String(Math.floor(c.minutes/180)*3).padStart(2,"0");
+  return dateText(c.date)+"T"+hour+":00";
+}
+export function latestMaintenanceDue(now) {
+  const slot=maintenanceSlot(new Date(now.getTime()-2*HOUR));
+  return slot<MAINTENANCE_FIRST_SLOT?null:slot;
+}
+export function maintenanceReceiptHealth(due,receipt,now) {
+  if(!due)return "not-due";
+  const slot=receipt?.scheduled_slot;
+  if(receipt?.version!==1||receipt.task!=="hq-maintenance"||
+    typeof slot!=="string"||! /^\d{4}-\d{2}-\d{2}T(?:00|03|06|09|12|15|18|21):00$/.test(slot)||
+    slot<due||slot>maintenanceSlot(now)||
+    !Number.isFinite(stamp(receipt.observed_at))||age(receipt.observed_at,now)<-60000||
+    maintenanceSlot(new Date(receipt.observed_at))<slot||
+    !["idle","completed","pending","blocked"].includes(receipt.outcome)||
+    typeof receipt.evidence!=="string"||receipt.evidence.trim().length<8||
+    !Array.isArray(receipt.incidents)||!("active_repair" in receipt))return "missing";
+  // A blocked/pending repair is not resolved; this is only the agent heartbeat.
+  return "recorded";
+}
+export function watchdogIncidentAssignees(id) {
+  // The scheduled engineering agent owns normal operational tickets.
+  // A missing agent is exceptional and must still reach the human owner.
+  return id==="maintenance-agent"?["codyking0602"]:[];
+}
