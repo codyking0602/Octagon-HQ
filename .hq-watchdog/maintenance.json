@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "task": "hq-maintenance",
+  "scheduled_slot": null,
+  "observed_at": null,
+  "outcome": "not-started",
+  "evidence": "",
+  "active_repair": null,
+  "incidents": []
+}
