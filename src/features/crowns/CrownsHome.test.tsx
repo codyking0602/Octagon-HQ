@@ -71,3 +71,23 @@ describe("Crowns Home",()=>{
     expect(revisited).not.toHaveClass("crowns-home-art-arrival");
   });
 });
+
+it("frames the daily card in its own lit display without changing family examples or the original artwork",()=>{
+ const onOpen=vi.fn();
+ const view=render(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,0)} seen={new Set()} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
+ const artwork=screen.getByAltText("Card 1");
+ expect(artwork).toHaveAttribute("src",urls.front1);
+ const display=artwork.closest(".crowns-daily-display");
+ expect(display).toHaveAttribute("data-orientation","portrait");
+ expect(display?.querySelector(".crowns-daily-display__light")).not.toBeNull();
+ expect(display?.querySelectorAll(".crowns-daily-display__hardware i")).toHaveLength(4);
+ expect(screen.getByAltText("Card 5").closest(".crowns-daily-display")).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Open Card of the Day: Card 1"}));
+ expect(onOpen).toHaveBeenCalledWith(1);
+ view.rerender(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,3)} seen={new Set()} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
+ const panel=screen.getByRole("region",{name:"Card of the Day"});
+ expect(panel.querySelector(".crowns-daily-display")).toHaveAttribute("data-orientation","landscape");
+ expect(panel.querySelector("img")).toHaveAttribute("src",urls.front4);
+ fireEvent.click(screen.getByRole("button",{name:"Open Card of the Day: Card 4"}));
+ expect(onOpen).toHaveBeenLastCalledWith(4);
+});
