@@ -138,7 +138,7 @@ it("opens an untransformed original back for QR actions and returns to the same 
   expect(image).toHaveAttribute("src","https://example.test/back.png");
   expect(image.closest(".crowns-full-artwork__stage")).toBeNull();
   expect(fireEvent.contextMenu(image)).toBe(true);
-  expect(screen.getByRole("link",{name:"Open original ↗"})).toHaveAttribute("href","https://example.test/back.png");
+  expect(screen.queryByRole("link",{name:/Open original/})).toBeNull();
   await screen.findByText(/Image sharing unavailable/);
   const side=within(screen.getByRole("group",{name:"Original image side"}));
   fireEvent.click(side.getByRole("button",{name:"Front"}));

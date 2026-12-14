@@ -44,7 +44,7 @@ it("offers a local save when the native sheet cannot share files",async()=>{
  render(<Fixture/>);
  await waitFor(()=>expect(screen.getByRole("button",{name:"Share image"})).toBeEnabled());
  fireEvent.click(screen.getByRole("button",{name:"Share image"}));
- expect(await screen.findByText(/Use Save image or Open original/)).toBeVisible();
+ expect(await screen.findByText(/Use Save image or touch and hold/)).toBeVisible();
  expect(screen.getByRole("link",{name:"Save image"})).toHaveAttribute("href","blob:test-image");
 });
 

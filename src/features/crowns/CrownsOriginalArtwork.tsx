@@ -33,7 +33,7 @@ export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,
         download=URL.createObjectURL(file);
         setPrepared({source,file,download});
       } catch {
-        if(!controller.signal.aborted) setProblem("Image sharing unavailable. Open the original image to save or share it.");
+        if(!controller.signal.aborted) setProblem("Image sharing unavailable. Touch and hold the image to save or share it.");
       }
     })();
     return()=>{controller.abort();if(download)URL.revokeObjectURL(download);};
@@ -43,7 +43,7 @@ export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,
     if(!current||busy)return;
     setBusy(true);setFeedback("");
     const outcome=await shareArtworkFiles([current.file]);
-    if(outcome==="unavailable")setFeedback("Use Save image or Open original to share on this device.");
+    if(outcome==="unavailable")setFeedback("Use Save image or touch and hold the image to share on this device.");
     setBusy(false);
   }
   async function shareWithDetails() {
@@ -63,7 +63,7 @@ export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,
     </header>
     <div className="crowns-original-body">
       {source?<img className="crowns-original-image" src={source} alt={title+" — "+face+" original artwork"}/>:<p>Artwork unavailable</p>}
-      <p className="crowns-original-hint">{face==="back"?"Touch and hold the QR code to open its link. If your browser does not recognize it here, use Open original.":"Touch and hold the image to use your device’s image actions."}</p>
+      <p className="crowns-original-hint">{face==="back"?"Touch and hold the QR code to open its link.":"Touch and hold the image to use your device’s image actions."}</p>
       <div className="crowns-full-artwork__sides" role="group" aria-label="Original image side">
         {(["front","back"] as const).map(side=><button key={side} type="button" aria-pressed={face===side}
           disabled={!(side==="front"?frontSrc:backSrc)||busy} onClick={()=>onFaceChange(side)}>{side==="front"?"Front":"Back"}</button>)}
@@ -72,7 +72,6 @@ export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,
         {shareCard&&<button type="button" className="crowns-action" disabled={!current||busy} onClick={()=>void shareWithDetails()}>Share card</button>}
         <button type="button" className="crowns-action" disabled={!current||busy} onClick={()=>void share()}>{busy?"Sharing…":"Share image"}</button>
         {current&&<a className="crowns-action crowns-action--outline" href={current.download} download={current.file.name}>Save image</a>}
-        {source&&<a className="crowns-action crowns-action--outline" href={source} target="_blank" rel="noopener noreferrer">Open original ↗</a>}
       </div>
       {source&&!current&&!problem&&<p role="status">Preparing image for sharing…</p>}
       {problem&&<p role="status">{problem} <button type="button" onClick={()=>setAttempt(n=>n+1)}>Retry</button></p>}

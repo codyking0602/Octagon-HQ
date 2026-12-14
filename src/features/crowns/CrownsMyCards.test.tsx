@@ -149,3 +149,38 @@ it("identifies the unique owned edition and animates a loaded Rushmore slot only
   fireEvent.click(screen.getByRole("button",{name:"Edit"}));
   expect(favorite.querySelector("img")).toBe(art);
 });
+
+it("uses the same acrylic holder and separate gold magnet for owned vault and Rushmore artwork",async()=>{
+ mock.copies=[owned];mock.slots=[{profile_id:mock.profile,slot:1,copy_id:50}];
+ const open=vi.fn();
+ mount(open);
+ const buttons=await waitFor(()=>{
+   const matches=screen.getAllByRole("button",{name:/View Brian Orakpo.*Blue Moon/});
+   expect(matches).toHaveLength(2);return matches;
+ });
+ for(const button of buttons){
+   expect(button.querySelector(".crowns-magnetic-case__lid")).not.toBeNull();
+   expect(button.querySelector(".crowns-magnetic-case__magnet")).not.toBeNull();
+   expect(button.querySelector("img")).not.toBeNull();
+ }
+ fireEvent.click(buttons[0]!);
+ expect(open).toHaveBeenCalledWith(1,10,1);
+});
+
+it("opens the acrylic lid before passing the exact edition to the existing viewer",async()=>{
+ mock.copies=[owned];const open=vi.fn();mount(open);
+ const button=await screen.findByRole("button",{name:/View Brian Orakpo.*Blue Moon/});
+ const lid=button.querySelector<HTMLElement>(".crowns-magnetic-case__lid")!;
+ const animation={onfinish:null as (()=>void)|null,cancel:vi.fn()};
+ Object.defineProperty(lid,"animate",{value:vi.fn(()=>animation),configurable:true});
+ fireEvent.click(button);
+ if(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
+   expect(open).toHaveBeenCalledWith(1,10,1);return;
+ }
+ expect(open).not.toHaveBeenCalled();
+ fireEvent.click(button);
+ expect(lid.animate).toHaveBeenCalledTimes(1);
+ animation.onfinish?.();
+ expect(open).toHaveBeenCalledTimes(1);
+ expect(open).toHaveBeenCalledWith(1,10,1);
+});
