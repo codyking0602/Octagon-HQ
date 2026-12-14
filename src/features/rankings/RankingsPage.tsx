@@ -233,14 +233,14 @@ export default function RankingsPage() {
     <div className="page rankings-page rankings-presentation">
       <section className="rankings-intro">
         <div className="rankings-intro__copy">
-          <p className="eyebrow">Rankings</p>
           <h1>{heading.title}</h1>
           <p>{heading.description}</p>
         </div>
       </section>
 
-      {searchableBoard && !canClear && <LatestMovement edition={broadcast} />}
-      <RevealPublisher />
+      <RevealPublisher>
+        {searchableBoard && !canClear && <LatestMovement edition={broadcast} />}
+      </RevealPublisher>
 
       <nav className="ranking-view-tabs" aria-label="Ranking boards">
         {rankingViewOptions.map((option) => (
