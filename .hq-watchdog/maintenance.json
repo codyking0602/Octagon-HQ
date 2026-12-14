@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": null,
-  "observed_at": null,
-  "outcome": "not-started",
-  "evidence": "",
+  "scheduled_slot": "2026-12-14T15:00",
+  "observed_at": "2026-12-14T21:04:45Z",
+  "outcome": "blocked",
+  "evidence": "Main a9554107f83d2af9f7726e3502116db875da068f; Validate V2 49384705776, backend deploy 49384705641 and frontend deploy 49384705711 successful. No open watchdog issues or maintenance PR found. Scheduled workflow lookup at current SHA returned no runs; latest watchdog result not independently verified. No repair justified. Football next occurrence not due.",
   "active_repair": null,
   "incidents": []
 }
