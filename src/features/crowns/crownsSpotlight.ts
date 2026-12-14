@@ -12,7 +12,7 @@ export function spotlightArtwork(card: CrownsCard, variant: CrownsVariant | unde
   const artwork = variant ?? card;
   const title = cardLabel(card, data.subjects);
   const subject = data.subjects.find(s => s.id === card.subject_id)?.name;
-  const number = serial != null ? `#${serial}/${limit ?? "?"}` :
+  const number = serial != null ? `#${serial}${limit != null ? `/${limit}` : ""}` :
     experience.tier === "one-of-one" ? "1/1" : limit ? `/${limit}` : null;
   return {
     title, experience, orientation: cardOrientation(card, data.series),
