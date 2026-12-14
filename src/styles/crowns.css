@@ -1309,3 +1309,53 @@
 @media(prefers-reduced-motion:reduce) {
   .crowns-magnetic-case__lid {animation:none!important;transition:none!important;}
 }
+
+
+/* Card of the Day: a compact, lit walnut shadow box. All grain, hardware,
+   acrylic and light are separate from the unmodified original card image. */
+.crowns-daily-display {
+  --wood-grain:repeating-linear-gradient(94deg,#210f081c 0px,#210f081c 1px,transparent 2px,transparent 5px,#d4a66b14 6px,transparent 9px),linear-gradient(103deg,#40291d,#89603b 33%,#60402b 58%,#9b734b 80%,#4b3020);
+  position:relative;min-width:0;box-sizing:border-box;padding:13% 10%;
+  border:1px solid #986b44;border-bottom-color:#2d1c13;border-radius:3px;
+  background:var(--wood-grain);
+  box-shadow:inset 1px 1px 0 #e0b48b55,inset -2px -2px 2px #20140eaa,2px 5px 8px #000a;
+}
+.crowns-daily-display__alcove {
+  position:relative;isolation:isolate;display:grid;place-items:center;
+  min-width:0;padding:14% 8% 9%;border:1px solid #392318;border-top-color:#1f140d;
+  background:radial-gradient(ellipse at 50% 0%,#f8c78183,transparent 66%),repeating-linear-gradient(3deg,#321e111c 0 1px,transparent 2px 5px),linear-gradient(110deg,#674327,#ae7d46 51%,#4a2f1f);
+  box-shadow:inset 3px 0 6px #1c100bb0,inset -3px 0 6px #1c100bb0,inset 0 4px 8px #1c100bcc,0 1px #e6ad7060;
+}
+.crowns-daily-display__light {
+  position:absolute;top:0;left:7%;right:7%;height:2px;border-radius:1px;
+  background:#fff1bb;box-shadow:0 1px 3px 1px #ffdb8b,0 3px 10px 3px #ffb34c80;
+  pointer-events:none;z-index:2;
+}
+.crowns-daily-display__hardware {position:absolute;inset:0;pointer-events:none;}
+.crowns-daily-display__hardware i {
+  position:absolute;width:5%;max-width:10px;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#ffdfa0,#bc8a40 48%,#63431f 83%);
+  box-shadow:0 1px 2px #201006b0,inset 0 0 0 1px #ebc77d55;
+}
+.crowns-daily-display__hardware i:nth-child(1) {left:12%;top:3.4%;}
+.crowns-daily-display__hardware i:nth-child(2) {right:12%;top:3.4%;}
+.crowns-daily-display__hardware i:nth-child(3) {left:12%;bottom:3.4%;}
+.crowns-daily-display__hardware i:nth-child(4) {right:12%;bottom:3.4%;}
+.crowns-daily-display .crowns-home-display {position:relative;min-width:0;cursor:inherit;}
+.crowns-daily-display .crowns-home-well {
+  overflow:visible;isolation:isolate;aspect-ratio:5/7;padding:13% 5% 5%;border-radius:3px;
+  border:1px solid #e4eff1b0;background:linear-gradient(125deg,#d9edff38,#c3dae51a 30%,#8b9baf16 70%,#e9faff38);
+  box-shadow:inset 1px 1px #f8ffffb0,inset -2px -2px #d4e8f144,0 2px 0 #a9a9a57d,0 4px 6px #1f120da8;
+}
+.crowns-daily-display .crowns-home-well::before {
+  content:"";position:absolute;left:50%;top:2%;transform:translateX(-50%);width:9%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff0b2,#bb9650 45%,#79542d);
+  box-shadow:0 0 0 1px #d6e5ef99,0 0 0 2px #6269646b;
+}
+.crowns-daily-display .crowns-home-display img {filter:none;}
+.crowns-daily-display[data-orientation=landscape] {padding:8% 7%;}
+.crowns-daily-display[data-orientation=landscape] .crowns-daily-display__alcove {padding:9% 7% 6%;}
+.crowns-daily-display[data-orientation=landscape] .crowns-home-well {aspect-ratio:7/5;padding:9% 4% 4%;}
+.crowns-daily-display[data-orientation=landscape] .crowns-home-well::before {width:6%;}
+.crowns-home-daily-content {grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:12px;}
+.crowns-home-daily-content[data-orientation=landscape] {grid-template-columns:minmax(0,48%) minmax(0,1fr);}

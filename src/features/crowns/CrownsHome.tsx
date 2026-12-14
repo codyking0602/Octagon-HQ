@@ -78,8 +78,14 @@ export function CrownsHome({data,urls,onExplore2026,onOpen,features,seen,signing
         <span className="crowns-home-daily-arrow" aria-hidden="true">↗</span>
       </div>
       <div className="crowns-home-daily-content" data-orientation={cardOrientation(daily,data.series)}>
-        <DisplayArtwork key={daily.id} card={daily} data={data} urls={urls} onOpen={onOpen}
-          seen={seen} slot="daily" index={4} signing={signing} passive/>
+        <div className="crowns-daily-display" data-orientation={cardOrientation(daily,data.series)}>
+          <span className="crowns-daily-display__hardware" aria-hidden="true"><i/><i/><i/><i/></span>
+          <div className="crowns-daily-display__alcove">
+            <span className="crowns-daily-display__light" aria-hidden="true"/>
+            <DisplayArtwork key={daily.id} card={daily} data={data} urls={urls} onOpen={onOpen}
+              seen={seen} slot="daily" index={4} signing={signing} passive/>
+          </div>
+        </div>
         <div className="crowns-home-daily-copy">
           <small>{dailySeries?.name}</small>
           <h3>{cardLabel(daily,data.subjects)}</h3>
