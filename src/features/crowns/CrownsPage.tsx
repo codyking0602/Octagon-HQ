@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
 import { CrownsHome } from "./CrownsHome";
+import { crownsHomeDay, crownsHomeFeatures } from "./crownsHomeFeatures";
 import { CrownsAdminMenu } from "./CrownsAdminMenu";
 import { CrownsMyCards } from "./CrownsMyCards";
 import { CrownsWishlistButton } from "./CrownsRequests";
@@ -72,6 +73,8 @@ function CardTile({
 export default function CrownsPage() {
   const access = useCrownsAccess();
   const location = useLocation();
+  const route = crownsRoute(location.pathname);
+  const page = route.page;
   const [params, setParams] = useSearchParams();
   const [allData, setData] = useState<CrownsData | null>(null);
   const [preferredYear,setPreferredYear] = useState(() => {
@@ -86,6 +89,19 @@ export default function CrownsPage() {
   const year = crownsRoute(location.pathname).page === "my-cards" ? "all" : !access.is_owner || crownsRoute(location.pathname).page === "home" ? "2026" : preferredYear === "all" || years.includes(preferredYear) ? preferredYear : years[0] ?? "all";
   const data = useMemo(() => allData ? crownsReleaseCatalog(allData,year) : null, [allData,year]);
   const counts = data ? crownsReleaseCounts(data) : null;
+  const [homeDay, setHomeDay] = useState(crownsHomeDay);
+  const homeSeen = useRef(new Set<string>());
+  const homePriority = useRef<string[]>([]);
+  const homeFeatures = useMemo(() => data && page === "home" ? crownsHomeFeatures(data, homeDay) : null, [data, page, homeDay]);
+  useEffect(() => {
+    if (page !== "home") return;
+    const refreshDay = () => setHomeDay(crownsHomeDay());
+    refreshDay();
+    const timer = window.setInterval(refreshDay, 60_000);
+    window.addEventListener("focus", refreshDay);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refreshDay); };
+  }, [page]);
+  useEffect(() => { homePriority.current = homeFeatures?.paths ?? []; }, [homeFeatures]);
   const [copyFeedback,setCopyFeedback] = useState("");
   const [signing, setSigning] = useState(true);
   const [artworkError, setArtworkError] = useState(false);
@@ -130,7 +146,7 @@ export default function CrownsPage() {
     setArtworkError(false);
     void signedCrownsImages(catalog, {
       signal: controller.signal,
-      priority: () => [...priority.current, ...visible],
+      priority: () => [...priority.current, ...homePriority.current, ...visible],
       onBatch: (links, missing) => {
         if (missing.length) setArtworkError(true);
         setUrls(current => {
@@ -154,8 +170,6 @@ export default function CrownsPage() {
     };
   }, [allData, access.is_owner, access.loading, access.can_view, attempt, visible]);
 
-  const route = crownsRoute(location.pathname);
-  const page = route.page;
   const selectedCard = data?.cards.find(card => card.id === selectedId) ?? null;
   const selectedVariant = data?.variants.find(v=>v.card_id===selectedId && v.id===edition);
   const selectedArtwork = selectedVariant ?? selectedCard;
@@ -230,7 +244,7 @@ export default function CrownsPage() {
         : data && (
           <>
             {artworkError && <div className="crowns-message" role="status">Some artwork couldn’t load. <button type="button" onClick={() => setAttempt(n => n + 1)}>Retry artwork</button></div>}
-            {page === "home" && <CrownsHome onOpen={openCard} data={data} urls={urls} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
+            {page === "home" && homeFeatures && <CrownsHome onOpen={openCard} data={data} urls={urls} features={homeFeatures} seen={homeSeen.current} signing={signing} onExplore2026={()=>{setPreferredYear("2026"); try { localStorage.setItem("crowns-release-year","2026"); } catch { /* session selection */ }}} />}
             {page === "my-cards" && <ArtworkQueue.Provider value={{visible, signing}}><CrownsMyCards data={data} urls={urls} owner={access.is_owner} onOpen={(id,variant)=>{setSelectedId(id);setEdition(variant);setFace("front");setCopyFeedback("");}} /></ArtworkQueue.Provider>}
             {page === "collections" && <CrownsCollectionDirectory data={data} />}
             {page === "family" && route.slug && (
