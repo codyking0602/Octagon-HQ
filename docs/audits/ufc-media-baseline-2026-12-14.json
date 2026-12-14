@@ -1,0 +1,5878 @@
+{
+  "baseCommit": "5b2583d8be07d712e460c5a8335e1a8d22682102",
+  "scope": "Complete tree image metadata and live remote registry; no visual or dimension approval inferred.",
+  "files": [
+    {
+      "file": "aaron-pico-thumb.webp",
+      "bytes": 83302,
+      "gitBlob": "c943f44756721b96503ed6fade68e3251cffb130",
+      "role": "thumbnail"
+    },
+    {
+      "file": "abdul-rakhman-yakhyaev-20261026-thumb.webp",
+      "bytes": 71500,
+      "gitBlob": "ad60943cb64d367d9c872478e5e7598f36b7dfa7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "abdul-rakhman-yakhyaev-spotlight.webp",
+      "bytes": 268024,
+      "gitBlob": "ffaf405a64ae6aaddae6b9b3f3ca54b26574686f",
+      "role": "spotlight"
+    },
+    {
+      "file": "abdul-rakhman-yakhyaev-thumb.webp",
+      "bytes": 74864,
+      "gitBlob": "b57bb724a9a68a579ad6aec1410814651ef72c16",
+      "role": "thumbnail"
+    },
+    {
+      "file": "abubakar-vagaev-thumb.webp",
+      "bytes": 7070,
+      "gitBlob": "0ea8c7c6769fa054bfad0c3928e532b54586330a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "abus-magomedov-thumb.webp",
+      "bytes": 82172,
+      "gitBlob": "90ababd3ec0b37fe836a33695f06fd4159527624",
+      "role": "thumbnail"
+    },
+    {
+      "file": "akbar-abdullaev-thumb.webp",
+      "bytes": 43550,
+      "gitBlob": "d0b8ce5cb683f1f69553a80c0fc6eb83e62c4de2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "al-iaquinta-thumb.webp",
+      "bytes": 8804,
+      "gitBlob": "d9bf5b8d961397fea21aeb9b8a7e30282456ac31",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alberto-montes-thumb.webp",
+      "bytes": 8922,
+      "gitBlob": "2b40e54307d9ffd5730bf52970af1cc613b77f82",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alden-coria-thumb.webp",
+      "bytes": 71450,
+      "gitBlob": "e777f0a5015e1c8fbd8dd68b73eaf997f2da41f5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "aleksandar-rakic-thumb.webp",
+      "bytes": 9522,
+      "gitBlob": "49c7ea5ae24b9e3d74bd2a677925f95d480b1203",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alex-pantoja-spotlight.webp",
+      "bytes": 90788,
+      "gitBlob": "9b5e4e05bac42897caad4e023f22186f6fdfaad5",
+      "role": "spotlight"
+    },
+    {
+      "file": "alex-pantoja-thumb.webp",
+      "bytes": 31802,
+      "gitBlob": "73b32d8955c6ab50830541bb8024cc441729da32",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alex-pantoja.home.webp",
+      "bytes": 35280,
+      "gitBlob": "39cc7d5e2fbf5c0d846fbfa36f3aa60d11d6fa69",
+      "role": "legacy-home"
+    },
+    {
+      "file": "alex-pantoja.webp",
+      "bytes": 557690,
+      "gitBlob": "058bdae4423ff8082d64b4f27b45fb77e93fbdf2",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "alex-pereira-spotlight.webp",
+      "bytes": 325770,
+      "gitBlob": "e93c891f4e8e0c50a6391f19ed2f505acd5ec585",
+      "role": "spotlight"
+    },
+    {
+      "file": "alex-pereira-thumb.webp",
+      "bytes": 7506,
+      "gitBlob": "4ccd23dc07173afdf5cc2d0a702c6852d39448e4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alex-pereira.home.webp",
+      "bytes": 33244,
+      "gitBlob": "5fc2ab515e63437eda88bc017c60c10b1c0b85b2",
+      "role": "legacy-home"
+    },
+    {
+      "file": "alex-pereira.webp",
+      "bytes": 137220,
+      "gitBlob": "9247c37e4e0ebc01c2c5b150e480fde5ba2bd765",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "alex-perez-thumb.webp",
+      "bytes": 6502,
+      "gitBlob": "973ff0cba7bd53f544d0f6039775eeddc3f052b5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alexa-grasso-thumb.webp",
+      "bytes": 5668,
+      "gitBlob": "456a535a69cbf6fe85d9833b64a175e70980656a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alexa-grasso.home.webp",
+      "bytes": 33598,
+      "gitBlob": "3319b59fc4c95c82aa06eb9613755adaea74bcde",
+      "role": "legacy-home"
+    },
+    {
+      "file": "alexa-grasso.webp",
+      "bytes": 85396,
+      "gitBlob": "1fcc2a141fd6db899dd93d1387938fc9e4427e91",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "alexander-gustafsson-thumb.webp",
+      "bytes": 9512,
+      "gitBlob": "19b96d7bc59d709a7773b7b23158a8dfe2fdf50a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alexander-volkanovski-profile.webp",
+      "bytes": 56946,
+      "gitBlob": "96cb310bdf88109eb787142482243fb58f087a9b",
+      "role": "legacy-profile"
+    },
+    {
+      "file": "alexander-volkanovski-spotlight.webp",
+      "bytes": 323666,
+      "gitBlob": "22c48fa3f6cfb8381f0ce5ff9d5d26464090e3fc",
+      "role": "spotlight"
+    },
+    {
+      "file": "alexander-volkanovski-thumb.webp",
+      "bytes": 98902,
+      "gitBlob": "53e8de9a705db3d75aa7e8efe661a4c9b0ebf5b2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alexander-volkanovski.home.webp",
+      "bytes": 45164,
+      "gitBlob": "21f18ef00af05d70cddbe07e72d117d9688ebef2",
+      "role": "legacy-home"
+    },
+    {
+      "file": "alexander-volkanovski.webp",
+      "bytes": 100860,
+      "gitBlob": "c3ff5465223a160444ed9aa8a84698e3f562c3a1",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "alexander-volkov-thumb.webp",
+      "bytes": 80630,
+      "gitBlob": "09658c8fb619120b142dfda343ed9d90c44c5b2c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alexia-thainara-thumb.webp",
+      "bytes": 9016,
+      "gitBlob": "309273a80edbedaa9e65e0ecc74ca477a466a53b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alexis-dufresne-thumb.webp",
+      "bytes": 8064,
+      "gitBlob": "59f1018159a6c484d9a5e162148db1ca7ec640eb",
+      "role": "thumbnail"
+    },
+    {
+      "file": "alistair-overeem-thumb.webp",
+      "bytes": 7560,
+      "gitBlob": "afcb0d03dfbb43d194128fcc5b0111627aca2c40",
+      "role": "thumbnail"
+    },
+    {
+      "file": "aljamain-sterling-thumb.webp",
+      "bytes": 3688,
+      "gitBlob": "f5ff269b9f56335c7d44642f9b1bf266c3b37864",
+      "role": "thumbnail"
+    },
+    {
+      "file": "aljamain-sterling.home.webp",
+      "bytes": 45954,
+      "gitBlob": "0ddd1d76dbbb6c1c12bb0b1b209949d4fbf45bf6",
+      "role": "legacy-home"
+    },
+    {
+      "file": "aljamain-sterling.webp",
+      "bytes": 69128,
+      "gitBlob": "f0ce4fa3e21f3c070be6fc0fa8b6b299fe84c130",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "amanda-lemos-thumb.webp",
+      "bytes": 8148,
+      "gitBlob": "3a4f1d2236997db6fb14b430a752f9e84c1675af",
+      "role": "thumbnail"
+    },
+    {
+      "file": "amanda-nunes-spotlight.webp",
+      "bytes": 388026,
+      "gitBlob": "acb3ee9e0a9f5e9e0de8585ef454d73f02ee0136",
+      "role": "spotlight"
+    },
+    {
+      "file": "amanda-nunes-thumb.webp",
+      "bytes": 10274,
+      "gitBlob": "09ea3e33033ba1b2b36508a732ec3a6a4633aebb",
+      "role": "thumbnail"
+    },
+    {
+      "file": "amanda-nunes.home.webp",
+      "bytes": 49606,
+      "gitBlob": "e2ec199be974f772793f618c330a5126a54f6121",
+      "role": "legacy-home"
+    },
+    {
+      "file": "amanda-nunes.webp",
+      "bytes": 70862,
+      "gitBlob": "99d6ab0fa194c152326d3bce8239f1f7d338119a",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "anderson-silva-thumb.webp",
+      "bytes": 3406,
+      "gitBlob": "b706b8b879df89b79b00249e95fd7b17be807f12",
+      "role": "thumbnail"
+    },
+    {
+      "file": "anderson-silva.home.webp",
+      "bytes": 40476,
+      "gitBlob": "77277c6dba5cba09cf62847728949c034f68292e",
+      "role": "legacy-home"
+    },
+    {
+      "file": "anderson-silva.webp",
+      "bytes": 50808,
+      "gitBlob": "1903a6d9f291dad48133fe9827f6088d75657890",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "andre-fili-thumb.webp",
+      "bytes": 89774,
+      "gitBlob": "120d3d342ba769252dce198667dbdab22f7bf079",
+      "role": "thumbnail"
+    },
+    {
+      "file": "andrei-arlovski-thumb.webp",
+      "bytes": 8118,
+      "gitBlob": "92be228d7b81a55d5b31e54ab1d5e7235d41242a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "andrey-pulyaev-thumb.webp",
+      "bytes": 75218,
+      "gitBlob": "6beb4200ea9967f280b37012f9d24d145c554ffe",
+      "role": "thumbnail"
+    },
+    {
+      "file": "angela-hill-thumb.webp",
+      "bytes": 9052,
+      "gitBlob": "03e98f1a9163d0ca909c875c81591f555b1811e6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "anthony-hernandez-spotlight.webp",
+      "bytes": 90938,
+      "gitBlob": "a535ce2c0c3ed987a0db1543da09810be966df02",
+      "role": "spotlight"
+    },
+    {
+      "file": "anthony-hernandez-thumb.webp",
+      "bytes": 5468,
+      "gitBlob": "41b264fcc2db0448926ea7bec662697f24f4b6e8",
+      "role": "thumbnail"
+    },
+    {
+      "file": "anthony-johnson-thumb.webp",
+      "bytes": 7076,
+      "gitBlob": "47b1a6bbb281b0f2b273661990586f3aee643c69",
+      "role": "thumbnail"
+    },
+    {
+      "file": "anthony-pettis-thumb.webp",
+      "bytes": 9310,
+      "gitBlob": "086079ce38c5123fc8bcb0a3cade2f76289c7bfb",
+      "role": "thumbnail"
+    },
+    {
+      "file": "anthony-pettis.home.webp",
+      "bytes": 47806,
+      "gitBlob": "f82d2a42da8ffe1e8f66216f41627959ed87173d",
+      "role": "legacy-home"
+    },
+    {
+      "file": "anthony-pettis.webp",
+      "bytes": 29192,
+      "gitBlob": "e677deaa50f5a660854f89972a93b30d1a4ddf06",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "anthony-smith-thumb.webp",
+      "bytes": 9116,
+      "gitBlob": "04169f9f694ff5430033a5a52499a8441a26366e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "anthony-wint-thumb.webp",
+      "bytes": 7682,
+      "gitBlob": "9f2aa6f9d5901cd1503231ceba18f33abcd6315e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "antonio-rodrigo-nogueira-thumb.webp",
+      "bytes": 9420,
+      "gitBlob": "c55ced6118dea3ba8911a5e1e0d9c5b2b35438ba",
+      "role": "thumbnail"
+    },
+    {
+      "file": "antonio-silva-thumb.webp",
+      "bytes": 7114,
+      "gitBlob": "25607a758a9c40c50a6fa48e4477927d8f30e5ef",
+      "role": "thumbnail"
+    },
+    {
+      "file": "aoriqileng-thumb.webp",
+      "bytes": 6022,
+      "gitBlob": "720d97b53b7fcbb17ca1152317dee7717c3b3f23",
+      "role": "thumbnail"
+    },
+    {
+      "file": "artem-lobov-thumb.webp",
+      "bytes": 7182,
+      "gitBlob": "f1a5fcbe263bb9ad4a18a5224689d9deb2b656b4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ateba-gautier-thumb.webp",
+      "bytes": 83412,
+      "gitBlob": "bde3b6a41fc22edc088a14af63c8ae5d4fa7f233",
+      "role": "thumbnail"
+    },
+    {
+      "file": "axel-sola-thumb.webp",
+      "bytes": 8058,
+      "gitBlob": "5d03e14a2b0c1c3688a72a08bcf1734bb13d41df",
+      "role": "thumbnail"
+    },
+    {
+      "file": "azamat-murzakanov-thumb.webp",
+      "bytes": 90542,
+      "gitBlob": "f14fb363befd9ab14f5238afe21ca2511ba85dc7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "bec-rawlings-thumb.webp",
+      "bytes": 9288,
+      "gitBlob": "bfac1991aea7706a6e368395a6e26bdf2daacba1",
+      "role": "thumbnail"
+    },
+    {
+      "file": "belal-muhammad-thumb.webp",
+      "bytes": 7972,
+      "gitBlob": "442e51833141aaf15981399f38e1fdad8d395e3d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ben-askren-thumb.webp",
+      "bytes": 8464,
+      "gitBlob": "0e3cd93477e6f1189146cc3f2f42a4f663c7ad3e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ben-rothwell-thumb.webp",
+      "bytes": 8214,
+      "gitBlob": "35521777520e892dc319a154e7cf279483bf0fc0",
+      "role": "thumbnail"
+    },
+    {
+      "file": "benardo-sopaj-thumb.webp",
+      "bytes": 89562,
+      "gitBlob": "998565941ec15d4124d3326753abe319c4de90d7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "benoit-saint-denis-thumb.webp",
+      "bytes": 7520,
+      "gitBlob": "38cac508db37526abcf1bb5ca2d465284fdd772f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "benoit-saint-denis.webp",
+      "bytes": 94056,
+      "gitBlob": "672a0c958c7ee91f0d753446b3822f54c816e401",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "benson-henderson-thumb.webp",
+      "bytes": 12028,
+      "gitBlob": "e46b69ddf322ff8a874bc15fb08d35c4eb57fc1e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "benson-henderson.home.webp",
+      "bytes": 54580,
+      "gitBlob": "457552aed75ce0d114fb629c965be389438bffe5",
+      "role": "legacy-home"
+    },
+    {
+      "file": "benson-henderson.webp",
+      "bytes": 64164,
+      "gitBlob": "9a8263199c625f0b90677c34b689e5bfb6d8de56",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "bethe-correia-thumb.webp",
+      "bytes": 9032,
+      "gitBlob": "ca0dc4437eec142f220684dd66f0e59b99958a29",
+      "role": "thumbnail"
+    },
+    {
+      "file": "bilal-hasan-spotlight.webp",
+      "bytes": 43268,
+      "gitBlob": "acf171813005f74b1ad3567cc93f06de649de5b7",
+      "role": "spotlight"
+    },
+    {
+      "file": "bilal-hasan-thumb.webp",
+      "bytes": 5880,
+      "gitBlob": "817d03b4f076fce33e865ad0b41d3f93cf11ef81",
+      "role": "thumbnail"
+    },
+    {
+      "file": "billy-quarantillo-thumb.webp",
+      "bytes": 6856,
+      "gitBlob": "734fd1557aa8d3078f362fa0454d579e94fe2973",
+      "role": "thumbnail"
+    },
+    {
+      "file": "billy-ray-goff-thumb.webp",
+      "bytes": 7548,
+      "gitBlob": "cfd5816cf3493fe5af300040376b257938ac0a90",
+      "role": "thumbnail"
+    },
+    {
+      "file": "bj-penn-thumb.webp",
+      "bytes": 6802,
+      "gitBlob": "0387c645a559d3bfe53c537a1ce2515f080dd2f3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "bj-penn.home.webp",
+      "bytes": 23258,
+      "gitBlob": "e292320a2dfc46f4e8656b330ed2d6bdeafe0f9e",
+      "role": "legacy-home"
+    },
+    {
+      "file": "bj-penn.webp",
+      "bytes": 48636,
+      "gitBlob": "04fef9f41e3a5a877efa4a862e58e09949fa11c7",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "bo-nickal-thumb.webp",
+      "bytes": 8514,
+      "gitBlob": "682deadee81c869f9867408582a2e79da886c1f7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "bogdan-guskov-thumb.webp",
+      "bytes": 6720,
+      "gitBlob": "c7acc2e18f787e27e84b8f878845a769c448f139",
+      "role": "thumbnail"
+    },
+    {
+      "file": "brad-tavares-thumb.webp",
+      "bytes": 8766,
+      "gitBlob": "a7bdc3442573764a344b47b1289d8485896ba095",
+      "role": "thumbnail"
+    },
+    {
+      "file": "brady-hiestand-spotlight.webp",
+      "bytes": 67708,
+      "gitBlob": "e38b183f4af4f49607469f33b47db744f9b4a9c3",
+      "role": "spotlight"
+    },
+    {
+      "file": "brady-hiestand-thumb.webp",
+      "bytes": 19700,
+      "gitBlob": "ba10a3643800f9d32571cabea1a73d120e4a951b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "brandon-moreno-thumb.webp",
+      "bytes": 8374,
+      "gitBlob": "a6062ae92720981f5eeb8441f318ab5c5c3f4a91",
+      "role": "thumbnail"
+    },
+    {
+      "file": "brandon-moreno.home.webp",
+      "bytes": 40286,
+      "gitBlob": "1b60e4abeaa9a43116f489bd74f5e84e7b218f3d",
+      "role": "legacy-home"
+    },
+    {
+      "file": "brandon-moreno.webp",
+      "bytes": 81528,
+      "gitBlob": "03cfba24268ea3d565937e05b51f4ab413b6433c",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "brandon-royval-thumb.webp",
+      "bytes": 8600,
+      "gitBlob": "e12109cf31390e539ecbdc9a083793246bb43c5d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "brandon-royval.webp",
+      "bytes": 59182,
+      "gitBlob": "b8a0e76543353e256c5a739bda4978a0f2139d7f",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "brendan-allen-spotlight.webp",
+      "bytes": 324726,
+      "gitBlob": "d5305ccfa6f54070a0ca09670e15267304d2898e",
+      "role": "spotlight"
+    },
+    {
+      "file": "brendan-allen-thumb.webp",
+      "bytes": 79108,
+      "gitBlob": "33b77dfc17b221481a872bbec7d919d1c2ace825",
+      "role": "thumbnail"
+    },
+    {
+      "file": "brendan-schaub-thumb.webp",
+      "bytes": 6634,
+      "gitBlob": "6d04430d9a88ee7086090ed91233b9f0e438b1a7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "brian-ortega-thumb.webp",
+      "bytes": 8796,
+      "gitBlob": "fa7bb80c4b25dca9b69866439314b7c0f7ac87c0",
+      "role": "thumbnail"
+    },
+    {
+      "file": "brock-lesnar-thumb.webp",
+      "bytes": 5862,
+      "gitBlob": "d6f864f5d958a69457619d337fe969700b1a9bf2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "brock-lesnar.home.webp",
+      "bytes": 35764,
+      "gitBlob": "d567a8b3bde49b857b75f480e2dd5591158040d5",
+      "role": "legacy-home"
+    },
+    {
+      "file": "brock-lesnar.webp",
+      "bytes": 87300,
+      "gitBlob": "9fdc0b396f2e1bd7fab500a02885bd4a5ce3c15c",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "cain-velasquez-thumb.webp",
+      "bytes": 5698,
+      "gitBlob": "5cd5c2adb87899c57780a46cf64cbc19da7cd03e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cain-velasquez.home.webp",
+      "bytes": 32154,
+      "gitBlob": "b5c7a3b0a1e3c6fe73dddeb8926be8703f94b2fe",
+      "role": "legacy-home"
+    },
+    {
+      "file": "cain-velasquez.webp",
+      "bytes": 83734,
+      "gitBlob": "7ca2b4512831a6128390dbea0906948aa3b28ca7",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "calvin-kattar-thumb.webp",
+      "bytes": 9350,
+      "gitBlob": "2e733b237f40c5e685c2ccf4afb1ba5666e3834b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cam-nelson-thumb.webp",
+      "bytes": 53696,
+      "gitBlob": "d2b6b3a52f905f0c3f09269c69b7f37435aa6fb1",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cam-rowston-thumb.webp",
+      "bytes": 76122,
+      "gitBlob": "d1b20bf0c2174367bc2eb4f366cfd6afd5b07951",
+      "role": "thumbnail"
+    },
+    {
+      "file": "carla-esparza-thumb.webp",
+      "bytes": 6614,
+      "gitBlob": "56b141425afe5f218eb1e21606204b3cff654402",
+      "role": "thumbnail"
+    },
+    {
+      "file": "carla-esparza.home.webp",
+      "bytes": 37586,
+      "gitBlob": "194352a6b75a383d2b3c92840d13e33585431688",
+      "role": "legacy-home"
+    },
+    {
+      "file": "carla-esparza.webp",
+      "bytes": 44574,
+      "gitBlob": "29624b00ddb7651c1340cd242ea8abb5140898c9",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "carli-judice-thumb.webp",
+      "bytes": 4688,
+      "gitBlob": "ed66e3dbbd1fb2f7f901c236ac502c1471da6257",
+      "role": "thumbnail"
+    },
+    {
+      "file": "carlos-condit-thumb.webp",
+      "bytes": 6732,
+      "gitBlob": "a3bf35a35055d8bb9c1e2d98d56bcc2b19ef5055",
+      "role": "thumbnail"
+    },
+    {
+      "file": "carlos-leal-thumb.webp",
+      "bytes": 68804,
+      "gitBlob": "92c2dc6593cd6908635330792e0fea6c88885f9f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "carlos-prates-spotlight.webp",
+      "bytes": 335964,
+      "gitBlob": "5765cb0502bd98b7053fc586bfad3714fc56e0fc",
+      "role": "spotlight"
+    },
+    {
+      "file": "cat-zingano-thumb.webp",
+      "bytes": 12130,
+      "gitBlob": "3f76c4fa973a78b20147739bf359d6ce5f6e819c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cesar-almeida-thumb.webp",
+      "bytes": 48668,
+      "gitBlob": "00d98f2b56f649f470b2df2b52294a8393b20bad",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chael-sonnen-thumb.webp",
+      "bytes": 7024,
+      "gitBlob": "e21aa04148ccc21ae427e090eed5b50ffa8a7f1f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chael-sonnen.home.webp",
+      "bytes": 43868,
+      "gitBlob": "117d70a8e62c299953420a84690d65af6ae4bb06",
+      "role": "legacy-home"
+    },
+    {
+      "file": "chael-sonnen.webp",
+      "bytes": 69048,
+      "gitBlob": "c0452ba1679e0a855c8cacf0f7b6e613102c2521",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "chan-sung-jung-thumb.webp",
+      "bytes": 7778,
+      "gitBlob": "02d50b3d74f5aae0de692be93fe61b2a4d208561",
+      "role": "thumbnail"
+    },
+    {
+      "file": "charles-johnson-thumb.webp",
+      "bytes": 64104,
+      "gitBlob": "b946a5af03ca60cacaddde5ba0d2e5d75665b1d3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "charles-oliveira-spotlight.webp",
+      "bytes": 344950,
+      "gitBlob": "805e0b79613b253599957a46046e9dacc162bb05",
+      "role": "spotlight"
+    },
+    {
+      "file": "charles-oliveira-thumb.webp",
+      "bytes": 2042,
+      "gitBlob": "0337f3371c1d08ccf9e291bc6b76a5ed6f1f36a5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "charles-oliveira.home.webp",
+      "bytes": 52666,
+      "gitBlob": "693805526520961eeb2f5e3ddac5e5b2084ad5ca",
+      "role": "legacy-home"
+    },
+    {
+      "file": "charles-oliveira.webp",
+      "bytes": 102604,
+      "gitBlob": "a79cfe0ad34fb70329393bb077d4843fe36fb965",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "charles-radtke-thumb.webp",
+      "bytes": 42328,
+      "gitBlob": "4f53ecf49c87b0ad547a945b2fdf9f872c9b23a6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chase-hooper-thumb.webp",
+      "bytes": 7994,
+      "gitBlob": "f200cc670b0432950e7384b38db9ef016914dbed",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chase-sherman-thumb.webp",
+      "bytes": 8398,
+      "gitBlob": "7f47f1aea196695a35726ccf1353a44c601bcf76",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chidi-njokuani-thumb.webp",
+      "bytes": 7696,
+      "gitBlob": "843a5afcf4cd17f5a76f1ce384dc56d911500bfc",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chris-duncan-thumb.webp",
+      "bytes": 48360,
+      "gitBlob": "35904144c3441ffc0bca8fa58dad51214f976c3e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chris-gutierrez-thumb.webp",
+      "bytes": 51528,
+      "gitBlob": "a8995e88ffc76152ea2536ecec2471782639f341",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chris-leben-thumb.webp",
+      "bytes": 10052,
+      "gitBlob": "dc6647f19933d178cc19895d9736d86726fe3d53",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chris-lytle-thumb.webp",
+      "bytes": 8738,
+      "gitBlob": "0b4bd2a0fdb1430c5c6edf4e59955c5ac3b8656c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chris-padilla-thumb.webp",
+      "bytes": 78488,
+      "gitBlob": "e18b8f61b9d6d001e73ba4748e001e4e93df8ad2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chris-weidman-thumb.webp",
+      "bytes": 7778,
+      "gitBlob": "934e94e4bccb79efdf04a4592b0a897a54142b2a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chris-weidman.home.webp",
+      "bytes": 36856,
+      "gitBlob": "8dfd53f1713437c0a8107e4438bd9d454de2f68e",
+      "role": "legacy-home"
+    },
+    {
+      "file": "chris-weidman.webp",
+      "bytes": 63256,
+      "gitBlob": "fb21b26a85fcab8a6063236b151b3b32494ab212",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "christian-leroy-duncan-spotlight.webp",
+      "bytes": 289234,
+      "gitBlob": "ab1d913d613c7b5c74b42318c200bb47056e200c",
+      "role": "spotlight"
+    },
+    {
+      "file": "christian-leroy-duncan-thumb.webp",
+      "bytes": 7542,
+      "gitBlob": "5d84521d6c83ca647d746a4c99b20322e5eac2ad",
+      "role": "thumbnail"
+    },
+    {
+      "file": "christopher-ewert-thumb.webp",
+      "bytes": 48828,
+      "gitBlob": "cbf74f794d9dc50669fc1657a492daaf19114cfa",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chuck-liddell-thumb.webp",
+      "bytes": 6516,
+      "gitBlob": "ae99b3c27f878149b53506fb46cd2d919e51e8d2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "chuck-liddell.home.webp",
+      "bytes": 35690,
+      "gitBlob": "674c60de28d4681fed38bb12b49f13a9e7769c79",
+      "role": "legacy-home"
+    },
+    {
+      "file": "chuck-liddell.webp",
+      "bytes": 102464,
+      "gitBlob": "346b5e2e59acd89d5af487ed24cb79038391be6b",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "ciryl-gane-spotlight.webp",
+      "bytes": 343682,
+      "gitBlob": "eb9a27ad2f5f9dd1cb37c8cb4eefaba81e925c2a",
+      "role": "spotlight"
+    },
+    {
+      "file": "ciryl-gane-thumb.webp",
+      "bytes": 8584,
+      "gitBlob": "9b10c3d65607699387f8c379bcda9c27d9560a04",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ciryl-gane.home.webp",
+      "bytes": 44006,
+      "gitBlob": "a3ed0b602547b44fee797ee91bcc719740f27d4f",
+      "role": "legacy-home"
+    },
+    {
+      "file": "ciryl-gane.webp",
+      "bytes": 907828,
+      "gitBlob": "94e9765a3396278276c163e8da130f5af98f011a",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "claudia-gadelha-thumb.webp",
+      "bytes": 8998,
+      "gitBlob": "f3b7953cb33ee2cfb2d31a773132ca5ced0a84a6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "clay-guida-thumb.webp",
+      "bytes": 9004,
+      "gitBlob": "c8c743bc0628bf0c2ea41e2efe9df5dddbdea245",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cm-punk-thumb.webp",
+      "bytes": 7224,
+      "gitBlob": "755555da8a65d0f29f79aaa535b9f1f2bbfa224c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cody-durden-thumb.webp",
+      "bytes": 31280,
+      "gitBlob": "0a67f41208df0fe6fdfd11f9d2ed64328515b7a3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cody-garbrandt-thumb.webp",
+      "bytes": 9536,
+      "gitBlob": "2fd40edcbd9edc084968e3a503c488a5e91c773a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cody-haddon-thumb.webp",
+      "bytes": 52258,
+      "gitBlob": "613c807eee116b945e6020ca47d733a254822527",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cody-pfister-thumb.webp",
+      "bytes": 7546,
+      "gitBlob": "f319436522d2ae8c2283605fba0975c7ea654d7a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "colby-covington-thumb.webp",
+      "bytes": 9540,
+      "gitBlob": "06d4bc15c5a3ecc03ef4baa18e5d60655f8fdbd7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cole-miller-thumb.webp",
+      "bytes": 6678,
+      "gitBlob": "956f9c8580c43b7324e624f053a5a91b6b0200be",
+      "role": "thumbnail"
+    },
+    {
+      "file": "conor-mcgregor-thumb.webp",
+      "bytes": 5474,
+      "gitBlob": "a2568a9fae714a4e100e64489858fd1ca923d43f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "conor-mcgregor.home.webp",
+      "bytes": 44662,
+      "gitBlob": "236f854f377de2110fc13a4009d22f514acb93f1",
+      "role": "legacy-home"
+    },
+    {
+      "file": "conor-mcgregor.webp",
+      "bytes": 76378,
+      "gitBlob": "13593e9b1edf87c9cd1bdc376e80fbc2a558118c",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "cory-sandhagen-thumb.webp",
+      "bytes": 8082,
+      "gitBlob": "2d569668a02703b79c70e699accd25d93f51f6b0",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cory-sandhagen.webp",
+      "bytes": 89962,
+      "gitBlob": "078aaf18b6a47a5ffcee0d1ebdb4a4f79004e2b5",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "cris-cyborg-thumb.webp",
+      "bytes": 7764,
+      "gitBlob": "f9d001af5392733b1a40892035c71dc8937b5fc5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cris-cyborg.home.webp",
+      "bytes": 36610,
+      "gitBlob": "fb38411697f5a996168d2130abe3b6d058fc6f5b",
+      "role": "legacy-home"
+    },
+    {
+      "file": "cris-cyborg.webp",
+      "bytes": 73354,
+      "gitBlob": "8797d4ddb1ad68d8a3a32b5d6ccd4dfa3ae42276",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "cristian-perez-gonzalez-thumb.webp",
+      "bytes": 81604,
+      "gitBlob": "ce39af989375b3adf9258456375617334f871ef6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cub-swanson-thumb.webp",
+      "bytes": 9044,
+      "gitBlob": "ba1c2d8f43dd4f5fdf64ebb748faa755600a9de9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "curtis-blaydes-thumb.webp",
+      "bytes": 8392,
+      "gitBlob": "6ff563fecfd682a11b3b502a8903726be9e2ba08",
+      "role": "thumbnail"
+    },
+    {
+      "file": "cynthia-calvillo-thumb.webp",
+      "bytes": 9780,
+      "gitBlob": "0c5e32d1fafc25ec532a168766efc0a5184e6ae8",
+      "role": "thumbnail"
+    },
+    {
+      "file": "damian-pinas-thumb.webp",
+      "bytes": 97640,
+      "gitBlob": "b29402befde3384eecf4f73afe3fcb208809b547",
+      "role": "thumbnail"
+    },
+    {
+      "file": "damian-rzepecki-thumb.webp",
+      "bytes": 6844,
+      "gitBlob": "9d2191eac7a887bdcf1eb4bfa08c55cb2d032441",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dan-hardy-thumb.webp",
+      "bytes": 7084,
+      "gitBlob": "eed23411da0f73ebcdbb9427675dcd2e660e5834",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dan-henderson-thumb.webp",
+      "bytes": 1556,
+      "gitBlob": "1efa99cfd1b25d914e403352e9407dad06f816a6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dan-henderson.home.webp",
+      "bytes": 45530,
+      "gitBlob": "f09ebe50e7cb7a5a12eb8e69f90017e471b4038d",
+      "role": "legacy-home"
+    },
+    {
+      "file": "dan-henderson.webp",
+      "bytes": 92702,
+      "gitBlob": "4aa5aa42f16ea316cbfdb6324e0d214bd15f56eb",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "dan-hooker-spotlight.webp",
+      "bytes": 94450,
+      "gitBlob": "86233535385a4709670bbe8ef340ffe95d69bcf7",
+      "role": "spotlight"
+    },
+    {
+      "file": "dan-hooker-thumb.webp",
+      "bytes": 8730,
+      "gitBlob": "fe9936e8f43c3c2c9c9b591e6a55da77741b5411",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dan-ige-thumb.webp",
+      "bytes": 9516,
+      "gitBlob": "469beb361767234bf3399d8d3662603faf2ce1b6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "daniel-cormier-thumb.webp",
+      "bytes": 7310,
+      "gitBlob": "e47ec2bc4925472fc9bc947cb89d9b859b4b3837",
+      "role": "thumbnail"
+    },
+    {
+      "file": "daniel-cormier.home.webp",
+      "bytes": 38660,
+      "gitBlob": "86951f1f744d4201266c952a49fcd77058c265cd",
+      "role": "legacy-home"
+    },
+    {
+      "file": "daniel-cormier.webp",
+      "bytes": 69478,
+      "gitBlob": "165be701016d2b1677982f0b4fff0e8928106d05",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "daniel-rodriguez-profile.webp",
+      "bytes": 82778,
+      "gitBlob": "b05255b87ddea72951d46d09587dbcf32e9fe4ab",
+      "role": "legacy-profile"
+    },
+    {
+      "file": "daniel-rodriguez-thumb.webp",
+      "bytes": 10436,
+      "gitBlob": "c53d66b66eff6acb4b1cdf25d9c2be2cc9f96554",
+      "role": "thumbnail"
+    },
+    {
+      "file": "daniil-donchenko-spotlight.webp",
+      "bytes": 69736,
+      "gitBlob": "01c9f9f70b72fe8d024c9db37715d169ceea17ec",
+      "role": "spotlight"
+    },
+    {
+      "file": "daniil-donchenko-thumb.webp",
+      "bytes": 7866,
+      "gitBlob": "4cd1b76af8b959b44975a82e4e2e0c4927cd8ac3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "danny-castillo-thumb.webp",
+      "bytes": 7496,
+      "gitBlob": "3acbadf936ea35a53fa26d55a26ba83372b26d6e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "daron-cruickshank-thumb.webp",
+      "bytes": 9598,
+      "gitBlob": "fadadf0db1f5db2b1688bdc772cd1a0f6dc5239a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "darren-elkins-thumb.webp",
+      "bytes": 8710,
+      "gitBlob": "9de1fd1b3c171baf709544f151e9ca28f70825cf",
+      "role": "thumbnail"
+    },
+    {
+      "file": "darren-till-thumb.webp",
+      "bytes": 7670,
+      "gitBlob": "2519af05a595a9e4f0f9b65848b7e63e8870973c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "deiveson-figueiredo-thumb.webp",
+      "bytes": 7246,
+      "gitBlob": "d4d18731b1a3090a2aa3b305da18de9a6079a14f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "deiveson-figueiredo.home.webp",
+      "bytes": 44596,
+      "gitBlob": "575439d2f6a86bbd1e2904a24fddf3ed450c60da",
+      "role": "legacy-home"
+    },
+    {
+      "file": "deiveson-figueiredo.webp",
+      "bytes": 106184,
+      "gitBlob": "f38113e11c22e08d9045664a97c58476569430a3",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "demetrious-johnson-thumb.webp",
+      "bytes": 4706,
+      "gitBlob": "d8227105a1d02be0f9082249bf91b6f93daf945c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "demetrious-johnson.home.webp",
+      "bytes": 29118,
+      "gitBlob": "84e03c5b2cd80bf7977740949905f675c4e9dfdc",
+      "role": "legacy-home"
+    },
+    {
+      "file": "demetrious-johnson.webp",
+      "bytes": 60764,
+      "gitBlob": "b951bed2c673be442d82128e50297e5731c0b05c",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "demian-maia-thumb.webp",
+      "bytes": 8336,
+      "gitBlob": "d48144be18eceaa1fa3b69103352d3a79f6925cd",
+      "role": "thumbnail"
+    },
+    {
+      "file": "denise-gomes-thumb.webp",
+      "bytes": 7756,
+      "gitBlob": "3d9e8b6833503de063209e349af04b904acd7753",
+      "role": "thumbnail"
+    },
+    {
+      "file": "derek-brunson-thumb.webp",
+      "bytes": 8408,
+      "gitBlob": "356403bc4fd5dc39e908c61caf9ea9a2a5cfab9a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "derrick-lewis-thumb.webp",
+      "bytes": 9462,
+      "gitBlob": "6e0c04bfb7d6982297b3852a14ed46e7295982cd",
+      "role": "thumbnail"
+    },
+    {
+      "file": "diego-ferreira-thumb.webp",
+      "bytes": 8172,
+      "gitBlob": "e4c8af6e479050b00a2247564214984ed701ebde",
+      "role": "thumbnail"
+    },
+    {
+      "file": "diego-lopes-spotlight.webp",
+      "bytes": 262478,
+      "gitBlob": "196e5f498b81a203046a97e71458ddcdb362e4dd",
+      "role": "spotlight"
+    },
+    {
+      "file": "diego-lopes-thumb.webp",
+      "bytes": 57848,
+      "gitBlob": "4a1aa26f31d1223b87ea9af519e3e31e59669e9c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "diego-sanchez-thumb.webp",
+      "bytes": 7714,
+      "gitBlob": "efcd4d853de8dd6f6389a88ced6bee6d435de68c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dominick-cruz-thumb.webp",
+      "bytes": 4094,
+      "gitBlob": "d929351b1321f75290f2356217624096b3830789",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dominick-cruz.home.webp",
+      "bytes": 37530,
+      "gitBlob": "3b421528bd9c93d8daa2432f88e58f78e515a7a7",
+      "role": "legacy-home"
+    },
+    {
+      "file": "dominick-cruz.webp",
+      "bytes": 61544,
+      "gitBlob": "dd7c97de40b749cc771f25819058e4203ea3f57c",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "dominick-reyes-thumb.webp",
+      "bytes": 79280,
+      "gitBlob": "964b27132723c1599c8ae03db539d07151a3d73d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "donald-cerrone-thumb.webp",
+      "bytes": 7072,
+      "gitBlob": "9d571401a7429f875292ca1713303cf801e97f7a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "donte-johnson-thumb.webp",
+      "bytes": 8922,
+      "gitBlob": "411d5fa969d94276a0a531e238c1430e7f1018cf",
+      "role": "thumbnail"
+    },
+    {
+      "file": "drew-dober-thumb.webp",
+      "bytes": 52870,
+      "gitBlob": "4cc5375640c64fc666264b1853f30bf5494bb275",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dricus-du-plessis-thumb.webp",
+      "bytes": 5836,
+      "gitBlob": "f440bb3942db4e57eeda4ca5748b874d6be9aaf7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dricus-du-plessis.home.webp",
+      "bytes": 42682,
+      "gitBlob": "5cd6409028132d6f7d794588911de2be0122d986",
+      "role": "legacy-home"
+    },
+    {
+      "file": "dricus-du-plessis.webp",
+      "bytes": 264638,
+      "gitBlob": "b9f38baf32e440b6b12099851d662084cc815258",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "dusko-todorovic-thumb.webp",
+      "bytes": 7324,
+      "gitBlob": "e59203c84e03759ad36de79c20017fad77967b9f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dustin-poirier-thumb.webp",
+      "bytes": 2202,
+      "gitBlob": "d764a2ccbf7df1ee311778520799936a74955f7f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "dustin-poirier.home.webp",
+      "bytes": 39094,
+      "gitBlob": "f8cc049b21e994cf04709fba6b59e7d44f8cdbeb",
+      "role": "legacy-home"
+    },
+    {
+      "file": "dustin-poirier.webp",
+      "bytes": 105084,
+      "gitBlob": "b7bdd47943dccb0546173556700235ccafa9cc51",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "dustin-stoltzfus-thumb.webp",
+      "bytes": 7416,
+      "gitBlob": "7d532ad46f88ff99670c18e3b1b5adf23550360c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "edmen-shahbazyan-thumb.webp",
+      "bytes": 7922,
+      "gitBlob": "22236b6e0cf7475328f7a4e405e3f0c0bdeaed51",
+      "role": "thumbnail"
+    },
+    {
+      "file": "edson-barboza-thumb.webp",
+      "bytes": 8508,
+      "gitBlob": "c6ab1771d19f334e37eef0c3bde50705acdb956e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "eduardo-chapolin-thumb.webp",
+      "bytes": 6702,
+      "gitBlob": "58faa2bf72ce313648dabb09f581f92a96f1bb05",
+      "role": "thumbnail"
+    },
+    {
+      "file": "eduardo-henrique-thumb.webp",
+      "bytes": 6702,
+      "gitBlob": "58faa2bf72ce313648dabb09f581f92a96f1bb05",
+      "role": "thumbnail"
+    },
+    {
+      "file": "efrain-escudero-thumb.webp",
+      "bytes": 8662,
+      "gitBlob": "687e4a1599315b08d0e1119fd5ef604ce093a561",
+      "role": "thumbnail"
+    },
+    {
+      "file": "elves-brener-spotlight.webp",
+      "bytes": 76634,
+      "gitBlob": "6e2f73fbd181d638b19f50912ba0dc5aa0dc5a68",
+      "role": "spotlight"
+    },
+    {
+      "file": "elves-brener-thumb.webp",
+      "bytes": 20338,
+      "gitBlob": "0ba0d2f885dd97f38b5bbb8e8fefa8f47f8f788c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "eric-mcconico-thumb.webp",
+      "bytes": 7412,
+      "gitBlob": "d6dbebbaace7d08030f5bbac48364568c28913b8",
+      "role": "thumbnail"
+    },
+    {
+      "file": "erin-blanchfield-thumb.webp",
+      "bytes": 97274,
+      "gitBlob": "0fe938c33ca7ffccdf397ba5e7f0169ad42a8ac7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "esteban-ribovics-thumb.webp",
+      "bytes": 7528,
+      "gitBlob": "f30805f23a8ef7d7a19ceb02da70f9b978c2caac",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ethyn-ewing-thumb.webp",
+      "bytes": 63026,
+      "gitBlob": "72a6e187bca98a702f195b8b1804a3011a1d49e2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "fabricio-werdum-thumb.webp",
+      "bytes": 6404,
+      "gitBlob": "644e04e4702c2eee771cb090badace45fe93e64f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "fabricio-werdum.home.webp",
+      "bytes": 45364,
+      "gitBlob": "3ff2f651aedeaaab0b96d49e60a627704b454b8a",
+      "role": "legacy-home"
+    },
+    {
+      "file": "fabricio-werdum.webp",
+      "bytes": 131768,
+      "gitBlob": "8561e87f0bef6428fd1690e7078b5e7563bd52a4",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "farman-hasanov-thumb.webp",
+      "bytes": 24028,
+      "gitBlob": "5d226ae70149afef936860f58671a230f3562827",
+      "role": "thumbnail"
+    },
+    {
+      "file": "fatima-kline-thumb.webp",
+      "bytes": 8260,
+      "gitBlob": "6ec82804c517ef7667bec5cb045db16ecaaba05d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "felice-herrig-thumb.webp",
+      "bytes": 8440,
+      "gitBlob": "0da99e38597514594db8072b493c5d61a81941d1",
+      "role": "thumbnail"
+    },
+    {
+      "file": "forrest-griffin-thumb.webp",
+      "bytes": 8272,
+      "gitBlob": "f3c2b022868f924167a408c4dfb2d3566735dd83",
+      "role": "thumbnail"
+    },
+    {
+      "file": "forrest-griffin.home.webp",
+      "bytes": 46688,
+      "gitBlob": "1914c12a1ca4155434482fae2f022d9a84b8b1b9",
+      "role": "legacy-home"
+    },
+    {
+      "file": "forrest-griffin.webp",
+      "bytes": 80130,
+      "gitBlob": "9320f004932507bbd69c0980004ca6769eba62e4",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "francis-ngannou-thumb.webp",
+      "bytes": 4566,
+      "gitBlob": "c5302ea9553fecce344f7e39ff8a8aade0278877",
+      "role": "thumbnail"
+    },
+    {
+      "file": "francis-ngannou.home.webp",
+      "bytes": 28272,
+      "gitBlob": "591aac4dc34b9d063ce5426334ae0444000ff8a9",
+      "role": "legacy-home"
+    },
+    {
+      "file": "francis-ngannou.webp",
+      "bytes": 43782,
+      "gitBlob": "cb181df6cdd660bd6d142913d30f43150030b1f4",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "frank-camacho-thumb.webp",
+      "bytes": 8588,
+      "gitBlob": "da78b2bd13c749d0c40b41ce7fa0076b4516b021",
+      "role": "thumbnail"
+    },
+    {
+      "file": "frank-mir-thumb.webp",
+      "bytes": 7666,
+      "gitBlob": "0fe4aaf476f27d63f94bfa0a742b2b222dc8e37c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "frank-shamrock-thumb.webp",
+      "bytes": 5950,
+      "gitBlob": "ffcb116ba818130854009dd1e43667635b4c0dca",
+      "role": "thumbnail"
+    },
+    {
+      "file": "frank-shamrock.webp",
+      "bytes": 53420,
+      "gitBlob": "f59d283d3702b48482bacc1a4ea5565bdacdda31",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "frankie-edgar-thumb.webp",
+      "bytes": 6130,
+      "gitBlob": "b7c24fe1974c289db2d48b4bc39e50ff7b0dea7b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "frankie-edgar.home.webp",
+      "bytes": 36620,
+      "gitBlob": "bcb82bfa02d9d0254081085159d5790f22d70db8",
+      "role": "legacy-home"
+    },
+    {
+      "file": "frankie-edgar.webp",
+      "bytes": 69674,
+      "gitBlob": "eb73c962ac9c9a3a1c2ad3a05a9118293dd17854",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "gable-steveson-thumb.webp",
+      "bytes": 9854,
+      "gitBlob": "b9c0f39fa012989a94fb9c2e8b1b15e84dca73cd",
+      "role": "thumbnail"
+    },
+    {
+      "file": "gabriel-gonzaga-thumb.webp",
+      "bytes": 7178,
+      "gitBlob": "104648d33201c8e52c095b9af067f1e92f1623d4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "georges-st-pierre-thumb.webp",
+      "bytes": 2828,
+      "gitBlob": "0418232e5ad92f5cadba8a11aef69277fac1ba3e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "georges-st-pierre.home.webp",
+      "bytes": 28984,
+      "gitBlob": "85584b8cd5adb6edc254e245cd14d9c26bddf468",
+      "role": "legacy-home"
+    },
+    {
+      "file": "georges-st-pierre.webp",
+      "bytes": 66106,
+      "gitBlob": "9df1372548b8e480a5e284963d12621832ba349c",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "gerald-meerschaert-thumb.webp",
+      "bytes": 76472,
+      "gitBlob": "d29a381e3bef1e99c8e7aa185c1d5dc9288696ad",
+      "role": "thumbnail"
+    },
+    {
+      "file": "germaine-de-randamie-thumb.webp",
+      "bytes": 8254,
+      "gitBlob": "281f40d7e6e1209090b196ed5025f4c1f02b88a5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "gilbert-burns-thumb.webp",
+      "bytes": 8634,
+      "gitBlob": "ed62d50f872643e9da3fa2bf8a2c93c8433531f1",
+      "role": "thumbnail"
+    },
+    {
+      "file": "gilbert-melendez-thumb.webp",
+      "bytes": 9102,
+      "gitBlob": "7196b27f76942b7a41d0b4050f0e0b8e30dd4838",
+      "role": "thumbnail"
+    },
+    {
+      "file": "gilbert-urbina-thumb.webp",
+      "bytes": 9922,
+      "gitBlob": "9e906f7ca50ab8f2761ec373e3076f02575d325d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "gillian-robertson-spotlight.webp",
+      "bytes": 79694,
+      "gitBlob": "aeef27ae9b195edbd64f34558f57022d3f1bd47a",
+      "role": "spotlight"
+    },
+    {
+      "file": "gillian-robertson-thumb.webp",
+      "bytes": 8056,
+      "gitBlob": "9d6ec84b1cfc16622d5499caf3ca939cafe2432e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "gleison-tibau-thumb.webp",
+      "bytes": 9230,
+      "gitBlob": "b4a81221fe84ffa0bdec44ae3b4fb6768c149ee1",
+      "role": "thumbnail"
+    },
+    {
+      "file": "glover-teixeira-thumb.webp",
+      "bytes": 5890,
+      "gitBlob": "400c2444be7860da4f4f7f90b8093dceaede8add",
+      "role": "thumbnail"
+    },
+    {
+      "file": "glover-teixeira.home.webp",
+      "bytes": 34550,
+      "gitBlob": "2f7803817b7b84c5c51e52433cac26915aff1487",
+      "role": "legacy-home"
+    },
+    {
+      "file": "glover-teixeira.webp",
+      "bytes": 70108,
+      "gitBlob": "35abad4ad565a70ee616584da6aa5e13f45d2aa2",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "grant-dawson-thumb.webp",
+      "bytes": 75222,
+      "gitBlob": "c587dbc52e14947f675390a4b650d51fc088cc8b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "gray-maynard-thumb.webp",
+      "bytes": 9634,
+      "gitBlob": "e0ee2bd2aa3fec83d74cb3a8929714a64a124cb0",
+      "role": "thumbnail"
+    },
+    {
+      "file": "greg-hardy-thumb.webp",
+      "bytes": 10640,
+      "gitBlob": "2faef979084aabc5a823a5a4ccaff90b9ba1251d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "gregory-rodrigues-spotlight.webp",
+      "bytes": 58870,
+      "gitBlob": "2b9eb0eb197bb1f855a38ab473c9d164fd31f5ba",
+      "role": "spotlight"
+    },
+    {
+      "file": "gregory-rodrigues-thumb.webp",
+      "bytes": 4730,
+      "gitBlob": "a95a8cc868a6fce527c0265e54edf8ede971b4c6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "guilherme-pat-thumb.webp",
+      "bytes": 6768,
+      "gitBlob": "3df53970c8a981aedadcee415106c7737e7ea906",
+      "role": "thumbnail"
+    },
+    {
+      "file": "hannah-cifers-thumb.webp",
+      "bytes": 9776,
+      "gitBlob": "d9d720afb7f968d04702f26614093329870b33ae",
+      "role": "thumbnail"
+    },
+    {
+      "file": "henry-cejudo-thumb.webp",
+      "bytes": 4024,
+      "gitBlob": "1dd835e38083bb86d9fd3bc05ab0b7b441442492",
+      "role": "thumbnail"
+    },
+    {
+      "file": "henry-cejudo.home.webp",
+      "bytes": 39330,
+      "gitBlob": "35b808677ceca72fd3459bb13eeeee49acb24347",
+      "role": "legacy-home"
+    },
+    {
+      "file": "henry-cejudo.webp",
+      "bytes": 56774,
+      "gitBlob": "39a970604f015c30c8fcdb5ca9591e04707cb932",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "holly-holm-thumb.webp",
+      "bytes": 10656,
+      "gitBlob": "0c71f70f44226c4950be1aff6693325077294f7c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "holly-holm.home.webp",
+      "bytes": 43478,
+      "gitBlob": "71c9122cdc5f2d959b6c3bba1a5d19b619e4be62",
+      "role": "legacy-home"
+    },
+    {
+      "file": "holly-holm.webp",
+      "bytes": 165424,
+      "gitBlob": "5db3a6adf395f95259a96456862760e77967fd7a",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "houston-alexander-thumb.webp",
+      "bytes": 9336,
+      "gitBlob": "24bb1d50088350112ecde780165c04bff0f7d864",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ian-garry-spotlight.webp",
+      "bytes": 55926,
+      "gitBlob": "f2bc5771d6269104a30ac99bfdd71fbf81210c11",
+      "role": "spotlight"
+    },
+    {
+      "file": "ian-machado-garry-thumb.webp",
+      "bytes": 6444,
+      "gitBlob": "af25aa7361f1b1f8411f6465266e4644f36dc59b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ilia-topuria-thumb.webp",
+      "bytes": 8436,
+      "gitBlob": "3de888ee65db498d9848190a8ba0dc751daf686d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ilia-topuria.home.webp",
+      "bytes": 39012,
+      "gitBlob": "d48fa7434dfdb7ec705a6f7c0c1d7dbca77eaabb",
+      "role": "legacy-home"
+    },
+    {
+      "file": "ilia-topuria.webp",
+      "bytes": 80208,
+      "gitBlob": "fe92f74d7792667186f20e8b97c46739d58d5463",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "ilimbek-akylbek-spotlight.webp",
+      "bytes": 61144,
+      "gitBlob": "8d758c05a55ca53674a08f6022cc0fd9c21f5097",
+      "role": "spotlight"
+    },
+    {
+      "file": "imanol-rodriguez-thumb.webp",
+      "bytes": 112566,
+      "gitBlob": "d23b6ec1a6b2db205aadd04cf42db0d76e783150",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ion-cutelaba-thumb.webp",
+      "bytes": 52498,
+      "gitBlob": "dc55a7b12b33fe2cb4aa96b16466de1b26920d47",
+      "role": "thumbnail"
+    },
+    {
+      "file": "irene-aldana-thumb.webp",
+      "bytes": 9558,
+      "gitBlob": "56542ef0d51b6fde50e5008e11f59cd1348775b3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "islam-dulatov-thumb.webp",
+      "bytes": 7226,
+      "gitBlob": "864d171d1ace8067e9d9c04a390a6df60e76335c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "islam-makhachev-profile.webp",
+      "bytes": 91350,
+      "gitBlob": "3959e46b758361494937bbda5655097887ec1500",
+      "role": "legacy-profile"
+    },
+    {
+      "file": "islam-makhachev-spotlight.webp",
+      "bytes": 82866,
+      "gitBlob": "fefb1a8e168adea3d16d7786cd2fac5f69652e9e",
+      "role": "spotlight"
+    },
+    {
+      "file": "islam-makhachev-thumb.webp",
+      "bytes": 10254,
+      "gitBlob": "96cbbfccf62ff478256c9eab9c47d6a103f0efaf",
+      "role": "thumbnail"
+    },
+    {
+      "file": "islam-makhachev.home.webp",
+      "bytes": 46786,
+      "gitBlob": "e148c57e4d383ad86a9bdf3cae7f06b57648fb5b",
+      "role": "legacy-home"
+    },
+    {
+      "file": "islam-makhachev.webp",
+      "bytes": 305192,
+      "gitBlob": "1bfbfacf35a71d90b14aedfaf8ad9573c036d791",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "ismael-bonfim-thumb.webp",
+      "bytes": 8226,
+      "gitBlob": "ef058b51c8e31f4338b5a50a74bd58b1e0a9c632",
+      "role": "thumbnail"
+    },
+    {
+      "file": "israel-adesanya-spotlight.webp",
+      "bytes": 315508,
+      "gitBlob": "2b7850e8c9b083dbc93ac0b9aa5312d21f01db7b",
+      "role": "spotlight"
+    },
+    {
+      "file": "israel-adesanya-thumb.webp",
+      "bytes": 5602,
+      "gitBlob": "140be808df4cdc4c888c4118bae607cbe1693300",
+      "role": "thumbnail"
+    },
+    {
+      "file": "israel-adesanya.home.webp",
+      "bytes": 33568,
+      "gitBlob": "4958af016aaa386646543819f7fb55e587a46d43",
+      "role": "legacy-home"
+    },
+    {
+      "file": "israel-adesanya.webp",
+      "bytes": 67540,
+      "gitBlob": "9c661f289968c3e1bb9e6f97ee5894b470ddb784",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "jacobe-smith-thumb.webp",
+      "bytes": 29182,
+      "gitBlob": "859204d4318fd3276d34c54120aed49af1da9ce4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jai-herbert-thumb.webp",
+      "bytes": 78856,
+      "gitBlob": "fecdf8568773e4cf87a6b037322c8cafac46cff6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jairzinho-rozenstruik-thumb.webp",
+      "bytes": 7702,
+      "gitBlob": "415ab6b9f84ed942d25573a17f8ad81d6d101f70",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jake-shields-thumb.webp",
+      "bytes": 7490,
+      "gitBlob": "56090bc9fa5bf6e2ba48ece14a3de9cb68866405",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jalin-turner-thumb.webp",
+      "bytes": 6740,
+      "gitBlob": "142082512e913884ce42054daa6b047b29d46e94",
+      "role": "thumbnail"
+    },
+    {
+      "file": "james-vick-thumb.webp",
+      "bytes": 7852,
+      "gitBlob": "f6d228ca2939544222ff1f9a2d15aeafdfd5039b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jan-blachowicz-thumb.webp",
+      "bytes": 8554,
+      "gitBlob": "40cc68a1242b7e6d5e291e61d52f30aaa696bd62",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jared-cannonier-thumb.webp",
+      "bytes": 8370,
+      "gitBlob": "a8e54f22c5109d2ab7edf840751551f608fbb6f9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jared-gordon-thumb.webp",
+      "bytes": 47306,
+      "gitBlob": "a3bbcfb3cc2731706fa3491352516cf50063a099",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jared-vanderaa-thumb.webp",
+      "bytes": 8462,
+      "gitBlob": "0e9b2020671b85b682d4adf2366724ec2cd946e9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jasmine-jasudavicius-thumb.webp",
+      "bytes": 88622,
+      "gitBlob": "3773b54d7c2c7644b779ebad3d17de0edbe7dc4e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jean-paul-lebosnoyani-thumb.webp",
+      "bytes": 77158,
+      "gitBlob": "60a037094c69b35585d8fae779a85755205304ac",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jean-silva-spotlight.webp",
+      "bytes": 90676,
+      "gitBlob": "82324802157b0960dea0ac781153d91150efe06c",
+      "role": "spotlight"
+    },
+    {
+      "file": "jeisla-chaves-thumb.webp",
+      "bytes": 6020,
+      "gitBlob": "c94f29f162ec173f497057d3b41c3ae0ca7f1da3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jeremy-stephens-thumb.webp",
+      "bytes": 8082,
+      "gitBlob": "5c40e9eb144360d135cb0bac73a95323af1aec24",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jessamyn-duke-thumb.webp",
+      "bytes": 9196,
+      "gitBlob": "e9257c57be088633a7805ad821c7c76aad4de3da",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jessica-andrade-thumb.webp",
+      "bytes": 8378,
+      "gitBlob": "1543d8be7672a88d4a9b0a766d83ba6ce78b2ca6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jessica-andrade.home.webp",
+      "bytes": 54896,
+      "gitBlob": "ed3a0e69cca4736709a9d9223c623d802d63708f",
+      "role": "legacy-home"
+    },
+    {
+      "file": "jessica-andrade.webp",
+      "bytes": 50108,
+      "gitBlob": "47b45e9621c8d858c05e67c14f515589061023c6",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "jessica-eye-thumb.webp",
+      "bytes": 8534,
+      "gitBlob": "4391c59d165c870a921a72f268f958eaa7b8386c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jim-miller-thumb.webp",
+      "bytes": 8314,
+      "gitBlob": "c93d4df175c5eaed93af7f045c8e0092568e0081",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jiri-prochazka-spotlight.webp",
+      "bytes": 305012,
+      "gitBlob": "31ec7161b372dd9722620c061bdad3bed435f2da",
+      "role": "spotlight"
+    },
+    {
+      "file": "joanna-jedrzejczyk-thumb.png",
+      "bytes": 1681398,
+      "gitBlob": "e81cde51a4c8c0b0f0b38456f86145d635a8c134",
+      "role": "thumbnail"
+    },
+    {
+      "file": "joanna-jedrzejczyk-thumb.webp",
+      "bytes": 6672,
+      "gitBlob": "9717a50241ba1db64a1f5ffbb1f305600a23ceec",
+      "role": "thumbnail"
+    },
+    {
+      "file": "joanna-jedrzejczyk.home.webp",
+      "bytes": 41546,
+      "gitBlob": "2257c2ac7c1e687b4695715aa4b4967e72b97bea",
+      "role": "legacy-home"
+    },
+    {
+      "file": "joanna-jedrzejczyk.png",
+      "bytes": 2025241,
+      "gitBlob": "261c6a644a9364460f2e9c903df2e7f4ed8e2c8c",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "joanna-jedrzejczyk.webp",
+      "bytes": 67510,
+      "gitBlob": "96a380b1b56ed56e78f818813da8bb127f6bca03",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "joaquin-buckley-spotlight.webp",
+      "bytes": 295480,
+      "gitBlob": "8cf22db80b6f40761896a39b48cd380a5c3448ea",
+      "role": "spotlight"
+    },
+    {
+      "file": "joaquin-buckley-thumb.webp",
+      "bytes": 77748,
+      "gitBlob": "c15ab6881912dc4acf4804f7db49dc0a0de43172",
+      "role": "thumbnail"
+    },
+    {
+      "file": "joe-lauzon-thumb.webp",
+      "bytes": 7284,
+      "gitBlob": "f250e141ee78506a8507067009c61cefbc7b4aee",
+      "role": "thumbnail"
+    },
+    {
+      "file": "joe-stevenson-thumb.webp",
+      "bytes": 6830,
+      "gitBlob": "5d15b58653dabe477d60a15099720dba7d5dec40",
+      "role": "thumbnail"
+    },
+    {
+      "file": "joel-alvarez-thumb.webp",
+      "bytes": 7414,
+      "gitBlob": "9ef10652cbeca538e68fce309d53420abd53a9d4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "johnny-walker-nov07-thumb.webp",
+      "bytes": 10604,
+      "gitBlob": "f601df771f9b092cce8ee4d7b3854280bb19f58e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "johnny-walker-thumb.webp",
+      "bytes": 8820,
+      "gitBlob": "4c960290f9e4c225e2dadff3b6f14b458c18bd5b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jon-fitch-thumb.webp",
+      "bytes": 8984,
+      "gitBlob": "f2f674313182c863edf1262baec444241944c080",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jon-jones-thumb.webp",
+      "bytes": 2996,
+      "gitBlob": "651360a14c9b767dff1948d4a0122a8b15dda9b7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jon-jones.home.webp",
+      "bytes": 49322,
+      "gitBlob": "0462d7ece0809ccec967a94938e92d12f56acabf",
+      "role": "legacy-home"
+    },
+    {
+      "file": "jon-jones.webp",
+      "bytes": 90518,
+      "gitBlob": "170f4aa110e025029ec5e2345c85d029595e3ae7",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "jorge-masvidal-thumb.webp",
+      "bytes": 7872,
+      "gitBlob": "a01d1a44ddbc8bc81102bfb87317ab7a9f5d5f17",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jose-aldo-thumb.webp",
+      "bytes": 7230,
+      "gitBlob": "0fee6ba156fd0f5e86814876f2f1f472ed3526b8",
+      "role": "thumbnail"
+    },
+    {
+      "file": "jose-aldo.home.webp",
+      "bytes": 41584,
+      "gitBlob": "a00251b0739e12c15c06e8213fae650d0e577240",
+      "role": "legacy-home"
+    },
+    {
+      "file": "jose-aldo.webp",
+      "bytes": 56334,
+      "gitBlob": "cc8c78dc480c26d1d58b185550afdc5ca0831c3c",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "jose-miguel-delgado-spotlight.webp",
+      "bytes": 73954,
+      "gitBlob": "9c6e1f710a265d2f7647e6e235e111bada4811c9",
+      "role": "spotlight"
+    },
+    {
+      "file": "jose-montanha-da-silva-thumb.webp",
+      "bytes": 45742,
+      "gitBlob": "bb11ccca987200dac8c55f1a7de23bf5f1d50329",
+      "role": "thumbnail"
+    },
+    {
+      "file": "joseph-benavidez-thumb.webp",
+      "bytes": 8700,
+      "gitBlob": "24b518e7c091e1cc68bcf9a4c41cf739cd5e9c25",
+      "role": "thumbnail"
+    },
+    {
+      "file": "josh-barnett-thumb.webp",
+      "bytes": 7632,
+      "gitBlob": "1198b26009d1d083df6e2325e9d896738c5e169c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "josh-emmett-thumb.webp",
+      "bytes": 9252,
+      "gitBlob": "6a83276d37954bf21813fef54bf5aaa926e8f135",
+      "role": "thumbnail"
+    },
+    {
+      "file": "josh-hokit-spotlight.webp",
+      "bytes": 343884,
+      "gitBlob": "bee79dbc512892b3083d44eceb031858493365d7",
+      "role": "spotlight"
+    },
+    {
+      "file": "josh-koscheck-thumb.webp",
+      "bytes": 8926,
+      "gitBlob": "6207d355c004f2e14de2d47e2774235d14692f6e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "joshua-culibao-thumb.webp",
+      "bytes": 8336,
+      "gitBlob": "aedad41ba8eac0040eae9246a9a0ca9258005f8e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "joshua-van-spotlight.webp",
+      "bytes": 345560,
+      "gitBlob": "d1eaebb15b29f26894ae3d917d5a5f5aa23dd163",
+      "role": "spotlight"
+    },
+    {
+      "file": "joshua-van-thumb.webp",
+      "bytes": 8384,
+      "gitBlob": "1d133343a02a952606de8e64b25da0df1dd6b5b3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "joshua-van.home.webp",
+      "bytes": 48752,
+      "gitBlob": "4482ce6be00ddc2f1f6c12b44d6ed3808b7abc1f",
+      "role": "legacy-home"
+    },
+    {
+      "file": "joshua-van.webp",
+      "bytes": 77538,
+      "gitBlob": "0a18e74469f268fc4dd5c2c780aa40a0a93e4072",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "josiah-harrell-spotlight.webp",
+      "bytes": 103654,
+      "gitBlob": "e08189b5f96c54f0dfdf027245c3253e10117165",
+      "role": "spotlight"
+    },
+    {
+      "file": "josiah-harrell-thumb.webp",
+      "bytes": 25136,
+      "gitBlob": "dcdb2c9c80711fe1816c3a0281282ce4e6108fa2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "julianna-pena-thumb.webp",
+      "bytes": 10340,
+      "gitBlob": "0ae9852d014b3fcaf757c15d5b0767b873cf679f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "julianna-pena.home.webp",
+      "bytes": 59690,
+      "gitBlob": "aa160aff3880ebc81d48861f0dd3484aeacfafba",
+      "role": "legacy-home"
+    },
+    {
+      "file": "julianna-pena.webp",
+      "bytes": 56550,
+      "gitBlob": "be46c29b3d204d6ae39f6bf6d99b3816a5970efa",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "julien-leblanc-thumb.webp",
+      "bytes": 48488,
+      "gitBlob": "ecc966a583dabd546d01f4975bab166c7f399168",
+      "role": "thumbnail"
+    },
+    {
+      "file": "julius-walker-thumb.webp",
+      "bytes": 75894,
+      "gitBlob": "119c2e07d7a58d86fed07aa7387b040367628bec",
+      "role": "thumbnail"
+    },
+    {
+      "file": "junior-dos-santos-thumb.webp",
+      "bytes": 8340,
+      "gitBlob": "01f230ac32bfa1255e48fbbede079121b9149886",
+      "role": "thumbnail"
+    },
+    {
+      "file": "junior-dos-santos.home.webp",
+      "bytes": 26288,
+      "gitBlob": "0699d1428352d540623907ebc7bb7bb01d94b22e",
+      "role": "legacy-home"
+    },
+    {
+      "file": "junior-dos-santos.webp",
+      "bytes": 93656,
+      "gitBlob": "deaee7a39129749efc7140da84ce16aab2fba86e",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "junior-tafa-thumb.webp",
+      "bytes": 5698,
+      "gitBlob": "ea9b14c37d4fd68bc1174d8128e212181339e4d6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "justin-gaethje-thumb.webp",
+      "bytes": 6472,
+      "gitBlob": "e321f8c62063468b8d071456532419a6a9771631",
+      "role": "thumbnail"
+    },
+    {
+      "file": "justin-gaethje.home.webp",
+      "bytes": 40870,
+      "gitBlob": "c66d91e3fc997f40f50072e2da2d675841341307",
+      "role": "legacy-home"
+    },
+    {
+      "file": "justin-gaethje.webp",
+      "bytes": 59020,
+      "gitBlob": "4f7218d41060919e17b755a94d8123443755c56d",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "justin-jaynes-thumb.webp",
+      "bytes": 8288,
+      "gitBlob": "eaf1a4c93969c237608e8e64c220a7260fe524c2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kai-asakura-thumb.webp",
+      "bytes": 6394,
+      "gitBlob": "1da2ea8f6eaedb0b19338fa56c8747fb4b661102",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kai-kamaka-iii-thumb.webp",
+      "bytes": 78170,
+      "gitBlob": "022d7324cc8a8e74b005065d116c09d83cbb27cb",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kamaru-usman-thumb.webp",
+      "bytes": 6314,
+      "gitBlob": "02917c606ec390166029938056359e79397b6e19",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kamaru-usman.home.webp",
+      "bytes": 38820,
+      "gitBlob": "4d99d998e3266a3c72b1ede3f76e47e6d1168370",
+      "role": "legacy-home"
+    },
+    {
+      "file": "kamaru-usman.webp",
+      "bytes": 53050,
+      "gitBlob": "f403f6cc8ed5c4bc60984d2f8c05ca2a2c058fb5",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "karolina-kowalkiewicz-thumb.webp",
+      "bytes": 8924,
+      "gitBlob": "f28993853bb3831fbf42fc2a19945daeccb66cbf",
+      "role": "thumbnail"
+    },
+    {
+      "file": "katlyn-chookagian-thumb.webp",
+      "bytes": 9742,
+      "gitBlob": "02b657f2072b6a6152ca9bf7340edbfa07d94699",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kaue-fernandes-thumb.webp",
+      "bytes": 7326,
+      "gitBlob": "1d6bf6296c41e7d6e096b547930835c3fcad42e7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kayla-harrison-spotlight.webp",
+      "bytes": 319426,
+      "gitBlob": "b11a8f1e5d264173cbf0d802766c80d316b1d15e",
+      "role": "spotlight"
+    },
+    {
+      "file": "kayla-harrison-thumb.webp",
+      "bytes": 8152,
+      "gitBlob": "2f31fc7a2a069748674869b569b394af85315602",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kayla-harrison.home.webp",
+      "bytes": 45530,
+      "gitBlob": "897956ce4572231cea600eed28b37de8749e9c11",
+      "role": "legacy-home"
+    },
+    {
+      "file": "kayla-harrison.webp",
+      "bytes": 63986,
+      "gitBlob": "aace2dd962fa295b2022bf98db506b4564bd7cf9",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "ken-shamrock-thumb.webp",
+      "bytes": 5200,
+      "gitBlob": "d88a68087bc1050b1877e7180d272005744f6b14",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ken-shamrock.webp",
+      "bytes": 109996,
+      "gitBlob": "0e89d761dddf3772e76a2df403e57ffd5e97ba68",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "kennedy-nzechukwu-thumb.webp",
+      "bytes": 4468,
+      "gitBlob": "0bcccae790f02165911aaf2052e9d9b1ac5c74ce",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kenny-florian-thumb.webp",
+      "bytes": 7368,
+      "gitBlob": "952bbef1194477ec4e7359bb71d95a2bd1ecda1e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ketlen-souza-thumb.webp",
+      "bytes": 91070,
+      "gitBlob": "90d16ddcc011056dbf71502a9a4ece734f50913c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kevin-holland-thumb.webp",
+      "bytes": 9852,
+      "gitBlob": "ecadfb4f915521ff67544bacedf69fef7abcd591",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kevin-lee-thumb.webp",
+      "bytes": 8486,
+      "gitBlob": "1ae3b0a7950c643b5fd8ac71bc157250f5e0abb9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "khabib-nurmagomedov-profile.webp",
+      "bytes": 51830,
+      "gitBlob": "f64a3a26c96572fcb2554f348e440981faad7e09",
+      "role": "legacy-profile"
+    },
+    {
+      "file": "khabib-nurmagomedov-thumb.webp",
+      "bytes": 6538,
+      "gitBlob": "f101b8253ac0e64a5e8cb224035f071d4f20e781",
+      "role": "thumbnail"
+    },
+    {
+      "file": "khabib-nurmagomedov.home.webp",
+      "bytes": 33418,
+      "gitBlob": "5639868c6c9d2476c0e9e71e4a7e2631611a2919",
+      "role": "legacy-home"
+    },
+    {
+      "file": "khabib-nurmagomedov.webp",
+      "bytes": 63118,
+      "gitBlob": "d019c449728e1734aacada0639dac2a65e7c3b44",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "khalil-rountree-jr-thumb.webp",
+      "bytes": 8694,
+      "gitBlob": "d0b469622d0ca4993fb0989b23d8e6c5d9dcbf32",
+      "role": "thumbnail"
+    },
+    {
+      "file": "khamzat-chimaev-thumb.webp",
+      "bytes": 7090,
+      "gitBlob": "c8d3dd9357c6e3464f0b99f77b9c47249d1d9877",
+      "role": "thumbnail"
+    },
+    {
+      "file": "khamzat-chimaev.home.webp",
+      "bytes": 30990,
+      "gitBlob": "92a77b34bd033f66649e5958144d2142ba655893",
+      "role": "legacy-home"
+    },
+    {
+      "file": "khamzat-chimaev.webp",
+      "bytes": 97540,
+      "gitBlob": "f60f700820887bf4a9152920b3c7fd182d71e2d4",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "khaos-williams-thumb.webp",
+      "bytes": 90910,
+      "gitBlob": "403fe05a8aefe351f4d91a01d0f261cce305adb7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kimbo-slice-thumb.webp",
+      "bytes": 6904,
+      "gitBlob": "b426f4fa14890f5a4da9dba842aa358f1176dd5f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "king-green-thumb.webp",
+      "bytes": 8164,
+      "gitBlob": "2c50e4761d3d7250db2a45d06b49922dd978d05c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "king-green.webp",
+      "bytes": 101846,
+      "gitBlob": "fee6b506b82fbf579b9feb3b12c8ec8e9e451565",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "kris-moutinho-thumb.webp",
+      "bytes": 9840,
+      "gitBlob": "65ccba48e9a1fdad968e8c4151d309d3106c530d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kyle-daukaus-thumb.webp",
+      "bytes": 72538,
+      "gitBlob": "326e385a0d906c26d8fd3c5e9b5a0785bc3845b2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kyle-nelson-thumb.webp",
+      "bytes": 74574,
+      "gitBlob": "760d9510f1558fbfbf8c527cc3b93e2c0c9436d6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "kyler-phillips-thumb.webp",
+      "bytes": 64682,
+      "gitBlob": "8701138fe3c41cb15c23aa5dfdc2932eb21c5f68",
+      "role": "thumbnail"
+    },
+    {
+      "file": "lance-gibson-jr-thumb.webp",
+      "bytes": 60836,
+      "gitBlob": "3899e124cbfe55720e033b5118d348c415149ec9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "lauren-murphy-thumb.webp",
+      "bytes": 9822,
+      "gitBlob": "8fc594f11c1e5cd43148e01acf0f3d28799b50f5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "leon-edwards-thumb.webp",
+      "bytes": 31174,
+      "gitBlob": "526996a52998df84162889d608fc41c53c3c1c7c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "leon-edwards.home.webp",
+      "bytes": 44412,
+      "gitBlob": "52a8b48ce9203b1e59c33309f56f4505c476c439",
+      "role": "legacy-home"
+    },
+    {
+      "file": "leon-edwards.webp",
+      "bytes": 262060,
+      "gitBlob": "1fc5d7e006337927a52e26e56946bce2da130648",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "levan-chokheli-thumb.webp",
+      "bytes": 48898,
+      "gitBlob": "c2012612b15ca9244878005e6af828e4e80c7165",
+      "role": "thumbnail"
+    },
+    {
+      "file": "levi-rodrigues-jr-thumb.webp",
+      "bytes": 5686,
+      "gitBlob": "8dae0dd8b9d98a6c32522816066f3945175d7c1e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "liu-ce-thumb.webp",
+      "bytes": 5590,
+      "gitBlob": "e40b05d466407fc538f7166a06371ed1cd6912a2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "loneer-kavanagh-thumb.webp",
+      "bytes": 79924,
+      "gitBlob": "3eae488d1a6f36c33d5d75f15069eca65c612b29",
+      "role": "thumbnail"
+    },
+    {
+      "file": "loneer-kavanagh.webp",
+      "bytes": 87232,
+      "gitBlob": "455036301e080239d96cf176b32b2e2f730a51c1",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "loopy-godinez-thumb.webp",
+      "bytes": 124136,
+      "gitBlob": "ec38490eb3b29bcef4c29895516ccbf4237e4d94",
+      "role": "thumbnail"
+    },
+    {
+      "file": "losene-keita-thumb.webp",
+      "bytes": 72400,
+      "gitBlob": "e1888fb50d8b451de49f3a49f63b35871915376e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "louis-jourdain-thumb.webp",
+      "bytes": 79104,
+      "gitBlob": "ea29d0f7936af13d323eb7070d84956d7a172f64",
+      "role": "thumbnail"
+    },
+    {
+      "file": "louis-lee-scott-thumb.webp",
+      "bytes": 60266,
+      "gitBlob": "adf0391267ca9d53d2750d0ad8b44dd3e02a8b3a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "luana-santos-thumb.webp",
+      "bytes": 27080,
+      "gitBlob": "cea2c0be2594b3cdc3617e557840e9af0037023e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "lucas-armand-thumb.webp",
+      "bytes": 85328,
+      "gitBlob": "db0ea5b5b550efbf7908fabad262942bd80d7aad",
+      "role": "thumbnail"
+    },
+    {
+      "file": "luis-gurule-thumb.webp",
+      "bytes": 45376,
+      "gitBlob": "e4b0e33db795561b4442e5b132ff670715f44bf6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "lyoto-machida-thumb.webp",
+      "bytes": 6096,
+      "gitBlob": "e77f799c8c83d692d55be33ebd97790a3ddf5dff",
+      "role": "thumbnail"
+    },
+    {
+      "file": "lyoto-machida.home.webp",
+      "bytes": 30034,
+      "gitBlob": "46df6bf3f518d654d35e3596c446cae8bbd0dea4",
+      "role": "legacy-home"
+    },
+    {
+      "file": "lyoto-machida.webp",
+      "bytes": 83636,
+      "gitBlob": "ff18553c5cb75446a2411d949d672ce195575bb7",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "mac-danzig-thumb.webp",
+      "bytes": 8884,
+      "gitBlob": "15f36a334be2e7e068f5e6d432f53f78d6dd5068",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mackenzie-dern-spotlight.webp",
+      "bytes": 101770,
+      "gitBlob": "930ea1590485e4fca4daa3fff08de2d1c410e546",
+      "role": "spotlight"
+    },
+    {
+      "file": "mackenzie-dern-thumb.webp",
+      "bytes": 13244,
+      "gitBlob": "938aabb1eb415276752c048b71669fded67b8c12",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mackenzie-dern.home.webp",
+      "bytes": 60146,
+      "gitBlob": "b47022d64ea21337c1080a63c42a43d26f41128e",
+      "role": "legacy-home"
+    },
+    {
+      "file": "mackenzie-dern.webp",
+      "bytes": 72442,
+      "gitBlob": "2f77e5ea7aa3773e442e2066191b1d25700414f2",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "magomed-ankalaev-thumb.webp",
+      "bytes": 8290,
+      "gitBlob": "85450c76c3d43593859e27018e46673792df8ff9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "magomed-tuchalov-thumb.webp",
+      "bytes": 41188,
+      "gitBlob": "bd74bb7ed02da8391425d5e797e711a2b2b8a72a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "magomed-zaynukov-thumb.webp",
+      "bytes": 8044,
+      "gitBlob": "275fe3f31e1741729972c5c2d54540ed63c4932c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mairon-santos-thumb.webp",
+      "bytes": 60758,
+      "gitBlob": "6fd422685727620989d16fca7f40c77c95e3928e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "malcolm-wellmaker-thumb.webp",
+      "bytes": 77284,
+      "gitBlob": "23dbd62117466bb565395d2dc62c0df415528074",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mandel-nallo-thumb.webp",
+      "bytes": 75262,
+      "gitBlob": "1066cdbc41fa4d48767759b99978d23ab436ddbc",
+      "role": "thumbnail"
+    },
+    {
+      "file": "manel-kape-spotlight.webp",
+      "bytes": 290322,
+      "gitBlob": "97ed5d0e2420955c3701614cb6162496e26b9267",
+      "role": "spotlight"
+    },
+    {
+      "file": "manon-fiorot-thumb.webp",
+      "bytes": 10522,
+      "gitBlob": "ee459562ea637a2574bba65b61656c7a039ab597",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mansur-abdul-malik-thumb.webp",
+      "bytes": 7258,
+      "gitBlob": "465b45b0f215dfe7a2b9c4e8eb682834a6d41b54",
+      "role": "thumbnail"
+    },
+    {
+      "file": "marc-andre-barriault-thumb.webp",
+      "bytes": 91752,
+      "gitBlob": "de5e0e047eb4239b80216bceea4cb2722e7d20dd",
+      "role": "thumbnail"
+    },
+    {
+      "file": "marcin-held-thumb.webp",
+      "bytes": 9066,
+      "gitBlob": "64eb050c728765a4fee55af97a0f46189ec0fbc5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "marcin-tybura-thumb.webp",
+      "bytes": 7842,
+      "gitBlob": "7a3e7fb92669dea41c1e6cfbdd323c15940f4ecf",
+      "role": "thumbnail"
+    },
+    {
+      "file": "marcus-mcghee-thumb.webp",
+      "bytes": 74272,
+      "gitBlob": "e49e88d08cca0edfd4facebeb4e1d52c25f1a241",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mario-bautista-thumb.webp",
+      "bytes": 9144,
+      "gitBlob": "424e3d6eb959595456d2ebc27f20dd2ab94ff720",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mario-bautista.webp",
+      "bytes": 78232,
+      "gitBlob": "e04281a3c383aeb02374f610594064dbcce77210",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "mark-hunt-thumb.webp",
+      "bytes": 9234,
+      "gitBlob": "352425db5c7de770ecd14001d7cd291d07af6a82",
+      "role": "thumbnail"
+    },
+    {
+      "file": "marlon-moraes-thumb.webp",
+      "bytes": 8544,
+      "gitBlob": "eedd7c0ee837bc2a5358b84f362f80be271d4ab9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "marlon-vera-thumb.webp",
+      "bytes": 10422,
+      "gitBlob": "5dbb6fbb8a7d643d166a130cd220f8394eddd55a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "marquel-mederos-thumb.webp",
+      "bytes": 4202,
+      "gitBlob": "b8f68b74318272a21db9b9b51bae3dc32226b9c8",
+      "role": "thumbnail"
+    },
+    {
+      "file": "marvin-vettori-thumb.webp",
+      "bytes": 9156,
+      "gitBlob": "30910f1ffa23dfec992b0655e01b920ad0378dff",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mason-jones-thumb.webp",
+      "bytes": 4128,
+      "gitBlob": "ef70cb8c5683e6418700c357e1d57c5d7a064230",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mateusz-gamrot-thumb.webp",
+      "bytes": 6576,
+      "gitBlob": "b72c6cc3d88b009f6e6b9cc0096740cbce5cd1a5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mateusz-gamrot.webp",
+      "bytes": 92624,
+      "gitBlob": "3e1cc3fda62952e0f3c012987176dba7d73e1d8d",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "matheus-camilo-thumb.webp",
+      "bytes": 76828,
+      "gitBlob": "9fd2652fa3aab73a1b029dbf2f79a88d1bbf2594",
+      "role": "thumbnail"
+    },
+    {
+      "file": "matt-brown-thumb.webp",
+      "bytes": 8130,
+      "gitBlob": "9ffe54c2328a0cab8c5100707e4043aa1ae90583",
+      "role": "thumbnail"
+    },
+    {
+      "file": "matt-hughes-thumb.webp",
+      "bytes": 6592,
+      "gitBlob": "5513cb9531ada4baa14532aef42d141bfa0d5aba",
+      "role": "thumbnail"
+    },
+    {
+      "file": "matt-hughes.home.webp",
+      "bytes": 37934,
+      "gitBlob": "27970b2b1b86dd7ee6d30699373220acc42b3f6d",
+      "role": "legacy-home"
+    },
+    {
+      "file": "matt-hughes.webp",
+      "bytes": 66368,
+      "gitBlob": "dceada7d6f897243cfd6e42bb38a3cd5cdbdef10",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "matt-mitrione-thumb.webp",
+      "bytes": 6402,
+      "gitBlob": "6e46f3e3e29aaa4ca20a826113aab76601614505",
+      "role": "thumbnail"
+    },
+    {
+      "file": "matt-serra-thumb.webp",
+      "bytes": 7094,
+      "gitBlob": "db47bf399cbe0defbc2349917edfdc303b7039f4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "max-holloway-thumb.webp",
+      "bytes": 7804,
+      "gitBlob": "ab07181c2b552678fb17a760479539c9b62860e6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "max-holloway.home.webp",
+      "bytes": 47278,
+      "gitBlob": "888709ea106c8b4268118b8d149fd9d164d40db0",
+      "role": "legacy-home"
+    },
+    {
+      "file": "max-holloway.webp",
+      "bytes": 87970,
+      "gitBlob": "08cc6e083a58b5124ab085c2373c171ecfbdea0e",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "maycee-barber-thumb.webp",
+      "bytes": 8158,
+      "gitBlob": "04d006132ebb457812794b2891a53d7f8c5379cd",
+      "role": "thumbnail"
+    },
+    {
+      "file": "megan-anderson-thumb.webp",
+      "bytes": 10130,
+      "gitBlob": "89ddd1689b24150acc4a52f2304698f3a245c05e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mehemmedeli-osmanli-spotlight.webp",
+      "bytes": 75188,
+      "gitBlob": "e058b62b3761946e1cd40b217db39a60e0ee59e8",
+      "role": "spotlight"
+    },
+    {
+      "file": "melissa-amaya-spotlight.webp",
+      "bytes": 88774,
+      "gitBlob": "621e196c5dbcb2405bae08d513f886503a8e316c",
+      "role": "spotlight"
+    },
+    {
+      "file": "melvin-guillard-thumb.webp",
+      "bytes": 8712,
+      "gitBlob": "3268f2ce02503d2d072acda394cab7bd5657d53d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "merab-dvalishvili-spotlight.webp",
+      "bytes": 312198,
+      "gitBlob": "29e8ef19d7144740085918308ea842163fec8c21",
+      "role": "spotlight"
+    },
+    {
+      "file": "merab-dvalishvili-thumb.webp",
+      "bytes": 75746,
+      "gitBlob": "61faa300465033b5cb0980928d0a50a763b06878",
+      "role": "thumbnail"
+    },
+    {
+      "file": "merab-dvalishvili.home.webp",
+      "bytes": 32424,
+      "gitBlob": "619ea63daa84495dd0bbade06c8c93be1f2bd744",
+      "role": "legacy-home"
+    },
+    {
+      "file": "merab-dvalishvili.webp",
+      "bytes": 44228,
+      "gitBlob": "2a46e2da302f2317057f9d0890d91b636d5f8051",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "michael-bisping-thumb.webp",
+      "bytes": 7570,
+      "gitBlob": "d2347c702a6db44377a4ce632f53de5df92ee6dc",
+      "role": "thumbnail"
+    },
+    {
+      "file": "michael-bisping.home.webp",
+      "bytes": 40704,
+      "gitBlob": "c77b2ba511bfd46b4f60ace6fb9fe18ddc5a907d",
+      "role": "legacy-home"
+    },
+    {
+      "file": "michael-bisping.webp",
+      "bytes": 60738,
+      "gitBlob": "cf5a044ad4fb30c0a905b6d8639375710a42fc17",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "michael-chandler-thumb.webp",
+      "bytes": 9104,
+      "gitBlob": "cde8833c58fae416d166581a7b72a3fa7239584b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "michael-johnson-thumb.webp",
+      "bytes": 9688,
+      "gitBlob": "305dcad7404ba0b1670b4bc22afd48d3ec3b6f19",
+      "role": "thumbnail"
+    },
+    {
+      "file": "michael-morales-spotlight.webp",
+      "bytes": 345402,
+      "gitBlob": "43d8387a5722ed5166377372b552a3a468a89829",
+      "role": "spotlight"
+    },
+    {
+      "file": "michel-pereira-thumb.webp",
+      "bytes": 7706,
+      "gitBlob": "14df8cb9ab06e2a7eb2feb964f341f308255b8f3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "michelle-waterson-thumb.webp",
+      "bytes": 8810,
+      "gitBlob": "d910223663f6c87e8617922e4399bbf87c7be365",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mickey-gall-thumb.webp",
+      "bytes": 24542,
+      "gitBlob": "b8b82dec88e0749b475b6fc231109bafd9f8de0f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "miesha-tate-thumb.webp",
+      "bytes": 13936,
+      "gitBlob": "b55cedf490d74c2fa9948cd0d1c650e17bda9b40",
+      "role": "thumbnail"
+    },
+    {
+      "file": "miesha-tate.home.webp",
+      "bytes": 66138,
+      "gitBlob": "c184c4b635f93c5914ddd9587b019c798e3302c0",
+      "role": "legacy-home"
+    },
+    {
+      "file": "miesha-tate.webp",
+      "bytes": 85242,
+      "gitBlob": "c77be4d6af70e734860bc092995141a8a0614b28",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "mike-jackson-thumb.webp",
+      "bytes": 10072,
+      "gitBlob": "15e3dc0dd60853f94375fbf623dbc3a5232619a1",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mike-malott-spotlight.webp",
+      "bytes": 275974,
+      "gitBlob": "a9ee601cf31dc8cf62de440746f2d58271c1c7ac",
+      "role": "spotlight"
+    },
+    {
+      "file": "mike-malott-thumb.webp",
+      "bytes": 71832,
+      "gitBlob": "f2f11ea92995e7c361a60184681649811acf3be4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mike-perry-thumb.webp",
+      "bytes": 7954,
+      "gitBlob": "9e2d741e10641d8563cc2bd227c7490588fab08e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "milos-janicic-thumb.webp",
+      "bytes": 4752,
+      "gitBlob": "0915ce3296daa149ce973b9b88516d16a34add8f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "mitch-ramirez-thumb.webp",
+      "bytes": 8104,
+      "gitBlob": "56f6e52487b5663e116cb25d5ce191bfc852dc6c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "molly-mccann-thumb.webp",
+      "bytes": 9218,
+      "gitBlob": "9f596332e5dadfe700693b23a40326f20b983c0d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "movsar-evloev-spotlight.webp",
+      "bytes": 281088,
+      "gitBlob": "07b74852497dedad2c4b64d02efec0af0ab7ae34",
+      "role": "spotlight"
+    },
+    {
+      "file": "movsar-evloev-thumb.webp",
+      "bytes": 80120,
+      "gitBlob": "b7ec3347048f0d8b65821527ecccfcc3784ca440",
+      "role": "thumbnail"
+    },
+    {
+      "file": "natalia-silva-profile.webp",
+      "bytes": 264352,
+      "gitBlob": "4dc6c27cd4f6d853cdd3c5257695d17539b67215",
+      "role": "legacy-profile"
+    },
+    {
+      "file": "natalia-silva-spotlight.webp",
+      "bytes": 423334,
+      "gitBlob": "7dba6512a042543a0503a6b7032a0873e386c3d7",
+      "role": "spotlight"
+    },
+    {
+      "file": "natalia-silva-thumb.webp",
+      "bytes": 115298,
+      "gitBlob": "fd6e027b1c2231451d983dd5256bd6cb47ef4157",
+      "role": "thumbnail"
+    },
+    {
+      "file": "natalia-silva.home.webp",
+      "bytes": 54846,
+      "gitBlob": "55221ec7ccdc1861e98113a22704bdc2f59f04e9",
+      "role": "legacy-home"
+    },
+    {
+      "file": "nate-diaz-thumb.webp",
+      "bytes": 8040,
+      "gitBlob": "1e48cf784ab67224000a3b7fb2932b0b29d5982e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "nate-landwehr-thumb.webp",
+      "bytes": 83888,
+      "gitBlob": "12f7e505d965b1e5e4afdd63bbe3890dc2553cf3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "navajo-stirling-spotlight.webp",
+      "bytes": 318736,
+      "gitBlob": "1c1509d848b36658ea89abbf2cd18c74bbe1f0e0",
+      "role": "spotlight"
+    },
+    {
+      "file": "navajo-stirling-thumb.webp",
+      "bytes": 8226,
+      "gitBlob": "9a952198bb30e3e45ac4f638e46bdbc6411e2649",
+      "role": "thumbnail"
+    },
+    {
+      "file": "neil-magny-thumb.webp",
+      "bytes": 10414,
+      "gitBlob": "1cccbe4bbf326ba119f8b4867d176a9739ea86ce",
+      "role": "thumbnail"
+    },
+    {
+      "file": "nick-diaz-thumb.webp",
+      "bytes": 8514,
+      "gitBlob": "c83f2df7a861d22fd0de7e1f2a15603bb125787c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "nik-lentz-thumb.webp",
+      "bytes": 9288,
+      "gitBlob": "64c8be75e34ac98920f132cbf1f4c763574aed48",
+      "role": "thumbnail"
+    },
+    {
+      "file": "nikita-krylov-spotlight.webp",
+      "bytes": 319226,
+      "gitBlob": "00120dd7a7a360e8d24df11273c151d4c908dc20",
+      "role": "spotlight"
+    },
+    {
+      "file": "nikita-krylov-thumb.webp",
+      "bytes": 67014,
+      "gitBlob": "4d195882666e2b07b90a6afe7a065baded73e286",
+      "role": "thumbnail"
+    },
+    {
+      "file": "nikita-krylov.webp",
+      "bytes": 90380,
+      "gitBlob": "dca7d6dabbd8c5cc9235dda7c315c19220f1447a",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "nilson-rojas-spotlight.webp",
+      "bytes": 49064,
+      "gitBlob": "dd429e00c2133f16cd0884535a19a591446c39c1",
+      "role": "spotlight"
+    },
+    {
+      "file": "nilson-rojas-thumb.webp",
+      "bytes": 5880,
+      "gitBlob": "8097a550183f65e0325534b59a17d39ac69f5b0d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "noah-gugnon-thumb.webp",
+      "bytes": 7084,
+      "gitBlob": "ce7ac1c8da7a409424ad10e7353244b983089408",
+      "role": "thumbnail"
+    },
+    {
+      "file": "nurullo-aliev-thumb.webp",
+      "bytes": 81040,
+      "gitBlob": "a19960974d6d045c8680cbb89a641921c8c76425",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ode-osbourne-thumb.webp",
+      "bytes": 22764,
+      "gitBlob": "0427752739f2bc43b87955c57f167cd22d73c130",
+      "role": "thumbnail"
+    },
+    {
+      "file": "otari-tanzilovi-thumb.webp",
+      "bytes": 86232,
+      "gitBlob": "5c60671a7abb25891cb63b554f36ff78b46c42a7",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ovince-saint-preux-thumb.webp",
+      "bytes": 8708,
+      "gitBlob": "d553ed90704ac77eb2c946428c06b45f5aa9f846",
+      "role": "thumbnail"
+    },
+    {
+      "file": "paddy-pimblett-thumb.webp",
+      "bytes": 8866,
+      "gitBlob": "d47b7d8ee4707a348bb78846d1d75ee76e66f51b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "paddy-pimblett.home.webp",
+      "bytes": 37632,
+      "gitBlob": "2019049f2edda5843ac3f7edc9c25c770d233f45",
+      "role": "legacy-home"
+    },
+    {
+      "file": "paddy-pimblett.webp",
+      "bytes": 99870,
+      "gitBlob": "bc680404050d8157dc8632222e73dc5c9c4c0c2f",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "paige-vanzant-thumb.webp",
+      "bytes": 9872,
+      "gitBlob": "7b131d77d846573ef9f21951961000e1fd4dc7e4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "patrick-cummins-thumb.webp",
+      "bytes": 7826,
+      "gitBlob": "fe3706c06a023fe3f8d8ea591b669e8c5805887b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "paulo-costa-thumb.webp",
+      "bytes": 8910,
+      "gitBlob": "e080e9ac7b4c1b8224dea11f159bea348ba92c5d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "payton-talbott-thumb.webp",
+      "bytes": 91694,
+      "gitBlob": "52df62c00afd45cc3395b73e3d44d8ae481f4dcf",
+      "role": "thumbnail"
+    },
+    {
+      "file": "pearl-gonzalez-thumb.webp",
+      "bytes": 9482,
+      "gitBlob": "1a8525ca327bff24fc21160413f3f022863e7a35",
+      "role": "thumbnail"
+    },
+    {
+      "file": "petr-yan-spotlight.webp",
+      "bytes": 343902,
+      "gitBlob": "856744b34e2c75120b58f8c94429001fb5653291",
+      "role": "spotlight"
+    },
+    {
+      "file": "petr-yan-thumb.webp",
+      "bytes": 95706,
+      "gitBlob": "6bdb45f36e89fba03636bf5a5af706fd423c6ddf",
+      "role": "thumbnail"
+    },
+    {
+      "file": "petr-yan.home.webp",
+      "bytes": 48106,
+      "gitBlob": "54786404d4da09b0f87c73874186dddd1ce63571",
+      "role": "legacy-home"
+    },
+    {
+      "file": "petr-yan.webp",
+      "bytes": 65558,
+      "gitBlob": "1231bea6429aa3ae5237812399539a1fa8a69ecd",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "punahele-soriano-spotlight.webp",
+      "bytes": 71646,
+      "gitBlob": "804f12c380a474458c88ac42b79ebd8dbe573bc6",
+      "role": "spotlight"
+    },
+    {
+      "file": "quentin-pasley-thumb.webp",
+      "bytes": 53652,
+      "gitBlob": "c31c544df5e23fbb10d59c8aa7a95754184cc224",
+      "role": "thumbnail"
+    },
+    {
+      "file": "quillan-salkilld-thumb.webp",
+      "bytes": 8586,
+      "gitBlob": "a65b38164e9af13320ede1924089179aa53686fa",
+      "role": "thumbnail"
+    },
+    {
+      "file": "quillan-salkilld.webp",
+      "bytes": 61180,
+      "gitBlob": "4854ee7c703e4339b51774df1690619a58a0766d",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "quinton-jackson-thumb.webp",
+      "bytes": 7886,
+      "gitBlob": "2abaa58597eae831ae3597b10ce33ebb263d35ca",
+      "role": "thumbnail"
+    },
+    {
+      "file": "quinton-jackson.home.webp",
+      "bytes": 41412,
+      "gitBlob": "97e3cf6ffd348f83c2080b6dfbbc8cd179652cc3",
+      "role": "legacy-home"
+    },
+    {
+      "file": "quinton-jackson.webp",
+      "bytes": 52052,
+      "gitBlob": "5723853a882abd8b21e96103364c469fd35766ba",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "rachael-ostovich-thumb.webp",
+      "bytes": 8518,
+      "gitBlob": "b296fbba78a50019d749a192e7c92726e6b0a57b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rafael-dos-anjos-profile.webp",
+      "bytes": 72420,
+      "gitBlob": "bf69fcf5d2ddec3a6698c6058a3e1dd3b566710e",
+      "role": "legacy-profile"
+    },
+    {
+      "file": "rafael-dos-anjos-thumb.webp",
+      "bytes": 8704,
+      "gitBlob": "93ee3aa20c55fd1e92f1f044e572b9ee1b5aa3df",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rafael-dos-anjos.home.webp",
+      "bytes": 40882,
+      "gitBlob": "145ecfc5702008ef334c54a1f11ff3e3822c8e22",
+      "role": "legacy-home"
+    },
+    {
+      "file": "rafael-fiziev-thumb.webp",
+      "bytes": 11278,
+      "gitBlob": "ee7a830635f088ab38f26b3ecce10d008a9d3385",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rafaello-oliveira-thumb.webp",
+      "bytes": 7956,
+      "gitBlob": "d4cb02258c62bec9bcb9ea224a56e8d50138c422",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ramazan-temirov-thumb.webp",
+      "bytes": 74372,
+      "gitBlob": "6f2b55f2b069a2a30a673120a886f39468b0e91d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ramsey-nijem-thumb.webp",
+      "bytes": 8888,
+      "gitBlob": "012d630a0bf1ca1eef822582d167371d3700380d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "randa-markos-thumb.webp",
+      "bytes": 9472,
+      "gitBlob": "04f7023e5a42153e783a72ae533f737280ea2ce2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "randy-brown-thumb.webp",
+      "bytes": 87270,
+      "gitBlob": "b54bfb2100fc4d99a8e275e70db05534b57f3aae",
+      "role": "thumbnail"
+    },
+    {
+      "file": "randy-couture-thumb.webp",
+      "bytes": 5322,
+      "gitBlob": "c12dae653daf801ab4bbedd144bb27a5b1d33a84",
+      "role": "thumbnail"
+    },
+    {
+      "file": "randy-couture.home.webp",
+      "bytes": 35900,
+      "gitBlob": "50e6a267754d073513e3482dd24afd72dc6d7ae3",
+      "role": "legacy-home"
+    },
+    {
+      "file": "randy-couture.webp",
+      "bytes": 61136,
+      "gitBlob": "a1a2e9f0c3c19ae457c43d12bb5c6d72c03f1448",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "raoni-barcelos-spotlight.webp",
+      "bytes": 89110,
+      "gitBlob": "6ad9778a5ce69a48bf578291099ed363f80d10a0",
+      "role": "spotlight"
+    },
+    {
+      "file": "raoni-barcelos-thumb.webp",
+      "bytes": 28072,
+      "gitBlob": "fd47704d67f2ac0fd37ea29d023f1923cae5461a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "raphael-assuncao-thumb.webp",
+      "bytes": 8588,
+      "gitBlob": "8c82e49915f24b1947c2c22d68346c384484fccd",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rashad-evans-thumb.webp",
+      "bytes": 7734,
+      "gitBlob": "3fe09aea7fdb42852499db5dd36fdd206bc3eb3c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rashad-evans.home.webp",
+      "bytes": 37910,
+      "gitBlob": "49edd1c67b3e9bfe4e389c57c71d7ec21c53f793",
+      "role": "legacy-home"
+    },
+    {
+      "file": "rashad-evans.webp",
+      "bytes": 91222,
+      "gitBlob": "292c34045236e7b58acf93429e8f655c77f78dc4",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "raul-rosas-jr-spotlight.webp",
+      "bytes": 80654,
+      "gitBlob": "763808ec6b91c3bfaf9666ef58e36f15b5fb70a5",
+      "role": "spotlight"
+    },
+    {
+      "file": "raul-rosas-jr-thumb.webp",
+      "bytes": 9222,
+      "gitBlob": "7bf80ef44c0fe6c98996c152d64ba98325f8c7fe",
+      "role": "thumbnail"
+    },
+    {
+      "file": "reinier-de-ridder-thumb.webp",
+      "bytes": 4164,
+      "gitBlob": "5781b8b8c6625032daff2ec7a2c166a45a4fbc0d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "renato-moicano-spotlight.webp",
+      "bytes": 285414,
+      "gitBlob": "c72942023ec25c65897f0549a518a1b10f9da7a7",
+      "role": "spotlight"
+    },
+    {
+      "file": "renato-moicano-thumb.webp",
+      "bytes": 86136,
+      "gitBlob": "ccabc522666124e48cf420fa62753c17dd4a8473",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rinya-nakamura-spotlight.webp",
+      "bytes": 51390,
+      "gitBlob": "75c58708d63896f5f8143dc6bd0556e08c0ce269",
+      "role": "spotlight"
+    },
+    {
+      "file": "rinya-nakamura-thumb.webp",
+      "bytes": 19040,
+      "gitBlob": "a0f31433fd74fc974bd4cb8496933d66151ca2b0",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rizvan-kuniev-thumb.webp",
+      "bytes": 89916,
+      "gitBlob": "34e923b7ecf4af0d301dbd4d56587086bbdd31b1",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rob-font-thumb.webp",
+      "bytes": 9202,
+      "gitBlob": "c2e14876e8c3da07c4555740032564b8a80a5a35",
+      "role": "thumbnail"
+    },
+    {
+      "file": "robbie-lawler-thumb.webp",
+      "bytes": 5982,
+      "gitBlob": "2e8d66bef1ea2a45380e454214169e4344450977",
+      "role": "thumbnail"
+    },
+    {
+      "file": "robbie-lawler.home.webp",
+      "bytes": 34750,
+      "gitBlob": "3097975e6b6188147f5ec1ac48eee29ebd8f3adc",
+      "role": "legacy-home"
+    },
+    {
+      "file": "robbie-lawler.webp",
+      "bytes": 75576,
+      "gitBlob": "1a45d53e7a84b1a13b0a5d5118412a0f6828ffa5",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "robert-bryczek-spotlight.webp",
+      "bytes": 69822,
+      "gitBlob": "1ef9efefba4b1962bc1772c84969250ef60c3b82",
+      "role": "spotlight"
+    },
+    {
+      "file": "robert-bryczek-thumb.webp",
+      "bytes": 18400,
+      "gitBlob": "ef6230a4297019e71f9ab5b022c2eb9a1a896f16",
+      "role": "thumbnail"
+    },
+    {
+      "file": "robert-valentin-thumb.webp",
+      "bytes": 9830,
+      "gitBlob": "adeac377cc050b45ad2b8d0e5b4617215dc5c09c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "robert-whittaker-thumb.webp",
+      "bytes": 5798,
+      "gitBlob": "6e18f25b6732583e423121e08f63ab263f6a362f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "robert-whittaker.home.webp",
+      "bytes": 28708,
+      "gitBlob": "5198912879b93790c0ead6b02de9992d63328040",
+      "role": "legacy-home"
+    },
+    {
+      "file": "robert-whittaker.webp",
+      "bytes": 85192,
+      "gitBlob": "365f1cb132eed7dea8380d9d012b3f9d88f8acec",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "roberto-soldic-thumb.webp",
+      "bytes": 74118,
+      "gitBlob": "b0abea737e0e6ab2c202c759eca3797057b69da0",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rodolfo-vieira-spotlight.webp",
+      "bytes": 69714,
+      "gitBlob": "84a155c561891ab42f7ea7a381901d17d8850bf6",
+      "role": "spotlight"
+    },
+    {
+      "file": "rodolfo-vieira-thumb.webp",
+      "bytes": 21772,
+      "gitBlob": "e76e61f0bd3af18b47cca2cde199e5a51d31af1f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "roman-dolidze-thumb.webp",
+      "bytes": 4212,
+      "gitBlob": "8b25134088f25bf0ac452cede45102c05b6cf530",
+      "role": "thumbnail"
+    },
+    {
+      "file": "roman-kopylov-thumb.webp",
+      "bytes": 97942,
+      "gitBlob": "bb13caabc5654cf4fa0e7e3aff1cedcc0d779924",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ronda-rousey-thumb.webp",
+      "bytes": 5888,
+      "gitBlob": "0f64c6a0adfdc34fe0eaf4163bafd33b825ef957",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ronda-rousey.home.webp",
+      "bytes": 31802,
+      "gitBlob": "7e4a91027f9e328fe7d48b5ae268d29a6f22ab1a",
+      "role": "legacy-home"
+    },
+    {
+      "file": "ronda-rousey.png",
+      "bytes": 2144763,
+      "gitBlob": "e7fe1e642b8924e41e5c6fa708fea3e1a5df0276",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "ronda-rousey.webp",
+      "bytes": 48430,
+      "gitBlob": "11b60d4be29231e153f02d3949c3c77b6b27562d",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "rory-macdonald-thumb.webp",
+      "bytes": 7424,
+      "gitBlob": "e4ee2ea33fb8c3ba488a9fc85ab4d8079985f266",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rose-namajunas-thumb.webp",
+      "bytes": 9298,
+      "gitBlob": "0cb85f27700c2f951093be114cd3af5f1d59e003",
+      "role": "thumbnail"
+    },
+    {
+      "file": "rose-namajunas.home.webp",
+      "bytes": 40984,
+      "gitBlob": "41a7148efc037ffb88e880ef0fa9c360f6d529c0",
+      "role": "legacy-home"
+    },
+    {
+      "file": "rose-namajunas.webp",
+      "bytes": 73632,
+      "gitBlob": "d927979039fff2b73244944ddff19e8c864f7460",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "roy-nelson-thumb.webp",
+      "bytes": 9394,
+      "gitBlob": "9200179b1bf2de6d6a6d48416b26b3f73b37ec3d",
+      "role": "thumbnail"
+    },
+    {
+      "file": "royce-gracie-thumb.webp",
+      "bytes": 7378,
+      "gitBlob": "464fbaf1a7b77ebb550d00b6d7fefb9dc7ef4922",
+      "role": "thumbnail"
+    },
+    {
+      "file": "royce-gracie.home.webp",
+      "bytes": 32550,
+      "gitBlob": "1dc554db731b0f770496f9475d105b5e69215fa5",
+      "role": "legacy-home"
+    },
+    {
+      "file": "royce-gracie.webp",
+      "bytes": 61244,
+      "gitBlob": "68b22671833b127319fd23692fc8aa4bfdd2c879",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "ryan-bader-thumb.webp",
+      "bytes": 10152,
+      "gitBlob": "c9021c3780e38978dec832521dc8344e35b79731",
+      "role": "thumbnail"
+    },
+    {
+      "file": "sage-northcutt-thumb.webp",
+      "bytes": 8536,
+      "gitBlob": "c4a1209a6943ba4cbe3462e80e7370e4e0dd856c",
+      "role": "thumbnail"
+    },
+    {
+      "file": "salahdine-parnasse-spotlight.webp",
+      "bytes": 94456,
+      "gitBlob": "d4c8bb492fe2e6c1979b494f05d4aee30d1663ac",
+      "role": "spotlight"
+    },
+    {
+      "file": "sam-alvey-thumb.webp",
+      "bytes": 8304,
+      "gitBlob": "bf87074b28e9ed039b71e9d8b9771e80be10fc34",
+      "role": "thumbnail"
+    },
+    {
+      "file": "sam-stout-thumb.webp",
+      "bytes": 8088,
+      "gitBlob": "9698ed2662312d482454663ef3d9ed5ea5d74b28",
+      "role": "thumbnail"
+    },
+    {
+      "file": "sara-mcmann-thumb.webp",
+      "bytes": 10246,
+      "gitBlob": "a0c1da9567a6743421de32f7d606d59bb7682779",
+      "role": "thumbnail"
+    },
+    {
+      "file": "saygid-izagakhmaev-thumb.webp",
+      "bytes": 8720,
+      "gitBlob": "96c3d1f62d2bb6f27b50fdaddb0f7aaa46c550d4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "sean-clancy-jr-thumb.webp",
+      "bytes": 52614,
+      "gitBlob": "2bf5bab27e401120a66479e86ddc78bc0184db27",
+      "role": "thumbnail"
+    },
+    {
+      "file": "sean-omalley-thumb.webp",
+      "bytes": 9786,
+      "gitBlob": "f5cf7658379abefa03d6734d78cd582249f40e59",
+      "role": "thumbnail"
+    },
+    {
+      "file": "sean-omalley.home.webp",
+      "bytes": 60662,
+      "gitBlob": "67b5ebe8e11897be8a45edea0f0fe39a74e0cd8e",
+      "role": "legacy-home"
+    },
+    {
+      "file": "sean-omalley.webp",
+      "bytes": 92854,
+      "gitBlob": "300634fcd3f25c0ad11c280e4f8cd1028cd5d14f",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "sean-sherk-thumb.webp",
+      "bytes": 8312,
+      "gitBlob": "2319827def0ab877f9476b6820583cd77c914902",
+      "role": "thumbnail"
+    },
+    {
+      "file": "sean-strickland-thumb.webp",
+      "bytes": 6272,
+      "gitBlob": "feb2aff68dc6858b83cd64fd18da3a7aeeba8b74",
+      "role": "thumbnail"
+    },
+    {
+      "file": "sean-strickland.home.webp",
+      "bytes": 43462,
+      "gitBlob": "2e2c60e3620be0ed4b21b72ff251f823a4c11b99",
+      "role": "legacy-home"
+    },
+    {
+      "file": "sean-strickland.webp",
+      "bytes": 202694,
+      "gitBlob": "54e007409e1d6c4bf29bed9c9c6854b93fbc0b73",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "sergei-pavlovich-spotlight.webp",
+      "bytes": 272390,
+      "gitBlob": "e90bd3c4b6e289b876aacc70328a89e0da419be3",
+      "role": "spotlight"
+    },
+    {
+      "file": "serghei-spivac-thumb.webp",
+      "bytes": 4024,
+      "gitBlob": "4501572569890292fc258df786e513ef658bf99b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "serhiy-sidey-thumb.webp",
+      "bytes": 54110,
+      "gitBlob": "e84043d0a9a960da1686c172ca99c3c1bff1687f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "shamil-gaziev-thumb.webp",
+      "bytes": 3624,
+      "gitBlob": "651e4ea2793d06c971e198a12d247ad970834e59",
+      "role": "thumbnail"
+    },
+    {
+      "file": "shane-carwin-thumb.webp",
+      "bytes": 9232,
+      "gitBlob": "e6100bcba7dcc091cf05291ff9c83e396f4af114",
+      "role": "thumbnail"
+    },
+    {
+      "file": "shara-magomedov-spotlight.webp",
+      "bytes": 301094,
+      "gitBlob": "425d4c11540a0ae7f19bcb225456d9a7055e9e19",
+      "role": "spotlight"
+    },
+    {
+      "file": "shogun-rua-thumb.webp",
+      "bytes": 6758,
+      "gitBlob": "a7e667a555ef6e1163a400782d60f130ac6a9d74",
+      "role": "thumbnail"
+    },
+    {
+      "file": "shogun-rua.home.webp",
+      "bytes": 34530,
+      "gitBlob": "dfdc98063b9b93915d4add8f4697f9822596072e",
+      "role": "legacy-home"
+    },
+    {
+      "file": "shogun-rua.webp",
+      "bytes": 78054,
+      "gitBlob": "c84dbd5618ae679a9512c4b1ead867a93e3a7fc2",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "song-yadong-spotlight.webp",
+      "bytes": 38938,
+      "gitBlob": "4164d459b0bded87ea45822b4182a0bec19ab84d",
+      "role": "spotlight"
+    },
+    {
+      "file": "song-yadong-thumb.webp",
+      "bytes": 5894,
+      "gitBlob": "757e4ce937ff50d870b9cdb7b84ef9c3f00eff9e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "stefan-struve-thumb.webp",
+      "bytes": 7802,
+      "gitBlob": "9591ffb2e4f1190c57561a0cf947b7eca5ebe9c4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "stephen-thompson-thumb.webp",
+      "bytes": 8544,
+      "gitBlob": "e7c8420c4f5bfe52c82d9ad83b1bf3efaf2f5261",
+      "role": "thumbnail"
+    },
+    {
+      "file": "steve-erceg-thumb.webp",
+      "bytes": 7876,
+      "gitBlob": "52bdb743f36995820676db108f5a8e7547eb7d71",
+      "role": "thumbnail"
+    },
+    {
+      "file": "steven-asplund-thumb.webp",
+      "bytes": 9162,
+      "gitBlob": "8d2685eecf079cd4549f19ad5ec3819f90feb0c3",
+      "role": "thumbnail"
+    },
+    {
+      "file": "stipe-miocic-thumb.webp",
+      "bytes": 6734,
+      "gitBlob": "02528fa221d331e2c1e03c17dd8dc8bbd00f3b9b",
+      "role": "thumbnail"
+    },
+    {
+      "file": "stipe-miocic.home.webp",
+      "bytes": 41250,
+      "gitBlob": "e8af24c70b707a54f8bd6d9f492e45817b152018",
+      "role": "legacy-home"
+    },
+    {
+      "file": "stipe-miocic.webp",
+      "bytes": 52684,
+      "gitBlob": "964d1127552240c12d10aea5ce7e15f44c9888b6",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "sumudaerji-thumb.webp",
+      "bytes": 6006,
+      "gitBlob": "930c07997b5dcd8a99919f187affa060461c2a6f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tabatha-ricci-thumb.webp",
+      "bytes": 8824,
+      "gitBlob": "3d1b2262d919e2681e3554d32d537fbfa90617eb",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tai-tuivasa-thumb.webp",
+      "bytes": 8494,
+      "gitBlob": "9aa80447b4c4dc84ab754abbb29429721dbf32fc",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tanner-boser-thumb.webp",
+      "bytes": 49362,
+      "gitBlob": "a8e92f9a65c95b2b24dd0c50bea35689a09c6cd4",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tatiana-suarez-thumb.webp",
+      "bytes": 10206,
+      "gitBlob": "0e2de271372aa838bb63a2e92aab08188b548cdf",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tecia-torres-thumb.webp",
+      "bytes": 7642,
+      "gitBlob": "aa9bc0b217a1e79a82dc158672e1eb2b156b12b0",
+      "role": "thumbnail"
+    },
+    {
+      "file": "terrance-chatman-thumb.webp",
+      "bytes": 7698,
+      "gitBlob": "0bac9621a329c5766417dee179f8dd8aff405f5a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "terrance-mckinney-thumb.webp",
+      "bytes": 8528,
+      "gitBlob": "4aeebdc889cc21ec6f7ebb683b2bb26c14808ba6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "terrance-mckinney.webp",
+      "bytes": 81562,
+      "gitBlob": "d9f6cec927aa357f0f51f0a83f777953b267b5af",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "thiago-alves-thumb.webp",
+      "bytes": 8292,
+      "gitBlob": "246f5f9f223a18452287f88c29aa4bf0868e3136",
+      "role": "thumbnail"
+    },
+    {
+      "file": "thiago-santos-thumb.webp",
+      "bytes": 9552,
+      "gitBlob": "6fcff9bf0be64e19b9b80fa8c036c5cde72b8399",
+      "role": "thumbnail"
+    },
+    {
+      "file": "thibault-gouti-thumb.webp",
+      "bytes": 7876,
+      "gitBlob": "c8a567d1d9e34e6928ed18e7248b5c7746842741",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tim-sylvia-thumb.webp",
+      "bytes": 9702,
+      "gitBlob": "dd5e72f7e4873c2ba9b5d18e40fa6584795a6d29",
+      "role": "thumbnail"
+    },
+    {
+      "file": "timmy-cuamba-thumb.webp",
+      "bytes": 72944,
+      "gitBlob": "2d285b7717453b0e051715ac072d06535cdf9845",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tito-ortiz-thumb.webp",
+      "bytes": 8478,
+      "gitBlob": "e2594d1811d4ed438f2adf1059f2b8c3cc2f189a",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tito-ortiz.home.webp",
+      "bytes": 37754,
+      "gitBlob": "fa394358663cf591bde9cf6e05d29d42ecc7a3c5",
+      "role": "legacy-home"
+    },
+    {
+      "file": "tito-ortiz.webp",
+      "bytes": 100666,
+      "gitBlob": "601049d41d167cdb2395432a7e1b177f921a2d2a",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "tj-dillashaw-thumb.webp",
+      "bytes": 4542,
+      "gitBlob": "cefc2b7ce453e92537601d41cedd239c8ab88739",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tj-dillashaw.home.webp",
+      "bytes": 38806,
+      "gitBlob": "7942ed883e740b78544741a994f4a4a93b65ac85",
+      "role": "legacy-home"
+    },
+    {
+      "file": "tj-dillashaw.webp",
+      "bytes": 73252,
+      "gitBlob": "aad8059567c63acba02b1cf0cd0845e95549a259",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "tom-aspinall-thumb.webp",
+      "bytes": 10434,
+      "gitBlob": "d643e6071d67985b701b0c5777fa8b228a349332",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tom-aspinall.home.webp",
+      "bytes": 62792,
+      "gitBlob": "d320ac840903c33f14da62ab5235fa9a4366dfe9",
+      "role": "legacy-home"
+    },
+    {
+      "file": "tom-aspinall.webp",
+      "bytes": 65808,
+      "gitBlob": "b7abbf59937c49c97bf1c044e507e85beddddb3e",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "tom-nolan-spotlight.webp",
+      "bytes": 243552,
+      "gitBlob": "604aed94d03a1b2837bd9c192f26dafee2b63e43",
+      "role": "spotlight"
+    },
+    {
+      "file": "tom-nolan-thumb.webp",
+      "bytes": 35232,
+      "gitBlob": "7fa834ebf9d921cfca3300cf482d86fa88efa8f9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tommy-mcmillen-thumb.webp",
+      "bytes": 11202,
+      "gitBlob": "8de3bd412e54c2ceab217cb2153d4f5c470b2dbd",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tony-ferguson-thumb.webp",
+      "bytes": 5990,
+      "gitBlob": "08aaf0e248cec16d87023365977700a683d283c1",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tony-ferguson.home.webp",
+      "bytes": 30290,
+      "gitBlob": "0c140a4575fc10033a99bd54b70825c8ba869360",
+      "role": "legacy-home"
+    },
+    {
+      "file": "tony-ferguson.webp",
+      "bytes": 57298,
+      "gitBlob": "8db2597c78c11e3ea35a618decd4c48a7a393f83",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "tony-kelley-thumb.webp",
+      "bytes": 9544,
+      "gitBlob": "14614d9fa749edb9f05c43d2cacfbcf1784964bb",
+      "role": "thumbnail"
+    },
+    {
+      "file": "travis-browne-thumb.webp",
+      "bytes": 7902,
+      "gitBlob": "ccc3fa506f6078e6dc5d2a4ffdb8c3bc9fd6f269",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tresean-gore-thumb.webp",
+      "bytes": 7688,
+      "gitBlob": "29f8a3a9d087aa730c1172eda2f3eb81355d2675",
+      "role": "thumbnail"
+    },
+    {
+      "file": "ty-miller-thumb.webp",
+      "bytes": 6824,
+      "gitBlob": "2525df6c52ae8bcf2d713675afb9479e16c00dd1",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tyrell-fortune-thumb.webp",
+      "bytes": 7938,
+      "gitBlob": "0b4044d262584cc9e418e767344ae9c4117be5f2",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tyron-woodley-thumb.webp",
+      "bytes": 5186,
+      "gitBlob": "f3e72b1fbfe0760d3c27770827f34c9ac2268a72",
+      "role": "thumbnail"
+    },
+    {
+      "file": "tyron-woodley.home.webp",
+      "bytes": 45030,
+      "gitBlob": "f828ac8daab96cf7d99d2ad5dac9916103f5a121",
+      "role": "legacy-home"
+    },
+    {
+      "file": "tyron-woodley.webp",
+      "bytes": 76862,
+      "gitBlob": "5a3cd88823778674fe162635ec42c3d7082a2357",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "umar-nurmagomedov-spotlight.webp",
+      "bytes": 51316,
+      "gitBlob": "c3417f4f41d2c480bd5f616e512b31fd22011534",
+      "role": "spotlight"
+    },
+    {
+      "file": "umar-nurmagomedov-thumb.webp",
+      "bytes": 5712,
+      "gitBlob": "c44f581449dcff4417963e08530280cd0742038f",
+      "role": "thumbnail"
+    },
+    {
+      "file": "uriah-hall-thumb.webp",
+      "bytes": 8606,
+      "gitBlob": "0167ef322db4e82f082ef01c4535018a3e2055c5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "urijah-faber-thumb.webp",
+      "bytes": 8866,
+      "gitBlob": "08968f05fade7602d34dae378e59080b32a9f452",
+      "role": "thumbnail"
+    },
+    {
+      "file": "uros-medic-profile.webp",
+      "bytes": 51740,
+      "gitBlob": "bae0a4c2d9a4c7e6fb886018aac6407644ae242a",
+      "role": "legacy-profile"
+    },
+    {
+      "file": "uros-medic-thumb.webp",
+      "bytes": 7306,
+      "gitBlob": "e5f0b33507b16c57ea339bb3e2a547a4fee676fd",
+      "role": "thumbnail"
+    },
+    {
+      "file": "uros-medic.webp",
+      "bytes": 51740,
+      "gitBlob": "bae0a4c2d9a4c7e6fb886018aac6407644ae242a",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "valentina-shevchenko-thumb.png",
+      "bytes": 1734291,
+      "gitBlob": "d82b4882f44999f59a4d38b0bf1b173560680ede",
+      "role": "thumbnail"
+    },
+    {
+      "file": "valentina-shevchenko-thumb.webp",
+      "bytes": 6926,
+      "gitBlob": "73f13516ced2733793ba5987983bdffef25405cf",
+      "role": "thumbnail"
+    },
+    {
+      "file": "valentina-shevchenko.home.webp",
+      "bytes": 39436,
+      "gitBlob": "d8166f8cd430b7abe9e652e2407a92d4c374c750",
+      "role": "legacy-home"
+    },
+    {
+      "file": "valentina-shevchenko.webp",
+      "bytes": 32382,
+      "gitBlob": "48db0d7bfd7c9c4f439d270e0195ea35a26c5a1c",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "valesca-machado-spotlight.webp",
+      "bytes": 71748,
+      "gitBlob": "63299b574801e9035d067f0813fe493a0c6e2f21",
+      "role": "spotlight"
+    },
+    {
+      "file": "valesca-machado-thumb.webp",
+      "bytes": 20804,
+      "gitBlob": "f54ae6ed3e4f945499a60227a5d8e32d57ef52b9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "vicente-luque-thumb.webp",
+      "bytes": 7952,
+      "gitBlob": "8afdbb52b057609ec7302738505a3b56fae35ecb",
+      "role": "thumbnail"
+    },
+    {
+      "file": "virna-jandiroba-thumb.webp",
+      "bytes": 10972,
+      "gitBlob": "9705ff5bf6f85c5d743a525c8605fc8fc47b8a51",
+      "role": "thumbnail"
+    },
+    {
+      "file": "vitor-belfort-thumb.webp",
+      "bytes": 6098,
+      "gitBlob": "a861d1790f63a84645b3a57d986d04db4a5fb673",
+      "role": "thumbnail"
+    },
+    {
+      "file": "vitor-belfort.home.webp",
+      "bytes": 32440,
+      "gitBlob": "d7d456dcc0bf997ccff09699dfbcd5139703d63d",
+      "role": "legacy-home"
+    },
+    {
+      "file": "vitor-belfort.webp",
+      "bytes": 54142,
+      "gitBlob": "b5e3ba619fd0b8d2950c811a7ba8c7e04f7e1e73",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "vitor-petrino-thumb.webp",
+      "bytes": 4366,
+      "gitBlob": "1b59a2957ce5cb271f155853e055a4f70de50fd9",
+      "role": "thumbnail"
+    },
+    {
+      "file": "vlasto-cepo-thumb.webp",
+      "bytes": 8766,
+      "gitBlob": "07ab4bf99af50ccecfa5c287a1d0f2c30c2aeb16",
+      "role": "thumbnail"
+    },
+    {
+      "file": "volkan-oezdemir-thumb.webp",
+      "bytes": 7858,
+      "gitBlob": "8349a8e58149070651e32e3fbf67ebec7402a9d6",
+      "role": "thumbnail"
+    },
+    {
+      "file": "walt-harris-thumb.webp",
+      "bytes": 8484,
+      "gitBlob": "4fda1422583357af415428370b22e910af6abf78",
+      "role": "thumbnail"
+    },
+    {
+      "file": "wanderlei-silva-thumb.webp",
+      "bytes": 6282,
+      "gitBlob": "300079232246f78567f7dfee0b0405320a3070ae",
+      "role": "thumbnail"
+    },
+    {
+      "file": "wanderlei-silva.webp",
+      "bytes": 98878,
+      "gitBlob": "7f7773c9eb3d87357af1896cbccf93edeeae91d8",
+      "role": "profile-name-candidate"
+    },
+    {
+      "file": "wang-cong-spotlight.webp",
+      "bytes": 339654,
+      "gitBlob": "351717e692d0e46eb91bef693c98554520cfeb94",
+      "role": "spotlight"
+    },
+    {
+      "file": "wang-cong-thumb.webp",
+      "bytes": 77372,
+      "gitBlob": "43fc236e54970badcfedf9a968aa391cdacc0d83",
+      "role": "thumbnail"
+    },
+    {
+      "file": "wellington-turman-thumb.webp",
+      "bytes": 8476,
+      "gitBlob": "ad1de0cccb3f960b6dd853e2b12eb20c136542cc",
+      "role": "thumbnail"
+    },
+    {
+      "file": "yadier-del-valle-thumb.webp",
+      "bytes": 7058,
+      "gitBlob": "d3d709ef0317e4f503183afef62f6d1d2aeb5969",
+      "role": "thumbnail"
+    },
+    {
+      "file": "yair-rodriguez-thumb.webp",
+      "bytes": 9052,
+      "gitBlob": "599d39975bb58eac9c4113b98619fb51e3acac04",
+      "role": "thumbnail"
+    },
+    {
+      "file": "yan-xiaonan-thumb.webp",
+      "bytes": 9208,
+      "gitBlob": "05e5fd52089374fab0e88037a5c1d95c7afe8748",
+      "role": "thumbnail"
+    },
+    {
+      "file": "yana-santos-thumb.webp",
+      "bytes": 29866,
+      "gitBlob": "b629a8e1b6b23f8712d91ef97e7148d74fd86785",
+      "role": "thumbnail"
+    },
+    {
+      "file": "yoel-romero-thumb.webp",
+      "bytes": 8408,
+      "gitBlob": "65327dff12cb56ebb443ec80d33027a9f1980d3e",
+      "role": "thumbnail"
+    },
+    {
+      "file": "yousri-belgaroui-thumb.webp",
+      "bytes": 47316,
+      "gitBlob": "386424fac5137a0a3a9b478cacf378d9cf9547a5",
+      "role": "thumbnail"
+    },
+    {
+      "file": "zachary-reese-thumb.webp",
+      "bytes": 25500,
+      "gitBlob": "a4aabf30b10bd3488d47e87cec6002ec4223be05",
+      "role": "thumbnail"
+    },
+    {
+      "file": "zhang-weili-thumb.webp",
+      "bytes": 9958,
+      "gitBlob": "1d076b439326b733a771d52a019249b1fcec44fc",
+      "role": "thumbnail"
+    },
+    {
+      "file": "zhang-weili.home.webp",
+      "bytes": 37396,
+      "gitBlob": "0f85e4819449a740bd8c95832566821bf05f286f",
+      "role": "legacy-home"
+    },
+    {
+      "file": "zhang-weili.webp",
+      "bytes": 67766,
+      "gitBlob": "e83d0e726796846dae1da6d9aad3250b4ae7bc36",
+      "role": "profile-name-candidate"
+    }
+  ],
+  "homeSourceRegistry": "src/features/home/ufcHomeEspnSources.json",
+  "homeSourceCount": 83,
+  "remoteRegistry": [
+    {
+      "fighter_slug": "aaron-pico",
+      "display_name": "Aaron Pico",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4199009.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4199009",
+      "source_fighter_id": "4199009",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "abdulrakhman-yakhyaev",
+      "display_name": "Abdul Rakhman Yakhyaev",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5291025.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5291025",
+      "source_fighter_id": "5291025",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "abus-magomedov",
+      "display_name": "Abus Magomedov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3077822.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3077822",
+      "source_fighter_id": "3077822",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "aiemann-zahabi",
+      "display_name": "Aiemann Zahabi",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4079149.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4079149",
+      "source_fighter_id": "4079149",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "ailin-perez",
+      "display_name": "Ailin Perez",
+      "photo_url": "https://ufc.com/images/2026-09/PEREZ_AILIN_09-26.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/ailin-perez",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-09-25 03:30:59.963589+00"
+    },
+    {
+      "fighter_slug": "akbar-abdullaev",
+      "display_name": "Akbar Abdullaev",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5210077.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5210077",
+      "source_fighter_id": "5210077",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "alden-coria",
+      "display_name": "Alden Coria",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5099732.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5099732",
+      "source_fighter_id": "5099732",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "alessandro-costa",
+      "display_name": "Alessandro Costa",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5074121.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5074121",
+      "source_fighter_id": "5074121",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "alex-pereira",
+      "display_name": "Alex Pereira",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4705658.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4705658",
+      "source_fighter_id": "4705658",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "alexander-volkanovski",
+      "display_name": "Alexander Volkanovski",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3949584.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3949584",
+      "source_fighter_id": "3949584",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "alexander-volkov",
+      "display_name": "Alexander Volkov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2993650.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2993650",
+      "source_fighter_id": "2993650",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "aljamain-sterling",
+      "display_name": "Aljamain Sterling",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3031559.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3031559",
+      "source_fighter_id": "3031559",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "alonzo-menifield",
+      "display_name": "Alonzo Menifield",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3948876.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3948876",
+      "source_fighter_id": "3948876",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "amanda-nunes",
+      "display_name": "Amanda Nunes",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2516131.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2516131",
+      "source_fighter_id": "2516131",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "amir-albazi",
+      "display_name": "Amir Albazi",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4684848.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4684848",
+      "source_fighter_id": "4684848",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "andre-fili",
+      "display_name": "Andre Fili",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3074464.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3074464",
+      "source_fighter_id": "3074464",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "andrey-pulyaev",
+      "display_name": "Andrey Pulyaev",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5211225.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5211225",
+      "source_fighter_id": "5211225",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "ante-delija",
+      "display_name": "Ante Delija",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3041315.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3041315",
+      "source_fighter_id": "3041315",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "anthony-romero-0",
+      "display_name": "Anthony Romero",
+      "photo_url": "https://ufc.com/images/2026-10/ROMERO_ANTHONY_10-03.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/anthony-romero-0",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "anthony-wint",
+      "display_name": "Anthony Wint",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3128853.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3128853",
+      "source_fighter_id": "3128853",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "arman-tsarukyan",
+      "display_name": "Arman Tsarukyan",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4419372.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4419372",
+      "source_fighter_id": "4419372",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "arnold-allen",
+      "display_name": "Arnold Allen",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3902098.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3902098",
+      "source_fighter_id": "3902098",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "asu-almabayev",
+      "display_name": "Asu Almabayev",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4294926.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4294926",
+      "source_fighter_id": "4294926",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "ateba-gautier",
+      "display_name": "Ateba Gautier",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5218421.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5218421",
+      "source_fighter_id": "5218421",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "azamat-murzakanov",
+      "display_name": "Azamat Murzakanov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4227265.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4227265",
+      "source_fighter_id": "4227265",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "benardo-sopaj",
+      "display_name": "Benardo Sopaj",
+      "photo_url": "https://ufc.com/images/2026-05/SOPAJ_BENARDO_05-16.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/benardo-sopaj",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-09-30 12:00:07.626297+00"
+    },
+    {
+      "fighter_slug": "beneil-dariush",
+      "display_name": "Beneil Dariush",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3085551.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3085551",
+      "source_fighter_id": "3085551",
+      "last_verified_at": "2026-10-04 23:32:54.952367+00"
+    },
+    {
+      "fighter_slug": "bilal-hasan",
+      "display_name": "Bilal Hasan",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5264405.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5264405",
+      "source_fighter_id": "5264405",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "bobby-green",
+      "display_name": "King Green",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2502364.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2502364",
+      "source_fighter_id": "2502364",
+      "last_verified_at": "2026-10-01 18:00:04.971163+00"
+    },
+    {
+      "fighter_slug": "brando-pericic",
+      "display_name": "Brando Peričić",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5293988.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5293988",
+      "source_fighter_id": "5293988",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "brandon-moreno",
+      "display_name": "Brandon Moreno",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3027545.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3027545",
+      "source_fighter_id": "3027545",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "brendan-allen",
+      "display_name": "Brendan Allen",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4025699.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4025699",
+      "source_fighter_id": "4025699",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "brian-ortega",
+      "display_name": "Brian Ortega",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3045737.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3045737",
+      "source_fighter_id": "3045737",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "bryce-mitchell",
+      "display_name": "Bryce Mitchell",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3953381.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3953381",
+      "source_fighter_id": "3953381",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "caio-borralho",
+      "display_name": "Caio Borralho",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4835137.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4835137",
+      "source_fighter_id": "4835137",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "cam-rowston",
+      "display_name": "Cam Rowston",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4694832.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4694832",
+      "source_fighter_id": "4694832",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "carlos-prates",
+      "display_name": "Carlos Prates",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4294832.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4294832",
+      "source_fighter_id": "4294832",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "carlos-ulberg",
+      "display_name": "Carlos Ulberg",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4695736.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4695736",
+      "source_fighter_id": "4695736",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "cesar-almeida",
+      "display_name": "Cesar Almeida",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5144068.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5144068",
+      "source_fighter_id": "5144068",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "charles-johnson",
+      "display_name": "Charles Johnson",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4375156.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4375156",
+      "source_fighter_id": "4375156",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "charles-jourdain",
+      "display_name": "Charles Jourdain",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4421978.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4421978",
+      "source_fighter_id": "4421978",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "charles-oliveira",
+      "display_name": "Charles Oliveira",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2504169.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2504169",
+      "source_fighter_id": "2504169",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "charles-radtke",
+      "display_name": "Charles Radtke",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4416297.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4416297",
+      "source_fighter_id": "4416297",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "chase-hooper",
+      "display_name": "Chase Hooper",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4354421.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4354421",
+      "source_fighter_id": "4354421",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "chris-duncan",
+      "display_name": "Chris Duncan",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4867356.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4867356",
+      "source_fighter_id": "4867356",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "chris-gutierrez",
+      "display_name": "Chris Gutierrez",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3961293.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3961293",
+      "source_fighter_id": "3961293",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "chris-padilla",
+      "display_name": "Chris Padilla",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3163772.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3163772",
+      "source_fighter_id": "3163772",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "christian-leroy-duncan",
+      "display_name": "Christian Leroy Duncan",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4848674.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4848674",
+      "source_fighter_id": "4848674",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "christopher-ewert",
+      "display_name": "Chris Ewert",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5282842.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5282842",
+      "source_fighter_id": "5282842",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "ciryl-gane",
+      "display_name": "Ciryl Gane",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4426000.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4426000",
+      "source_fighter_id": "4426000",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "cody-durden",
+      "display_name": "Cody Durden",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4686725.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4686725",
+      "source_fighter_id": "4686725",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "cody-haddon",
+      "display_name": "Cody Haddon",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5001014.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5001014",
+      "source_fighter_id": "5001014",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "cristian-perez-gonzalez",
+      "display_name": "Cristian Perez Gonzalez",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5180489.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5180489",
+      "source_fighter_id": "5180489",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "damian-pinas",
+      "display_name": "Damian Pinas",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5292022.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5292022",
+      "source_fighter_id": "5292022",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "dan-hooker",
+      "display_name": "Dan Hooker",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3109135.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3109135",
+      "source_fighter_id": "3109135",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "david-martinez",
+      "display_name": "David Martinez",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4503229.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4503229",
+      "source_fighter_id": "4503229",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "david-onama",
+      "display_name": "David Onama",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4897850.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4897850",
+      "source_fighter_id": "4897850",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "deiveson-figueiredo",
+      "display_name": "Deiveson Figueiredo",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4189320.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4189320",
+      "source_fighter_id": "4189320",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "diego-lopes",
+      "display_name": "Diego Lopes",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4881999.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4881999",
+      "source_fighter_id": "4881999",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "dominick-reyes",
+      "display_name": "Dominick Reyes",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4233039.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4233039",
+      "source_fighter_id": "4233039",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "donte-johnson",
+      "display_name": "Donte Johnson",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5302831.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5302831",
+      "source_fighter_id": "5302831",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "drew-dober",
+      "display_name": "Drew Dober",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2951202.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2951202",
+      "source_fighter_id": "2951202",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "erin-blanchfield",
+      "display_name": "Erin Blanchfield",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4350796.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4350796",
+      "source_fighter_id": "4350796",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "esteban-ribovics",
+      "display_name": "Esteban Ribovics",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5074131.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5074131",
+      "source_fighter_id": "5074131",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "ethyn-ewing",
+      "display_name": "Ethyn Ewing",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4917037.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4917037",
+      "source_fighter_id": "4917037",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "farid-basharat",
+      "display_name": "Farid Basharat",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5016786.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5016786",
+      "source_fighter_id": "5016786",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "farman-hasanov",
+      "display_name": "Farman Hasanov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5350562.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5350562",
+      "source_fighter_id": "5350562",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "francisco-prado",
+      "display_name": "Francisco Prado",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5123216.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5123216",
+      "source_fighter_id": "5123216",
+      "last_verified_at": "2026-10-04 23:32:54.952367+00"
+    },
+    {
+      "fighter_slug": "gabriel-bonfim",
+      "display_name": "Gabriel Bonfim",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4921516.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4921516",
+      "source_fighter_id": "4921516",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "gabriel-santos",
+      "display_name": "Gabriel Santos",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5109762.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5109762",
+      "source_fighter_id": "5109762",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "grant-dawson",
+      "display_name": "Grant Dawson",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3931156.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3931156",
+      "source_fighter_id": "3931156",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "ian-machado-garry",
+      "display_name": "Ian Machado Garry",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4738092.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4738092",
+      "source_fighter_id": "4738092",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "ignacio-bahamondes",
+      "display_name": "Ignacio Bahamondes",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4038116.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4038116",
+      "source_fighter_id": "4038116",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "ikram-aliskerov",
+      "display_name": "Ikram Aliskerov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4684776.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4684776",
+      "source_fighter_id": "4684776",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "ilimbek-akylbek",
+      "display_name": "Ilimbek Akylbek",
+      "photo_url": "https://ufc.com/images/2026-09/AKYLBEK_ILIMBEK_09-26.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/ilimbek-akylbek",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-09-25 03:30:59.963589+00"
+    },
+    {
+      "fighter_slug": "imanol-rodriguez",
+      "display_name": "Imanol Rodriguez",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5289578.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5289578",
+      "source_fighter_id": "5289578",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "ion-cutelaba",
+      "display_name": "Ion Cutelaba",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3994033.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3994033",
+      "source_fighter_id": "3994033",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "islam-dulatov",
+      "display_name": "Islam Dulatov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5212748.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5212748",
+      "source_fighter_id": "5212748",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "israel-adesanya",
+      "display_name": "Israel Adesanya",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4285679.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4285679",
+      "source_fighter_id": "4285679",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "jack-della-maddalena",
+      "display_name": "Jack Della Maddalena",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4828707.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4828707",
+      "source_fighter_id": "4828707",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "jacobe-smith",
+      "display_name": "Jacobe Smith",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5149961.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5149961",
+      "source_fighter_id": "5149961",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "jai-herbert",
+      "display_name": "Jai Herbert",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4078246.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4078246",
+      "source_fighter_id": "4078246",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "jamahal-hill",
+      "display_name": "Jamahal Hill",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4425355.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4425355",
+      "source_fighter_id": "4425355",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "jamall-emmers",
+      "display_name": "Jamall Emmers",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3915502.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3915502",
+      "source_fighter_id": "3915502",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "jared-cannonier",
+      "display_name": "Jared Cannonier",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3154860.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3154860",
+      "source_fighter_id": "3154860",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "jared-gordon",
+      "display_name": "Jared Gordon",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3894823.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3894823",
+      "source_fighter_id": "3894823",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "jasmine-jasudavicius",
+      "display_name": "Jasmine Jasudavicius",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4835135.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4835135",
+      "source_fighter_id": "4835135",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "jean-paul-lebosnoyani",
+      "display_name": "Jean-Paul Lebosnoyani",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4629138.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4629138",
+      "source_fighter_id": "4629138",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "jean-silva",
+      "display_name": "Jean Silva",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5145766.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5145766",
+      "source_fighter_id": "5145766",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "jim-miller",
+      "display_name": "Jim Miller",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2335718.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2335718",
+      "source_fighter_id": "2335718",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "jiri-prochazka",
+      "display_name": "Jiří Procházka",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3156612.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3156612",
+      "source_fighter_id": "3156612",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "joanderson-brito",
+      "display_name": "Joanderson Brito",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4422355.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4422355",
+      "source_fighter_id": "4422355",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "joaquin-buckley",
+      "display_name": "Joaquin Buckley",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4024714.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4024714",
+      "source_fighter_id": "4024714",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "joe-pyfer",
+      "display_name": "Joe Pyfer",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4684135.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4684135",
+      "source_fighter_id": "4684135",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "josh-hokit",
+      "display_name": "Josh Hokit",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4049391.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4049391/josh-hokit",
+      "source_fighter_id": "4049391",
+      "last_verified_at": "2026-10-04 22:31:04.623026+00"
+    },
+    {
+      "fighter_slug": "junior-tafa",
+      "display_name": "Junior Tafa",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5122234.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5122234",
+      "source_fighter_id": "5122234",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "kai-kamaka-iii",
+      "display_name": "Kai Kamaka III",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4688447.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4688447",
+      "source_fighter_id": "4688447",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "kayla-harrison",
+      "display_name": "Kayla Harrison",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4332765.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4332765",
+      "source_fighter_id": "4332765",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "ketlen-souza",
+      "display_name": "Ketlen Souza",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4566308.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4566308",
+      "source_fighter_id": "4566308",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "kevin-holland",
+      "display_name": "Kevin Holland",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3943695.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3943695",
+      "source_fighter_id": "3943695",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "kevin-vallejos",
+      "display_name": "Kevin Vallejos",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5145681.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5145681",
+      "source_fighter_id": "5145681",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "khaos-williams",
+      "display_name": "Khaos Williams",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4612580.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4612580",
+      "source_fighter_id": "4612580",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "king-green",
+      "display_name": "King Green",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2502364.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2502364",
+      "source_fighter_id": "2502364",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "kyle-daukaus",
+      "display_name": "Kyle Daukaus",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4329444.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4329444",
+      "source_fighter_id": "4329444",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "kyle-nelson",
+      "display_name": "Kyle Nelson",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4408436.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4408436",
+      "source_fighter_id": "4408436",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "kyler-phillips",
+      "display_name": "Kyler Phillips",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4237015.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4237015",
+      "source_fighter_id": "4237015",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "kyoji-horiguchi",
+      "display_name": "Kyoji Horiguchi",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2613374.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2613374",
+      "source_fighter_id": "2613374",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "lerone-murphy",
+      "display_name": "Lerone Murphy",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4576101.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4576101/lerone-murphy",
+      "source_fighter_id": "4576101",
+      "last_verified_at": "2026-10-04 22:31:04.623026+00"
+    },
+    {
+      "fighter_slug": "levan-chokheli",
+      "display_name": "Levan Chokheli",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4867651.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4867651",
+      "source_fighter_id": "4867651",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "loneer-kavanagh",
+      "display_name": "Lone’er Kavanagh",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5147737.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5147737",
+      "source_fighter_id": "5147737",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "loopy-godinez",
+      "display_name": "Loopy Godinez",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4700617.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4700617",
+      "source_fighter_id": "4700617",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "losene-keita",
+      "display_name": "Losene Keita",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5192314.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5192314",
+      "source_fighter_id": "5192314",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "louis-jourdain",
+      "display_name": "Louis Jourdain",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4877916.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4877916",
+      "source_fighter_id": "4877916",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "luana-santos",
+      "display_name": "Luana Santos",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5110469.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5110469",
+      "source_fighter_id": "5110469",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "lucas-armand",
+      "display_name": "Lucas Armand",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5450121.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5450121",
+      "source_fighter_id": "5450121",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "luis-gurule",
+      "display_name": "Luis Gurule",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5218137.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5218137",
+      "source_fighter_id": "5218137",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "luis-hernandez",
+      "display_name": "Luis Hernandez",
+      "photo_url": "https://ufc.com/images/2026-09/HERNANDEZ_LUIS_09-15.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/luis-hernandez",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-09-25 03:30:59.963589+00"
+    },
+    {
+      "fighter_slug": "luke-riley",
+      "display_name": "Luke Riley",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5146696.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5146696",
+      "source_fighter_id": "5146696",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "magomed-tuchalov",
+      "display_name": "Magomed Tuchalov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5360467.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5360467",
+      "source_fighter_id": "5360467",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "mahammadali-osmanli",
+      "display_name": "Mahammadali Osmanli",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5345640.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5345640",
+      "source_fighter_id": "5345640",
+      "last_verified_at": "2026-09-25 14:00:05.809515+00"
+    },
+    {
+      "fighter_slug": "mairon-santos-alves",
+      "display_name": "Mairon Santos",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4914573.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4914573",
+      "source_fighter_id": "4914573",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "malcolm-wellmaker",
+      "display_name": "Malcolm Wellmaker",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5212854.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5212854",
+      "source_fighter_id": "5212854",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "mandel-nallo",
+      "display_name": "Mandel Nallo",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4063786.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4063786",
+      "source_fighter_id": "4063786",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "manel-kape",
+      "display_name": "Manel Kape",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4236504.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4236504",
+      "source_fighter_id": "4236504",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "marc-andre-barriault",
+      "display_name": "Marc-Andre Barriault",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4415883.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4415883",
+      "source_fighter_id": "4415883",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "marcus-mcghee",
+      "display_name": "Marcus McGhee",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4895760.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4895760",
+      "source_fighter_id": "4895760",
+      "last_verified_at": "2026-10-01 00:00:06.264138+00"
+    },
+    {
+      "fighter_slug": "mario-pinto",
+      "display_name": "Mario Pinto",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5218817.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5218817",
+      "source_fighter_id": "5218817",
+      "last_verified_at": "2026-11-29 00:00:07.870003+00"
+    },
+    {
+      "fighter_slug": "matheus-camilo",
+      "display_name": "Matheus Camilo",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5170144.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5170144",
+      "source_fighter_id": "5170144",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "mauricio-ruffy",
+      "display_name": "Mauricio Ruffy",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5122238.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5122238",
+      "source_fighter_id": "5122238",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "melissa-amaya",
+      "display_name": "Melissa Amaya",
+      "photo_url": "https://ufc.com/images/2026-09/AMAYA_MELISSA_09-26.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/melissa-amaya",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-09-25 03:30:59.963589+00"
+    },
+    {
+      "fighter_slug": "melquizael-costa",
+      "display_name": "Melquizael Costa",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4425763.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4425763",
+      "source_fighter_id": "4425763",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "merab-dvalishvili",
+      "display_name": "Merab Dvalishvili",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3948572.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3948572",
+      "source_fighter_id": "3948572",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "michael-morales",
+      "display_name": "Michael Morales",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4869426.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4869426/michael-morales",
+      "source_fighter_id": "4869426",
+      "last_verified_at": "2026-10-04 22:31:04.623026+00"
+    },
+    {
+      "fighter_slug": "mick-parkin",
+      "display_name": "Mick Parkin",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5060505.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5060505",
+      "source_fighter_id": "5060505",
+      "last_verified_at": "2026-10-04 23:32:54.952367+00"
+    },
+    {
+      "fighter_slug": "mike-malott",
+      "display_name": "Mike Malott",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3165120.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3165120",
+      "source_fighter_id": "3165120",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "mitch-raposo",
+      "display_name": "Mitch Raposo",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4815978.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4815978",
+      "source_fighter_id": "4815978",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "montel-jackson",
+      "display_name": "Montel Jackson",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4339130.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4339130",
+      "source_fighter_id": "4339130",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "movsar-evloev",
+      "display_name": "Movsar Evloev",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4029275.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4029275",
+      "source_fighter_id": "4029275",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "muhammad-saidov",
+      "display_name": "Muhammad Saidov",
+      "photo_url": "https://ufc.com/images/2026-07/SAIDOV_MUHAMMAD_07-25.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/muhammad-said",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "nassourdine-imavov",
+      "display_name": "Nassourdine Imavov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4690539.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4690539",
+      "source_fighter_id": "4690539",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "natalia-silva",
+      "display_name": "Natalia Silva",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4054605.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4054605",
+      "source_fighter_id": "4054605",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "nate-landwehr",
+      "display_name": "Nate Landwehr",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3821549.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3821549",
+      "source_fighter_id": "3821549",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "navajo-stirling",
+      "display_name": "Navajo Stirling",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5216713.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5216713",
+      "source_fighter_id": "5216713",
+      "last_verified_at": "2026-11-17 12:00:06.770159+00"
+    },
+    {
+      "fighter_slug": "nikita-krylov",
+      "display_name": "Nikita Krylov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3026263.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3026263",
+      "source_fighter_id": "3026263",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "norma-dumont",
+      "display_name": "Norma Dumont",
+      "photo_url": "https://ufc.com/images/2026-09/DUMONT_NORMA_09-26.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/norma-dumont",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-09-25 03:30:59.963589+00"
+    },
+    {
+      "fighter_slug": "nurullo-aliev",
+      "display_name": "Nurullo Aliev",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5092398.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5092398",
+      "source_fighter_id": "5092398",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "ode-osbourne",
+      "display_name": "Ode' Osbourne",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4424224.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4424224",
+      "source_fighter_id": "4424224",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "otari-tanzilovi",
+      "display_name": "Otari Tanzilovi",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5212853.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5212853",
+      "source_fighter_id": "5212853",
+      "last_verified_at": "2026-10-07 00:00:05.223978+00"
+    },
+    {
+      "fighter_slug": "pat-sabatini",
+      "display_name": "Pat Sabatini",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4085967.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4085967",
+      "source_fighter_id": "4085967",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "patricio-pitbull",
+      "display_name": "Patricio Pitbull",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2532870.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2532870",
+      "source_fighter_id": "2532870",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "pavel-andrusca",
+      "display_name": "Pavel Andrusca",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5445620.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5445620",
+      "source_fighter_id": "5445620",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "payton-talbott",
+      "display_name": "Payton Talbott",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5144008.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5144008",
+      "source_fighter_id": "5144008",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "petr-yan",
+      "display_name": "Petr Yan",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4293517.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4293517",
+      "source_fighter_id": "4293517",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "quentin-pasley",
+      "display_name": "Quentin Pasley",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5307124.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5307124",
+      "source_fighter_id": "5307124",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "ramazan-temirov",
+      "display_name": "Ramazan Temirov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4895691.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4895691",
+      "source_fighter_id": "4895691",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "randy-brown",
+      "display_name": "Randy Brown",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3960071.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3960071",
+      "source_fighter_id": "3960071",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "raoni-barcelos",
+      "display_name": "Raoni Barcelos",
+      "photo_url": "https://ufc.com/images/2026-09/BARCELOS_RAONI_09-26.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/raoni-barcelos",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-09-25 03:30:59.963589+00"
+    },
+    {
+      "fighter_slug": "raul-rosas-jr",
+      "display_name": "Raul Rosas Jr",
+      "photo_url": "https://ufc.com/images/2026-09/ROSAS_JR_RAUL_09-26.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/raul-rosas-jr",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-09-25 03:30:59.963589+00"
+    },
+    {
+      "fighter_slug": "rei-tsuruya",
+      "display_name": "Rei Tsuruya",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5137012.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5137012",
+      "source_fighter_id": "5137012",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "renato-moicano",
+      "display_name": "Renato Moicano",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3028863.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3028863",
+      "source_fighter_id": "3028863",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "rinat-fakhretdinov",
+      "display_name": "Rinat Fakhretdinov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4712980.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4712980",
+      "source_fighter_id": "4712980",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "rizvan-kuniev",
+      "display_name": "Rizvan Kuniev",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4001837.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4001837",
+      "source_fighter_id": "4001837",
+      "last_verified_at": "2026-10-21 00:00:06.056235+00"
+    },
+    {
+      "fighter_slug": "roberto-soldic",
+      "display_name": "Roberto Soldić",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4274796.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4274796",
+      "source_fighter_id": "4274796",
+      "last_verified_at": "2026-10-04 23:32:54.952367+00"
+    },
+    {
+      "fighter_slug": "roman-kopylov",
+      "display_name": "Roman Kopylov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4300149.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4300149",
+      "source_fighter_id": "4300149",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "salahdine-parnasse",
+      "display_name": "Salahdine Parnasse",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4312859.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4312859",
+      "source_fighter_id": "4312859",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "santiago-luna",
+      "display_name": "Santiago Luna",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5307799.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5307799",
+      "source_fighter_id": "5307799",
+      "last_verified_at": "2026-10-04 23:32:54.952367+00"
+    },
+    {
+      "fighter_slug": "sean-brady",
+      "display_name": "Sean Brady",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4295192.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4295192",
+      "source_fighter_id": "4295192",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "sedriques-dumas",
+      "display_name": "Sedriques Dumas",
+      "photo_url": "https://ufc.com/images/2026-09/DUMAS_SEDRIQUES_09-26.png",
+      "source": "ufc",
+      "source_page_url": "https://www.ufc.com/athlete/sedriques-dumas",
+      "source_fighter_id": null,
+      "last_verified_at": "2026-09-25 03:30:59.963589+00"
+    },
+    {
+      "fighter_slug": "sergei-pavlovich",
+      "display_name": "Sergei Pavlovich",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4217395.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4217395",
+      "source_fighter_id": "4217395",
+      "last_verified_at": "2026-12-09 00:00:10.035881+00"
+    },
+    {
+      "fighter_slug": "serghei-spivac",
+      "display_name": "Serghei Spivac",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4421246.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4421246",
+      "source_fighter_id": "4421246",
+      "last_verified_at": "2026-11-29 00:00:07.870003+00"
+    },
+    {
+      "fighter_slug": "shara-magomedov",
+      "display_name": "Shara Magomedov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4421784.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4421784",
+      "source_fighter_id": "4421784",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "shavkat-rakhmonov",
+      "display_name": "Shavkat Rakhmonov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4020699.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4020699",
+      "source_fighter_id": "4020699",
+      "last_verified_at": "2026-10-04 23:32:54.952367+00"
+    },
+    {
+      "fighter_slug": "stephen-thompson",
+      "display_name": "Stephen Thompson",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2615077.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2615077",
+      "source_fighter_id": "2615077",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "steve-garcia",
+      "display_name": "Steve Garcia",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3023804.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3023804",
+      "source_fighter_id": "3023804",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "tagir-ulanbekov",
+      "display_name": "Tagir Ulanbekov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4294924.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4294924",
+      "source_fighter_id": "4294924",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "tatsuro-taira",
+      "display_name": "Tatsuro Taira",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4917772.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4917772/tatsuro-taira",
+      "source_fighter_id": "4917772",
+      "last_verified_at": "2026-10-04 22:31:04.623026+00"
+    },
+    {
+      "fighter_slug": "terrance-mckinney",
+      "display_name": "Terrance McKinney",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4425604.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4425604",
+      "source_fighter_id": "4425604",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "tim-elliott",
+      "display_name": "Tim Elliott",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/2614020.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/2614020",
+      "source_fighter_id": "2614020",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "timmy-cuamba",
+      "display_name": "Timmy Cuamba",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5123311.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5123311",
+      "source_fighter_id": "5123311",
+      "last_verified_at": "2026-10-15 00:00:05.439358+00"
+    },
+    {
+      "fighter_slug": "timothy-cuamba",
+      "display_name": "Timmy Cuamba",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5123311.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5123311",
+      "source_fighter_id": "5123311",
+      "last_verified_at": "2026-10-13 12:00:08.373+00"
+    },
+    {
+      "fighter_slug": "tina-black",
+      "display_name": "Tina Black",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4836549.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4836549",
+      "source_fighter_id": "4836549",
+      "last_verified_at": "2026-09-25 03:44:11.364833+00"
+    },
+    {
+      "fighter_slug": "tofiq-musayev",
+      "display_name": "Tofiq Musayev",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4423264.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4423264",
+      "source_fighter_id": "4423264",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "tom-nolan",
+      "display_name": "Tom Nolan",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5144007.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5144007",
+      "source_fighter_id": "5144007",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "uros-medic",
+      "display_name": "Uroš Medić",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4685870.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4685870",
+      "source_fighter_id": "4685870",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "valesca-machado",
+      "display_name": "Tina Black",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4836549.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4836549",
+      "source_fighter_id": "4836549",
+      "last_verified_at": "2026-09-25 14:00:05.809515+00"
+    },
+    {
+      "fighter_slug": "valter-walker",
+      "display_name": "Valter Walker",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5147389.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5147389",
+      "source_fighter_id": "5147389",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "vinicius-oliveira",
+      "display_name": "Vinicius Oliveira",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4884877.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4884877",
+      "source_fighter_id": "4884877",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "waldo-cortes-acosta",
+      "display_name": "Waldo Cortes Acosta",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4903365.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4903365",
+      "source_fighter_id": "4903365",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "wang-cong",
+      "display_name": "Wang Cong",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4215200.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4215200",
+      "source_fighter_id": "4215200",
+      "last_verified_at": "2026-10-01 21:00:05.45766+00"
+    },
+    {
+      "fighter_slug": "yana-santos",
+      "display_name": "Yana Santos",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/3154898.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/3154898",
+      "source_fighter_id": "3154898",
+      "last_verified_at": "2026-10-28 12:00:05.891962+00"
+    },
+    {
+      "fighter_slug": "yaroslav-amosov",
+      "display_name": "Yaroslav Amosov",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4275020.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4275020",
+      "source_fighter_id": "4275020",
+      "last_verified_at": "2026-11-30 12:00:08.571609+00"
+    },
+    {
+      "fighter_slug": "yousri-belgaroui",
+      "display_name": "Yousri Belgaroui",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/5149815.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/5149815",
+      "source_fighter_id": "5149815",
+      "last_verified_at": "2026-11-09 00:00:06.213964+00"
+    },
+    {
+      "fighter_slug": "youssef-zalal",
+      "display_name": "Youssef Zalal",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4351319.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4351319",
+      "source_fighter_id": "4351319",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    },
+    {
+      "fighter_slug": "zhang-mingyang",
+      "display_name": "Zhang Mingyang",
+      "photo_url": "https://a.espncdn.com/i/headshots/mma/players/full/4845284.png",
+      "source": "espn",
+      "source_page_url": "https://www.espn.com/mma/fighter/_/id/4845284",
+      "source_fighter_id": "4845284",
+      "last_verified_at": "2026-10-04 22:53:33.953007+00"
+    }
+  ]
+}
