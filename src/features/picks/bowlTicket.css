@@ -1,0 +1,49 @@
+.bowl-pass{--ink:#092644;--paper:#fff2d1;--orange:#ff9e44;min-width:0;border-radius:14px;overflow:hidden;background:#102d4a;color:#fff7e9;font-variant-numeric:tabular-nums;scroll-margin-block:125px}
+.bowl-pass button,.bowl-ticket-link{cursor:pointer;font:inherit;padding:0;border:0;text-align:left;background:none;color:inherit}
+.bowl-pass:focus-visible,.bowl-pass button:focus-visible,.bowl-ticket-link:focus-visible{outline:3px solid #ff802c;outline-offset:-3px}
+.bowl-pass__stock{position:relative;color:var(--ink);background:repeating-linear-gradient(-45deg,transparent 0 3px,#c17a1710 3px 4px),var(--paper);padding:0 12px 15px;mask:radial-gradient(6px at 50% 100%,transparent 4px,#000 4.5px) 0 0/12px 100%}
+.bowl-pass__stock header,.bowl-pass__line,.bowl-pass__slate h3,.bowl-pass__perforation,.bowl-pass__key{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.bowl-pass__stock header{background:var(--orange);margin:0 -12px;padding:10px 12px;border-bottom:4px double var(--ink)}
+.bowl-pass__stock header small,.bowl-pass__perforation,.bowl-pass__slate h3,.bowl-pass__finish small{font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:900}
+.bowl-pass__stock header h2,.bowl-pass__finish h3{font:1000 italic clamp(24px,7.7vw,36px)/1 system-ui,sans-serif;letter-spacing:-.06em;text-transform:uppercase}
+.bowl-pass__stub{border-left:2px dashed #0926447a;padding-left:10px;font:900 10px/1.4 monospace;letter-spacing:.12em;text-align:center}
+.bowl-pass__stub i{display:block;height:24px;width:72px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 3px,var(--ink) 3px 4px,transparent 4px 6px,var(--ink) 6px 10px,transparent 10px 12px,var(--ink) 12px 13px,transparent 13px 17px)}
+.bowl-pass__totals{display:grid;grid-template-columns:1.15fr .9fr 1fr 1fr;text-align:center;text-transform:uppercase;font-size:10px;font-weight:850;padding:11px 0}
+.bowl-pass__totals div+div{border-left:1px solid #0926444d}
+.bowl-pass__totals b{display:block;font:950 clamp(21px,6vw,28px)/1.15 system-ui;letter-spacing:-.055em}
+.bowl-pass__perforation{border-top:1.5px dashed #09264480;padding:9px 0}
+.bowl-pass__grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.bowl-pass__grid button{display:grid;align-content:center;justify-items:center;min-height:37px;border-radius:6px;border:1px solid #09264463;background:#fffcf0;font:800 12px monospace}
+.bowl-pass__grid small{font-size:9px;line-height:1.15}
+.bowl-pass__grid button[data-grade=win]{background:#006555;color:white}
+.bowl-pass__grid button[data-grade=loss]{color:white;background:#b3352b}
+.bowl-pass__grid button[data-grade=empty]{border-style:dashed;background:transparent}
+.bowl-pass__grid button:not([data-grade=pending]) span{font:bold 18px/1 system-ui}
+.bowl-pass__key{font-size:10px;font-weight:bold;padding:9px 0 1px}
+.bowl-pass__slate,.bowl-pass__finish{padding:14px}
+.bowl-pass__slate h3{color:#ffc16e;font-size:12px;margin-bottom:5px}
+.bowl-pass__slate h3 span{font-size:10px;color:#faf3dd}
+.bowl-pass__slate button{display:flex;width:100%;align-items:center;gap:10px;font-size:11px;line-height:1.5;color:#c2d9f7;min-height:44px;padding:7px 0}
+.bowl-pass__slate button+button,.bowl-pass__line{border-top:1px solid #ffffff30}
+.bowl-pass__slate b{font:bold 14px monospace;color:#ffbd74}
+.bowl-pass__slate strong{display:block;color:white;font-size:13px}
+.bowl-pass__slate i{margin-left:auto;font:22px system-ui}
+.bowl-pass__awards>small,.bowl-pass__finish h3{display:block;text-align:center;color:#ffc475;margin-bottom:7px}
+.bowl-pass__winner{display:flex;gap:9px;align-items:center;padding:10px 0;font-size:18px}
+.bowl-pass__winner strong{overflow-wrap:anywhere}
+.bowl-pass__winner b{margin-left:auto;white-space:nowrap;color:#ffd488}
+.bowl-pass__line,.bowl-pass__finish p{padding:9px 0;font-size:13px}
+.bowl-pass button.bowl-pass__upset{background:var(--paper);color:var(--ink);display:flex;align-items:center;gap:12px;width:100%;border-radius:8px;padding:10px;margin-top:6px;font-size:11px}
+.bowl-pass__upset strong{display:block;font-size:17px}
+.bowl-pass button.bowl-pass__replay{display:block;margin:6px auto -8px;min-height:44px;font-size:13px;font-weight:800;color:#ffc475}
+.bowl-ticket-link{pointer-events:auto;min-height:32px;padding:3px 8px;border-radius:5px;color:var(--ink,#092644);background:#ffc475}
+.cfb-postseason__game[id^=bowl-game-]:focus{outline:2px solid #ffad4d;outline-offset:5px;border-radius:5px}
+@media(prefers-reduced-motion:no-preference){
+ .bowl-pass__grid button:is([data-grade=win],[data-grade=loss]) span{animation:bowl-stamp .26s cubic-bezier(.2,.75,.4,1.4) calc(var(--punch)*18ms) backwards}
+ .bowl-pass__awards>*{animation:bowl-print .36s ease-out backwards}
+ .bowl-pass__awards .bowl-pass__winner{animation-delay:.25s}
+ .bowl-pass__awards .bowl-pass__line{animation-delay:.45s}
+ .bowl-pass__awards .bowl-pass__upset{animation-delay:.65s}
+}
+@keyframes bowl-stamp{from{opacity:0;transform:scale(1.8) rotate(-30deg)}}
+@keyframes bowl-print{from{opacity:0;transform:translateY(-10px);clip-path:inset(0 0 100%) }to{clip-path:inset(0)}}

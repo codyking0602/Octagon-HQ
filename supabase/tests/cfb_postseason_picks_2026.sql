@@ -36,7 +36,7 @@ begin
  exception when others then blocked:=true;
  end;
  if not blocked then raise exception 'Incomplete bracket accepted'; end if;
- update public.cfb_postseason_games_2026 set kickoff_at=clock_timestamp()-interval '1 day',winner='Kennesaw State Owls',source_event_id='espn:proof' where id='b1';
+ update public.cfb_postseason_games_2026 set kickoff_at=clock_timestamp()-interval '1 day',winner='Kennesaw State Owls',source_event_id='espn:proof',winner_score=31,loser_score=0 where id='b1';
  perform set_config('request.jwt.claim.sub',a::text,true);
  blocked:=false;
  begin
@@ -44,6 +44,12 @@ begin
  exception when others then blocked:=true;
  end;
  if not blocked then raise exception 'Post-kickoff pick accepted'; end if;
+ if not exists(select 1 from jsonb_array_elements(public.get_cfb_postseason_2026()->'games') x where x->>'id'='b1' and x->>'winner_score'='31' and x->>'loser_score'='0') then raise exception 'Verified score missing from authorized snapshot'; end if;
+ begin
+  update public.cfb_postseason_games_2026 set loser_score=null where id='b1';
+  raise exception 'Incomplete final score accepted';
+ exception when check_violation then null;
+ end;
  if not exists(select 1 from jsonb_array_elements(public.get_cfb_postseason_2026()->'standings') x where x->>'profile_id'=a::text and x->>'points'='1') then raise exception 'Settlement not scored'; end if;
  -- Another member sees only server-locked bowl picks, not upcoming picks.
  update public.cfb_postseason_games_2026 set kickoff_at=clock_timestamp()+interval '1 day' where id='b2';

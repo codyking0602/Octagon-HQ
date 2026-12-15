@@ -3,7 +3,7 @@ export type ChampionshipOdds={source:string;book:string;observed_at:string;offer
 export type PostseasonPreview={source:string;event_id:string;team_a:string;team_b:string;record_a:string|null;record_b:string|null;venue:string|null;neutral_site:boolean;url:string};
 export type Contest = "bowl" | "cfp";
 export type PostseasonPicks = Record<string,string>;
-export type PostseasonGame = {id:string;contest:Contest;position:number;label:string;kickoff_at:string;team_a:string|null;team_b:string|null;from_a:string|null;from_b:string|null;points:number;winner:string|null;odds_snapshot?:PostseasonOdds|null;preview_snapshot?:PostseasonPreview|null};
+export type PostseasonGame = {id:string;contest:Contest;position:number;label:string;kickoff_at:string;team_a:string|null;team_b:string|null;from_a:string|null;from_b:string|null;points:number;winner:string|null;winner_score?:number|null;loser_score?:number|null;odds_snapshot?:PostseasonOdds|null;preview_snapshot?:PostseasonPreview|null};
 export const CFP_LOCK_AT = Date.parse("2026-12-19T01:00:00Z");
 export function postseasonOptions(game:PostseasonGame,picks:PostseasonPicks):string[]{
  return [game.team_a??picks[game.from_a??""],game.team_b??picks[game.from_b??""]].filter((team):team is string=>!!team);
@@ -20,4 +20,10 @@ export function completeBracket(games:PostseasonGame[],picks:PostseasonPicks){
 }
 export function postseasonPoints(games:PostseasonGame[],picks:PostseasonPicks){
  return games.reduce((n,g)=>n+(g.winner&&g.winner===picks[g.id]?g.points:0),0);
+}
+
+// The settlement feed stores scores in winner/loser order, including neutral-site games.
+export function postseasonFinalScore(game:PostseasonGame):string|null {
+ const {winner,winner_score:w,loser_score:l}=game;
+ return winner && typeof w==="number" && typeof l==="number" && Number.isInteger(w) && Number.isInteger(l) && w>l && l>=0 ? `${w}–${l}` : null;
 }

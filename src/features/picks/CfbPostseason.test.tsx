@@ -18,6 +18,11 @@ describe("Postseason loading and confirmed saving",()=>{
   expect(screen.queryByText("ML · IMPLIED")).not.toBeInTheDocument();
   expect(screen.queryByText("MATCHUP PREVIEW")).not.toBeInTheDocument();
  });
+ it("displays the verified final score next to the winning school",async()=>{
+  vi.mocked(loadPostseason).mockResolvedValue({...snapshot,server_now:"2026-12-16T04:00:00Z",games:[{...snapshot.games[0],winner:"Tulsa Golden Hurricane",winner_score:31,loser_score:0}]});
+  render(<CfbPostseason tab="bowl"/>);
+  expect(await screen.findByText("WINNER · Tulsa · 31–0")).toBeInTheDocument();
+ });
  it("does not claim a saved selection on failure, then reflects the confirmed server response",async()=>{
   vi.mocked(loadPostseason).mockResolvedValue(snapshot);
   vi.mocked(savePostseason).mockRejectedValueOnce(new Error("temporary")).mockResolvedValue({...snapshot,picks:{b1:"Tulsa Golden Hurricane"}});

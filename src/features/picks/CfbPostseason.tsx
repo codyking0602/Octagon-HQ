@@ -1,7 +1,7 @@
 import {CfpRoad} from "./CfpRoad";
 import {useEffect,useRef,useState} from "react";
 import {useIdentity} from "../identity/IdentityProvider";
-import {CFP_LOCK_AT,changeBracket,postseasonOptions,postseasonPoints,type Contest,type PostseasonPicks} from "./cfbPostseason";
+import {CFP_LOCK_AT,changeBracket,postseasonOptions,postseasonPoints,postseasonFinalScore,type Contest,type PostseasonPicks} from "./cfbPostseason";
 import {loadPostseason,savePostseason,type PostseasonSnapshot} from "./cfbPostseasonRepository";
 import {postseasonTeamBrand,postseasonDateGroups} from "./cfbPostseasonBranding";
 import type {PostseasonGame} from "./cfbPostseason";
@@ -9,6 +9,7 @@ import "./cfbPostseason.css";
 
 import {CfpBracket} from "./CfpBracket";
 import {PostseasonGroupPicks} from "./PostseasonGroupPicks";
+import {BowlTicket,BowlDock} from "./BowlTicket";
 import {PostseasonTeamButton} from "./PostseasonTeamButton";
 import {PostseasonMarket,ChampionshipMarket} from "./PostseasonMarket";
 import type {PublishedFootballSport} from "../home/footballWeeklyPublication";
@@ -74,11 +75,11 @@ export function CfbPostseason({tab,visible=true,published}:{tab:Contest;visible?
  const renderGame=(g:PostseasonGame)=>{
   const deadlinePassed=now>=Date.parse(g.kickoff_at);
   const time=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit"}).format(new Date(g.kickoff_at));
-  return <article key={g.id} className="cfb-postseason__game">
+  return <article key={g.id} tabIndex={-1} id={"bowl-game-"+g.id} className="cfb-postseason__game">
     <header><strong>{g.label}</strong><small>{time} CT{g.winner?" · FINAL":deadlinePassed?" · LOCKED":""}</small></header>
     <div className="cfb-postseason__teams">{postseasonOptions(g,picks).map((team,i)=><PostseasonTeamButton key={team} team={team} side={i===0?"away":"home"} selected={picks[g.id]===team} disabled={saving||deadlinePassed} label={`${team} — ${g.label}`} cachedLogo={snapshot?.logos?.[team]} onClick={()=>void save("bowl",{[g.id]:team})}/>)}</div>
     <PostseasonMarket game={g} teams={[g.team_a,g.team_b]} now={now}/>
-    {g.winner?<small className="cfb-postseason__result">WINNER · {postseasonTeamBrand(g.winner).school}</small>:null}
+    {g.winner?<small className="cfb-postseason__result">WINNER · {postseasonTeamBrand(g.winner).school}{postseasonFinalScore(g)?" · "+postseasonFinalScore(g):""}</small>:null}
   </article>;
  };
  return <section className="cfb-postseason" aria-label={tab==="bowl"?"2026 Bowl Mania":"2026–27 CFP Bracket Challenge"}>
@@ -90,6 +91,7 @@ export function CfbPostseason({tab,visible=true,published}:{tab:Contest;visible?
   {loadError?<div className="cfb-postseason__retry" role="status"><span>{snapshot?"Showing last saved data.":"Could not load postseason."}</span><button type="button" onClick={()=>refreshRef.current()}>RETRY</button></div>:null}
   {saveError?<p role="alert">{saveError}</p>:null}
   {profileId&&!snapshot&&!loadError?<p role="status">Loading postseason…</p>:null}
+  {snapshot && tab==="bowl" && <BowlTicket snapshot={snapshot} profileId={profileId??""}/>}
   {snapshot?<><div className="surface-card cfb-postseason__overview">
    <div className="cfb-postseason__summary"><strong>{count}/{total} {tab==="cfp"&&bracketDirty&&!locked?"SELECTED · UNSAVED":"PICKS"}</strong><strong>{points} PTS</strong></div>
    <div className="cfb-postseason__track" role="progressbar" aria-label="Postseason picks completed" aria-valuemin={0} aria-valuemax={total} aria-valuenow={count}><span style={{width:`${total?count/total*100:0}%`}}/></div>
@@ -97,7 +99,7 @@ export function CfbPostseason({tab,visible=true,published}:{tab:Contest;visible?
   </div>
   {tab==="cfp"?<ChampionshipMarket odds={snapshot.championship_odds} now={now} eligible={[...new Set(games.flatMap(g=>[g.team_a,g.team_b]).filter((t):t is string=>!!t))].filter(t=>!games.some(g=>g.winner&&g.winner!==t&&[g.team_a??games.find(x=>x.id===g.from_a)?.winner,g.team_b??games.find(x=>x.id===g.from_b)?.winner].includes(t)))}/>:null}
   {tab==="bowl"?<div className="cfb-postseason__dates">{postseasonDateGroups(games).map(group=><section key={group.date} className="surface-card cfb-postseason__date" aria-label={group.date}><header><h3>{group.date}</h3><small>{group.games.filter(g=>picks[g.id]).length}/{group.games.length} PICKED</small></header>{group.games.map(renderGame)}</section>)}</div>:<CfpBracket games={games} picks={picks} saved={snapshot.picks} logos={snapshot.logos} now={now} published={published} locked={locked} saving={saving} visible={visible} onPick={(id,team)=>setDraft(prev=>changeBracket(games,prev,id,team))} onSave={()=>void save("cfp",Object.fromEntries(games.map(g=>[g.id,draft[g.id]])))}/>}
-   {tab==="bowl"&&visible?<div className="cfb-postseason__floating" role="status"><span><b>{count}/{total}</b> PICKS SAVED</span><span>{saving?"SAVING…":`${points} PTS`}</span></div>:null}
+   {tab==="bowl" && visible && <BowlDock count={count} total={total} saving={saving} points={points}/>}
   </>:null}
  </section>;
 }
