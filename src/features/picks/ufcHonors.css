@@ -1,0 +1,31 @@
+.ufc-years,.ufc-honor-line,.ufc-career header,.ufc-career__line,.ufc-titles span,.ufc-podium div,.ufc-race,.ufc-scenarios div,.ufc-crowns {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.ufc-years {overflow:auto;background:#ffffff08;border-radius:12px;padding:4px}
+.ufc-years a,.ufc-archive-link {color:var(--text-secondary);padding:12px 14px;font:800 13px system-ui;text-decoration:none;white-space:nowrap;text-align:center;flex:1}
+.ufc-years a[aria-current] {color:white;background:#ffffff18;box-shadow:inset 0 -2px #e92c2c;border-radius:8px}
+.ufc-honor-line,.ufc-career,.ufc-titles,.ufc-podium,.ufc-scenarios {
+  border:1px solid var(--border);border-radius:13px;background:var(--surface);
+  color:inherit;text-decoration:none;font-size:13px;padding:14px;
+}
+.ufc-honor-line {font-size:12px;color:#f0ce86;gap:12px}
+.ufc-honor-line strong {color:var(--text-secondary);white-space:nowrap;font-size:11px}
+.home-event-card .ufc-honor-line {margin-top:10px;background:none;padding:10px 0 0;border:none;border-top:1px solid var(--border);border-radius:0}
+.ufc-archive-link,.champ-board__events a {color:inherit;text-underline-offset:3px}
+.ufc-archive-link {padding:6px;font-size:12px;text-decoration:underline}
+.ufc-podium,.ufc-titles {display:grid;gap:10px;background:linear-gradient(135deg,#271e10,#0d0c0a 75%);border-color:#6e552c}
+.ufc-podium small,.ufc-titles strong {color:#f3d694;font-weight:850;letter-spacing:.05em}
+.ufc-podium strong {flex:1;overflow-wrap:anywhere}
+.ufc-podium div {font-weight:900;font-variant-numeric:tabular-nums}
+.ufc-podium [data-place="1"] {font-size:19px;color:#ffdf9c}
+.ufc-podium b {font:italic 900 16px system-ui;min-width:25px}
+.ufc-race {font-size:11px;color:var(--text-secondary);padding:0 22px 14px 18px}
+.ufc-scenarios summary {font-weight:850;cursor:pointer}
+.ufc-scenarios p {color:var(--text-secondary);line-height:1.5;font-size:12px}
+.ufc-scenarios div {font-size:11px;padding:8px 0;border-top:1px solid var(--border)}
+.ufc-section-title {font-size:18px;margin:0}
+.ufc-career header a {color:inherit;font-weight:900;text-decoration:none;display:flex;gap:7px;align-items:center}
+.ufc-career__line,.ufc-crowns {font-size:11px;flex-wrap:wrap;margin-top:10px;color:var(--text-secondary);font-weight:650}
+.ufc-crowns {justify-content:flex-start}
+.ufc-crowns a,.ufc-crowns strong {color:#ffdc93;text-decoration:none;border:1px solid #614c28;padding:6px;border-radius:6px}
+.member-profile-data-section .ufc-career {margin-top:14px}

@@ -184,6 +184,7 @@ export interface PickHistorySummary extends PickHistoryRecord {
 }
 
 export interface PickHistory {
+  league?: import("./ufcLeague").UfcLeague;
   eventYears?: Record<string, number>;
   season: number | null;
   summary: PickHistorySummary;

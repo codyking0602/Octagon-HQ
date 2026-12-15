@@ -83,7 +83,7 @@ describe("Unified Championship leaderboard", () => {
 });
 
 it("opens the requested UFC year and explains dropped misses", async () => {
-  mocked.load.mockResolvedValueOnce({ season: 2027, scoring: "placement-drops",
+  mocked.load.mockResolvedValueOnce({ season: 2027, scoring: "placement-drops", event_counts: { picks: 3 },
     entries: [{ ...entries[0], wins: 2, rating: 190, picks_rating: 190,
       event_results: [{ type: "picks", date: "2027-01-30", label: "UFC Picks", played: false, rank: null, points: 50, dropped: true }] }] });
   open("/championship/ufc?season=2027");
