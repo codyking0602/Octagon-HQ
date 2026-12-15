@@ -4,6 +4,7 @@ import { postseasonTeamBrand } from "./cfbPostseasonBranding";
 import { PostseasonTeamMark } from "./PostseasonTeamButton";
 import { MemberMiniAvatar } from "../members/MemberMiniAvatar";
 import { bowlTicket, bowlTime } from "./bowlScorecard";
+import { postseasonFinalScore } from "./cfbPostseason";
 import "./bowlTicket.css";
 
 const marks = { win:"✓", loss:"×", pending:"", empty:"–" };
@@ -74,7 +75,7 @@ export function BowlTicket({ snapshot, profileId }: {snapshot: PostseasonSnapsho
       <h3>{ticket.date === ticket.today ? "Today's bowls" : slate.some(s=>!s.locked) ? "Up next" : "Awaiting results"}<span>{ticket.date}</span></h3>
       {slate.map(({game,locked,final,status,against,same,total})=>{
         const pick = snapshot.picks[game.id];
-        const detail = final ? school(game.winner!)+" won · "+labels[status]
+        const detail = final ? school(game.winner!)+" won"+(postseasonFinalScore(game)?" "+postseasonFinalScore(game):"")+" · "+labels[status]
           : !locked ? bowlTime(game)+" · "+(pick ? "You picked "+school(pick) : "Pick still open")
           : !pick ? "Locked · No pick"
           : against ? "Opposite "+against+(against===1 ? " leader" : " leaders")+" · 1 pt at stake"

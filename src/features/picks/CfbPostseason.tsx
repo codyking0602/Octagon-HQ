@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {useIdentity} from "../identity/IdentityProvider";
-import {CFP_LOCK_AT,changeBracket,postseasonOptions,postseasonPoints,type Contest,type PostseasonPicks} from "./cfbPostseason";
+import {CFP_LOCK_AT,changeBracket,postseasonOptions,postseasonPoints,postseasonFinalScore,type Contest,type PostseasonPicks} from "./cfbPostseason";
 import {loadPostseason,savePostseason,type PostseasonSnapshot} from "./cfbPostseasonRepository";
 import {postseasonTeamBrand,postseasonDateGroups} from "./cfbPostseasonBranding";
 import type {PostseasonGame} from "./cfbPostseason";
@@ -73,7 +73,7 @@ export function CfbPostseason({tab,visible=true,published}:{tab:Contest;visible?
     <header><strong>{g.label}</strong><small>{time} CT{g.winner?" · FINAL":deadlinePassed?" · LOCKED":""}</small></header>
     <div className="cfb-postseason__teams">{postseasonOptions(g,picks).map((team,i)=><PostseasonTeamButton key={team} team={team} side={i===0?"away":"home"} selected={picks[g.id]===team} disabled={saving||deadlinePassed} label={`${team} — ${g.label}`} cachedLogo={snapshot?.logos?.[team]} onClick={()=>void save("bowl",{[g.id]:team})}/>)}</div>
     <PostseasonMarket game={g} teams={[g.team_a,g.team_b]} now={now}/>
-    {g.winner?<small className="cfb-postseason__result">WINNER · {postseasonTeamBrand(g.winner).school}</small>:null}
+    {g.winner?<small className="cfb-postseason__result">WINNER · {postseasonTeamBrand(g.winner).school}{postseasonFinalScore(g)?" · "+postseasonFinalScore(g):""}</small>:null}
   </article>;
  };
  return <section className="cfb-postseason" aria-label={tab==="bowl"?"2026 Bowl Mania":"2026–27 CFP Bracket Challenge"}>

@@ -44,6 +44,12 @@ describe("Bowl Mania season ticket",()=>{
     expect(bowlTicket(field,picks,[],"guest",now).upsets.map(u=>u.margin)).toEqual([7]);
     expect(bowlTicket(games,{},[],"guest",now)).toMatchObject({wins:0,losses:0,rank:null,gap:null,leaders:[],upsets:[]});
   });
+  it("shows a verified winner score in the daily slate without inventing missing scores",()=>{
+    const field=games.map((g,i)=>i===34?{...g,winner:null}:i===35?{...g,winner_score:31,loser_score:0}:g);
+    render(<BowlTicket snapshot={{games:field,picks,standings:[],server_now:new Date(now).toISOString()}} profileId="me"/>);
+    expect(screen.getByText(/A won 31–0 · Correct/)).toBeVisible();
+    expect(screen.getAllByText(/A won · Correct/).length).toBeGreaterThan(0);
+  });
   it("navigates to the original matchup and replays the final without changing the saved picks",()=>{
     const snapshot={games,picks:Object.freeze(picks),standings:[entry("me",36,picks)],server_now:new Date(now).toISOString()};
     render(<><BowlTicket snapshot={snapshot} profileId="me"/><article id="bowl-game-b35" tabIndex={-1}/></>);
