@@ -1,3 +1,4 @@
+import { ufcSeason } from "../picks/ufcSeason";
 import { z } from "zod";
 import { getSupabaseClient } from "../../lib/supabase";
 
@@ -8,7 +9,9 @@ const eventResultSchema = z.object({
   type: z.enum(["picks", "daily", "featured"]),
   date: z.string(),
   label: z.string(),
-  rank: z.number().int().positive(),
+  rank: z.number().int().positive().nullable(),
+  event_id: z.string().optional(),
+  dropped: z.boolean().optional(),
   points: z.number(),
   played: z.boolean(),
   raw_score: z.number().nullable().optional(),
@@ -32,6 +35,9 @@ const entrySchema = z.object({
   picks_played: z.number().int().nonnegative(),
   daily_played: z.number().int().nonnegative(),
   featured_played: z.number().int().nonnegative(),
+  wins: z.number().int().optional(),
+  podiums: z.number().int().optional(),
+  accuracy: z.number().nullable().optional(),
   event_results: z.array(eventResultSchema).default([]),
 });
 const weightsSchema = z.object({
@@ -47,6 +53,8 @@ const countsSchema = z.object({
 const championshipSchema = z.object({
   sport: z.enum(["football", "ufc"]),
   season: z.number().int(),
+  final: z.boolean().optional(),
+  scoring: z.literal("placement-drops").optional(),
   field_size: z.number().int().nonnegative(),
   weights: weightsSchema,
   event_counts: countsSchema,
@@ -68,7 +76,7 @@ type ChampionshipClient = {
 
 export async function loadSportChampionship(
   sport: SportChampionshipSport,
-  season = 2026,
+  season = sport === "ufc" ? ufcSeason() : 2026,
   suppliedClient?: ChampionshipClient | null,
 ): Promise<SportChampionship> {
   const client = suppliedClient === undefined
@@ -102,7 +110,7 @@ export type SportChampionshipWeekly = z.infer<typeof weeklySchema>;
 
 export async function loadSportChampionshipWeekly(
   sport: SportChampionshipSport,
-  season = 2026,
+  season = sport === "ufc" ? ufcSeason() : 2026,
   suppliedClient?: ChampionshipClient | null,
 ): Promise<SportChampionshipWeekly> {
   const client = suppliedClient === undefined
@@ -137,7 +145,7 @@ export type UfcMonthlyChampionship = z.infer<typeof ufcMonthlySchema>;
 
 /** The existing 60% Picks / 40% Play Championship, finalized by calendar month. */
 export async function loadUfcMonthlyChampionship(
-  season = 2026,
+  season = ufcSeason(),
   suppliedClient?: ChampionshipClient | null,
 ): Promise<UfcMonthlyChampionship> {
   const client = suppliedClient === undefined

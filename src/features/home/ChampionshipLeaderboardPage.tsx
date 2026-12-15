@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ufcSeason } from "../picks/ufcSeason";
 import { useIdentity } from "../identity/IdentityProvider";
 import { MemberMiniAvatar } from "../members/MemberMiniAvatar";
 import { loadMlbChampionship, type MlbChampionship } from "../mlb/mlbChampionship";
@@ -24,7 +25,7 @@ function PlayerBreakdown({ player, sport }: { player: SportChampionshipEntry; sp
   return (
     <div className="champ-board__breakdown">
       <div className="champ-board__metrics">
-        <span>Picks <b>{shortScore(player.picks_rating)}</b></span>
+        <span>Picks <b>{sport === "ufc" ? player.rating?.toFixed(player.wins == null ? 2 : 0) : shortScore(player.picks_rating)}</b></span>
       </div>
       <p>
         {player.picks_played} Picks events
@@ -34,8 +35,8 @@ function PlayerBreakdown({ player, sport }: { player: SportChampionshipEntry; sp
           <h3>Picks event finishes</h3>
           {player.event_results.filter(result => result.type === "picks").map((result, index) => (
             <div key={result.type + ":" + result.date + ":" + index}>
-              <span><strong>{result.label}</strong><small>{result.date} · {result.played ? "Played" : "Missed · last-place points"}</small></span>
-              <b>#{result.rank}</b><strong>{shortScore(result.points)}</strong>
+              <span><strong>{result.label}</strong><small>{result.date} · {result.played ? "Played" : result.rank == null ? "Missed" : "Missed · last-place points"}{result.dropped ? " · Dropped" : ""}</small></span>
+              <b>{result.rank ? "#" + result.rank : "—"}</b><strong>{shortScore(result.points)}</strong>
             </div>
           ))}
         </div>
@@ -71,7 +72,7 @@ function SeasonBoard({
               onClick={() => onSelectPlayer(expanded ? null : player.profile_id)}>
               <b className="champ-board__rank">{getRank(player, selectedTab) === 1 ? "🏆" : "#" + getRank(player, selectedTab)}</b>
               <span className="champ-board__identity"><MemberMiniAvatar displayName={player.display_name} /><strong>{player.display_name}</strong>{player.is_current_user ? <small>YOU</small> : null}</span>
-              <strong className="champ-board__value">{shortScore(getScore(player, selectedTab))}</strong>
+              <strong className="champ-board__value">{sport === "ufc" ? player.rating?.toFixed(championship.scoring ? 0 : 2) : shortScore(getScore(player, selectedTab))}</strong>
               <span className="champ-board__chevron" aria-hidden="true">{expanded ? "⌃" : "›"}</span>
             </button>
             {expanded ? <PlayerBreakdown player={player} sport={sport} /> : null}
@@ -86,6 +87,9 @@ export default function ChampionshipLeaderboardPage() {
   const params = useParams();
   const sport: Sport = isSport(params.sport) ? params.sport : "football";
   const [search] = useSearchParams();
+  const requested = Number(search.get("season"));
+  const year = sport !== "ufc" ? 2026 : Number.isInteger(requested) && requested >= 2026 && requested <= ufcSeason() + 1
+    ? requested : ufcSeason();
   const tab: Lane = "picks";
   const [selectedPlayer, setSelectedPlayer] = useState<string | null>(search.get("player"));
   const identity = useIdentity();
@@ -108,7 +112,7 @@ export default function ChampionshipLeaderboardPage() {
           const next = await loadMlbChampionship(2026);
           if (active) setMlb(next);
         } else {
-          const next = await loadSportChampionship(sport, 2026);
+          const next = await loadSportChampionship(sport, year);
           if (active) setData(next);
         }
       } catch (reason) {
@@ -119,14 +123,14 @@ export default function ChampionshipLeaderboardPage() {
     };
     void load();
     return () => { active = false; };
-  }, [sport, identity.profile?.id]);
+  }, [sport, year, identity.profile?.id]);
 
   const championshipTitle = sport === "football" ? "Football Championship" : sport === "ufc" ? "UFC Championship" : "MLB Postseason Championship";
   return (
     <div className="page champ-board" data-sport={sport}>
       <header className="champ-board__top">
         <Link to="/" aria-label="Back to Your HQ">← Your HQ</Link>
-        <span>2026 SEASON</span>
+        <span>{year} {data?.final ? "FINAL" : "SEASON"}</span>
       </header>
       <div className="champ-board__title">
         <span>🏆</span>
@@ -153,11 +157,16 @@ export default function ChampionshipLeaderboardPage() {
         </section>
       ) : data && sport !== "mlb" ? (
         <>
+          {sport === "ufc" && !data.entries.length && <p className="champ-board__notice">Standings open after the first completed card.</p>}
           <SeasonBoard sport={sport} championship={data} selectedTab={tab} selectedPlayer={selectedPlayer}
             onSelectPlayer={setSelectedPlayer} />
           <div className="champ-board__explain">
             <strong>How the Season Score works</strong>
-            <p>Every completed event earns placement points: 1st 100 · 2nd 92 · 3rd 85 · 4th 79 · 5th 74 · 6th 70. Missing an event earns last-place points for the Championship field.</p>
+            {data.scoring ? <>
+              <p>1st 100 · 2nd 90 · 3rd 82 · 4th 76 · 5th 71 · 6th 67. Then 64, 61, 59, 57 and one less per place down to 51. A miss earns 50.</p>
+              <p>Enter a decided pick to join. Equal event points and correct counts share a place. Add all cards, dropping the lowest two while keeping at least one.</p>
+              <p>Ties go to wins, podiums, then unrounded accuracy across all cards, including drops. Still tied? Share the title.</p>
+            </> : <p>Every completed event earns placement points: 1st 100 · 2nd 92 · 3rd 85 · 4th 79 · 5th 74 · 6th 70. Missing an event earns last-place points for the Championship field.</p>}
             <p>Season standings are based entirely on Picks. Casual and Weekly Challenge results do not count.</p>
           </div>
         </>

@@ -91,7 +91,7 @@ const historyEventSchema = z.object({
   header_natural_height: z.number().int().positive().nullable().optional().default(null),
   record: historyRecordSchema, underdog_lock: lockSchema.nullable(), watch_moments: z.array(watchMomentSchema).optional().default([]), bouts: z.array(historyBoutSchema), group_results: z.array(groupResultSchema),
 });
-const historySchema = z.object({ season: z.number().int().nullable(), summary: historyRecordSchema.extend({ events_entered: z.number().int().nonnegative() }), season_standings: z.array(seasonStandingSchema).optional().default([]), events: z.array(historyEventSchema) });
+const historySchema = z.object({ event_years: z.record(z.string(), z.number().int()).optional(), season: z.number().int().nullable(), summary: historyRecordSchema.extend({ events_entered: z.number().int().nonnegative() }), season_standings: z.array(seasonStandingSchema).optional().default([]), events: z.array(historyEventSchema) });
 
 const futuresPicksSchema = z.object({
   cfbPower4Champions: z.array(z.string()),
@@ -202,6 +202,7 @@ function mapHistory(value: unknown): PickHistory {
   const parsed = historySchema.parse(raw);
   return {
     season: parsed.season,
+    eventYears: parsed.event_years,
     summary: { correct: parsed.summary.correct, incorrect: parsed.summary.incorrect, missing: parsed.summary.missing, excluded: parsed.summary.excluded, eventsEntered: parsed.summary.events_entered, basePoints: parsed.summary.base_points, lockBonus: parsed.summary.lock_bonus, totalPoints: parsed.summary.total_points },
     seasonStandings: parsed.season_standings.map((standing) => ({ rank: standing.rank, profileId: standing.profile_id, displayName: standing.display_name, correct: standing.correct, incorrect: standing.incorrect, missing: standing.missing, excluded: standing.excluded, eventsEntered: standing.events_entered, basePoints: standing.base_points, lockBonus: standing.lock_bonus, totalPoints: standing.total_points, adjustedPoints: standing.adjusted_points, pushes: standing.pushes, droppedWeekLabel: standing.dropped_week_label, isCurrentUser: standing.is_current_user })),
     events: parsed.events.map((event) => ({

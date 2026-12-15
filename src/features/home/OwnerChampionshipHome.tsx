@@ -154,7 +154,7 @@ function Detail({ sport, result, loading, error, compactFootball = false }: {
       : null;
   return (
     <div className="home-champ-preview__detail" data-sport={sport} key={sport}>
-      <div className="home-champ-preview__kicker">{label.toUpperCase()} CHAMPIONSHIP · {result?.season ?? 2026}</div>
+      <div className="home-champ-preview__kicker">{label.toUpperCase()} CHAMPIONSHIP · {result?.season ?? (sport === "football" ? 2026 : "…")}</div>
       {loading ? (
         <div className="home-champ-preview__pending" role="status">Loading official standings…</div>
       ) : error || !own ? (

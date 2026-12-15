@@ -1,3 +1,4 @@
+import { ufcSeason } from "../picks/ufcSeason";
 import { describe, expect, it, vi } from "vitest";
 import {
   loadSportChampionship,
@@ -83,4 +84,10 @@ describe("Football and UFC Championship projection", () => {
     await expect(loadSportChampionship("football", 2026, { rpc }))
       .rejects.toThrow("Championship RPC unavailable");
   });
+});
+
+
+it("rolls the UFC season at Central midnight", () => {
+  expect(ufcSeason(new Date("2027-01-01T05:59:59Z"))).toBe(2026);
+  expect(ufcSeason(new Date("2027-01-01T06:00:00Z"))).toBe(2027);
 });

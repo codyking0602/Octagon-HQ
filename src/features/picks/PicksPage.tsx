@@ -24,7 +24,7 @@ import { MainEventSpotlight } from "./MainEventSpotlight";
 import { pickEventPoster } from "./picksEventAssets";
 import { reviewedMmaManiaPoster, reviewedOfficialUfcEventBanner } from "./ufcMmaManiaPoster";
 import { UfcFighterIdentityBadges } from "./UfcFighterIdentityBadges";
-import { PicksSeasonHub } from "./PicksSeasonHub";
+import { UfcPicksArchive } from "./PicksSeasonHub";
 import { NextNumberedUfcEvent } from "./NextNumberedUfcEvent";
 import { SkcsFightWeek } from "../home/SkcsFightWeek";
 
@@ -409,7 +409,7 @@ export default function PicksPage() {
         </>
       ) : null}
 
-      {identity.profile ? <PicksSeasonHub history={picks.history} loading={picks.loading} /> : null}
+      {identity.profile ? <UfcPicksArchive key={identity.profile.id} history={picks.history} loading={picks.loading} loadArchive={picks.loadArchive} /> : null}
 
       {activeEvent && activeLifecycle ? (
           <details className="surface-card picks-scoring-guide hq-picks-disclosure">
