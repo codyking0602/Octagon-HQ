@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { fighterSpotlightPath } from "../features/picks/fighterSpotlightAssets";
 import { fightCardLabel, type PickBout } from "../features/picks/picksModel";
 import { buildPickSpotlightContent } from "../features/picks/spotlightContent";
 import { getUfcStatsSnapshotFighter } from "../../supabase/functions/build-pick-spotlight/ufcStatsSnapshot";
@@ -63,7 +64,6 @@ describe("UFC 331 Picks fight-week polish", () => {
   it("keeps the numbered-PPV scope, premium motion, portraits, and fight-week repair locked", () => {
     const page = readFileSync("src/features/picks/PicksPage.tsx", "utf8");
     const motion = readFileSync("src/styles/picks-event-motion.css", "utf8");
-    const portraits = readFileSync("src/features/picks/MainEventSpotlight.tsx", "utf8");
     const migration = readFileSync("supabase/migrations/202612310133_ufc_331_picks_fight_week_polish.sql", "utf8");
 
     expect(page).toContain('"MAIN + PRELIMS"');
@@ -72,9 +72,19 @@ describe("UFC 331 Picks fight-week polish", () => {
     expect(motion).toContain("animation-duration: 22s;");
     expect(motion).toContain("rgba(202, 150, 59, .62)");
 
+    // Historical UFC 331 coverage now follows the dedicated spotlight contract.
+    // Never use profile photos or generic headshots to fill missing cutouts.
+    const expectedPortraits: Record<string, string> = {
+      "joshua-van": "/assets/fighters/joshua-van-spotlight.webp",
+      "alexandre-pantoja": "/assets/fighters/alex-pantoja-spotlight.webp",
+      "arman-tsarukyan": "https://dmxg5wxfqgb4u.cloudfront.net/styles/athlete_bio_full_body/s3/2024-01/TSARUKYAN_ARMAN_L_12-02.png?itok=0le9exxO",
+      "mauricio-ruffy": "https://www.ufc.com/images/styles/athlete_bio_full_body/s3/2026-02/RUFFY_MAURICIO_L_01-31.png?itok=HFHVC1L-",
+      "gable-steveson": "/assets/fighters/gable-steveson-spotlight.webp",
+    };
     for (const [, redSlug, , blueSlug] of pairs) {
-      expect(portraits).toContain(`["${redSlug}",`);
-      expect(portraits).toContain(`["${blueSlug}",`);
+      for (const slug of [redSlug, blueSlug]) {
+        expect(fighterSpotlightPath(slug), slug).toBe(expectedPortraits[slug]);
+      }
     }
 
     expect(migration).toContain("main-renato-moicano-brian-ortega");
