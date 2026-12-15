@@ -76,5 +76,9 @@
         "summary": "Gasparilla Bowl at neutral-site Raymond James Stadium. Source: https://www.ncaa.com/news/football/article/2026-12-13/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times"
       }
     ]
+  },
+  "selection": {
+    "player_id": "bryson-luter",
+    "game_id": "indiana-at-byu"
   }
 }
