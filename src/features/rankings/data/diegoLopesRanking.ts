@@ -147,7 +147,7 @@ export const diegoLopesRankingInput = {
       "Dan Ige took the catchweight fight on hours of notice, reducing the credit for that win.",
       "The BMF win earns credit for beating Oliveira and leaves divisional championship wins at zero.",
     ],
-    photoUrl: "assets/fighters/diego-lopes-spotlight.webp",
+    photoUrl: "assets/fighters/diego-lopes.webp",
     thumbUrl: "assets/fighters/diego-lopes-thumb.webp",
     watchUrl: "https://youtube.com/shorts/_ifTsrtDYxA?si=OvlZpKEn_lHGmzmK",
     watchLabel: "Watch Moment",

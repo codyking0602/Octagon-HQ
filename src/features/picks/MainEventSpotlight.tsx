@@ -260,10 +260,14 @@ function spotlightForBout(bout: PickBout, configured?: PickEventSpotlight | null
 }
 
 function fighterPhotoPath(slug: string) {
-  return spotlightPhotoBySlug.get(slug)
-    ?? remoteSpotlightPhotoBySlug.get(slug)
-    ?? profilePhotoBySlug.get(slug)
-    ?? fighterThumbnailPath(slug);
+  const spotlight = spotlightPhotoBySlug.get(slug)
+    ?? remoteSpotlightPhotoBySlug.get(slug);
+  if (spotlight) return spotlight;
+  // Lopes's owner-selected profile had overwritten his dedicated cutout.
+  // The former cutout has publisher/background artifacts; do not fall back
+  // to the profile or thumbnail while a clean replacement is outstanding.
+  if (slug === "diego-lopes") return undefined;
+  return profilePhotoBySlug.get(slug) ?? fighterThumbnailPath(slug);
 }
 
 function SpotlightPhoto({ fighter }: { fighter: SpotlightFighter }) {
