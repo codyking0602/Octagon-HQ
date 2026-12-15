@@ -1,10 +1,10 @@
-.ufc-years,.ufc-honor-line,.ufc-career header,.ufc-career__line,.ufc-titles span,.ufc-podium div,.ufc-race,.ufc-scenarios div,.ufc-crowns {
+.ufc-years,.ufc-honor-line,.ufc-career header,.ufc-career__line,.ufc-titles span,.ufc-race,.ufc-scenarios div,.ufc-crowns {
   display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
 .ufc-years {overflow:auto;background:#ffffff08;border-radius:12px;padding:4px}
 .ufc-years a,.ufc-archive-link {color:var(--text-secondary);padding:12px 14px;font:800 13px system-ui;text-decoration:none;white-space:nowrap;text-align:center;flex:1}
 .ufc-years a[aria-current] {color:white;background:#ffffff18;box-shadow:inset 0 -2px #e92c2c;border-radius:8px}
-.ufc-honor-line,.ufc-career,.ufc-titles,.ufc-podium,.ufc-scenarios {
+.ufc-honor-line,.ufc-career,.ufc-titles,.ufc-scenarios {
   border:1px solid var(--border);border-radius:13px;background:var(--surface);
   color:inherit;text-decoration:none;font-size:13px;padding:14px;
 }
@@ -13,12 +13,8 @@
 .home-event-card .ufc-honor-line {margin-top:10px;background:none;padding:10px 0 0;border:none;border-top:1px solid var(--border);border-radius:0}
 .ufc-archive-link,.champ-board__events a {color:inherit;text-underline-offset:3px}
 .ufc-archive-link {padding:6px;font-size:12px;text-decoration:underline}
-.ufc-podium,.ufc-titles {display:grid;gap:10px;background:linear-gradient(135deg,#271e10,#0d0c0a 75%);border-color:#6e552c}
-.ufc-podium small,.ufc-titles strong {color:#f3d694;font-weight:850;letter-spacing:.05em}
-.ufc-podium strong {flex:1;overflow-wrap:anywhere}
-.ufc-podium div {font-weight:900;font-variant-numeric:tabular-nums}
-.ufc-podium [data-place="1"] {font-size:19px;color:#ffdf9c}
-.ufc-podium b {font:italic 900 16px system-ui;min-width:25px}
+.ufc-titles {display:grid;gap:10px;background:linear-gradient(135deg,#271e10,#0d0c0a 75%);border-color:#6e552c}
+.ufc-titles strong {color:#f3d694;font-weight:850;letter-spacing:.05em}
 .ufc-race {font-size:11px;color:var(--text-secondary);padding:0 22px 14px 18px}
 .ufc-scenarios summary {font-weight:850;cursor:pointer}
 .ufc-scenarios p {color:var(--text-secondary);line-height:1.5;font-size:12px}
@@ -29,3 +25,15 @@
 .ufc-crowns {justify-content:flex-start}
 .ufc-crowns a,.ufc-crowns strong {color:#ffdc93;text-decoration:none;border:1px solid #614c28;padding:6px;border-radius:6px}
 .member-profile-data-section .ufc-career {margin-top:14px}
+
+.champ-board[data-sport=ufc] {gap:9px}
+.ufc-cup {display:block;width:35px;height:35px;filter:drop-shadow(0 2px 5px #a5732140)}
+.champ-board__rank .ufc-cup {width:23px;height:23px}
+.champ-board[data-sport=ufc] .champ-board__member-row {padding:10px 12px}
+.champ-board[data-sport=ufc] .champ-board__rank {flex-basis:28px}
+.champ-board[data-sport=ufc] .champ-board__events a {display:inline-block;line-height:1.45;overflow-wrap:anywhere}
+.champ-board[data-sport=ufc] .champ-board__events small {font-size:11px}
+.champ-board[data-sport=ufc] .ufc-race {padding-bottom:10px}
+.champ-board[data-sport=ufc] .ufc-rules {display:block;padding:0}
+.ufc-rules summary {padding:13px 14px;font-weight:850;font-size:13px;cursor:pointer}
+.champ-board[data-sport=ufc] .ufc-rules p {padding:0 14px 10px;font-size:12px}

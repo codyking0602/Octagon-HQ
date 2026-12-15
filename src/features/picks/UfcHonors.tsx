@@ -54,16 +54,9 @@ export function Lifetime({league}:{league?:UfcLeague}) {
 }
 
 export function SeasonHighlights({data,league}:{data:SportChampionship;league?:UfcLeague}) {
-  const podium = data.entries.filter(p=>p.rank<=3);
   const leader = data.entries[0];
   const defending = league?.podiums.filter(p=>p.season===data.season-1 && p.place===1);
   return <>
-    {data.final && <section className="ufc-podium" aria-label="Final Championship podium">
-      <small>OFFICIAL · {data.event_counts.picks} CHAMPIONSHIP EVENTS</small>
-      {podium.map(p=><div key={p.profile_id} data-place={p.rank}>
-        <b>0{p.rank}</b><MemberMiniAvatar displayName={p.display_name}/><strong>{p.display_name}</strong>
-        <span>{p.rating}</span></div>)}
-    </section>}
     {!data.final && !!defending?.length && <Link className="ufc-honor-line" to={"/championship/ufc?season="+(data.season-1)}>
       <span>★ Defending champion · {defending.map(d=>d.name).join(" + ")}</span><strong>{data.season-1} →</strong>
     </Link>}

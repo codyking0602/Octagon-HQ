@@ -85,10 +85,15 @@ describe("Unified Championship leaderboard", () => {
 it("opens the requested UFC year and explains dropped misses", async () => {
   mocked.load.mockResolvedValueOnce({ season: 2027, scoring: "placement-drops", event_counts: { picks: 3 },
     entries: [{ ...entries[0], wins: 2, rating: 190, picks_rating: 190,
-      event_results: [{ type: "picks", date: "2027-01-30", label: "UFC Picks", played: false, rank: null, points: 50, dropped: true }] }] });
+      event_results: [{ type: "picks", date: "2027-01-30", label: "UFC 400", event_id: "ufc-400", played: false, rank: null, points: 50, dropped: true }] }] });
   open("/championship/ufc?season=2027");
   fireEvent.click(await screen.findByRole("button", { name: /CODY/ }));
   expect(mocked.load).toHaveBeenCalledWith("ufc", 2027);
-  expect(screen.getByText(/Missed · Dropped/)).toBeInTheDocument();
+  expect(screen.getByText("Jan 30, 2027 · Missed · Dropped")).toBeVisible();
+  expect(screen.getByRole("link",{name:/UFC 400/})).toHaveAttribute("href","/picks?event=ufc-400&view=recap");
+  const rules=screen.getByText("Scoring Rules");
+  expect(rules.parentElement).not.toHaveAttribute("open");
+  fireEvent.click(rules);
+  expect(rules.parentElement).toHaveAttribute("open");
   expect(screen.getByText(/A miss earns 50/)).toBeInTheDocument();
 });

@@ -123,6 +123,7 @@ jobs:
             supabase/tests/ufc_picks_seasons.sql \
             supabase/tests/ufc_picks_reveal.sql \
             supabase/tests/ufc_picks_history.sql \
+            supabase/tests/ufc_reveal_statistics.sql \
             supabase/tests/nba_cup_public_release.sql \
             supabase/tests/cfb_postseason_picks_2026.sql \
             supabase/tests/nba_average_fan_official_grader.sql \

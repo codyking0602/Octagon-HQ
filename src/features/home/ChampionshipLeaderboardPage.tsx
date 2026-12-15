@@ -1,7 +1,7 @@
 import { useUfcLeague } from "../picks/PicksProvider";
 import { Lifetime, SeasonHighlights } from "../picks/UfcHonors";
 import { SeasonReveal } from "../picks/SeasonReveal";
-import { useEffect, useMemo, useState } from "react";
+import { useId, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ufcSeason } from "../picks/ufcSeason";
 import { useIdentity } from "../identity/IdentityProvider";
@@ -13,6 +13,19 @@ import {
   type SportChampionshipEntry,
 } from "../play/sportChampionshipRepository";
 import "../../styles/championship-leaderboard.css";
+
+import { cardDate } from "../picks/seasonStats";
+
+function GoldCup() {
+  const id = useId();
+  return <svg className="ufc-cup" viewBox="0 0 48 48" aria-hidden="true">
+    <defs><linearGradient id={id}><stop stopColor="#9d6529"/><stop offset=".31" stopColor="#fff4bb"/>
+      <stop offset=".62" stopColor="#c2903c"/><stop offset=".87" stopColor="#ffde89"/><stop offset="1" stopColor="#80501e"/></linearGradient></defs>
+    <path d="M13 10H5q0 15 14 15m16-15h8q0 15-14 15" stroke={`url(#${id})`} strokeWidth="3" fill="none"/>
+    <path fill={`url(#${id})`} d="M11 5h26v3h-1q0 17-10 21v6l7 3v2H15v-2l7-3v-6Q12 25 12 8h-1zM13 41h22v3H13z"/>
+    <path d="M24 11l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#5b3a18"/>
+  </svg>;
+}
 
 type Sport = "football" | "ufc" | "mlb";
 type Lane = "picks";
@@ -45,7 +58,7 @@ function PlayerBreakdown({ player, sport }: { player: SportChampionshipEntry; sp
             <div key={result.type + ":" + result.date + ":" + index}>
               <span><strong>{sport==="ufc" && result.event_id
                 ? <Link to={"/picks?event="+encodeURIComponent(result.event_id)+"&view=recap"}>{result.label} →</Link>
-                : result.label}</strong><small>{result.date} · {result.played ? "Played" : result.rank == null ? "Missed" : "Missed · last-place points"}{result.dropped ? " · Dropped" : ""}</small></span>
+                : result.label}</strong><small>{sport==="ufc" ? cardDate(result.date) : result.date} · {result.played ? "Played" : result.rank == null ? "Missed" : "Missed · last-place points"}{result.dropped ? " · Dropped" : ""}</small></span>
               <b>{result.rank ? "#" + result.rank : "—"}</b><strong>{shortScore(result.points)}</strong>
             </div>
           ))}
@@ -80,7 +93,7 @@ function SeasonBoard({
           <div key={player.profile_id} className={`champ-board__member${player.is_current_user ? " is-you" : ""}`}>
             <button type="button" className="champ-board__member-row" aria-expanded={expanded}
               onClick={() => onSelectPlayer(expanded ? null : player.profile_id)}>
-              <b className="champ-board__rank">{getRank(player, selectedTab) === 1 ? "🏆" : "#" + getRank(player, selectedTab)}</b>
+              <b className="champ-board__rank">{getRank(player, selectedTab) === 1 ? (sport==="ufc" ? <><GoldCup/><span className="sr-only">First place</span></> : "🏆") : "#" + getRank(player, selectedTab)}</b>
               <span className="champ-board__identity"><MemberMiniAvatar displayName={player.display_name} /><strong>{player.display_name}</strong>{player.is_current_user ? <small>YOU</small> : null}</span>
               <strong className="champ-board__value">{sport === "ufc" ? player.rating?.toFixed(championship.scoring ? 0 : 2) : shortScore(getScore(player, selectedTab))}</strong>
               <span className="champ-board__chevron" aria-hidden="true">{expanded ? "⌃" : "›"}</span>
@@ -151,7 +164,7 @@ export default function ChampionshipLeaderboardPage() {
         <span>{lifetime ? "ALL-TIME" : year + (data?.final ? " FINAL" : " SEASON")}</span>
       </header>
       <div className="champ-board__title">
-        <span>🏆</span>
+        <span>{sport==="ufc" ? <GoldCup/> : "🏆"}</span>
         <div><h1>{championshipTitle}</h1><p>{sport === "mlb" ? "Postseason Series · Bracket · Play" : lifetime ? "All-Time · Honors and careers" : "Picks only · Season standings"}</p></div>
       </div>
       {sport === "ufc" && identity.profile?.id && <nav aria-label="UFC Championship seasons" className="ufc-years">
@@ -184,15 +197,19 @@ export default function ChampionshipLeaderboardPage() {
           {sport === "ufc" && !data.entries.length && <p className="champ-board__notice">Standings open after the first completed card.</p>}
           {!!data.entries.length && <SeasonBoard sport={sport} championship={data} selectedTab={tab} selectedPlayer={selectedPlayer}
             onSelectPlayer={setSelectedPlayer} />}
-          <div className="champ-board__explain">
-            <strong>How the Season Score works</strong>
+          {sport==="ufc" ? <details className="champ-board__explain ufc-rules">
+            <summary>Scoring Rules</summary>
             {data.scoring ? <>
               <p>1st 100 · 2nd 90 · 3rd 82 · 4th 76 · 5th 71 · 6th 67. Then 64, 61, 59, 57 and one less per place down to 51. A miss earns 50.</p>
               <p>Enter a decided pick to join. Equal event points and correct counts share a place. Add all cards, dropping the lowest two while keeping at least one.</p>
               <p>Ties go to wins, podiums, then unrounded accuracy across all cards, including drops. Still tied? Share the title.</p>
-            </> : <p>{sport==="ufc" && data.final ? "The official window began September 7. Scores are the average across the Championship window. " : ""}Every completed event earns placement points: 1st 100 · 2nd 92 · 3rd 85 · 4th 79 · 5th 74 · 6th 70. Missing an event earns last-place points for the Championship field.</p>}
+            </> : <p>{data.final ? "The official window began September 7. Scores are the average across the Championship window. " : ""}Every completed event earns placement points: 1st 100 · 2nd 92 · 3rd 85 · 4th 79 · 5th 74 · 6th 70. Missing an event earns last-place points for the Championship field.</p>}
             <p>Season standings are based entirely on Picks. Casual and Weekly Challenge results do not count.</p>
-          </div>
+          </details> : <div className="champ-board__explain">
+            <strong>How the Season Score works</strong>
+            <p>Every completed event earns placement points: 1st 100 · 2nd 92 · 3rd 85 · 4th 79 · 5th 74 · 6th 70. Missing an event earns last-place points for the Championship field.</p>
+            <p>Season standings are based entirely on Picks. Casual and Weekly Challenge results do not count.</p>
+          </div>}
         </>
       ) : null}
     </div>
