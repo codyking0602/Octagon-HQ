@@ -36,7 +36,7 @@ const event: PickEvent = {
   ],
 };
 
-describe("UFC event-day HQ spotlight rotation selection", () => {
+describe("UFC event-day HQ spotlight eligibility", () => {
   it("uses Central time, including UFC main cards stored on the next UTC calendar day", () => {
     expect(centralCalendarDay(new Date("2026-11-15T02:00:00Z"))).toBe("2026-11-14");
     expect(centralCalendarDay(new Date("2026-11-15T08:00:00Z"))).toBe("2026-11-15");
@@ -58,7 +58,7 @@ describe("UFC event-day HQ spotlight rotation selection", () => {
     expect(rankedUfcEventDaySpotlights(null, null, ranked, "2026-11-14")).toEqual([]);
   });
 
-  it("keeps a completed fight-day rotation available from history if active Picks advances", () => {
+  it("keeps a completed fight-day lineup available from history if active Picks advances", () => {
     const history = {
       events: [{
         ...event,

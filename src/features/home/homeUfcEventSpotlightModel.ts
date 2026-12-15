@@ -17,10 +17,11 @@ export function centralCalendarDay(date: Date): string {
 }
 
 type SpotlightBout = PickEvent["bouts"][number] | PickHistory["events"][number]["bouts"][number];
-type SpotlightCard = { startsAt: string; bouts: readonly SpotlightBout[] };
+type SpotlightCard = { name: string; startsAt: string; bouts: readonly SpotlightBout[] };
 
 export interface EventDayRankedFighter {
   fighter: RankingFighter;
+  eventName: string;
   opponentName: string;
   weightClass: string;
 }
@@ -33,11 +34,11 @@ export function rankedUfcEventDaySpotlights(
   centralDay: string,
 ): EventDayRankedFighter[] {
   const activeCard: SpotlightCard | null = event && event.sport !== "football"
-    ? { startsAt: pickEventStartsAt(event), bouts: event.bouts }
+    ? { name: event.name, startsAt: pickEventStartsAt(event), bouts: event.bouts }
     : null;
   const cards: SpotlightCard[] = [
     ...(activeCard ? [activeCard] : []),
-    ...(history?.events ?? []).map((past) => ({ startsAt: past.startsAt, bouts: past.bouts })),
+    ...(history?.events ?? []).map((past) => ({ name: past.name, startsAt: past.startsAt, bouts: past.bouts })),
   ];
   const card = cards.find((candidate) =>
     centralCalendarDay(new Date(candidate.startsAt)) === centralDay
@@ -58,7 +59,7 @@ export function rankedUfcEventDaySpotlights(
       const fighter = rankedBySlug.get(slug);
       if (!fighter) continue;
       used.add(slug);
-      selected.push({ fighter, opponentName, weightClass: bout.weightClass });
+      selected.push({ fighter, eventName: card.name, opponentName, weightClass: bout.weightClass });
     }
   }
   return selected;
