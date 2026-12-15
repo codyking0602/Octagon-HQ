@@ -20,7 +20,16 @@ describe("UFC Paris Fight Spotlight assets", () => {
 
     expect(image.subarray(0, 4).toString("ascii")).toBe("RIFF");
     expect(image.subarray(8, 12).toString("ascii")).toBe("WEBP");
-    expect(image.subarray(12, 16).toString("ascii")).toBe("VP8X");
+    const format = image.subarray(12, 16).toString("ascii");
+    if (format === "VP8L") {
+      // Lossless WebP packs dimensions and alpha into the word after its signature.
+      expect(image[20]).toBe(0x2f);
+      const bits = image.readUInt32LE(21);
+      expect((bits >>> 28) & 1, "WebP alpha flag should be present").toBe(1);
+      expect(((bits >>> 14) & 0x3fff) + 1).toBe(800);
+      return;
+    }
+    expect(format).toBe("VP8X");
     expect(image[20] & 0x10, "WebP alpha flag should be present").toBe(0x10);
 
     const height = image.readUIntLE(27, 3) + 1;
