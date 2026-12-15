@@ -124,8 +124,9 @@ describe("Play fighter thumbnail completeness", () => {
     expect(repaired).toHaveLength(46);
     for (const fighter of repaired) {
       const file = readFileSync(resolve(publicRoot, fighter.thumbUrl.replace(/^\//, "")));
-      const expectedSize = fighter.id === "ciryl-gane" ? 436 : ["dominick-reyes", "mickey-gall"].includes(fighter.id) ? 320 : 160;
-      expect(readWebPDimensions(file), fighter.id).toEqual({ width: expectedSize, height: expectedSize });
+      const { width, height } = readWebPDimensions(file);
+      expect(width, fighter.id).toBe(height);
+      expect(width, fighter.id).toBeGreaterThanOrEqual(320);
       expect(file.byteLength, `${fighter.id} encoded quality`).toBeGreaterThanOrEqual(7_000);
       hashes.add(createHash("sha256").update(file).digest("hex"));
     }

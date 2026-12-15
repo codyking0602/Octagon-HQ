@@ -178,7 +178,7 @@
     "url": null,
     "sourceSize": null,
     "sourceSha256": null,
-    "identity": null,
+    "identity": "Unconfirmed. Do not substitute.",
     "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Eduardo+Henrique&limit=20",
     "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
     "ufcPage": "https://www.ufc.com/athlete/eduardo-henrique",

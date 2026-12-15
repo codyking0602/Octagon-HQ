@@ -725,10 +725,10 @@
   {
     "slug": "tim-sylvia",
     "name": "Tim Sylvia",
-    "url": null,
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2354048.png",
     "sourceSize": null,
     "sourceSha256": null,
-    "identity": null,
+    "identity": "Tim Sylvia | ESPN MMA 2354048",
     "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Tim+Sylvia&limit=20",
     "blocker": "ESPN athlete ID returned no image and UFC lists no headshot.",
     "ufcPage": "https://www.ufc.com/athlete/tim-sylvia",
