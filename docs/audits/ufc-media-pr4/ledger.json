@@ -613,5 +613,625 @@
     ],
     "transparentPixels": 78849,
     "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "daniel-cormier",
+    "name": "Daniel Cormier",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2509290.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "f8bd0df63e71818e8034d688bcdcb39e92aa27275c52d41e3589e51c3aedd2fb",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "03b963d7e14bc4cabf74523cfa164e8805cbe1a29cbc7bf91fa41cbea4322be2",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 91812,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "deiveson-figueiredo",
+    "name": "Deiveson Figueiredo",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4189320.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "7cdf608684f5dd311db20fcda814b8bea5c1efbe0d5551b0705d2cd2467b2648",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "5862a7a3bc3e4dc3feb237ee93bc65a404c3aa60ca9a3ab8a461c1523a593583",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 90739,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "demetrious-johnson",
+    "name": "Demetrious Johnson",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2512089.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "09f617a737f9600326dd45ed2fec35a5e2ae818b69ef56494a0eb95fd429bbe4",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "e3fdc322ef6503618e64043216cd92df88b0ee6fab38459144046619fbd2e11f",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 87370,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "dominick-cruz",
+    "name": "Dominick Cruz",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335888.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "dc8b814827968edc0ae4fd89eefdbd910ff713570d5fc3670797db1585a4f2d3",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "5f374af9139b8227d83b586d5e5be74b1150134d426dc32855a3a2ca00a900ce",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 92072,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "dricus-du-plessis",
+    "name": "Dricus du Plessis",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3166126.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "2a96de60156e5536a78b6d88f8422177b3bc702b731f4d233da52dba7dcac1c9",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "5c641e100a170e8a44426f9e61bb437834f1b32ace42a635c36aa0c6f3205c09",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 100057,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "dustin-poirier",
+    "name": "Dustin Poirier",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2506549.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "1f632f154aee7d2a1c5b118ffe9bbaf45a99c95bf10a215be7d86970ac03333a",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "8fd2982bd55af034eb877dbdf8d32eb28026c4e72159ba3ecb27fd0c23038850",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 103216,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "fabricio-werdum",
+    "name": "Fabricio Werdum",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2354533.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "6a45566989d9e0ec47eaa8971eafee5c08ca529e9937eab27f2886159ca626ca",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "d0bcb4579aa3ad5a419b1605c13455a33075e30fc02b4b446885fd003f084902",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 96251,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "forrest-griffin",
+    "name": "Forrest Griffin",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335522.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "888bb4028a9a7efe00dc0f7737dbf56ad48983fd8e8abbc983f61a71e47ef4ec",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "c997d99b6f8f1c97e615e8a41b97a1af168bcec3bd2b8370fe7e50a3c861d455",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 88842,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "francis-ngannou",
+    "name": "Francis Ngannou",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3933168.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "426efb39f3a3a1e075f89bdfc30aadf8f580ee9b8013dcb5aab644287f48971d",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "2ddf783d869423e122bfeb12aae8f9a5f1f161d8c2e1e9ead03f9e31ca264d49",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 90114,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "frankie-edgar",
+    "name": "Frankie Edgar",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335694.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "20b0518b8e38b6050e5bdbc78f3a48b49d559e90bff2954a74065512ef5ff425",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "a5f36014d459339c2b7bd81c7ddc584810b955546d5c61f20ec6c212bd474306",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 101203,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "georges-st-pierre",
+    "name": "Georges St-Pierre",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335659.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "fe90fa4a0766d4ad3bc3fa77094f16d9384c2e81a94b33b011c43a7bb2ad5a31",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "4fc2bc716d81f43521151afd7c2ead6e1891070dbd3cd340e9f910b317a59f85",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 96336,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "glover-teixeira",
+    "name": "Glover Teixeira",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2504929.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "a22a97fd7eb006254c132ec9f842d88014440fddc84cf16d6d333bff1a059af0",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "8f79649598f413d7848c0dee45e052f4b7610635d5f539843a5ac1fc1614873d",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 105573,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "henry-cejudo",
+    "name": "Henry Cejudo",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3023388.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "205aeb69cbb7c70550f693230d64ff1e5eaea13a88cf590fd004b01599c4cebd",
+    "crop": [
+      82,
+      -19,
+      518,
+      417
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "3775162c350846ed7012fad5220f9450985ca2097031f25d1030d4233d01b651",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 90282,
+    "visualReview": "Pass. Clean silhouette and centered face with extra hair clearance."
+  },
+  {
+    "slug": "holly-holm",
+    "name": "Holly Holm",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3028404.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "19fdffac7a02c878dfba9f20cfd714f77c7442013009f79a58d9486353e8a44d",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "14d04dd397545fc8f21c04c25e927b1715a89bc64bbbc4e1cadd1ddf74707b13",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 93221,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "ilia-topuria",
+    "name": "Ilia Topuria",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4350812.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "2fc35513f8055df2cb206aae663b027a643755103ba9af1cf037cec92f7cbbf0",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "63e155973b25e38e35c05f85a5df08563fbebdde76eea5a5d57e729c0095c87d",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 95233,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "islam-makhachev",
+    "name": "Islam Makhachev",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3332412.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "d0ea7e82dd6da8eaa8f5cfc5c5d756930acb4112758af7e01877f05cb464a8c4",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "5f6655c5ff03a0bd723e2ff5b2aa265ddf0c46bec63bc4102db7f8e48b3d46e4",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 101345,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "israel-adesanya",
+    "name": "Israel Adesanya",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4285679.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "4b3c0f79e01cd835746176ebec968f5b820ca35b62c19cffcdb1faef40169e24",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": true,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "3fc06e5f326a777a2bc2f6a2515bbdf9c23d0cf50699d2b82f4ae4fa732c930e",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 105329,
+    "visualReview": "Changed lighting and pose. Clear edges at ears and neck."
+  },
+  {
+    "slug": "jessica-andrade",
+    "name": "Jessica Andrade",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3024395.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "5377389d5e046acb6aa9a25eeea884c75a0b310bfe64c0f81561e0baf9eed81f",
+    "crop": [
+      82,
+      -23,
+      518,
+      413
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "65c8b9d3cd5879628919796f845cf8371f3e0bc1a046fe70ab6c8754c0259eda",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 99670,
+    "visualReview": "Pass. Clean silhouette and centered face with extra hair clearance."
+  },
+  {
+    "slug": "joanna-jedrzejczyk",
+    "name": "Joanna Jedrzejczyk",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3106617.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "d9e35fd702e392df2d3478b840d603671925789c27aa4c2d68cd57df61f01a2c",
+    "crop": [
+      82,
+      -20,
+      518,
+      416
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "3df67708ab31f0b1c81854f929e11bb398d3d52899322c6138ba6c4708fcfb4c",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 100225,
+    "visualReview": "Pass. Clean silhouette and centered face with extra hair clearance."
+  },
+  {
+    "slug": "jose-aldo",
+    "name": "Jose Aldo",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2447641.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "904ba0f76ce33e5961a798dbc839b670abdab7dfdf96ad46d49a3f0cceb0dd9f",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 1,
+    "sheet": 2,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "76e5401e1bdababa6a708c0a043b6e2a6df144be7b76f8f51c2c65c036f2e3ee",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 95306,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
   }
 ]
