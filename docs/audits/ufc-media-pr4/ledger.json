@@ -1233,5 +1233,610 @@
     ],
     "transparentPixels": 95306,
     "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "joshua-van",
+    "name": "Joshua Van",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5120301.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "f334af4a5e6dfdcaf8cb47bfcac1c415833221c26c10d09242710834937a15f9",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "3517da2f611154e8fea4c724b052f7818a1adc830a5beaa435b4667808413891",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 97146,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "julianna-pena",
+    "name": "Julianna Peña",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2951361.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "2334c82a8fbd2a9d7b38ed13ceba6161accae7a599519f56c09089700a57ce64",
+    "crop": [
+      82,
+      -2,
+      518,
+      434
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "ccc63be91468e7b90abbe448e72d35f14f238f05912db4ad08a257d8dccdb4ed",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 68432,
+    "visualReview": "Pass. Clean silhouette and centered face with extra hair clearance."
+  },
+  {
+    "slug": "junior-dos-santos",
+    "name": "Junior dos Santos",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335725.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "ac4a01c3c27a9b72f1300a660ed9e889f95dc64c0de596cb862a08852536a5aa",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "11910cfc8cbf3cd9bdc05f06ad01585c21184053f71406e7067ef32cbe388131",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 111443,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "justin-gaethje",
+    "name": "Justin Gaethje",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3022345.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "7d7d8baf00fa9e781250ec21437476eb359c4c1cfb764897f9bbeae6f9a278d9",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "ca2e153ffa7dd69f04c09aca460b02ce289f8a5f8c3daf09cad7595af970fd8c",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 102530,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "kamaru-usman",
+    "name": "Kamaru Usman",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3088812.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "cbe0ae8588ef4574f6a8a5975b618a68d8ccfd18c0ba4a1e1bb0b2021ab10f76",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "9f0e71c3c15b83f2b5037d41175afb794989cddf634867f10f85b8c614299dba",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 103435,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "kayla-harrison",
+    "name": "Kayla Harrison",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4332765.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "cb80cf5e51bdf3aa0bc98027da7174953540430df46c749317c9e3afa41d2055",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "e320406b732d4906c08965463c748cc3c49b94fe56370ed181bcbf787d630015",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 95553,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "khabib-nurmagomedov",
+    "name": "Khabib Nurmagomedov",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2611557.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "ab8d4b2e171476333f0a5d3de1407594f81de37f110733258462d9e97481a829",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "52bdceb93e33763b5cbc541985d58bdc0f15b2f1039a86b523f1341b519ee1c4",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 96203,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "khamzat-chimaev",
+    "name": "Khamzat Chimaev",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4684751.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "d1b26f32442ac7bc77dbf2b96d60d28bd0f77dea058d7fd2b99f79cf864c6f24",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "93547227657b9f94f57ef0d9ac826fd292193ab1cdab1dbd4c557de4f2c84cc0",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 94919,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "leon-edwards",
+    "name": "Leon Edwards",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3152929.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "b3a873437eb9b7e71d3378220c90b73eb4aa9c417d1d655442fdc61cc8acb339",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "7a2bc25c2dcb3ba3ded7ad9498c8706feae96fef1cd488c592b30df47cad9716",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 100822,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "lyoto-machida",
+    "name": "Lyoto Machida",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335524.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "a9b12deda0aa5a08809eb21198b09d8980200a7d1956cc2c26c9d100968547c8",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "f0bc00d6de8f2384537aca9623d82ca9d87aedd886e6e07d7e49e5b00e8f8946",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 104458,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "mackenzie-dern",
+    "name": "Mackenzie Dern",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4021217.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "b8b510c464de7697ec01b20ec8c4396a02d6f8e84d85898fdb23cb3052846e87",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "9f9b4e376477b33995b51487471bbf6e9c0ddccb7f78a8d516417fc29c3c4b7a",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 87410,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "matt-hughes",
+    "name": "Matt Hughes",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335661.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "b0b79a72524753eb3a9fd41e267184089908f342df01308b0b26fcad778e965f",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "4b774a08a9e5b7b7bd1456f2ca3aec5dc8113b46222f1e7838a9ad9efd0e810e",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 80526,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "max-holloway",
+    "name": "Max Holloway",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2614933.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "132f24b000beab0e8f3c5b6afa5125e023aa2bb7c5ce52e363043f1d87a412fd",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "5951383959caa93b4b4c8377c55e342577234c03ea81f09f61f37072a1eb81ab",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 100270,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "merab-dvalishvili",
+    "name": "Merab Dvalishvili",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3948572.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "5f0355858737ed917191577639c9aad0c9f680f20cf8a5af50ba20f16b22ed5f",
+    "crop": null,
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "5c901974b6e3ced19af7147b76f2ac6a7f75f1246e0f46e0a2f62ad07359c2d0",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 51727,
+    "visualReview": "Retained shorter beard portrait. Centered head and shoulders."
+  },
+  {
+    "slug": "michael-bisping",
+    "name": "Michael Bisping",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335602.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "414025b42e5c9a7f640ea9c4d87ef999c9d0ff56d121061a35cdfb549dbb5829",
+    "crop": [
+      82,
+      -20,
+      518,
+      416
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "87ea2ee7d99a03debcd667bbd08aec3537e4ff337996aaf0464a1732936e02b8",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 93978,
+    "visualReview": "Both source corners contain shoulders. Confirmed clean against slate."
+  },
+  {
+    "slug": "miesha-tate",
+    "name": "Miesha Tate",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2553021.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "c429bbe84d51258c6a108c7c22b61e987991aba62bccd0997013ee932a4d9003",
+    "crop": [
+      82,
+      -24,
+      518,
+      412
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "17d82a79fa788c23699ff842d615eb91643aae1e55f5dee6e17d404e9a760aef",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 82641,
+    "visualReview": "Pass. Clean silhouette and centered face with extra hair clearance."
+  },
+  {
+    "slug": "natalia-silva",
+    "name": "Natalia Silva",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4054605.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "a6f94fd8626b1985066004f25a4e1d1b0fe6effa264228f24fec9b8548c52651",
+    "crop": null,
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "d36ac0fe97edb9b18f042b1dd70e8c62bea4e77ce98fb24e7fe09d0b2b100774",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 36696,
+    "visualReview": "Retained loose hair portrait instead of braided belt photo. Clean curls."
+  },
+  {
+    "slug": "paddy-pimblett",
+    "name": "Paddy Pimblett",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4008549.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "7a9c78b993bda4220479c2e411373b941d317d9c1e25b7128a7ca336ae3d6228",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "e18c7f63a9ec4117c90e15a4ddb7e81a6e789aaffbada605b889b65bea5ee900",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 94792,
+    "visualReview": "Pass. Clean silhouette and centered face matching Home."
+  },
+  {
+    "slug": "petr-yan",
+    "name": "Petr Yan",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4293517.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "70d3177eb31d8231e8f2b87c1b549d7df77c9af1ae53ce7aacf69de4b37f5b48",
+    "crop": null,
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "adc970566f5aa10067e346b530fd66ce2cc151f53c91582621b3f5f2dc581934",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 46814,
+    "visualReview": "Retained belt portrait. Hair and belt edges clear."
+  },
+  {
+    "slug": "quinton-jackson",
+    "name": "Quinton Jackson",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335470.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "6e170e7bb4795d852cf3629711652c5714257045fe6f9ea5b2a67f79e674ef2f",
+    "crop": [
+      82,
+      -2,
+      518,
+      434
+    ],
+    "batch": 2,
+    "sheet": 3,
+    "sourcePhotoChanged": false,
+    "status": "migrated",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "9810aced71faa138709f4afedba9e7bc410bc05154dea03fd3a7fbc0cb96e21e",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 78721,
+    "visualReview": "Pass. Clean silhouette and centered face with extra hair clearance."
   }
 ]
