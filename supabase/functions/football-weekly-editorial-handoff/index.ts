@@ -90,6 +90,39 @@ export async function handleFootballHandoff(req: Request) {
     p_actor_id: String(claims.actor_id),
     p_source_sha: String(claims.sha),
   };
+  // An explicit correction is a separate atomic owner-only transition. Never
+  // silently interpret an ordinary changed selection as authorization to unlock it.
+  if (isObject(preparation) && isObject(preparation.editorial) &&
+      Object.prototype.hasOwnProperty.call(preparation.editorial, "gotw_correction")) {
+    const correction = preparation.editorial.gotw_correction;
+    if (data.sport !== "nfl" || !isObject(selection) || !isObject(correction) ||
+        Object.keys(correction).sort().join(",") !== "previous_game_id,reason" ||
+        typeof correction.previous_game_id !== "string" ||
+        typeof correction.reason !== "string" || correction.reason.trim().length < 20 ||
+        String(claims.actor_id) !== ownerActorId) {
+      return respond({ error: "Explicit owner-signed NFL GOTW correction required" }, 400);
+    }
+    const corrected = await admin.rpc("correct_armed_nfl_gotw", {
+      p_week_of: args.p_week_of, p_candidates: args.p_candidates,
+      p_player_id: args.p_player_id, p_game_id: args.p_game_id,
+      p_spotlight: preparation.spotlight, p_game: preparation.game,
+      p_editorial: preparation.editorial, p_actor_id: args.p_actor_id,
+      p_source_sha: args.p_source_sha,
+    });
+    if (corrected.error || !isObject(corrected.data)) {
+      return respond({ error: corrected.error?.message ?? "Correction readback failed" }, 409);
+    }
+    try {
+      const staging = verifyEditorialStaging(data, corrected.data);
+      const prepared = verifyEditorialPreparation(data, corrected.data);
+      const prod = isObject(corrected.data.production) ? corrected.data.production.nfl : null;
+      if (!isObject(prod) || typeof prod.ready_at !== "string") throw new Error("NFL correction not armed");
+      return respond({ status: "verified", week_of: data.week_of, sport: data.sport,
+        ...staging, preparation_recorded: prepared, source_sha: String(claims.sha) });
+    } catch {
+      return respond({ error: "Corrected NFL package differs from signed manifest" }, 503);
+    }
+  }
   const { data: saved, error } = await admin.rpc("ingest_football_weekly_editorial_handoff", args);
   if (error || !isObject(saved)) {
     console.error("Football weekly editorial handoff rejected", {
