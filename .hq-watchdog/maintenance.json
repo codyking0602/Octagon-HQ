@@ -1,10 +1,19 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-14T21:00",
-  "observed_at": "2026-12-14T20:55:37-06:00",
-  "outcome": "blocked",
-  "evidence": "Main 2825734d218f6f890f1eb447bc686c4190eabdd3; Validate V2 49446851310, frontend 49446851316, backend 49446851248 successful. Scheduled runs on current main empty; prior main only Daily monitor 49416226150 successful. Independent watchdog result unavailable; open issue search returned no watchdog incidents, PR search returned issue records rather than PRs so active PR state unverified. No proven repair; Football next occurrence not due.",
-  "active_repair": null,
+  "scheduled_slot": "2026-12-15T00:00",
+  "observed_at": "2026-12-14T23:57:03-06:00",
+  "outcome": "pending",
+  "evidence": "PR #2725 exact head fc54cbe1027b7aa3276c2103273945c0ea7e4abf passed Validate V2 49470364640, backend 49470364645 (local OIDC SQL proof job 152288882937), PIN 49470364697. Squash merged ce2c287b5e72ecccfbf59d4b41b679ec9f573b38. Push deployment/handoff not yet observable; DB still Lions–Vikings, Darnold and both ready timestamps intact. No open watchdog issues found; independent watchdog run unavailable. Football 03:00 occurrence not due.",
+  "active_repair": {
+    "issue_number": null,
+    "domain": "football-editorial",
+    "branch": "fix/owner-signed-nfl-gotw-correction",
+    "pr_number": 2725,
+    "base_sha": "dd8a2edc319b60197cc62ee3891b998e66b66598",
+    "head_sha": "fc54cbe1027b7aa3276c2103273945c0ea7e4abf",
+    "phase": "deploy",
+    "evidence": "PR #2725 exact head fc54cbe1027b7aa3276c2103273945c0ea7e4abf passed Validate V2 49470364640, backend 49470364645 (local OIDC SQL proof job 152288882937), PIN 49470364697. Squash merged ce2c287b5e72ecccfbf59d4b41b679ec9f573b38. Push deployment/handoff not yet observable; DB still Lions–Vikings, Darnold and both ready timestamps intact. No open watchdog issues found; independent watchdog run unavailable. Football 03:00 occurrence not due."
+  },
   "incidents": []
 }
