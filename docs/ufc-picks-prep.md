@@ -31,6 +31,8 @@ must not stage or publish Picks or alter completed results.
 
 ## Fighter asset contract
 
+**December 15 PR 8:** The native-resolution and role-specific safeguards in [UFC media retry policy](ufc-media-retry-policy.md) supersede the older 320px fixed-output and 256×160 source examples below for new canonical files. Existing accepted event overrides are preserved; never enlarge an undersized original. Dedicated new spotlights are identity-bound official UFC full-body photos. New SKCS members require both local roles. The existing inventory and CI gates enforce these rules without reprocessing approved media.
+
 Real fighter photography only. Do not generate UFC fighter images.
 
 Canonical fighter thumbnails may come **only from UFC or ESPN imagery**. If neither UFC nor ESPN has an acceptable thumbnail yet, do not create or substitute a thumb asset; let the existing missing-thumbnail presentation render instead. Never derive a thumbnail from a Spotlight image, third-party photo, random cutout, poster, social image, Getty-style image, or generated/recreated fighter art. A blank/missing thumb is preferable to questionable provenance.
