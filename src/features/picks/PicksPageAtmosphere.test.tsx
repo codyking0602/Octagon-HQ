@@ -12,7 +12,7 @@ vi.mock("./FighterThumbnail", () => ({ FighterThumbnail: () => <span data-testid
 vi.mock("./GroupPickProgress", () => ({ GroupPickProgress: () => null }));
 vi.mock("./GroupPickReveal", () => ({ GroupPickReveal: () => null }));
 vi.mock("./MainEventSpotlight", () => ({ MainEventSpotlight: () => null }));
-vi.mock("./PicksSeasonHub", () => ({ PicksSeasonHub: () => null }));
+vi.mock("./PicksSeasonHub", () => ({ UfcPicksArchive: () => null }));
 vi.mock("../../lib/supabase", () => ({
   getSupabaseClient: () => ({
     rpc: () => ({ abortSignal: async () => ({ data: [], error: null }) }),

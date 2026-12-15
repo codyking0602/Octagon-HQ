@@ -43,7 +43,7 @@ export function WeeklyOverallChampionBanner({ sport }: { sport: Sport }) {
     if (!identity.profile?.id) return () => { active = false; };
 
     const load = sport === "ufc"
-      ? loadUfcMonthlyChampionship(2026).then(result => result.latest ? ({
+      ? loadUfcMonthlyChampionship().then(result => result.latest ? ({
           start: result.latest.month_start,
           end: result.latest.month_end,
           winner: result.latest.winner,

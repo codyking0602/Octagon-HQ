@@ -37,6 +37,43 @@ function standingPoints(standing: PickSeasonStanding) {
   return standing.totalPoints;
 }
 
+export function UfcPicksArchive({ history, loading, loadArchive }: {
+  history: PickHistory;
+  loading: boolean;
+  loadArchive: (year: number) => Promise<PickHistory>;
+}) {
+  const [search] = useSearchParams();
+  const requested = search.get("event")?.trim();
+  const index = history.eventYears ?? {};
+  const years = [...new Set(Object.values(index))].sort((a,b) => b-a);
+  const year = requested && Object.hasOwn(index, requested) ? index[requested]
+    : years.includes(Number(search.get("season"))) ? Number(search.get("season")) : history.season;
+  const [past, setPast] = useState<PickHistory | null>(null);
+  const [failed, setFailed] = useState(false);
+  const historical = year != null && year !== history.season;
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    if (historical && year != null) {
+      void loadArchive(year).then(result => { if (active) setPast(result); })
+        .catch(() => { if (active) setFailed(true); });
+    }
+    return () => { active = false; };
+  }, [historical, year, loadArchive]);
+  const selected = historical ? past?.season === year ? past : null : history;
+  return <>
+    {years.some(y => y !== history.season) && (
+      <nav className="picks-archive-years" aria-label="Picks seasons">
+        <Link to="/picks" aria-current={!historical ? "page" : undefined}>Current</Link>
+        {years.filter(y => y !== history.season).map(y =>
+          <Link key={y} to={"/picks?season=" + y} aria-current={y === year ? "page" : undefined}>{y} archive</Link>)}
+      </nav>
+    )}
+    {selected ? <PicksSeasonHub key={year} history={selected} loading={loading} />
+      : <p role="status">{failed ? "Could not open this season." : "Opening season…"}</p>}
+  </>;
+}
+
 export function PicksSeasonHub({
   history,
   loading,
@@ -176,7 +213,7 @@ export function PicksSeasonHub({
 
         {hubOpen ? <div className="picks-season-hub__body">
           <div className="picks-season-tabs" role="tablist" aria-label="Picks season views">
-            <Link className="picks-season-champ-link" to={"/championship/" + sport + "?tab=picks"} aria-label="Open Picks Championship leaderboard">CHAMPIONSHIP ↗</Link>
+            <Link className="picks-season-champ-link" to={"/championship/" + sport + "?tab=picks" + (!football && history.eventYears ? "&season=" + season : "")} aria-label="Open Picks Championship leaderboard">CHAMPIONSHIP ↗</Link>
             <button
               type="button"
               role="tab"

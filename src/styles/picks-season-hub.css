@@ -395,3 +395,7 @@
 }
 
 .picks-season-standing__name > .member-mini-avatar { flex: 0 0 25px; }
+
+.picks-archive-years { display:flex; gap:8px; flex-wrap:wrap; }
+.picks-archive-years a { padding:10px; color:var(--text-secondary); font-size:12px; font-weight:750; }
+.picks-archive-years a[aria-current] { color:var(--text-primary); border-bottom:2px solid var(--ufc-red-strong); }

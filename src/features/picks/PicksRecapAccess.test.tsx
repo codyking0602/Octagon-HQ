@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { LatestEventRecap } from "./LatestEventRecap";
 import type { PickHistory, PickHistoryEvent } from "./picksModel";
-import { PicksSeasonHub } from "./PicksSeasonHub";
+import { PicksSeasonHub, UfcPicksArchive } from "./PicksSeasonHub";
 
 Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
   configurable: true,
@@ -92,6 +92,16 @@ afterEach(() => {
 });
 
 describe("permanent Picks recap access", () => {
+  it("resolves an opaque prior-year link with an empty new season", async () => {
+    const load = vi.fn(async () => history);
+    render(<MemoryRouter initialEntries={["/picks?event=ufc-fight-night-belgrade&view=recap"]}>
+      <UfcPicksArchive history={{ ...history, season: 2027, events: [], eventYears: { [event.eventId]: 2026 } }}
+        loading={false} loadArchive={load} />
+    </MemoryRouter>);
+    expect(await screen.findByRole("dialog", { name: "UFC Fight Night Recap" })).toBeInTheDocument();
+    expect(load).toHaveBeenCalledWith(2026);
+  });
+
   it("opens an exact archived recap destination in the real full recap", async () => {
     render(
       <MemoryRouter initialEntries={["/picks?event=ufc-fight-night-belgrade&view=recap"]}>

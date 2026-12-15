@@ -7,6 +7,7 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
+import { ufcSeason } from "./ufcSeason";
 import { useIdentity } from "../identity/IdentityProvider";
 import type { FootballFuturesPicks } from "./footballPicksScoring";
 import {
@@ -49,6 +50,7 @@ interface PicksContextValue {
   summary: PickSummary;
   footballSummary: PickSummary;
   history: PickHistory;
+  loadArchive: (year: number) => Promise<PickHistory>;
   footballHistory: PickHistory;
   refresh: () => Promise<void>;
   setPick: (boutId: string, fighterSlug: string) => Promise<void>;
@@ -197,8 +199,8 @@ export function PicksProvider({
         return;
       }
 
-      const season = nextEvent?.season ?? new Date().getFullYear();
-      const footballSeason = footballEventResult.value?.season ?? season;
+      const season = nextEvent?.season ?? (sport === "mma" ? ufcSeason() : new Date().getFullYear());
+      const footballSeason = footballEventResult.value?.season ?? nextEvent?.season ?? new Date().getFullYear();
       setGroupProgressLoading(Boolean(nextEvent));
       const futuresRequest = sport === "football" && repository.loadFootballFutures
         ? repository.loadFootballFutures(season)
@@ -509,6 +511,11 @@ export function PicksProvider({
     }
   }, [event, groupProgress, profileId, refresh, repository, underdogLock]);
 
+  const loadArchive = useCallback(async (year: number) => {
+    if (!repository || !profileId) throw new Error("Sign in to open the archive.");
+    return repository.loadMyHistory(year, sport);
+  }, [profileId, repository, sport]);
+
   return (
     <PicksContext.Provider value={{
       configured: Boolean(repository),
@@ -532,6 +539,7 @@ export function PicksProvider({
       summary,
       footballSummary,
       history,
+      loadArchive,
       footballHistory,
       refresh,
       setPick,

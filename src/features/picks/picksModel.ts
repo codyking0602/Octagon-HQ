@@ -184,6 +184,7 @@ export interface PickHistorySummary extends PickHistoryRecord {
 }
 
 export interface PickHistory {
+  eventYears?: Record<string, number>;
   season: number | null;
   summary: PickHistorySummary;
   seasonStandings?: PickSeasonStanding[];

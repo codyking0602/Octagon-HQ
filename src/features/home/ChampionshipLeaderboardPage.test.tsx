@@ -81,3 +81,14 @@ describe("Unified Championship leaderboard", () => {
     expect(screen.getByText("2026-10-08 · Played")).toBeInTheDocument();
   });
 });
+
+it("opens the requested UFC year and explains dropped misses", async () => {
+  mocked.load.mockResolvedValueOnce({ season: 2027, scoring: "placement-drops",
+    entries: [{ ...entries[0], wins: 2, rating: 190, picks_rating: 190,
+      event_results: [{ type: "picks", date: "2027-01-30", label: "UFC Picks", played: false, rank: null, points: 50, dropped: true }] }] });
+  open("/championship/ufc?season=2027");
+  fireEvent.click(await screen.findByRole("button", { name: /CODY/ }));
+  expect(mocked.load).toHaveBeenCalledWith("ufc", 2027);
+  expect(screen.getByText(/Missed · Dropped/)).toBeInTheDocument();
+  expect(screen.getByText(/A miss earns 50/)).toBeInTheDocument();
+});
