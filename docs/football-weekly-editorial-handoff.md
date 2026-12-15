@@ -58,3 +58,30 @@ When the owner expressly declines a CFB Game of the Week, stage exactly five rea
 - Recover only original current-week push runs whose changed canonical manifests are still identical to main; ordinary, squash and two-parent manifest-only merge commits are supported. Retry cancelled runs that may never have started, or failed jobs, at most three total attempts. A failed retry request for one sport does not stop the other. No fabricated owner OIDC actor or new approval permission.
 - Owner selection remains mandatory, including explicit no-game decisions. The signed preparation path still requires the existing authenticated owner authority. If a connector cannot execute that authority, preserve verified research, do not claim approval or preparation, and escalate the precise authorization blocker. Existing owner-uploaded headers remain optional. Existing Picks providers/lock rules are separate and unchanged.
 - Verify final publication from canonical live RPC, actual image response and recorded per-sport publication receipt, not an old chat summary. Escalate only missing owner choice (once), unavailable facts/media after safe fallbacks, or a genuine unresolved technical blocker. Do not announce stale content as current.
+
+## Full-slate GOTW coverage and explicit pre-release NFL corrections
+
+Before proposing five games, enumerate the complete official schedule for the
+editorial week and reconcile its matchup count and dates with a second complete
+schedule. Consider every date (including Thursday, Friday, Saturday, holidays,
+international games, bowls, playoffs and flexes), not merely Sunday/Monday or
+prime time. Rank all eligible games by current records/rankings, playoff and
+seeding stakes, competitive quality, rivalry and national relevance. Audit any
+excluded high-win/high-ranked matchup with an explicit editorial reason. If
+full-slate evidence is incomplete, do not stage a misleading five-game list.
+This applies to the Monday research owner and its Tuesday research fallback.
+
+Normal staged and armed choices remain immutable. If Cody explicitly replaces
+an armed NFL GOTW **before Tuesday 6 AM Central**, the verified owner OIDC
+handoff may accept a single correction per week. The canonical manifest must
+retain all five players and four unaffected games, replace only the prior
+selected game, retain the exact approved Spotlight and include the new sourced
+matchup, records and breakdown. Set `preparation.editorial.gotw_correction` to
+`{"previous_game_id":"<old selected ID>","reason":"<explicit correction reason>"}`.
+The private correction RPC locks the package, checks expected prior selection,
+owner actor and cutoff, saves original provenance, reuses the existing
+preparation and arming checks atomically with the unchanged verified photo,
+and preserves CFB. Failed changes roll back. Exact signed replays are
+read-only; ordinary manifest changes, non-owner requests, second corrections
+and post-release changes are rejected. No change to Picks, game locks,
+release time, header rules or prior published weeks.
