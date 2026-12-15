@@ -74,6 +74,16 @@ def validate(data, filename):
     if week < "2026-10-27":
         return  # Preserve historical editorial contract.
     spot, matchup, editorial = prep["spotlight"],prep["game"],prep["editorial"]
+    if "gotw_correction" in editorial:
+        correction=editorial["gotw_correction"]
+        require(sport=="nfl" and week>="2026-12-15" and obj(correction) and
+                set(correction)=={"previous_game_id","reason"} and
+                isinstance(correction["previous_game_id"],str) and
+                re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}",correction["previous_game_id"]) and
+                correction["previous_game_id"]!=choice["game_id"] and
+                all(row["id"]!=correction["previous_game_id"] for row in candidates["games"]) and
+                nonblank(correction["reason"]) and len(correction["reason"].strip())>=20,
+                "Explicit NFL correction must identify the replaced selected game and reason")
     require(all(spot.get(k)==player[k] for k in ("name","team","position")), "Spotlight does not match selected player")
     require(all(nonblank(spot.get(k)) for k in ("result","measurements")), "Spotlight result/measurements missing")
     require(isinstance(spot.get("team_color"),str) and re.fullmatch(r"#[0-9a-fA-F]{6}",spot["team_color"]), "Invalid team color")
