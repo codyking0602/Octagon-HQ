@@ -1,158 +1,172 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { MemberMiniAvatar } from "../members/MemberMiniAvatar";
 import { shareCanonicalDestination } from "../../app/nativeShare";
-import {
-  championshipPoster, loadSeasonReveal, podiumNames, publishSeasonReveal,
-  type SeasonEdition, type SeasonReveal as Broadcast,
-} from "./seasonRevealRepository";
+import { championshipPoster, loadSeasonReveal, podiumNames, publishSeasonReveal, type SeasonReveal as Broadcast } from "./seasonRevealRepository";
+import { Awards, Finale, Numbers, Opener, Personal, Race, racePace } from "./RevealScenes";
 import "./seasonReveal.css";
 
-function Awards({ edition }: { edition: SeasonEdition }) {
-  const leaders = (key: "wins" | "podiums" | "perfect" | "hits") => {
-    const rows = key === "wins" || key === "podiums"
-      ? edition.standings.map(row => ({ name: row.name, count: row[key] }))
-      : edition.members.map(row => ({ name: row.name, count: row[key] }));
-    const best = Math.max(0, ...rows.map(row => row.count));
-    return best ? rows.filter(row => row.count === best).map(row => row.name).join(" + ") + " · " + best : "None";
-  };
-  return <>
-    <h2>Season awards</h2>
-    <p>Championship · {edition.official} events</p>
-    <div className="ufc-film__stat">Most wins <b>{leaders("wins")}</b></div>
-    <div className="ufc-film__stat">Most podiums <b>{leaders("podiums")}</b></div>
-    <p>Full year · {edition.total} events</p>
-    <div className="ufc-film__stat">Perfect cards <b>{leaders("perfect")}</b></div>
-    <div className="ufc-film__stat">Winning locks <b>{leaders("hits")}</b></div>
-  </>;
-}
+const chapters = ["Season opener","The year in numbers","Season awards","The Championship race","Championship finale","Your season"];
 
-function Personal({ edition, viewer }: { edition: SeasonEdition; viewer: string }) {
-  const record = edition.members.find(s => s.id === viewer);
-  const official = edition.standings.find(s => s.id === viewer);
-  if (!record) return <><h2>Ringside</h2><p>You didn’t enter a card this season.</p></>;
-  const decided = record.correct + record.incorrect;
-  return <>
-    <h2>{record.name}</h2>
-    <p>Championship · {edition.official} events</p>
-    <div className="ufc-film__stat">{official ? "#" + official.rank + " · " + official.score + " pts" : "No entry"}
-      {official && <b>{official.wins} wins · {official.podiums} podiums</b>}</div>
-    <p>Full year · {record.entered} of {edition.total} cards</p>
-    <div className="ufc-film__stat">Predictions <b>{record.correct}–{record.incorrect} · {decided ? (100*record.correct/decided).toFixed(1)+"%" : "—"}</b></div>
-    <div className="ufc-film__stat">Wins / podiums <b>{record.wins} / {record.podiums}</b></div>
-    <div className="ufc-film__stat">Perfect cards <b>{record.perfect}</b></div>
-    <div className="ufc-film__stat">Underdog locks <b>{record.hits}–{record.locks-record.hits}</b></div>
-    {record.upset && <><p>Biggest verified upset · frozen locks</p>
-      <div className="ufc-film__stat">{record.upset.fighter} <b>+{record.upset.odds}</b></div></>}
-  </>;
-}
-
-const chapters = ["Season opener","Podium","Coronation","Final standings","Awards","Your season"];
-function Film({ broadcast, viewer, onClose, onPublished }: {
-  broadcast: Broadcast; viewer: string; onClose: () => void; onPublished: () => void;
+function Film({broadcast,viewer,onClose,onPublished,requestedSlot}:{
+  broadcast:Broadcast; viewer:string; onClose:()=>void; onPublished:()=>void; requestedSlot:number;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [step,setStep] = useState(0);
-  const [confirm,setConfirm] = useState(false);
-  const [busy,setBusy] = useState(false);
-  const [message,setMessage] = useState("");
-  const [poster,setPoster] = useState<File>();
-  const [download,setDownload] = useState("");
-  const { edition:e, published, token } = broadcast;
-  const last = step === chapters.length-1;
-  useEffect(() => {
-    const node = dialog.current!;
+  const {edition:e,published,token}=broadcast;
+  const requested=published && Number.isInteger(requestedSlot) ? e.members[requestedSlot-1] : undefined;
+  const [selected,select]=useState(requested?.id??viewer);
+  const member=e.members.find(m=>m.id===selected);
+  const [step,setStep]=useState(requested?5:0);
+  const last=step===5;
+  const duration=[8500,12500,17500,Math.max(6000,racePace*e.race.length),11500+e.standings.length*280,0][step];
+  const [reduced,setReduced]=useState(()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false);
+  const [paused,setPaused]=useState(reduced);
+  const [elapsed,setElapsed]=useState(0);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const main=useRef<HTMLElement>(null);
+  const [confirm,setConfirm]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState("");
+  const [graphic,setGraphic]=useState<{key:string;file:File;url:string}>();
+  const key=last && member ? member.id : "final";
+  const poster=graphic?.key===key ? graphic : undefined;
+
+  function go(next:number) {
+    setConfirm(false); setMessage(""); setElapsed(0); setStep(next);
+  }
+  useLayoutEffect(()=>{
+    const node=dialog.current!;
     node.showModal();
-    return () => node.close();
-  }, []);
-  useEffect(() => {
-    if (!published) return;
-    let active = true;
-    let url = "";
-    championshipPoster(e).then(file => {
-      if (active) { setPoster(file); url = URL.createObjectURL(file); setDownload(url); }
-    }).catch(() => { /* The canonical link is still shareable. */ });
-    return () => { active = false; if (url) URL.revokeObjectURL(url); };
-  }, [published,e]);
-  async function publish() {
-    if (!confirm || !token || busy) return;
+    main.current?.focus({preventScroll:true});
+    const media=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const motion=()=>{ setReduced(!!media?.matches); if(media?.matches) setPaused(true); };
+    const hide=()=>{ if(document.hidden) setPaused(true); };
+    media?.addEventListener?.("change",motion);
+    document.addEventListener("visibilitychange",hide);
+    return ()=>{ media?.removeEventListener?.("change",motion); document.removeEventListener("visibilitychange",hide); node.close(); };
+  },[]);
+  useEffect(()=>{
+    if(last || paused) return;
+    let previous=performance.now();
+    const timer=window.setInterval(()=>{
+      const now=performance.now();
+      const gap=now-previous;
+      previous=now;
+      setElapsed(t=>t+gap);
+    },50);
+    return ()=>window.clearInterval(timer);
+  },[last,paused,step]);
+  useEffect(()=>{
+    if(last || paused) return;
+    if(elapsed>=duration) { go(step+1); return; }
+    const node=main.current;
+    if(node && node.scrollHeight>node.clientHeight && !reduced && step!==3) {
+      const progress=Math.min(1,Math.max(0,(elapsed/duration-.35)/.45));
+      node.scrollTop=(node.scrollHeight-node.clientHeight)*progress;
+    }
+  },[elapsed,step,duration,paused,last,reduced]);
+
+  useEffect(()=>{
+    if(!published || (step!==4 && !last)) return;
+    let active=true, url="";
+    championshipPoster(e,last?member:undefined).then(file=>{
+      if(active){ url=URL.createObjectURL(file); setGraphic({key,file,url}); }
+    }).catch(()=>{ /* Native sharing still has the permanent link. */ });
+    return ()=>{ active=false; if(url) URL.revokeObjectURL(url); };
+  },[e,key,last,member,published,step]);
+
+  async function publish(){
+    if(!confirm || !token || busy) return;
     setBusy(true);
     try {
-      const created = await publishSeasonReveal(e.season,token);
-      setMessage(created ? "Published" : "Already published");
-      onPublished();
+      const created=await publishSeasonReveal(e.season,token);
+      setMessage(created?"Published":"Already published"); onPublished();
     } catch { setMessage("Publication unconfirmed. Reopen the preview to check."); }
     finally { setBusy(false); setConfirm(false); }
   }
-  async function share() {
-    const result = await shareCanonicalDestination({
-      destination: {kind:"ufc-season",season:e.season}, title:e.season + " UFC Picks Championship",
-      text:podiumNames(e,1) + " · " + e.standings[0].score + " pts", files:poster ? [poster] : undefined,
+  async function share(){
+    if(!published) return;
+    if(!last) setPaused(true);
+    const personal=last && member;
+    const result=await shareCanonicalDestination({
+      destination:{kind:"ufc-season",season:e.season,member:personal ? e.members.indexOf(personal)+1 : undefined},
+      title:e.season+" UFC Picks · "+(personal?personal.name:"Championship"),
+      text:personal ? personal.name+" · "+personal.correct+"–"+personal.incorrect+" picks · "+e.season+" full year"
+        :podiumNames(e,1)+" · "+e.standings[0].score+" Championship pts",
+      files:poster ? [poster.file] : undefined,
     });
-    setMessage(result === "copied" ? "Replay link copied" : result === "unavailable" ? "Sharing unavailable" : "");
+    setMessage(result==="copied"?"Recap link copied":result==="unavailable"?"Sharing unavailable":"");
   }
-  return <dialog aria-label="UFC Picks season recap" ref={dialog} className="ufc-film" onCancel={onClose}>
+  const props={e,elapsed,reduced:reduced || (!last && paused)};
+  return <dialog ref={dialog} className="ufc-film" aria-label="UFC Picks season recap" data-paused={!last && paused}
+    onCancel={event=>{event.preventDefault();onClose();}}>
     <header><strong>UFC <span>PICKS</span> / {e.season}</strong>
-      <small>{published ? "REPLAY" : "OWNER PREVIEW"}</small>
-      <button onClick={onClose} aria-label="Close recap">×</button></header>
-    <div className="ufc-film__track">{chapters.map((c,i) => <i key={c} data-lit={i<=step} />)}</div>
-    <main key={step} aria-live="polite">
-      <small>0{step+1} &nbsp; / &nbsp; {chapters[step]}</small>
-      {step === 0 && <><div className="ufc-film__seal">{e.season}</div><h2>Season<br/>Recap</h2>
-        <p>{e.official} Championship events from {e.start}</p><p>{e.total} full-year Picks events</p></>}
-      {step === 1 && <><h2>The podium</h2><p>Championship · {e.official} events</p>
-        <section className="ufc-film__podium">{[2,1,3].map(rank =>
-          <div key={rank} data-place={rank}><b>{rank===1 ? "?" : podiumNames(e,rank) || "—"}</b><strong>0{rank}</strong></div>)}</section></>}
-      {step === 2 && <><div className="ufc-film__seal">01</div><p>{e.season} UFC Picks {e.standings[1]?.rank===1 ? "co-champions" : "champion"}</p>
-        <h2 className="ufc-film__winner">{podiumNames(e,1)}</h2>
-        <p>{e.standings[0].score} points · {e.official} Championship events</p>
-        <small>{[2,3].filter(rank => podiumNames(e,rank)).map(rank => "#" + rank + " " + podiumNames(e,rank)).join("  /  ")}</small></>}
-      {step === 3 && <><h2>Final table</h2><p>Championship · {e.official} events</p>
-        {e.standings.map(s => <div className="ufc-film__stat" key={s.id}>
-          <span>#{s.rank} <MemberMiniAvatar displayName={s.name} small /> {s.name}</span><b>{s.score}</b></div>)}</>}
-      {step === 4 && <Awards edition={e}/>}
-      {last && <Personal edition={e} viewer={viewer}/>}
+      <small>{published?"REPLAY":"OWNER PREVIEW"}</small>
+      <button aria-label="Close recap" onClick={onClose}>×</button>
+    </header>
+    <div className="ufc-film__track" aria-hidden="true">{chapters.map((c,i)=><i key={c}>
+      <b style={{transform:"scaleX("+(i<step || last ? 1 : i===step ? Math.min(1,elapsed/duration) : 0)+")"}}/>
+    </i>)}</div>
+    <main ref={main} tabIndex={-1} key={step} data-scene={step} aria-label={chapters[step]}
+      onWheel={()=>setPaused(true)} onTouchMove={()=>setPaused(true)}>
+      <div className="film-scene">
+        <div className="film-index" aria-live="polite">0{step+1} &nbsp; / &nbsp; {chapters[step]}</div>
+        {step===0 && <Opener {...props}/>}
+        {step===1 && <Numbers {...props}/>}
+        {step===2 && <Awards {...props}/>}
+        {step===3 && <Race {...props} seek={t=>{setElapsed(t);setPaused(true);}}/>}
+        {step===4 && <Finale {...props}/>}
+        {last && <Personal {...props} viewer={viewer} member={member} select={id=>{
+          select(id); setMessage(""); main.current?.scrollTo?.(0,0);
+        }}/>}
+      </div>
     </main>
     <footer>
       {message && <div role="status">{message}</div>}
       {confirm ? <>
         <p>Publish this edition permanently and notify members in-app and by UFC phone push?</p>
-        <button disabled={busy} onClick={() => setConfirm(false)}>Cancel</button>
+        <button disabled={busy} onClick={()=>setConfirm(false)}>Cancel</button>
         <button className="gold" disabled={busy} onClick={publish}>Confirm publish</button>
       </> : <>
-        {step>0 && <button onClick={() => setStep(step-1)}>Back</button>}
-        {!last ? <button className="gold" onClick={() => setStep(step+1)}>Next &nbsp; →</button>
-          : published ? <>{download && <a href={download} download={poster?.name}>Save PNG</a>}<button className="gold" onClick={share}>Share</button></>
-          : <button className="gold" onClick={() => setConfirm(true)}>Publish recap</button>}
+        {published && (step===4 || last) && <div className="film-share">
+          {poster && <a href={poster.url} download={poster.file.name}>Save PNG</a>}
+          <button onClick={share}>{last && member ? "Share member recap" : "Share championship"}</button>
+        </div>}
+        {step>0 && <button onClick={()=>go(step-1)}>Back</button>}
+        {!last ? <>
+          <button onClick={()=>setPaused(p=>!p)}>{paused?"Resume":"Pause"}</button>
+          <button className="gold" onClick={()=>go(step+1)}>Next →</button>
+        </> : !published && token ? <button className="gold" onClick={()=>setConfirm(true)}>Publish recap</button>
+          : <button onClick={()=>go(0)}>Restart</button>}
       </>}
     </footer>
   </dialog>;
 }
 
-export function SeasonReveal({ year, viewer, owner }: { year:number; viewer:string; owner:boolean }) {
-  const [search,setSearch] = useSearchParams();
-  const [broadcast,setBroadcast] = useState<Broadcast | null>(null);
-  const [open,setOpen] = useState(false);
-  const [failed,setFailed] = useState(false);
-  const requested = search.get("reveal") === "1";
-  useEffect(() => {
+export function SeasonReveal({year,viewer,owner}:{year:number;viewer:string;owner:boolean}) {
+  const [search,setSearch]=useSearchParams();
+  const [broadcast,setBroadcast]=useState<Broadcast|null>(null);
+  const [open,setOpen]=useState(false);
+  const [failed,setFailed]=useState(false);
+  const requested=search.get("reveal")==="1";
+  useEffect(()=>{
     let active=true;
-    loadSeasonReveal(year).then(data => {
-      if (active && (data?.published || (owner && data?.token))) setBroadcast(data);
-    }).catch(() => { if (active) setFailed(true); });
-    return () => { active=false; };
-  }, [year,viewer,owner]);
-  if (!broadcast) return failed ? <p role="status">Season recap unavailable.</p> : null;
-  function close() {
+    setFailed(false); setBroadcast(null);
+    loadSeasonReveal(year).then(data=>{
+      if(active && (data?.published || (owner && data?.token))) setBroadcast(data);
+    }).catch(()=>{if(active)setFailed(true);});
+    return ()=>{active=false;};
+  },[year,viewer,owner]);
+  if(!broadcast) return failed?<p role="status">Season recap unavailable.</p>:null;
+  function close(){
     setOpen(false);
-    if (requested) {
-      const next = new URLSearchParams(search);
-      next.delete("reveal"); setSearch(next,{replace:true});
+    if(requested) {
+      const next=new URLSearchParams(search);
+      next.delete("reveal"); next.delete("member"); setSearch(next,{replace:true});
     }
   }
   return <>
-    <button className="ufc-replay" onClick={() => setOpen(true)}>▶ &nbsp; {broadcast.published ? "Replay" : "Preview"} {year} season recap</button>
+    <button className="ufc-replay" onClick={()=>setOpen(true)}>▶︎ &nbsp; {broadcast.published?"Replay":"Preview"} {year} season recap</button>
     {(open || (requested && broadcast.published)) && <Film broadcast={broadcast} viewer={viewer} onClose={close}
-      onPublished={() => setBroadcast({edition:broadcast.edition,published:true})}/>}
+      requestedSlot={requested?Number(search.get("member")):0}
+      onPublished={()=>setBroadcast({edition:broadcast.edition,published:true})}/>}
   </>;
 }
