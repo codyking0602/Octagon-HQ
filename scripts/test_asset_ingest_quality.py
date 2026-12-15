@@ -78,7 +78,8 @@ class AssetIngestQualityTests(unittest.TestCase):
 
     def test_official_headshot_source_gate_rejects_profile_and_non_square(self):
         espn = "https://a.espncdn.com/i/headshots/mma/players/full/5144007.png"
-        self.assertTrue(approved_square_thumb_source({"source_url": espn}, espn, (600, 600)))
+        self.assertFalse(approved_square_thumb_source({"source_url": espn}, espn, (600, 600)))
+        self.assertTrue(approved_square_thumb_source({"source_url": espn, "fighter_name": "Tom Nolan", "official_headshot_reviewed": True, "verified_espn_athlete_id": "5144007"}, espn, (600, 600)))
         self.assertFalse(approved_square_thumb_source({"source_page_url": "https://www.ufc.com/athlete/tom-nolan"}, espn, (600, 600)))
         self.assertFalse(approved_square_thumb_source({"source_url": espn}, espn, (600, 900)))
         self.assertFalse(approved_square_thumb_source({"source_url": espn}, espn, (600, 436)))
@@ -220,9 +221,39 @@ class AssetIngestQualityTests(unittest.TestCase):
                 with patch("scripts.asset_ingest.remove", side_effect=AssertionError("rembg must not run")):
                     meta = ingest_fighter_candidate(spec, "thumb", dest, (320, 320))
             check = Image.open(dest).convert("RGBA")
-            self.assertEqual(check.size, (320, 320))
+            self.assertEqual(check.size, (436, 436))
             self.assertEqual(meta["source_url"], espn)
             self.assertEqual(check.getpixel((0, 0))[3], 0)
+
+    def test_native_minimum_rejects_low_resolution_source_without_output(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from io import BytesIO
+        raw = BytesIO()
+        Image.new("RGBA", (256, 160), (0, 0, 0, 0)).save(raw, "PNG")
+        url = "https://ufc.com/images/styles/event_results_athlete_headshot/s3/2026-07/DURDEN_CODY.png"
+        with tempfile.TemporaryDirectory() as folder:
+            dest = str(Path(folder) / "test-thumb.webp")
+            with patch("scripts.asset_ingest.resolve_source", return_value=(url, raw.getvalue())):
+                with self.assertRaises(SystemExit):
+                    ingest_fighter_candidate({}, "thumb", dest, (320, 320))
+            self.assertFalse(Path(dest).exists())
+
+    def test_spotlight_refuses_a_verified_espn_headshot(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from io import BytesIO
+        raw = BytesIO()
+        Image.new("RGBA", (600, 436), (0, 0, 0, 0)).save(raw, "PNG")
+        url = "https://a.espncdn.com/i/headshots/mma/players/full/4903365.png"
+        with tempfile.TemporaryDirectory() as folder:
+            dest = str(Path(folder) / "test-spotlight.webp")
+            with patch("scripts.asset_ingest.resolve_source", return_value=(url, raw.getvalue())):
+                with self.assertRaises(SystemExit):
+                    ingest_fighter_candidate({}, "spotlight", dest, (626, 800))
+            self.assertFalse(Path(dest).exists())
 
     def test_opaque_and_contaminated_originals_rejected_without_writing(self):
         import tempfile

@@ -22,7 +22,7 @@ PAIRS = re.compile(r'\[\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\]')
 def mappings(root=ROOT):
     source = (root / "src/features/picks/FighterThumbnail.tsx").read_text(encoding="utf-8")
 
-    def section(name):
+    def section(name, source=source):
         match = re.search(r"const " + re.escape(name) + r"\s*=\s*new Map\(\[", source)
         if not match:
             raise ValueError(f"Cannot find canonical {name} in FighterThumbnail.tsx")
@@ -34,8 +34,20 @@ def mappings(root=ROOT):
     return section("thumbnailSlugAliases"), section("remotePhotoBySlug")
 
 
+def spotlight_mappings(root=ROOT):
+    source = (root / "src/features/picks/fighterSpotlightAssets.ts").read_text(encoding="utf-8")
+    match = re.search(r"const spotlightPhotoSlugAliases\s*=\s*new Map\(\[", source)
+    if not match:
+        raise ValueError("Cannot find canonical spotlight aliases")
+    end = source.find("]);", match.end())
+    if end < 0:
+        raise ValueError("Unclosed spotlight alias map")
+    return dict(PAIRS.findall(source[match.end():end]))
+
+
 def inventory(slugs, root=ROOT, runtime=None):
     aliases, remotes = mappings(root)
+    spotlight_aliases = spotlight_mappings(root)
     runtime = runtime or {}
     records = []
     for requested in slugs:
@@ -55,7 +67,12 @@ def inventory(slugs, root=ROOT, runtime=None):
         rejected_thumb = bool(thumb_name and source_thumb_blob_is_rejected(
             (root / "public/assets/fighters" / thumb_name).read_bytes()
         ))
-        spotlight = root / "public/assets/fighters" / f"{canonical}-spotlight.webp"
+        # Match the shared frontend spotlight resolver, independently of thumb aliases.
+        spotlight_slug = spotlight_aliases.get(slug, slug)
+        spotlight_name = next((f"{asset_slug}-spotlight.{ext}"
+            for asset_slug in dict.fromkeys([spotlight_slug, *[key for key, value in spotlight_aliases.items() if value == spotlight_slug]])
+            for ext in ("webp", "png", "jpg", "jpeg")
+            if (root / "public/assets/fighters" / f"{asset_slug}-spotlight.{ext}").is_file()), None)
         # Runtime photo URLs are the same already-used HQ assets returned by
         # get_ufc_fighter_media_map; never require another provenance audit.
         runtime_photo = runtime.get(canonical)
@@ -77,7 +94,8 @@ def inventory(slugs, root=ROOT, runtime=None):
             "thumb_path": f"/assets/fighters/{thumb_name}" if thumb_name and not rejected_thumb else None,
             "rejected_existing_hq_photo": rejected_thumb,
             "remote_headshot_url": photo,
-            "spotlight_path": f"/assets/fighters/{canonical}-spotlight.webp" if spotlight.is_file() else None,
+            "spotlight_path": f"/assets/fighters/{spotlight_name}" if spotlight_name else None,
+            "needs_new_spotlight": spotlight_name is None,
             "needs_new_thumb": status == "missing",
             "accepted_existing_hq_photo": status != "missing",
         })
@@ -86,6 +104,10 @@ def inventory(slugs, root=ROOT, runtime=None):
 
 def preflight_manifest(spec, root=ROOT):
     """A present HQ photo is reused by default, before any network fetch."""
+    if spec.get("kind") == "profile":
+        if (root / str(spec.get("destination") or "")).is_file():
+            raise ValueError("existing owner-selected profile is protected")
+        return "process"
     if spec.get("kind") not in ("thumb", "spotlight"):
         return "process"
     destination = str(spec.get("destination") or "")
@@ -141,6 +163,7 @@ def main():
         "existing_local": sum(v["thumbnail_status"] == "existing_local" for v in records),
         "existing_remote": sum(v["thumbnail_status"] == "existing_remote" for v in records),
         "missing": sum(v["thumbnail_status"] == "missing" for v in records),
+        "missing_spotlights": sum(v["needs_new_spotlight"] for v in records),
         "records": records,
         "note": "Owner-locked: existing HQ local or app-managed remote photos are accepted; set thumb_ready true with their current app path/URL. Only missing or explicitly visually rejected photos need acquisition.",
     }, indent=2))

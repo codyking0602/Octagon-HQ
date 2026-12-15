@@ -15,10 +15,12 @@ Direct-image manifest:
 
 ```json
 {
-  "source_url": "https://a.espncdn.com/...",
+  "source_url": "https://a.espncdn.com/i/headshots/mma/players/full/<verified-id>.png",
   "destination": "public/assets/fighters/example-thumb.webp",
   "kind": "thumb",
-  "crop": [0.1, 0.0, 0.8, 0.8]
+  "fighter_name": "Example Fighter",
+  "official_headshot_reviewed": true,
+  "verified_espn_athlete_id": "<verified-id>"
 }
 ```
 
@@ -28,16 +30,18 @@ Official-UFC-profile manifest:
 {
   "source_page_url": "https://www.ufc.com/athlete/example-fighter",
   "fighter_name": "Example Fighter",
-  "destination": "public/assets/fighters/example-fighter-thumb.webp",
-  "kind": "thumb"
+  "destination": "public/assets/fighters/example-fighter-spotlight.webp",
+  "kind": "spotlight",
+  "verified_source_url": "<exact reviewed official UFC full-body URL on athlete page>",
+  "official_ufc_three_quarter_reviewed": true
 }
 ```
 
-Provide exactly one of `source_url` or `source_page_url`. `crop` is optional and uses normalized `[x,y,width,height]` coordinates.
+Provide exactly one of `source_url` or `source_page_url`. Thumbnails may not request a crop or background removal; other supported processors retain their separate contracts.
 
 Direct source hosts remain restricted to ESPN/ESPN CDN and UFC. For `source_page_url`, the page itself must be an approved official UFC athlete page (including supported official localized UFC domains), and the processor accepts only the image element whose alt text identifies the requested fighter. The resolved image must be a safe public HTTPS URL. This lets UFC-owned athlete imagery remain usable even when the page serves the binary from an internal CDN URL that is not exposed to the prep monitor.
 
-Destinations are restricted to `public/assets/fighters/` and must end in `-thumb.webp` or `-spotlight.webp`. Thumbs are exactly 320×320; Spotlights are exactly 626×800. Approved ESPN/UFC source imagery may be opaque. When needed, the ingest processor removes the source background and must still produce real visible transparency in the finished WebP. If background removal cannot produce valid transparency, the job fails closed rather than inventing or substituting imagery.
+Destinations are restricted to `public/assets/fighters/` and must end in `-thumb.webp` or `-spotlight.webp`. New thumbnails are square native-resolution lossless WebP at least 320px (prefer 436px or higher, capped at 640px by Asset Ingest); no enlargement. Spotlight canvases are 626×800 with no enlargement of the fighter pixels, sourced from a verified official UFC full-body portrait. Spotlight background removal is allowed for an individually reviewed original only and must still preserve genuine visible transparency. If background removal cannot produce valid transparency, the job fails closed rather than inventing or substituting imagery.
 
 For UFC **new thumbnails only**, the source original must already be genuinely transparent and clean. Background removal is not allowed for thumbnail processing; Spotlight photos follow their separate cutout rules. Existing HQ fighter photos are not reprocessed or reaudited for provenance when reused on a new card, but the final production tile must be visually checked; explicit rejection overrides reuse.
 

@@ -9,6 +9,9 @@ describe("dedicated Fight Spotlight and Rankings Reveal assets", () => {
     expect(source).toBe("/assets/fighters/" + fighter.id + "-spotlight.webp");
     expect(existsSync("public" + source)).toBe(true);
     expect(fighterSpotlightPath(fighter.id)).toBe(source);
+    // SKCS must also have a real local universal headshot, independent of the cutout.
+    expect(fighter.photoUrl).toMatch(new RegExp("^/assets/fighters/" + fighter.id + "(?:-[0-9]{8})?-thumb\\.webp$"));
+    expect(existsSync("public" + fighter.photoUrl)).toBe(true);
   });
 
   it.each([

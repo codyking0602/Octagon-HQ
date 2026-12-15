@@ -69,7 +69,7 @@ def request_bytes(url, max_bytes):
 
 def download(url):
     host = (urlparse(url).hostname or "").lower()
-    if host not in ALLOWED_HOSTS:
+    if host not in ALLOWED_HOSTS or urlparse(url).scheme != "https":
         fail(f"source host not allowed: {host}")
     return request_bytes(url, MAX_BYTES)
 
@@ -209,7 +209,26 @@ def resolve_source(spec):
         fail("fighter_name is required with source_page_url")
 
     image_url = resolve_ufc_profile_source(source_page_url, fighter_name, spec.get("kind"), spec.get("verified_source_url"))
+    # Prefer the official native original behind a verified styled full-body
+    # URL; it is the same source identity, without the CDN size rendition.
+    if spec.get("kind") == "spotlight" and spec.get("verified_source_url") == image_url:
+        original_url = ufc_body_original_url(image_url)
+        if original_url and original_url != image_url:
+            try:
+                return original_url, request_bytes(original_url, MAX_BYTES)
+            except (OSError, SystemExit):
+                pass  # The reviewed styled rendition remains eligible without enlargement.
     return image_url, request_bytes(image_url, MAX_BYTES)
+
+
+def ufc_body_original_url(url):
+    parsed = urlparse(str(url or ""))
+    if parsed.scheme != "https" or parsed.hostname not in UFC_PROFILE_HOSTS:
+        return None
+    match = re.fullmatch(r"/images/styles/athlete_bio_full_body/(s3/20[0-9]{2}-[0-9]{2}/(?:[0-9]/)?[A-Za-z0-9_.-]+[.]png)", parsed.path)
+    if not match:
+        return None
+    return f"https://{parsed.hostname}/images/{match.group(1)}"
 
 
 def crop_box(im, crop):
@@ -345,7 +364,12 @@ def approved_square_thumb_source(spec, source_url, size):
                 and bool(str(spec.get("fighter_name") or "").strip())
                 and str(spec.get("verified_espn_athlete_id") or "") == match.group(1)
             )
-        return abs(width - height) <= max(width, height) * 0.06
+        return (
+            abs(width - height) <= max(width, height) * 0.06
+            and spec.get("official_headshot_reviewed") is True
+            and bool(str(spec.get("fighter_name") or "").strip())
+            and str(spec.get("verified_espn_athlete_id") or "") == match.group(1)
+        )
     if abs(width - height) > max(width, height) * 0.06:
         return False
     if host in {"www.ufc.com", "ufc.com"}:
@@ -383,6 +407,7 @@ def render_thumb(im, size):
     top_pad = round(size[1] * 0.035)
     bottom_pad = round(size[1] * 0.025)
     scale = min(
+        1.0,  # Never enlarge native fighter pixels.
         (size[0] - 2 * horizontal_pad) / subject.width,
         (size[1] - top_pad - bottom_pad) / subject.height,
     )
@@ -619,6 +644,9 @@ def ingest_owner_gane_profile(spec):
         or spec.get("crop") != [0.25, 0.0, 0.50, 1.0]
     ):
         fail("profile ingest is restricted to the approved Ciryl Gane frame and crop")
+
+    if os.path.exists(OWNER_GANE_PROFILE_DEST):
+        fail("existing owner-selected profile is protected; replace only by a separate owner-authorized PR")
 
     data = request_bytes(OWNER_GANE_PROFILE_SOURCE, MAX_BYTES)
     try:
@@ -886,14 +914,37 @@ def ingest_fighter_candidate(spec, kind, dest, size):
         fail("December 5 source boundary requires exact athlete and original URL")
 
     if kind == "thumb":
+        if min(im.size) < 320:
+            fail("thumbnail original is below native 320px minimum; never upscale")
         if not approved_square_thumb_source(spec, source_url, im.size):
             fail("thumbnail requires a verified UFC/ESPN headshot product")
         if spec.get("force_background_removal") or spec.get("crop"):
             fail("thumbnail source cannot be cropped or background-removed")
         if not dec05_reviewed:
             require_clean_original_thumb(im)
+            # Use the native shorter dimension, not a forced 320px downsample.
+            # Limit output to 640px; never resize upward. Keep the reviewed
+            # December 5 source-specific exception at its original 320px.
+            side = min(640, min(im.size))
+            size = (side, side)
     else:
-        if reviewed_three_quarter:
+        # Spotlight is a different photographic product; never use a headshot
+        # or arbitrary direct photo. The official profile parser binds identity.
+        reviewed_url = spec.get("verified_source_url")
+        original_url = ufc_body_original_url(reviewed_url)
+        official_body = (
+            bool(original_url)
+            and source_url in (reviewed_url, original_url)
+            and spec.get("official_ufc_three_quarter_reviewed") is True
+            and bool(str(spec.get("fighter_name") or "").strip())
+            and bool(spec.get("source_page_url"))
+            and not spec.get("source_url")
+        )
+        if not (official_body or reviewed_three_quarter):
+            fail("spotlight requires a source-reviewed official UFC full-body portrait bound to the fighter")
+        if min(im.size) < 320:
+            fail("spotlight original is too small for a genuine cutout")
+        if reviewed_three_quarter or official_body:
             # A source-reviewed UFC portrait can have a legitimate lower-frame
             # boundary, but a newer/recovered publisher PNG may still include
             # nonfighter colored panels. Explicit background removal is allowed
@@ -932,7 +983,7 @@ def ingest_fighter_candidate(spec, kind, dest, size):
             fail("spotlight is a placeholder/silhouette")
 
     im = im.crop(crop_box(im, spec.get("crop")))
-    clipping = source_looks_clipped(im, kind, allow_reviewed_three_quarter=reviewed_three_quarter)
+    clipping = source_looks_clipped(im, kind, allow_reviewed_three_quarter=kind == "spotlight" and (reviewed_three_quarter or official_body))
     if clipping:
         fail(clipping)
 
@@ -941,9 +992,13 @@ def ingest_fighter_candidate(spec, kind, dest, size):
         if not visible_box:
             fail("spotlight source has no visible pixels")
         subject = im.crop(visible_box)
+        # PR 6 standard: upper-body crop for true full-length originals only.
+        if subject.height > 2 * subject.width:
+            subject = subject.crop((0, 0, subject.width, round(subject.height * 0.53)))
         side_pad = round(size[0] * 0.025)
         top_pad = round(size[1] * 0.035)
         scale = min(
+            1.0,  # Never enlarge native fighter pixels.
             (size[0] - side_pad * 2) / subject.width,
             (size[1] - top_pad) / subject.height,
         )
@@ -954,8 +1009,8 @@ def ingest_fighter_candidate(spec, kind, dest, size):
         canvas = Image.new("RGBA", size, (0, 0, 0, 0))
         canvas.alpha_composite(fitted, ((size[0] - fitted.width) // 2,
                                          max(top_pad, size[1] - fitted.height)))
-        im = canvas if reviewed_three_quarter else remove_horizontal_publisher_strips(remove_flat_side_backgrounds(canvas))
-        im = im.filter(ImageFilter.UnsharpMask(radius=0.6, percent=110, threshold=2))
+        im = canvas if (reviewed_three_quarter or official_body) else remove_horizontal_publisher_strips(remove_flat_side_backgrounds(canvas))
+        # The reviewed original stays photographic; no sharpening or enlargement.
     else:
         # Pure fit onto a transparent tile: preserve original fighter pixels.
         im = render_thumb(im, size)
@@ -1008,12 +1063,12 @@ def main():
 
     dest = spec.get("destination", "")
     if (
-        not dest.startswith(PREFIX)
-        or not dest.endswith(f"-{kind}.webp")
-        or ".." in dest
+        not re.fullmatch(r"public/assets/fighters/[a-z0-9]+(?:-[a-z0-9]+)*-" + kind + r"\.webp", dest)
     ):
         fail("destination is outside approved fighter asset path")
 
+    if os.path.exists(dest) and (spec.get("replace_existing") is not True or not str(spec.get("replacement_reason") or "").strip()):
+        fail("existing fighter photo requires a documented replacement reason")
     size = (320, 320) if kind == "thumb" else (626, 800)
     candidates = verified_thumb_candidates(spec) if kind == "thumb" else [spec]
     failures = []

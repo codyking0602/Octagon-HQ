@@ -23,6 +23,13 @@ class UfcPrepMediaInventoryTests(unittest.TestCase):
             ']);\n',
             encoding="utf-8",
         )
+        (src / "fighterSpotlightAssets.ts").write_text(
+            'const spotlightPhotoSlugAliases = new Map([\n'
+            '  ["ian-garry", "ian-machado-garry"],\n'
+            '  ["alex-pantoja", "alexandre-pantoja"],\n'
+            ']);\n',
+            encoding="utf-8",
+        )
         self.assets = self.root / "public/assets/fighters"
         self.assets.mkdir(parents=True)
         for name in ("ciryl-gane-thumb.webp", "king-green-thumb.webp",
@@ -109,6 +116,18 @@ class UfcPrepMediaInventoryTests(unittest.TestCase):
             **spec, "destination": "public/assets/fighters/drew-dober-spotlight.webp"
         }, self.root), "process")
         self.assertEqual(preflight_manifest({"kind": "football-spotlight"}, self.root), "process")
+
+    def test_spotlight_aliases_match_both_names_and_do_not_use_profiles(self):
+        (self.assets / "ian-garry-spotlight.webp").write_bytes(b"existing")
+        (self.assets / "alex-pantoja-spotlight.webp").write_bytes(b"existing")
+        (self.assets / "other.webp").write_bytes(b"profile")
+        rows = inventory(["ian-machado-garry", "ian-garry", "alexandre-pantoja", "other"], self.root)
+        self.assertEqual([r["spotlight_path"] for r in rows], [
+            "/assets/fighters/ian-garry-spotlight.webp", "/assets/fighters/ian-garry-spotlight.webp",
+            "/assets/fighters/alex-pantoja-spotlight.webp", None])
+        self.assertTrue(rows[-1]["needs_new_spotlight"])
+        with self.assertRaisesRegex(ValueError, "protected"):
+            preflight_manifest({"kind": "profile", "destination": "public/assets/fighters/other.webp"}, self.root)
 
     def test_bad_destination_never_bypasses_safety(self):
         with self.assertRaisesRegex(ValueError, "Invalid"):
