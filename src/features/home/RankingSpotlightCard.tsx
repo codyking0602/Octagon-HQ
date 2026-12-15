@@ -6,11 +6,17 @@ import { UfcHomeFighterPortrait } from "./UfcHomeFighterPortrait";
 import type { RankingFighter } from "../rankings/rankingModel";
 import { resolveWatchMomentAction } from "../rankings/rankingPresentation";
 
-
-export function RankingSpotlightCard({ fighter, compact = false, eventOpponent, eventWeightClass }: { fighter: RankingFighter; compact?: boolean; eventOpponent?: string; eventWeightClass?: string }) {
+export function RankingSpotlightCard({ fighter, compact = false, eventName, eventOpponent, eventWeightClass }: {
+  fighter: RankingFighter;
+  compact?: boolean;
+  eventName?: string;
+  eventOpponent?: string;
+  eventWeightClass?: string;
+}) {
   const watchAction = resolveWatchMomentAction(fighter.slug);
   if (compact) {
-    const context = eventOpponent ? `VS ${eventOpponent}` : fighter.resumeTag;
+    const number = eventName?.match(/^UFC \d+\b/i)?.[0];
+    const context = eventOpponent ? [number, `VS ${eventOpponent}`].filter(Boolean).join(" · ") : fighter.resumeTag;
     return (
       <CenterStage
         key={fighter.slug}
