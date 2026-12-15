@@ -1,3 +1,5 @@
+import { useUfcLeague } from "../picks/PicksProvider";
+import { Lifetime, SeasonHighlights } from "../picks/UfcHonors";
 import { SeasonReveal } from "../picks/SeasonReveal";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -27,16 +29,23 @@ function PlayerBreakdown({ player, sport }: { player: SportChampionshipEntry; sp
     <div className="champ-board__breakdown">
       <div className="champ-board__metrics">
         <span>Picks <b>{sport === "ufc" ? player.rating?.toFixed(player.wins == null ? 2 : 0) : shortScore(player.picks_rating)}</b></span>
+        {sport === "ufc" && <>
+          <span>Wins <b>{player.wins ?? player.event_results.filter(e=>e.played && e.rank===1).length}</b></span>
+          <span>Podiums <b>{player.podiums ?? player.event_results.filter(e=>e.played && e.rank && e.rank<=3).length}</b></span>
+        </>}
       </div>
       <p>
         {player.picks_played} Picks events
+        {sport==="ufc" && player.wins != null && <> · {player.event_results.filter(r=>r.dropped).length} dropped · {player.accuracy==null ? "—" : (player.accuracy*100).toFixed(1)+"%"} accuracy</>}
       </p>
       {player.event_results.some(result => result.type === "picks") ? (
         <div className="champ-board__events">
           <h3>Picks event finishes</h3>
           {player.event_results.filter(result => result.type === "picks").map((result, index) => (
             <div key={result.type + ":" + result.date + ":" + index}>
-              <span><strong>{result.label}</strong><small>{result.date} · {result.played ? "Played" : result.rank == null ? "Missed" : "Missed · last-place points"}{result.dropped ? " · Dropped" : ""}</small></span>
+              <span><strong>{sport==="ufc" && result.event_id
+                ? <Link to={"/picks?event="+encodeURIComponent(result.event_id)+"&view=recap"}>{result.label} →</Link>
+                : result.label}</strong><small>{result.date} · {result.played ? "Played" : result.rank == null ? "Missed" : "Missed · last-place points"}{result.dropped ? " · Dropped" : ""}</small></span>
               <b>{result.rank ? "#" + result.rank : "—"}</b><strong>{shortScore(result.points)}</strong>
             </div>
           ))}
@@ -76,6 +85,11 @@ function SeasonBoard({
               <strong className="champ-board__value">{sport === "ufc" ? player.rating?.toFixed(championship.scoring ? 0 : 2) : shortScore(getScore(player, selectedTab))}</strong>
               <span className="champ-board__chevron" aria-hidden="true">{expanded ? "⌃" : "›"}</span>
             </button>
+            {sport==="ufc" && player.behind!=null && <div className="ufc-race">
+              <span>{player.movement==null ? "New" : player.movement===0 ? "—" : player.movement>0 ? "▲ "+player.movement : "▼ "+Math.abs(player.movement)}</span>
+              <span>{player.picks_played}/{championship.event_counts.picks} entered</span>
+              <span>{player.behind ? player.behind+" pts back" : player.rank===1 ? "Leader" : "Level on points"}</span>
+            </div>}
             {expanded ? <PlayerBreakdown player={player} sport={sport} /> : null}
           </div>
         );
@@ -88,8 +102,11 @@ export default function ChampionshipLeaderboardPage() {
   const params = useParams();
   const sport: Sport = isSport(params.sport) ? params.sport : "football";
   const [search] = useSearchParams();
+  const league = useUfcLeague();
+  const lifetime = sport === "ufc" && search.get("season") === "all";
+  const years = [...new Set([ufcSeason(), ...(league?.podiums.flatMap(p=>[p.season,p.season+1]) ?? [])])].sort((a,b)=>b-a);
   const requested = Number(search.get("season"));
-  const year = sport !== "ufc" ? 2026 : Number.isInteger(requested) && requested >= 2026 && requested <= ufcSeason() + 1
+  const year = sport !== "ufc" ? 2026 : Number.isInteger(requested) && requested > 0 && requested <= ufcSeason() + 1
     ? requested : ufcSeason();
   const tab: Lane = "picks";
   const [selectedPlayer, setSelectedPlayer] = useState<string | null>(search.get("player"));
@@ -103,7 +120,7 @@ export default function ChampionshipLeaderboardPage() {
     let active = true;
     setData(null); setMlb(null);
     setLoading(true); setError("");
-    if (!identity.profile?.id) {
+    if (!identity.profile?.id || lifetime) {
       setLoading(false);
       return () => { active = false; };
     }
@@ -124,22 +141,26 @@ export default function ChampionshipLeaderboardPage() {
     };
     void load();
     return () => { active = false; };
-  }, [sport, year, identity.profile?.id]);
+  }, [sport, year, lifetime, identity.profile?.id]);
 
   const championshipTitle = sport === "football" ? "Football Championship" : sport === "ufc" ? "UFC Championship" : "MLB Postseason Championship";
   return (
     <div className="page champ-board" data-sport={sport}>
       <header className="champ-board__top">
         <Link to="/" aria-label="Back to Your HQ">← Your HQ</Link>
-        <span>{year} {data?.final ? "FINAL" : "SEASON"}</span>
+        <span>{lifetime ? "ALL-TIME" : year + (data?.final ? " FINAL" : " SEASON")}</span>
       </header>
       <div className="champ-board__title">
         <span>🏆</span>
-        <div><h1>{championshipTitle}</h1><p>{sport === "mlb" ? "Postseason Series · Bracket · Play" : "Picks only · Season standings"}</p></div>
+        <div><h1>{championshipTitle}</h1><p>{sport === "mlb" ? "Postseason Series · Bracket · Play" : lifetime ? "All-Time · Honors and careers" : "Picks only · Season standings"}</p></div>
       </div>
+      {sport === "ufc" && identity.profile?.id && <nav aria-label="UFC Championship seasons" className="ufc-years">
+        {years.map(y=><Link key={y} to={"?season="+y} aria-current={!lifetime && y===year ? "page" : undefined}>{y}</Link>)}
+        <Link to="?season=all" aria-current={lifetime ? "page" : undefined}>All-Time</Link>
+      </nav>}
       {!identity.profile?.id ? (
         <div className="champ-board__notice">Sign in to view the Championship leaderboard.</div>
-      ) : loading ? (
+      ) : lifetime ? <Lifetime league={league}/> : loading ? (
         <div className="champ-board__notice" role="status">Loading standings…</div>
       ) : error || (sport !== "mlb" && !data) || (sport === "mlb" && !mlb) ? (
         <div className="champ-board__notice" role="alert">{error || "Standings unavailable."}</div>
@@ -158,17 +179,18 @@ export default function ChampionshipLeaderboardPage() {
         </section>
       ) : data && sport !== "mlb" ? (
         <>
+          {sport === "ufc" && <SeasonHighlights data={data} league={league}/>}
           {sport === "ufc" && data.final && <SeasonReveal key={year + identity.profile.id} year={year} viewer={identity.profile.id} owner={!!identity.profile.canControlPicks} />}
           {sport === "ufc" && !data.entries.length && <p className="champ-board__notice">Standings open after the first completed card.</p>}
-          <SeasonBoard sport={sport} championship={data} selectedTab={tab} selectedPlayer={selectedPlayer}
-            onSelectPlayer={setSelectedPlayer} />
+          {!!data.entries.length && <SeasonBoard sport={sport} championship={data} selectedTab={tab} selectedPlayer={selectedPlayer}
+            onSelectPlayer={setSelectedPlayer} />}
           <div className="champ-board__explain">
             <strong>How the Season Score works</strong>
             {data.scoring ? <>
               <p>1st 100 · 2nd 90 · 3rd 82 · 4th 76 · 5th 71 · 6th 67. Then 64, 61, 59, 57 and one less per place down to 51. A miss earns 50.</p>
               <p>Enter a decided pick to join. Equal event points and correct counts share a place. Add all cards, dropping the lowest two while keeping at least one.</p>
               <p>Ties go to wins, podiums, then unrounded accuracy across all cards, including drops. Still tied? Share the title.</p>
-            </> : <p>Every completed event earns placement points: 1st 100 · 2nd 92 · 3rd 85 · 4th 79 · 5th 74 · 6th 70. Missing an event earns last-place points for the Championship field.</p>}
+            </> : <p>{sport==="ufc" && data.final ? "The official window began September 7. Scores are the average across the Championship window. " : ""}Every completed event earns placement points: 1st 100 · 2nd 92 · 3rd 85 · 4th 79 · 5th 74 · 6th 70. Missing an event earns last-place points for the Championship field.</p>}
             <p>Season standings are based entirely on Picks. Casual and Weekly Challenge results do not count.</p>
           </div>
         </>

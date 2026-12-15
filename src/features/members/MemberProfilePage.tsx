@@ -14,6 +14,7 @@ import {
   challengeResultVerdict,
 } from "../challenges/ChallengeResultDetails";
 import { useIdentity } from "../identity/IdentityProvider";
+import { Career } from "../picks/UfcHonors";
 import { usePicks } from "../picks/PicksProvider";
 import { useFindLeaderHistory } from "../play/FindLeaderHistoryProvider";
 import { centralDay } from "../play/findLeaderEngine";
@@ -274,6 +275,8 @@ export function MemberProfileView({
     || picks.loading
     || dailyOverview.standingsLoading
   );
+  const career = picks.history.league?.members.find(p => isOwnProfile ? p.id===identity.profile?.id
+    : p.name.trim().toUpperCase()===member.displayName.trim().toUpperCase());
   const picksAccuracy = accuracy(member.picksCorrect, member.picksIncorrect);
   const footballAccuracy = accuracy(picks.footballSummary.correct, picks.footballSummary.incorrect);
   const achievements = memberAchievements(member, challengeSummary);
@@ -358,6 +361,7 @@ export function MemberProfileView({
           <div><strong>{member.picksPending}</strong><span>PENDING</span></div>
           <div><strong>{member.picksEventsEntered}</strong><span>EVENTS ENTERED</span></div>
         </div>
+        {career && <Career player={career} profile />}
       </section>
 
       {isOwnProfile ? (

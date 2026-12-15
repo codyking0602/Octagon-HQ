@@ -553,6 +553,10 @@ export function PicksProvider({
   );
 }
 
+export function useUfcLeague() {
+  return useContext(PicksContext)?.history.league;
+}
+
 export function usePicks() {
   const value = useContext(PicksContext);
   if (!value) throw new Error("usePicks must be used inside PicksProvider");

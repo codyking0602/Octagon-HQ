@@ -35,6 +35,11 @@ const entrySchema = z.object({
   picks_played: z.number().int().nonnegative(),
   daily_played: z.number().int().nonnegative(),
   featured_played: z.number().int().nonnegative(),
+  movement: z.number().int().nullable().optional(),
+  behind: z.number().optional(),
+  scenarios: z.array(z.object({
+    remaining:z.number().int(), floor:z.number(), rival:z.number(),
+  })).optional(),
   wins: z.number().int().optional(),
   podiums: z.number().int().optional(),
   accuracy: z.number().nullable().optional(),

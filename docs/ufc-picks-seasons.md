@@ -13,3 +13,9 @@ Sum integer points. Drop zero after one card, one after two cards and two therea
 After finalization, the Picks control owner can preview the six chapters on the season board. Only the final confirmation publishes the reviewed edition and queues the existing Picks recap notification with UFC scope. One season key, a locked final row and the draft fingerprint prevent duplicate editions. No migration or scheduled task publishes. Members replay from /championship/ufc?season=YYYY&reveal=1. Shares include the podium and official score only.
 
 Wins and podiums in the Championship section include ties on covered cards in its window. Full-year numbers include every archived card. A perfect card needs at least one correct decision and no missed or incorrect graded bout. The upset highlight uses only confirmed winning underdog locks with frozen odds. It does not infer prices from present-day lines.
+
+## History and the title race
+
+The existing history projection combines sealed cards with completed cards from open years. Lifetime totals group by member ID. They count full-calendar event results, exclude reserved test profiles and calculate accuracy from total decided predictions. Annual podiums and titles come only from sealed Championship results. A defending champion holds the badge for the following season.
+
+Movement compares the current placing with the previous completed card, recomputing drops and all tiebreakers. For one, two or three additional covered cards, the leader’s floor assumes all misses. The rival ceiling includes a new participant winning every remaining event. Reapply drops on both sides. Only a strict advantage guarantees the title in that scenario. No event is selected or published by the projection.

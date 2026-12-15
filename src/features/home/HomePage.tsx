@@ -33,6 +33,7 @@ import {
 import { useTodayChallengeRuntime } from "../play/useTodayChallengeRuntime";
 import { allTime } from "../rankings/rankingModel";
 import { FootballHq } from "./FootballHq";
+import { UfcHomeHonors } from "../picks/UfcHonors";
 import type { SportFilter } from "./OwnerChampionshipHome";
 import { canViewMlbCloseoutBanner, MLB_CLOSEOUT_BANNER_EXPIRES_AT } from "../mlb/mlbOffseason";
 import { NbaOwnerHomeHq } from "../nba/NbaOwnerHomeHq";
@@ -377,6 +378,7 @@ export default function HomePage() {
             )
           ) : null}
         </div>
+        {signedIn && <UfcHomeHonors league={picks.history?.league} year={recordSeason} />}
       </section>
 
       {signedIn ? <SkcsFightWeek /> : null}
