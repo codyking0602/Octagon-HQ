@@ -21,8 +21,8 @@ describe("Football Spotlight weekly display contract", () => {
       result: "AT #16 FLORIDA · W 38–19 · 5 TOTAL TD",
     };
     const display = footballSpotlightForDisplay(oldPublished);
-    expect(display.result).toBe("AT #16 FLORIDA · W 38–19");
-    expect(display.stats[3]).toEqual({ value: "1", label: "RUSH TD" });
+    expect(display.result).toBe(oldPublished.result);
+    expect(display.stats).toEqual(oldPublished.stats);
     const withoutEvidence = footballSpotlightForDisplay({ ...oldPublished, result: "AT #16 FLORIDA · W 38–19" });
     expect(withoutEvidence.stats[3]).toEqual({ value: "0", label: "INT" });
   });

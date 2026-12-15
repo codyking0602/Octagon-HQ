@@ -8,7 +8,9 @@ import { useTodayChallengeRuntime } from "../play/useTodayChallengeRuntime";
 import { useTodayChallengeOverview } from "../play/useTodayChallengeOverview";
 import { dailyOfficialDisplayScore } from "../play/DailyTwoGameStatus";
 import { nbaSpotlightWeekLabel, readVerifiedNbaWeekly, type NbaWeeklySpotlight } from "./nbaWeeklySpotlight";
-import { nbaTeamColor, nbaTeamSecondaryColor } from "./nbaTeamBranding";
+import { CenterStage } from "../home/spotlight/CenterStage";
+import { SpotlightPortrait } from "../home/spotlight/SpotlightPortrait";
+import { nbaTeamColor, nbaTeamLogoSrc, nbaTeamSecondaryColor } from "./nbaTeamBranding";
 import { NBA_TEAMS } from "./nbaFutures";
 import type { CSSProperties } from "react";
 import "../../styles/nba-owner-home.css";
@@ -17,11 +19,6 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
   const [futures, setFutures] = useState<{ count: number; locked: boolean } | null>(null);
   const [weekly, setWeekly] = useState<NbaWeeklySpotlight | null>(null);
   const playerTeamId = weekly?.player.teamId ?? NBA_TEAMS.find(team=>team.name===weekly?.player.team)?.id;
-  // Team branding is shared across all NBA Spotlights, not a Lakers-only exception.
-  const playerBrandStyle = weekly ? {
-    "--nba-player-primary": nbaTeamColor(playerTeamId ?? ""),
-    "--nba-player-secondary": nbaTeamSecondaryColor(playerTeamId ?? ""),
-  } as CSSProperties : undefined;
   const day = nbaCentralDay();
   const publishedDaily = nbaCanAccessReleasedGames(day);
   const officialSlot = publishedDaily ? nbaPublicChallengeSlot(day) : null;
@@ -105,29 +102,31 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
           </div>
         </Link>
 
-        <section className="nba-hq-owner__player" aria-label="NBA Player Spotlight" style={playerBrandStyle}>
-          {weekly ? (
-            <>
-              <a href={weekly.player.profileUrl} className="nba-hq-owner__photo" target="_blank" rel="noreferrer" aria-label={`Open ${weekly.player.name} player profile`}>
-                <img src={weekly.player.headshotUrl} alt={weekly.player.name} loading="lazy" />
-              </a>
-              <div className="nba-hq-owner__player-copy">
-                <span>PLAYER SPOTLIGHT</span>
-                <h3><a href={weekly.player.profileUrl} target="_blank" rel="noreferrer">{weekly.player.name}</a></h3>
-                <strong>{weekly.player.team} · {weekly.player.position}</strong>
-                <small className="nba-hq-owner__week-context">{nbaSpotlightWeekLabel(weekly.weekStart, weekly.weekEnd)} · {weekly.player.gamesPlayed} GAMES · WEEKLY AVG</small>
-                <div className="nba-hq-owner__stats">
-                  {weekly.player.stats.map(item => <div key={item.label}><b>{item.value}</b><small>{item.label}</small></div>)}
-                </div>
-                <a href={weekly.player.highlightUrl ?? "https://www.youtube.com/@NBA"} className="nba-hq-owner__watch" target="_blank" rel="noreferrer">{weekly.player.highlightUrl ? "WATCH HIGHLIGHT ↗" : "NBA CHANNEL ↗"}</a>
-              </div>
-            </>
-          ) : (
+        {weekly ? (
+          <CenterStage
+            key={weekly.player.profileUrl}
+            sport="nba"
+            label="NBA Player Spotlight"
+            name={weekly.player.name}
+            profile={{ href: weekly.player.profileUrl }}
+            portraitLabel={`Open ${weekly.player.name} player profile`}
+            portrait={<SpotlightPortrait key={weekly.player.headshotUrl} espn name={weekly.player.name} src={weekly.player.headshotUrl} />}
+            team={playerTeamId ?? ""}
+            colors={[nbaTeamColor(playerTeamId ?? ""), nbaTeamSecondaryColor(playerTeamId ?? "")]}
+            logo={nbaTeamLogoSrc(playerTeamId ?? "")}
+            identity={`${weekly.player.team} · ${weekly.player.position}`}
+            context={`${nbaSpotlightWeekLabel(weekly.weekStart, weekly.weekEnd)} · ${weekly.player.gamesPlayed} GAMES · WEEKLY AVG`}
+            stats={weekly.player.stats}
+            video={weekly.player.highlightUrl}
+            channel={weekly.player.channelUrl}
+          />
+        ) : (
+          <section className="nba-hq-owner__player" aria-label="NBA Player Spotlight">
             <div className="nba-hq-owner__weekly-pending">
               <span>PLAYER SPOTLIGHT</span><h3>First weekly selection in progress</h3>
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
         <section className="nba-hq-owner__team" aria-label="NBA Team of the Week" style={weekly ? { "--nba-week-team": nbaTeamColor(weekly.team.teamId) } as CSSProperties : undefined}>
           <header><h3>TEAM OF THE WEEK</h3>{weekly ? <small>{nbaSpotlightWeekLabel(weekly.weekStart, weekly.weekEnd)}</small> : null}</header>

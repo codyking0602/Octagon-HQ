@@ -43,20 +43,20 @@ describe("UFC HQ finishing refinements", () => {
       .toHaveAttribute("href", "/fighters/islam-makhachev");
     expect(within(spotlight).getByRole("link", { name: "WATCH MOMENT ↗" }))
       .toHaveAttribute("href", "https://www.youtube.com/watch?v=abc123");
-    expect(within(spotlight).getByText("Lightweight / Welterweight")).toBeInTheDocument();
-    expect(within(spotlight).queryByText("LW / WW")).not.toBeInTheDocument();
-    const stats = spotlight.querySelectorAll(".football-player-spotlight__stats > span");
-    expect(stats).toHaveLength(4);
-    expect(within(stats[2] as HTMLElement).getByText("5")).toBeInTheDocument();
-    expect(within(stats[2] as HTMLElement).getByText("TITLE FIGHT WINS")).toBeInTheDocument();
+    expect(within(spotlight).getByText("LW / WW")).toBeInTheDocument();
+    expect(within(spotlight).getByText("#5")).toBeInTheDocument();
+    expect(within(spotlight).getByText("HQ all-time")).toBeInTheDocument();
+    expect(within(spotlight).getByText("18-1")).toBeInTheDocument();
+    expect(within(spotlight).getByText("5")).toBeInTheDocument();
+    expect(within(spotlight).getByText("TITLE WINS")).toBeInTheDocument();
+    expect(within(spotlight).getByText("94")).toBeInTheDocument();
     expect(within(spotlight).queryByText("VIEW PROFILE →")).not.toBeInTheDocument();
     expect(within(spotlight).queryByText("WATCH HIGHLIGHTS ↗")).not.toBeInTheDocument();
 
-    const css = readFileSync("src/styles/home-ufc-hq.css", "utf8");
-    expect(css).toContain(".ufc-fighter-spotlight__name-link:focus-visible");
+    const css = readFileSync("src/features/home/spotlight/centerStage.module.css", "utf8");
+    expect(css).toContain(".card a:focus-visible");
     expect(css).toContain("text-decoration: none;");
-    expect(css).toContain(".ufc-fighter-spotlight__watch { width: 100%;");
-    expect(css).not.toContain(".ufc-fighter-spotlight__actions");
+    expect(css).toContain(".card .watch");
   });
 
   it("centers Shane's ranked #1 inside the unchanged three-fighter and full-board card", () => {
@@ -98,10 +98,8 @@ describe("UFC HQ finishing refinements", () => {
   it("retains neutral compact HQ and spotlight backgrounds without adding blue bleed to Football", () => {
     const css = readFileSync("src/styles/home-ufc-hq.css", "utf8");
     expect(css).toMatch(/\.ufc-hq--compact\s*\{[^}]*background:\s*linear-gradient\(160deg/s);
-    expect(css).toMatch(/\.ufc-hq--compact \.ufc-fighter-spotlight\s*\{[^}]*background:/s);
     expect(css).not.toContain("radial-gradient(circle at 95% 110%");
     expect(css).toMatch(/\.home-champ-preview--compact-ufc\[data-sport="ufc"\]\s*\{[^}]*background:\s*linear-gradient\(157deg/s);
     expect(css).toMatch(/\.home-champ-preview--compact-ufc\[data-sport="ufc"\]::before\s*\{\s*content:\s*none/s);
-    expect(css).toMatch(/\.ufc-fighter-spotlight \.football-player-spotlight__stats\s*\{[^}]*grid-template-columns:\s*repeat\(4/s);
   });
 });

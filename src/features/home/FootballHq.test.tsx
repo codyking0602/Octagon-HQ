@@ -430,7 +430,7 @@ describe("Football HQ Home summary", () => {
       .toHaveAttribute("href", "/championship/football?tab=picks");
     expect(within(hq).getByText("DAILY CHALLENGE")).toBeInTheDocument();
 
-    expect(within(hq).getByText("Drew Mestemaker")).toBeInTheDocument();
+    expect(within(hq).getByRole("link", { name: "Drew Mestemaker" })).toBeInTheDocument();
     expect(within(hq).getByText("317")).toBeInTheDocument();
     expect(within(hq).getByText("PYDS")).toBeInTheDocument();
     expect(within(hq).getByText("109")).toBeInTheDocument();
@@ -441,7 +441,7 @@ describe("Football HQ Home summary", () => {
     expect(within(hq).getByText("TOTAL TDS")).toBeInTheDocument();
     expect(within(hq).queryByText(/LAST WEEK/)).not.toBeInTheDocument();
     expect(within(hq).getByText("VS #6 OREGON · W 39–31")).toBeInTheDocument();
-    expect(within(hq).getByText("6'3\" · 215 LB")).toBeInTheDocument();
+    expect(within(hq).queryByText("6'3\" · 215 LB")).not.toBeInTheDocument();
     expect(within(hq).getByRole("link", { name: "WATCH HIGHLIGHT ↗" })).toHaveAttribute(
       "href",
       "https://youtu.be/Ia6UXgdSKw4?is=i2gxMRVoqonuhYtB",
@@ -537,6 +537,7 @@ describe("Football HQ Home summary", () => {
 
     const photo = screen.getByRole("link", { name: /Open Drew Mestemaker 2026 college player stats/ });
     expect(photo).toHaveAttribute("href", "https://www.sports-reference.com/cfb/players/drew-mestemaker-1.html");
+    expect(screen.getByRole("link", { name: "Drew Mestemaker" })).toHaveAttribute("href", photo.getAttribute("href"));
     fireEvent.pointerDown(photo);
     vi.advanceTimersByTime(649);
     expect(onManagePlayerPhoto).not.toHaveBeenCalled();
@@ -566,7 +567,7 @@ describe("Football HQ Home summary", () => {
     const hq = screen.getByRole("region", { name: "Football HQ" });
     expect(within(hq).getByText("FOOTBALL PICKS")).toBeInTheDocument();
     expect(within(hq).getByText("WAITING")).toBeInTheDocument();
-    expect(within(hq).getByText("Drew Mestemaker")).toBeInTheDocument();
+    expect(within(hq).getByRole("link", { name: "Drew Mestemaker" })).toBeInTheDocument();
     expect(within(hq).queryByLabelText("Football Games of the Week")).not.toBeInTheDocument();
   });
 
@@ -601,19 +602,19 @@ describe("Football HQ Home summary", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Drew Mestemaker")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Drew Mestemaker" })).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(30_000);
     });
 
-    expect(screen.getByText("Josh Allen")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Josh Allen" })).toBeInTheDocument();
     expect(screen.getByText("334")).toBeInTheDocument();
     expect(screen.getByText("PASS TD")).toBeInTheDocument();
     expect(screen.getByText("RUSH TD")).toBeInTheDocument();
     expect(screen.getByText("130.5")).toBeInTheDocument();
     expect(screen.getByText("AT HOUSTON · W 36–31")).toBeInTheDocument();
-    expect(screen.getByText("6'5\" · 237 LB")).toBeInTheDocument();
+    expect(screen.queryByText("6'5\" · 237 LB")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "WATCH HIGHLIGHT ↗" })).toHaveAttribute(
       "href",
       "https://youtu.be/ZeJwLzd2I4E?is=a_f7gk7JKUEYJPZs",
@@ -640,7 +641,7 @@ describe("Football HQ Home summary", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Drew Mestemaker")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Drew Mestemaker" })).toBeInTheDocument();
     expect(screen.getByAltText("Drew Mestemaker")).toHaveAttribute("src", "https://example.com/drew.webp");
     expect(screen.queryByText("Josh Allen")).not.toBeInTheDocument();
   });
@@ -674,13 +675,13 @@ describe("Football HQ Home summary", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Josh Allen")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Josh Allen" })).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(1_000);
     });
 
-    expect(screen.getByText("Trinidad Chambliss")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Trinidad Chambliss" })).toBeInTheDocument();
     expect(screen.getByAltText("Trinidad Chambliss")).toHaveAttribute("src", "https://example.com/trinidad.webp");
     expect(screen.getByText("363")).toBeInTheDocument();
     expect(screen.getByText("68.8")).toBeInTheDocument();
@@ -722,13 +723,13 @@ describe("Football HQ Home summary", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Trinidad Chambliss")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Trinidad Chambliss" })).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(1_000);
     });
 
-    expect(screen.getByText("Dak Prescott")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Dak Prescott" })).toBeInTheDocument();
     expect(screen.getByAltText("Dak Prescott")).toHaveAttribute("src", "https://example.com/dak.webp");
     expect(screen.getByText("279")).toBeInTheDocument();
     expect(screen.getByText("143.8")).toBeInTheDocument();

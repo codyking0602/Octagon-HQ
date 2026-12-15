@@ -3,16 +3,19 @@ import { Link } from "react-router-dom";
 import { useOptionalPlayChallenges } from "../challenges/ChallengeProvider";
 import { challengeIsHidden, type PlayChallenge } from "../challenges/challengeModel";
 import { challengeSport } from "../challenges/challengeRuntime";
+import { CenterStage } from "./spotlight/CenterStage";
+import { SpotlightPortrait } from "./spotlight/SpotlightPortrait";
+import { footballNflMatchupTeamLogoUrl } from "../picks/footballNflMatchupTeamLogo";
 import { footballCfbTeamMediaId } from "../back-room/footballMediaIdentity";
 import { footballTeamSchoolMetadataFor } from "../back-room/footballTeamSchoolMetadata";
-import { footballTeamAssets } from "../back-room/footballSubjectAssets";
+import { footballCfbSchoolAsset, footballTeamAssets } from "../back-room/footballSubjectAssets";
 import type { FootballMatchupBreakdown } from "../picks/footballMatchupBreakdowns";
 import { footballMatchupBreakdownsForEvent } from "../picks/footballMatchupBreakdowns";
 import { footballPublishedSpotlight, mergeFootballWeeklyMatchupBreakdowns, publishedFootballMatchupsForEvent, usePublishedFootballWeek, type PublishedFootballWeek } from "./footballWeeklyPublication";
 import "../picks/cfbPostseason.css";
 import { footballDateTimeLabel } from "../picks/footballTime";
 import { footballSpotlightForDisplay } from "./footballSpotlightPresentation";
-import { footballTeamSportsReferenceUrl } from "./footballTeamSportsReference";
+import { footballTeamSportsReferenceUrl, sportsReferenceTeamIdentity } from "./footballTeamSportsReference";
 import { footballPlayerSportsReferenceUrl } from "./footballPlayerSportsReference";
 import type { PickBout, PickEvent, PickHistory, PickSummary } from "../picks/picksModel";
 import { eventPicksLocked, groupRankLabel, pickProgress, pickRecord } from "../picks/picksModel";
@@ -303,46 +306,60 @@ function PlayerSpotlight({
     }, 650);
   }
 
-  useEffect(() => clearHold, []);
+  useEffect(() => clearHold, [spotlight.name, memorial]);
 
-  const initials = spotlight.name
-    .split(/\s+/)
-    .map((part) => part[0] ?? "")
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const secondary = playerSpotlightSecondaryColor(spotlight);
+  if (!memorial) {
+    const college = spotlightKind === "cfb";
+    const team = sportsReferenceTeamIdentity(spotlight.team, college ? "CFB" : "NFL");
+    const school = team?.name ?? spotlight.team;
+    return (
+      <CenterStage
+        key={spotlightKind + spotlight.name}
+        sport={spotlightKind}
+        label="Football Player Spotlight"
+        name={spotlight.name}
+        profile={{ href: profileUrl }}
+        portraitLabel={`Open ${spotlight.name} 2026 ${college ? "college" : "NFL"} player stats`}
+        portrait={<SpotlightPortrait key={photoSource} name={spotlight.name} src={photoSource} />}
+        portraitEvents={{
+          onPointerDown: () => { managedByHold.current = false; beginHold(); },
+          onPointerUp: clearHold, onPointerCancel: clearHold, onPointerLeave: clearHold,
+          onClick: event => { if (managedByHold.current) { event.preventDefault(); managedByHold.current = false; } },
+          onContextMenu: event => { if (canManagePhoto) event.preventDefault(); },
+        }}
+        team={college ? school : team?.aliases?.[0] ?? spotlight.team}
+        colors={[spotlight.teamColor, secondary]}
+        logo={college ? footballCfbSchoolAsset(school)?.src : footballNflMatchupTeamLogoUrl(spotlight.team)}
+        identity={`${spotlight.team} · ${spotlight.position}`}
+        context={spotlight.result}
+        stats={spotlight.stats}
+        video={spotlight.highlightUrl}
+      />
+    );
+  }
+
+  // Tributes retain their own artwork, dates, copy and remembrance action.
+  const initials = spotlight.name.split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase();
   const photo = photoSource
     ? <img src={photoSource} alt={spotlight.name} loading="lazy" />
     : <span className="football-player-spotlight__placeholder" aria-hidden="true">{initials}</span>;
 
-  const media = memorial ? (
-    <div className="football-player-spotlight__media">{photo}</div>
-  ) : (
-    <a className={`football-player-spotlight__media${canManagePhoto ? " is-manageable" : ""}`}
-      href={profileUrl} target="_blank" rel="noopener noreferrer"
-      aria-label={`Open ${spotlight.name} 2026 ${spotlightKind === "cfb" ? "college" : "NFL"} player stats`}
-      onPointerDown={() => { managedByHold.current = false; beginHold(); }}
-      onPointerUp={clearHold} onPointerCancel={clearHold} onPointerLeave={clearHold}
-      onClick={(event) => { if (managedByHold.current) { event.preventDefault(); managedByHold.current = false; } }}
-      onContextMenu={(event) => { if (canManagePhoto) event.preventDefault(); }}
-    >{photo}</a>
-  );
-
   return (
     <article
-      className={`football-player-spotlight${memorial ? " football-player-spotlight--memorial" : ""}`}
-      aria-label={memorial ? "In memory of Mike Ditka" : "Football Player Spotlight"}
+      className="football-player-spotlight football-player-spotlight--memorial"
+      aria-label={`In memory of ${spotlight.name}`}
       style={{
         "--player-team-color": spotlight.teamColor,
-        "--player-team-secondary": playerSpotlightSecondaryColor(spotlight),
+        "--player-team-secondary": secondary,
       } as CSSProperties}
     >
-      {media}
+      <div className="football-player-spotlight__media">{photo}</div>
       <div className="football-player-spotlight__copy">
-        <span>{memorial ? "IN MEMORY · 1939–2026" : "PLAYER SPOTLIGHT"}</span>
-        <h3>{memorial ? spotlight.name : <a className="football-player-spotlight__name-link" href={profileUrl} target="_blank" rel="noopener noreferrer">{spotlight.name}</a>}</h3>
+        <span>IN MEMORY · 1939–2026</span>
+        <h3>{spotlight.name}</h3>
         <strong>{spotlight.team.toUpperCase()} · {spotlight.position}</strong>
-        <div className="football-player-spotlight__stats" aria-label={memorial ? `${spotlight.name} career milestones` : `${spotlight.name} featured-game stats`}>
+        <div className="football-player-spotlight__stats" aria-label={`${spotlight.name} career milestones`}>
           {spotlight.stats.map((stat) => (
             <span key={stat.label}><b>{stat.value}</b><small>{stat.label}</small></span>
           ))}
@@ -351,7 +368,7 @@ function PlayerSpotlight({
           <span>{spotlight.result}</span><span>{spotlight.measurements}</span>
         </p>
         <a href={spotlight.highlightUrl} target="_blank" rel="noreferrer">
-          {memorial ? "REMEMBER IRON MIKE ↗" : "WATCH HIGHLIGHT ↗"}
+          REMEMBER IRON MIKE ↗
         </a>
       </div>
     </article>
