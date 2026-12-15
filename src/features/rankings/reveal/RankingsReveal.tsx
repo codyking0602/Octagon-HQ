@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useIdentity } from "../../identity/IdentityProvider";
 import { editionLabel, broadcastMoves, broadcastBoards, resolveBroadcast, type BroadcastEdition, type BroadcastMove } from "./history";
 import { fighterName, portraits } from "./portraits";
-import { record, useRevealBroadcasts, useRevealDraft } from "./repository";
+import { record, seen, useRevealBroadcasts, useRevealDraft } from "./repository";
 import "./reveal.css";
 
 const modal = 'dialog[open],[aria-modal="true"],[role="dialog"]';
@@ -16,31 +16,42 @@ export function RankingsReveal() {
   const params = new URLSearchParams(location.search);
   const requested = params.get("rankings-reveal");
   const previewToken = params.get("rankings-preview");
-  const history = useRevealBroadcasts(!!requested);
+  const member = profile?.id;
+  // Only an authenticated member on plain Home is eligible for automatic playback.
+  // Explicit replay and owner preview remain independent of the once-per-member claim.
+  const automatic = Boolean(member && !location.search && !location.hash);
+  const history = useRevealBroadcasts(Boolean(requested) || automatic);
   const preview = useRevealDraft(Boolean(previewToken && profile?.canControlPicks), profile?.id);
   const previewEdition = previewToken && preview.data?.token === previewToken && profile?.canControlPicks ? preview.data.edition : undefined;
-  const edition = previewEdition ?? resolveBroadcast(history, requested);
+  const edition = previewEdition ?? (automatic ? history?.[0] : resolveBroadcast(history, requested));
   const moves = useMemo(() => edition ? broadcastMoves(edition) : [], [edition]);
   const [images, setImages] = useState<Map<string, HTMLImageElement>>();
   const [closed, setClosed] = useState(false);
-  const member = profile?.id;
 
   useEffect(() => {
     if (!edition || !moves.length || images || closed || signingIn || dialogOpen || status === "error") return;
+    if (automatic && seen(edition.id, member)) return;
     let active = true;
     let timer: number;
+    let prepared: Map<string, HTMLImageElement> | undefined;
+    let claimed = false;
     const attempt = async () => {
       if (!active) return;
       if (busy()) { timer = window.setTimeout(attempt, 500); return; }
-      const ready = await portraits(moves);
+      prepared ??= await portraits(moves);
       if (!active) return;
       if (busy()) { timer = window.setTimeout(attempt, 500); return; }
-      if (!previewEdition) await record(edition.id, "start", member);
-      if (active && !busy()) setImages(ready);
+      if (!previewEdition && !claimed) {
+        const won = await record(edition.id, "start", member);
+        if (!active || (automatic && !won)) return;
+        claimed = true;
+      }
+      if (busy()) { timer = window.setTimeout(attempt, 500); return; }
+      setImages(prepared);
     };
-    timer = window.setTimeout(attempt, 50);
+    timer = window.setTimeout(attempt, automatic ? 1050 : 50);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [edition, moves, member, status, signingIn, dialogOpen, images, closed, previewEdition]);
+  }, [edition, moves, member, status, signingIn, dialogOpen, images, closed, previewEdition, automatic]);
 
   return edition && images && !closed ? <Broadcast edition={edition} moves={moves} images={images} member={member}
     onClose={() => setClosed(true)} preview={!!previewEdition} /> : null;
