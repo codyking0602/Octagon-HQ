@@ -1,0 +1,80 @@
+{
+  "week_of": "2026-12-15",
+  "sport": "cfb",
+  "candidates": {
+    "players": [
+      {
+        "id": "bryson-luter",
+        "name": "Bryson Luter",
+        "team": "Army",
+        "position": "QB",
+        "summary": "19 carries for 188 yards and a touchdown in the 27–24 win over Navy. Source: https://armynavygame.com/news/2026/12/12/army-wins-the-127th-army-navy-game-presented-by-usaa"
+      },
+      {
+        "id": "cale-hellums",
+        "name": "Cale Hellums",
+        "team": "Army",
+        "position": "QB",
+        "summary": "Completed four of four passes for 68 yards and two touchdowns against Navy. Source: https://armynavygame.com/news/2026/12/12/army-wins-the-127th-army-navy-game-presented-by-usaa"
+      },
+      {
+        "id": "jackson-gutierrez",
+        "name": "Jackson Gutierrez",
+        "team": "Navy",
+        "position": "QB",
+        "summary": "173 passing yards, 118 rushing yards and three passing touchdowns against Army. Source: https://navysports.com/news/2026/12/13/football-navy-falls-to-army-27-24-in-highest-scoring-army-navy-game-in-21-years.aspx?path=me"
+      },
+      {
+        "id": "dawson-jones",
+        "name": "Dawson Jones",
+        "team": "Army",
+        "position": "K",
+        "summary": "Made both field goals, including the decisive 38-yarder in the fourth quarter against Navy. Source: https://armynavygame.com/news/2026/12/12/army-wins-the-127th-army-navy-game-presented-by-usaa"
+      },
+      {
+        "id": "nolan-bartley",
+        "name": "Nolan Bartley",
+        "team": "Navy",
+        "position": "K",
+        "summary": "Hit a 53-yard field goal, the longest in Army–Navy history. Source: https://navysports.com/news/2026/12/13/football-navy-falls-to-army-27-24-in-highest-scoring-army-navy-game-in-21-years.aspx?path=me"
+      }
+    ],
+    "games": [
+      {
+        "id": "boise-state-at-texas",
+        "away_team": "Boise State",
+        "home_team": "Texas",
+        "kickoff_at": "2026-12-19T14:30:00-06:00",
+        "summary": "CFP first round in Austin, seeds 12 and 5. Source: https://collegefootballplayoff.com/sports/football/schedule/2026-27"
+      },
+      {
+        "id": "indiana-at-byu",
+        "away_team": "Indiana",
+        "home_team": "BYU",
+        "kickoff_at": "2026-12-18T19:00:00-06:00",
+        "summary": "CFP first round in Provo, seeds 9 and 8. Source: https://collegefootballplayoff.com/sports/football/schedule/2026-27"
+      },
+      {
+        "id": "iowa-at-tennessee",
+        "away_team": "Iowa",
+        "home_team": "Tennessee",
+        "kickoff_at": "2026-12-19T11:00:00-06:00",
+        "summary": "CFP first round in Knoxville, seeds 11 and 6. Source: https://collegefootballplayoff.com/sports/football/schedule/2026-27"
+      },
+      {
+        "id": "texas-tech-at-miami",
+        "away_team": "Texas Tech",
+        "home_team": "Miami",
+        "kickoff_at": "2026-12-19T18:30:00-06:00",
+        "summary": "CFP first round in Miami Gardens, seeds 10 and 7. Source: https://collegefootballplayoff.com/sports/football/schedule/2026-27"
+      },
+      {
+        "id": "cincinnati-vs-alabama",
+        "away_team": "Cincinnati",
+        "home_team": "Alabama",
+        "kickoff_at": "2026-12-18T13:30:00-06:00",
+        "summary": "Gasparilla Bowl at neutral-site Raymond James Stadium. Source: https://www.ncaa.com/news/football/article/2026-12-13/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times"
+      }
+    ]
+  }
+}
