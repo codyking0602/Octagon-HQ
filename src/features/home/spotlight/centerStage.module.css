@@ -204,7 +204,7 @@
   background: linear-gradient(90deg,transparent,var(--accent),transparent);
 }
 .metrics { display: grid; align-items: center; min-width: 0; }
-.metrics:last-child { grid-column: 1 / -1; }
+.score > :only-child { grid-column: 1 / -1; margin-inline: 6px 0; }
 .metric { position: relative; min-width: 0; text-align: center; }
 .metric + .metric::before { content: ""; position: absolute; inset: 3px auto 2px 0; width: 1px; background: #ffffff29; }
 .metric b { font: 700 20px/.98 SpotlightBarlow, sans-serif; letter-spacing: -.015em; }
