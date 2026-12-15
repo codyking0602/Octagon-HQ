@@ -1,19 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-15T00:00",
-  "observed_at": "2026-12-14T23:57:03-06:00",
-  "outcome": "pending",
-  "evidence": "PR #2725 exact head fc54cbe1027b7aa3276c2103273945c0ea7e4abf passed Validate V2 49470364640, backend 49470364645 (local OIDC SQL proof job 152288882937), PIN 49470364697. Squash merged ce2c287b5e72ecccfbf59d4b41b679ec9f573b38. Push deployment/handoff not yet observable; DB still Lions–Vikings, Darnold and both ready timestamps intact. No open watchdog issues found; independent watchdog run unavailable. Football 03:00 occurrence not due.",
-  "active_repair": {
-    "issue_number": null,
-    "domain": "football-editorial",
-    "branch": "fix/owner-signed-nfl-gotw-correction",
-    "pr_number": 2725,
-    "base_sha": "dd8a2edc319b60197cc62ee3891b998e66b66598",
-    "head_sha": "fc54cbe1027b7aa3276c2103273945c0ea7e4abf",
-    "phase": "deploy",
-    "evidence": "PR #2725 exact head fc54cbe1027b7aa3276c2103273945c0ea7e4abf passed Validate V2 49470364640, backend 49470364645 (local OIDC SQL proof job 152288882937), PIN 49470364697. Squash merged ce2c287b5e72ecccfbf59d4b41b679ec9f573b38. Push deployment/handoff not yet observable; DB still Lions–Vikings, Darnold and both ready timestamps intact. No open watchdog issues found; independent watchdog run unavailable. Football 03:00 occurrence not due."
-  },
+  "scheduled_slot": "2026-12-15T03:00",
+  "observed_at": "2026-12-15T03:02:32-06:00",
+  "outcome": "completed",
+  "evidence": "Both Dec 15 sports prepared and armed; canonical DB ready, CFB Luter/Indiana-BYU unchanged, NFL Darnold/Bears-Bills 11-2 each, kickoff Dec 19 19:20 CT; original Lions-Vikings choice retained in audit. Signed handoff 49475198680 verified exact main ce2c287b5e72ecccfbf59d4b41b679ec9f573b38; backend 49475198710 success. Public release not yet due. No open watchdog issues or maintenance PRs found; independent scheduled watchdog run not observable.",
+  "active_repair": null,
   "incidents": []
 }
