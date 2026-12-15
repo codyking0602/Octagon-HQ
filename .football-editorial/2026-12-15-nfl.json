@@ -1,0 +1,80 @@
+{
+  "week_of": "2026-12-15",
+  "sport": "nfl",
+  "candidates": {
+    "players": [
+      {
+        "id": "josh-allen",
+        "name": "Josh Allen",
+        "team": "Buffalo Bills",
+        "position": "QB",
+        "summary": "256 passing yards, four passing touchdowns and one rushing touchdown in a 40–37 win at Green Bay. Source: https://www.buffalobills.com/team/players-roster/josh-allen/logs/2026/reg/"
+      },
+      {
+        "id": "jaxon-smith-njigba",
+        "name": "Jaxon Smith-Njigba",
+        "team": "Seattle Seahawks",
+        "position": "WR",
+        "summary": "Seven receptions for 171 yards and three touchdowns against the Giants. Source: https://www.seahawks.com/news/mvp-chants-echo-inside-lumen-field-as-jaxon-smith-njigba-delivers-another-monster-performance"
+      },
+      {
+        "id": "chuba-hubbard",
+        "name": "Chuba Hubbard",
+        "team": "Carolina Panthers",
+        "position": "RB",
+        "summary": "31 carries for 174 yards and three touchdowns in a 52–35 win over New Orleans. Source: https://www.panthers.com/team/players-roster/chuba-hubbard/logs/"
+      },
+      {
+        "id": "sam-darnold",
+        "name": "Sam Darnold",
+        "team": "Seattle Seahawks",
+        "position": "QB",
+        "summary": "14 of 18 for 234 yards, five touchdowns, zero interceptions and a perfect 158.3 rating in a 38–10 win over the Giants. Source: https://www.seahawks.com/news/sam-darnold-s-remarkable-five-td-performance-helps-lead-seahawks-to-38-10-win-over-giants"
+      },
+      {
+        "id": "justin-herbert",
+        "name": "Justin Herbert",
+        "team": "Los Angeles Chargers",
+        "position": "QB",
+        "summary": "272 passing yards, three passing TDs, 57 rushing yards and one rushing TD in a 41–18 win at Las Vegas. Source: https://www.chargers.com/team/players-roster/justin-herbert/logs/"
+      }
+    ],
+    "games": [
+      {
+        "id": "ravens-at-steelers",
+        "away_team": "Baltimore Ravens",
+        "home_team": "Pittsburgh Steelers",
+        "kickoff_at": "2026-12-20T12:00:00-06:00",
+        "summary": "AFC North divisional matchup. Source: https://www.nfl.com/schedules/2026/by-week/week-15"
+      },
+      {
+        "id": "lions-at-vikings",
+        "away_team": "Detroit Lions",
+        "home_team": "Minnesota Vikings",
+        "kickoff_at": "2026-12-20T19:20:00-06:00",
+        "summary": "NFC North Sunday Night Football in Minnesota. Source: https://www.nfl.com/schedules/2026/by-week/week-15"
+      },
+      {
+        "id": "cowboys-at-rams",
+        "away_team": "Dallas Cowboys",
+        "home_team": "Los Angeles Rams",
+        "kickoff_at": "2026-12-20T15:25:00-06:00",
+        "summary": "NFC matchup in Los Angeles. Source: https://www.nfl.com/schedules/2026/by-week/week-15"
+      },
+      {
+        "id": "patriots-at-chiefs",
+        "away_team": "New England Patriots",
+        "home_team": "Kansas City Chiefs",
+        "kickoff_at": "2026-12-21T19:15:00-06:00",
+        "summary": "Monday Night Football in Kansas City. Source: https://www.nfl.com/schedules/2026/by-week/week-15"
+      },
+      {
+        "id": "jaguars-at-texans",
+        "away_team": "Jacksonville Jaguars",
+        "home_team": "Houston Texans",
+        "kickoff_at": "2026-12-20T12:00:00-06:00",
+        "summary": "AFC South divisional matchup. Source: https://www.nfl.com/schedules/2026/by-week/week-15"
+      }
+    ]
+  }
+}
