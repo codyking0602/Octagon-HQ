@@ -1,10 +1,40 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-15T03:00",
-  "observed_at": "2026-12-15T03:02:32-06:00",
+  "scheduled_slot": "2026-12-15T18:00",
+  "observed_at": "2026-12-15T17:59:18-06:00",
   "outcome": "completed",
-  "evidence": "Both Dec 15 sports prepared and armed; canonical DB ready, CFB Luter/Indiana-BYU unchanged, NFL Darnold/Bears-Bills 11-2 each, kickoff Dec 19 19:20 CT; original Lions-Vikings choice retained in audit. Signed handoff 49475198680 verified exact main ce2c287b5e72ecccfbf59d4b41b679ec9f573b38; backend 49475198710 success. Public release not yet due. No open watchdog issues or maintenance PRs found; independent scheduled watchdog run not observable.",
+  "evidence": "Restored missing maintenance heartbeat. Main c9818cc2fc90d3dbc48bc75b0530285d55c73eef: Validate 49659992735, frontend 49659992766, backend 49659992969 successful. Actual watchdog 49562330077 job 152605150129 verified both Dec 15 Football releases and portraits, all runtime probes healthy/not-due; only three missing execution receipts. Latest scheduled run on current main not returned. Separate owner receipts remain not-started; no maintenance repair PR found, no code/data changes. Independent closure pending.",
   "active_repair": null,
-  "incidents": []
+  "incidents": [
+    {
+      "issue_number": 2737,
+      "domain": "maintenance-agent",
+      "fingerprint": "missing-maintenance-heartbeat",
+      "attempts": [
+        {
+          "at": "2026-12-15T17:59:18-06:00",
+          "evidence": "Restore actual maintenance heartbeat; previous slot 03:00; watchdog run 49562330077 job 152605150129 confirmed missing receipt."
+        }
+      ],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "open; awaiting independent watchdog closure"
+    },
+    {
+      "issue_number": 2735,
+      "domain": "editorial-football-weekly",
+      "fingerprint": "missing-receipt-2026-12-14",
+      "attempts": [],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "open; separate owner receipt not-started"
+    },
+    {
+      "issue_number": 2736,
+      "domain": "editorial-ufc-picks-prep",
+      "fingerprint": "missing-receipt-2026-12-15",
+      "attempts": [],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "open; separate owner receipt not-started"
+    }
+  ]
 }
