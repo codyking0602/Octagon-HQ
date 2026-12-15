@@ -76,5 +76,80 @@
         "summary": "Gasparilla Bowl at neutral-site Raymond James Stadium. Source: https://www.ncaa.com/news/football/article/2026-12-13/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times"
       }
     ]
+  },
+  "selection": {
+    "player_id": "bryson-luter",
+    "game_id": "indiana-at-byu"
+  },
+  "preparation": {
+    "spotlight": {
+      "name": "Bryson Luter",
+      "team": "Army",
+      "position": "QB",
+      "stats": [
+        {
+          "label": "RUSH ATT",
+          "value": "19"
+        },
+        {
+          "label": "RUSH YDS",
+          "value": "188"
+        },
+        {
+          "label": "RUSH TD",
+          "value": "1"
+        },
+        {
+          "label": "LONG",
+          "value": "57"
+        }
+      ],
+      "result": "W 27–24 vs Navy",
+      "measurements": "5 ft 11 in · 203 lbs",
+      "team_color": "#D4BF91",
+      "highlight_url": "https://www.youtube.com/watch?v=_tWlfjiDbZI",
+      "photo_source": "https://a.espncdn.com/i/headshots/college-football/players/full/5293684.png",
+      "photo_asset_path": "/assets/football/weekly/2026-12-15/cfb/spotlight.webp",
+      "photo_kind": "portrait"
+    },
+    "game": {
+      "away_team": "Indiana",
+      "home_team": "BYU",
+      "kickoff_at": "2026-12-18T19:00:00-06:00",
+      "away_record": "11-2",
+      "home_record": "10-2",
+      "ranking_source": "AP",
+      "away_rank": 8,
+      "home_rank": 10
+    },
+    "editorial": {
+      "source_urls": [
+        "https://armynavygame.com/news/2026/12/12/army-wins-the-127th-army-navy-game-presented-by-usaa",
+        "https://goarmywestpoint.com/sports/football/stats/2026/navy/boxscore/20144",
+        "https://goarmywestpoint.com/sports/football/roster/luter-bryson/24681",
+        "https://iuhoosiers.com/news/2026/12/12/football-gameday-at-byu-college-football-playoff-first-round",
+        "https://byucougars.com/news/2026/12/06/no-8-byu-to-host-no-9-indiana-in-first-round-of-college-football-playoff"
+      ],
+      "breakdown": {
+        "setup": [
+          "Defending national champion Indiana enters the playoff after winning its second consecutive Big Ten title. BYU, making its first CFP appearance, hosts the Hoosiers in just the second meeting between the programs."
+        ],
+        "things": [
+          {
+            "title": "Indiana's ball security",
+            "body": "The Hoosiers have committed fewer than 10 turnovers in each of the past three seasons. BYU needs to force difficult possessions without relying on giveaways."
+          },
+          {
+            "title": "BYU's stingy defense",
+            "body": "The Cougars lead the Big 12 in scoring and total defense, allowing only 18.7 points per game. Indiana must sustain drives and convert its red-zone chances."
+          },
+          {
+            "title": "Winning at the line",
+            "body": "BYU averages 31.7 points with Bear Bachmeier and LJ Martin leading its offense. Indiana's decorated defensive front can challenge the Cougars' protection and rushing lanes."
+          }
+        ],
+        "bottom_line": "Indiana's disciplined approach meets BYU's physical defense and balanced offense. Protecting possessions, controlling early downs and converting scoring chances will shape this playoff matchup."
+      }
+    }
   }
 }
