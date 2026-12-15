@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { canonicalRankingInputs } from "../rankings/data/rankingInputs";
 import { UFC_HOME_PORTRAIT_SLUGS } from "./ufcHomePortraitSlugs";
@@ -93,7 +93,7 @@ describe("UFC Home portraits from independently sourced ESPN originals", () => {
   });
 
   it.each(Object.keys(manifest.sources))(
-    "%s ships a genuine ESPN-source 640x640 Home-only WebP and a separate thumbnail",
+    "%s ships a reviewed universal thumbnail from the verified source registry",
     (slug) => {
       const path = "public/assets/fighters/" + slug;
       const source = manifest.sources[slug];
@@ -104,21 +104,19 @@ describe("UFC Home portraits from independently sourced ESPN originals", () => {
       );
       expect(source.sourceDimensions[0]).toBeGreaterThanOrEqual(550);
       expect(source.sourceDimensions[1]).toBeGreaterThanOrEqual(400);
-      const home = readFileSync(path + ".home.webp");
       const thumb = readFileSync(path + "-thumb.webp");
-      for (const image of [home, thumb]) {
-        expect(image.toString("ascii", 0, 4)).toBe("RIFF");
-        expect(image.toString("ascii", 8, 12)).toBe("WEBP");
-      }
-      expect(dimensions(home)).toEqual([640, 640]);
+      expect(thumb.toString("ascii", 0, 4)).toBe("RIFF");
+      expect(thumb.toString("ascii", 8, 12)).toBe("WEBP");
       const [thumbWidth, thumbHeight] = dimensions(thumb);
       expect(thumbWidth).toBeGreaterThanOrEqual(320);
       expect(thumbHeight).toBe(thumbWidth);
       expect(thumb.toString("ascii", 12, 16)).toBe("VP8L");
       expect(thumb.readUInt32LE(21) & (1 << 28)).not.toBe(0);
-      expect(home.byteLength).toBeGreaterThan(12000);
-      expect(home.byteLength).toBeLessThan(250_000);
-      expect(statSync(path + ".home.webp").size).toBe(home.byteLength);
+      expect(existsSync(path + ".home.webp")).toBe(false);
     },
   );
+  it("does not ship a separate Home photo library", () => {
+    expect(readdirSync("public/assets/fighters").filter(name => name.endsWith(".home.webp"))).toEqual([]);
+  });
+
 });

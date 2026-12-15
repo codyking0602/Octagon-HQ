@@ -1,67 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { fighterThumbnailPath } from "./FighterThumbnail";
+import { fighterSpotlightPath } from "./fighterSpotlightAssets";
 import {
   ShaneContenderSpotlightSection,
   shaneContendersForBout,
 } from "./ShaneContenderSpotlight";
 import type { PickBout, PickEventSpotlight } from "./picksModel";
 import { compactUfcPreview, compactUfcEdge } from "./ufcSpotlightEditorial";
-
-const fighterPhotoModules = import.meta.glob<{ default: string }>(
-  "/public/assets/fighters/*.{webp,png,jpg,jpeg}",
-  { eager: true, query: "?url" },
-);
-
-const spotlightPhotoSlugAliases = new Map([
-  ["ian-garry", "ian-machado-garry"],
-  ["alex-pantoja", "alexandre-pantoja"],
-  ["abdul-rakhman-yakhyaev", "abdulrakhman-yakhyaev"],
-]);
-
-const spotlightPhotoBySlug = new Map(
-  Object.entries(fighterPhotoModules)
-    .filter(([path]) => /-spotlight\.(webp|png|jpe?g)$/i.test(path))
-    .map(([path]) => {
-      const filename = path.split("/").at(-1) ?? "";
-      const assetSlug = filename
-        .replace(/\.(webp|png|jpe?g)$/i, "")
-        .replace(/-spotlight$/i, "");
-      const slug = spotlightPhotoSlugAliases.get(assetSlug) ?? assetSlug;
-      return [slug, path.replace(/^\/public/, "")] as const;
-    }),
-);
-
-const remoteSpotlightPhotoBySlug = new Map([
-  ["joshua-van", "https://www.ufc.com/images/styles/athlete_bio_full_body/s3/2026-05/VAN_JOSHUA_L_BELT_05-09.png?itok=emXQEdHo"],
-  ["alexandre-pantoja", "/assets/fighters/alex-pantoja.webp"],
-  ["arman-tsarukyan", "https://dmxg5wxfqgb4u.cloudfront.net/styles/athlete_bio_full_body/s3/2024-01/TSARUKYAN_ARMAN_L_12-02.png?itok=0le9exxO"],
-  ["mauricio-ruffy", "https://www.ufc.com/images/styles/athlete_bio_full_body/s3/2026-02/RUFFY_MAURICIO_L_01-31.png?itok=HFHVC1L-"],
-  ["patricio-pitbull", "https://a.espncdn.com/i/headshots/mma/players/full/2532870.png"],
-  ["dooho-choi", "https://a.espncdn.com/i/headshots/mma/players/full/3093026.png"],
-  ["alonzo-menifield", "https://a.espncdn.com/i/headshots/mma/players/full/3948876.png"],
-  ["iwo-baraniewski", "https://a.espncdn.com/i/headshots/mma/players/full/5307810.png"],
-  ["gable-steveson", "https://gidstats.com/img/fighters/0/0/1-3231.png"],
-  ["sean-sharaf", "https://gidstats.com/img/fighters/0/0/1-2418.png"],
-  ["marlon-vera", "https://a.espncdn.com/i/headshots/mma/players/full/3155424.png"],
-  ["charles-jourdain", "https://a.espncdn.com/i/headshots/mma/players/full/4421978.png"],
-  ["tai-tuivasa", "https://a.espncdn.com/i/headshots/mma/players/full/3722422.png"],
-  ["robelis-despaigne", "https://a.espncdn.com/i/headshots/mma/players/full/5189560.png"],
-  ["michael-aswell-jr", "https://a.espncdn.com/i/headshots/mma/players/full/5212738.png"],
-  ["joosang-yoo", "https://a.espncdn.com/i/headshots/mma/players/full/5282139.png"],
-]);
-
-const profilePhotoBySlug = new Map(
-  Object.entries(fighterPhotoModules)
-    .filter(([path]) => !/-(?:thumb|spotlight)\.(webp|png|jpe?g)$/i.test(path))
-    .map(([path]) => {
-      const filename = path.split("/").at(-1) ?? "";
-      const slug = filename
-        .replace(/\.(webp|png|jpe?g)$/i, "")
-        .replace(/-profile$/i, "");
-      return [slug, path.replace(/^\/public/, "")] as const;
-    }),
-);
 
 interface SpotlightFighter {
   slug: string;
@@ -259,20 +204,9 @@ function spotlightForBout(bout: PickBout, configured?: PickEventSpotlight | null
   return staticSpotlightForBout(bout);
 }
 
-function fighterPhotoPath(slug: string) {
-  const spotlight = spotlightPhotoBySlug.get(slug)
-    ?? remoteSpotlightPhotoBySlug.get(slug);
-  if (spotlight) return spotlight;
-  // Lopes's owner-selected profile had overwritten his dedicated cutout.
-  // The former cutout has publisher/background artifacts; do not fall back
-  // to the profile or thumbnail while a clean replacement is outstanding.
-  if (slug === "diego-lopes") return undefined;
-  return profilePhotoBySlug.get(slug) ?? fighterThumbnailPath(slug);
-}
-
 function SpotlightPhoto({ fighter }: { fighter: SpotlightFighter }) {
   const [failed, setFailed] = useState(false);
-  const source = fighterPhotoPath(fighter.slug);
+  const source = fighterSpotlightPath(fighter.slug);
   const initials = fighter.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   if (!source || failed) {
@@ -293,7 +227,7 @@ function SpotlightPhoto({ fighter }: { fighter: SpotlightFighter }) {
 function FighterHero({ fighter, corner }: { fighter: SpotlightFighter; corner: "red" | "blue" }) {
   return (
     <div className={`main-event-spotlight__fighter is-${corner}`}>
-      <div className="main-event-spotlight__photo"><SpotlightPhoto fighter={fighter} /></div>
+      <div className="main-event-spotlight__photo"><SpotlightPhoto key={fighter.slug} fighter={fighter} /></div>
       <div className="main-event-spotlight__fighter-copy">
         <h3>{fighter.name}</h3>
         {fighter.record ? <span>{fighter.record}</span> : null}

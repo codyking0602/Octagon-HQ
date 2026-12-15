@@ -1,0 +1,504 @@
+{
+  "baseline": "d8f0dfe0665f4a3083d625cd0560233b42a7a0cc",
+  "removedHomeAssets": [
+    {
+      "path": "public/assets/fighters/alex-pantoja.home.webp",
+      "gitBlob": "39cc7d5e2fbf5c0d846fbfa36f3aa60d11d6fa69",
+      "replacement": "public/assets/fighters/alex-pantoja-thumb.webp",
+      "replacementBlob": "9883c8b551a48f1fe3ebdb3a4e6c6d114d7dd98e"
+    },
+    {
+      "path": "public/assets/fighters/alex-pereira.home.webp",
+      "gitBlob": "5fc2ab515e63437eda88bc017c60c10b1c0b85b2",
+      "replacement": "public/assets/fighters/alex-pereira-thumb.webp",
+      "replacementBlob": "58a9b6fc698b2e41c97989e9176151baaf819ea9"
+    },
+    {
+      "path": "public/assets/fighters/alexa-grasso.home.webp",
+      "gitBlob": "3319b59fc4c95c82aa06eb9613755adaea74bcde",
+      "replacement": "public/assets/fighters/alexa-grasso-thumb.webp",
+      "replacementBlob": "bab86b46f3f8bf57da457f36c303fe2ffdfe76d5"
+    },
+    {
+      "path": "public/assets/fighters/alexander-volkanovski.home.webp",
+      "gitBlob": "21f18ef00af05d70cddbe07e72d117d9688ebef2",
+      "replacement": "public/assets/fighters/alexander-volkanovski-thumb.webp",
+      "replacementBlob": "53e8de9a705db3d75aa7e8efe661a4c9b0ebf5b2"
+    },
+    {
+      "path": "public/assets/fighters/aljamain-sterling.home.webp",
+      "gitBlob": "0ddd1d76dbbb6c1c12bb0b1b209949d4fbf45bf6",
+      "replacement": "public/assets/fighters/aljamain-sterling-thumb.webp",
+      "replacementBlob": "9855f60933cf8c7a9a6c00b4751abbf14574fbbf"
+    },
+    {
+      "path": "public/assets/fighters/amanda-nunes.home.webp",
+      "gitBlob": "e2ec199be974f772793f618c330a5126a54f6121",
+      "replacement": "public/assets/fighters/amanda-nunes-thumb.webp",
+      "replacementBlob": "75bcb25b1b2203e6908c79457d4b15841d01a8b6"
+    },
+    {
+      "path": "public/assets/fighters/anderson-silva.home.webp",
+      "gitBlob": "77277c6dba5cba09cf62847728949c034f68292e",
+      "replacement": "public/assets/fighters/anderson-silva-thumb.webp",
+      "replacementBlob": "9b20bdccc98f42bed783814860158ca7b5cba8f1"
+    },
+    {
+      "path": "public/assets/fighters/anthony-pettis.home.webp",
+      "gitBlob": "f82d2a42da8ffe1e8f66216f41627959ed87173d",
+      "replacement": "public/assets/fighters/anthony-pettis-thumb.webp",
+      "replacementBlob": "6d312f467b094af18beabdada278182c7a358a76"
+    },
+    {
+      "path": "public/assets/fighters/benson-henderson.home.webp",
+      "gitBlob": "457552aed75ce0d114fb629c965be389438bffe5",
+      "replacement": "public/assets/fighters/benson-henderson-thumb.webp",
+      "replacementBlob": "4ef861d7489408b2855d4aa506395d49e4086f3c"
+    },
+    {
+      "path": "public/assets/fighters/bj-penn.home.webp",
+      "gitBlob": "e292320a2dfc46f4e8656b330ed2d6bdeafe0f9e",
+      "replacement": "public/assets/fighters/bj-penn-thumb.webp",
+      "replacementBlob": "673b560acd3f6c99f2790697eec04e47a8a98713"
+    },
+    {
+      "path": "public/assets/fighters/brandon-moreno.home.webp",
+      "gitBlob": "1b60e4abeaa9a43116f489bd74f5e84e7b218f3d",
+      "replacement": "public/assets/fighters/brandon-moreno-thumb.webp",
+      "replacementBlob": "30e3b0cefc6c4706c588ed4b3b916a0c8b6f36cd"
+    },
+    {
+      "path": "public/assets/fighters/brock-lesnar.home.webp",
+      "gitBlob": "d567a8b3bde49b857b75f480e2dd5591158040d5",
+      "replacement": "public/assets/fighters/brock-lesnar-thumb.webp",
+      "replacementBlob": "62760864a548123a3b492d66c109b4de928c1722"
+    },
+    {
+      "path": "public/assets/fighters/cain-velasquez.home.webp",
+      "gitBlob": "b5c7a3b0a1e3c6fe73dddeb8926be8703f94b2fe",
+      "replacement": "public/assets/fighters/cain-velasquez-thumb.webp",
+      "replacementBlob": "2d16dd917431f2d8b791a3a5430da5fc3ef349e9"
+    },
+    {
+      "path": "public/assets/fighters/carla-esparza.home.webp",
+      "gitBlob": "194352a6b75a383d2b3c92840d13e33585431688",
+      "replacement": "public/assets/fighters/carla-esparza-thumb.webp",
+      "replacementBlob": "b2a2741c1f12c0fd72301b2b337274085284016f"
+    },
+    {
+      "path": "public/assets/fighters/chael-sonnen.home.webp",
+      "gitBlob": "117d70a8e62c299953420a84690d65af6ae4bb06",
+      "replacement": "public/assets/fighters/chael-sonnen-thumb.webp",
+      "replacementBlob": "e70c8f4275432a177fcfdde18f9089b0192bec2a"
+    },
+    {
+      "path": "public/assets/fighters/charles-oliveira.home.webp",
+      "gitBlob": "693805526520961eeb2f5e3ddac5e5b2084ad5ca",
+      "replacement": "public/assets/fighters/charles-oliveira-thumb.webp",
+      "replacementBlob": "c2cafe1bf02b77987db146ad37cb42caa87b4501"
+    },
+    {
+      "path": "public/assets/fighters/chris-weidman.home.webp",
+      "gitBlob": "8dfd53f1713437c0a8107e4438bd9d454de2f68e",
+      "replacement": "public/assets/fighters/chris-weidman-thumb.webp",
+      "replacementBlob": "d86b460c78c271ae1e854a1e88247179b6371f35"
+    },
+    {
+      "path": "public/assets/fighters/chuck-liddell.home.webp",
+      "gitBlob": "674c60de28d4681fed38bb12b49f13a9e7769c79",
+      "replacement": "public/assets/fighters/chuck-liddell-thumb.webp",
+      "replacementBlob": "6c1dc3e58e32db42d09713e1dff4a63895278a7e"
+    },
+    {
+      "path": "public/assets/fighters/ciryl-gane.home.webp",
+      "gitBlob": "a3ed0b602547b44fee797ee91bcc719740f27d4f",
+      "replacement": "public/assets/fighters/ciryl-gane-thumb.webp",
+      "replacementBlob": "5486f53c0c4e14cd9b820d35d104b5f8e4cb0163"
+    },
+    {
+      "path": "public/assets/fighters/conor-mcgregor.home.webp",
+      "gitBlob": "236f854f377de2110fc13a4009d22f514acb93f1",
+      "replacement": "public/assets/fighters/conor-mcgregor-thumb.webp",
+      "replacementBlob": "7889e944b1198d911252759a4edff828ce0b5634"
+    },
+    {
+      "path": "public/assets/fighters/cris-cyborg.home.webp",
+      "gitBlob": "fb38411697f5a996168d2130abe3b6d058fc6f5b",
+      "replacement": "public/assets/fighters/cris-cyborg-thumb.webp",
+      "replacementBlob": "afea4a1a1b3d9a0a4cb2814efaf25456a2f885a1"
+    },
+    {
+      "path": "public/assets/fighters/dan-henderson.home.webp",
+      "gitBlob": "f09ebe50e7cb7a5a12eb8e69f90017e471b4038d",
+      "replacement": "public/assets/fighters/dan-henderson-thumb.webp",
+      "replacementBlob": "1f001d2a4c66886e09b41920dca091cbeff8699b"
+    },
+    {
+      "path": "public/assets/fighters/daniel-cormier.home.webp",
+      "gitBlob": "86951f1f744d4201266c952a49fcd77058c265cd",
+      "replacement": "public/assets/fighters/daniel-cormier-thumb.webp",
+      "replacementBlob": "3cbac31173273cc95dd2ddb3afe131203dd3c73f"
+    },
+    {
+      "path": "public/assets/fighters/deiveson-figueiredo.home.webp",
+      "gitBlob": "575439d2f6a86bbd1e2904a24fddf3ed450c60da",
+      "replacement": "public/assets/fighters/deiveson-figueiredo-thumb.webp",
+      "replacementBlob": "cff23b249fd8cad69db220f9e4c3a083d9f4647a"
+    },
+    {
+      "path": "public/assets/fighters/demetrious-johnson.home.webp",
+      "gitBlob": "84e03c5b2cd80bf7977740949905f675c4e9dfdc",
+      "replacement": "public/assets/fighters/demetrious-johnson-thumb.webp",
+      "replacementBlob": "2e52c5bc7703d824e1268ec17babe7fac60e7940"
+    },
+    {
+      "path": "public/assets/fighters/dominick-cruz.home.webp",
+      "gitBlob": "3b421528bd9c93d8daa2432f88e58f78e515a7a7",
+      "replacement": "public/assets/fighters/dominick-cruz-thumb.webp",
+      "replacementBlob": "311f7983a62fc41fed99bca5277d6c8a531b61e7"
+    },
+    {
+      "path": "public/assets/fighters/dricus-du-plessis.home.webp",
+      "gitBlob": "5cd6409028132d6f7d794588911de2be0122d986",
+      "replacement": "public/assets/fighters/dricus-du-plessis-thumb.webp",
+      "replacementBlob": "88917289621d3852773b7eb3e81ed0356755ffd7"
+    },
+    {
+      "path": "public/assets/fighters/dustin-poirier.home.webp",
+      "gitBlob": "f8cc049b21e994cf04709fba6b59e7d44f8cdbeb",
+      "replacement": "public/assets/fighters/dustin-poirier-thumb.webp",
+      "replacementBlob": "852c2adbe3d5f882b1a633308996a52595fd642e"
+    },
+    {
+      "path": "public/assets/fighters/fabricio-werdum.home.webp",
+      "gitBlob": "3ff2f651aedeaaab0b96d49e60a627704b454b8a",
+      "replacement": "public/assets/fighters/fabricio-werdum-thumb.webp",
+      "replacementBlob": "3b1491d665e1558fbca759cfda70f2a8f4175f79"
+    },
+    {
+      "path": "public/assets/fighters/forrest-griffin.home.webp",
+      "gitBlob": "1914c12a1ca4155434482fae2f022d9a84b8b1b9",
+      "replacement": "public/assets/fighters/forrest-griffin-thumb.webp",
+      "replacementBlob": "0790495aa32a51e7fa2b459836460a3ff102dd3b"
+    },
+    {
+      "path": "public/assets/fighters/francis-ngannou.home.webp",
+      "gitBlob": "591aac4dc34b9d063ce5426334ae0444000ff8a9",
+      "replacement": "public/assets/fighters/francis-ngannou-thumb.webp",
+      "replacementBlob": "983b67c16e92593f5a197ff5e7366e1a95964074"
+    },
+    {
+      "path": "public/assets/fighters/frankie-edgar.home.webp",
+      "gitBlob": "bcb82bfa02d9d0254081085159d5790f22d70db8",
+      "replacement": "public/assets/fighters/frankie-edgar-thumb.webp",
+      "replacementBlob": "b21344e7ee7219ba60f5ae3904b48b0a9633241a"
+    },
+    {
+      "path": "public/assets/fighters/georges-st-pierre.home.webp",
+      "gitBlob": "85584b8cd5adb6edc254e245cd14d9c26bddf468",
+      "replacement": "public/assets/fighters/georges-st-pierre-thumb.webp",
+      "replacementBlob": "eda236c8528c920142f04f1cceb4bc2cbc8c0469"
+    },
+    {
+      "path": "public/assets/fighters/glover-teixeira.home.webp",
+      "gitBlob": "2f7803817b7b84c5c51e52433cac26915aff1487",
+      "replacement": "public/assets/fighters/glover-teixeira-thumb.webp",
+      "replacementBlob": "89c09006664be59ad87e8387789fc59a81dcae32"
+    },
+    {
+      "path": "public/assets/fighters/henry-cejudo.home.webp",
+      "gitBlob": "35b808677ceca72fd3459bb13eeeee49acb24347",
+      "replacement": "public/assets/fighters/henry-cejudo-thumb.webp",
+      "replacementBlob": "6ffd6ec951c2d5d036f728cebbf362a49960212e"
+    },
+    {
+      "path": "public/assets/fighters/holly-holm.home.webp",
+      "gitBlob": "71c9122cdc5f2d959b6c3bba1a5d19b619e4be62",
+      "replacement": "public/assets/fighters/holly-holm-thumb.webp",
+      "replacementBlob": "7677d2e2eebb18a9dd9ef3e33c6d9a9393db1852"
+    },
+    {
+      "path": "public/assets/fighters/ilia-topuria.home.webp",
+      "gitBlob": "d48fa7434dfdb7ec705a6f7c0c1d7dbca77eaabb",
+      "replacement": "public/assets/fighters/ilia-topuria-thumb.webp",
+      "replacementBlob": "78f006785b0c64cef3a78ad178b20cbb74b384cb"
+    },
+    {
+      "path": "public/assets/fighters/islam-makhachev.home.webp",
+      "gitBlob": "e148c57e4d383ad86a9bdf3cae7f06b57648fb5b",
+      "replacement": "public/assets/fighters/islam-makhachev-thumb.webp",
+      "replacementBlob": "43767e8c7b87b0d29d7a8808542da2f42e4c2935"
+    },
+    {
+      "path": "public/assets/fighters/israel-adesanya.home.webp",
+      "gitBlob": "4958af016aaa386646543819f7fb55e587a46d43",
+      "replacement": "public/assets/fighters/israel-adesanya-thumb.webp",
+      "replacementBlob": "b08e747c33d1007fd5d0f89532c29b7e645fb269"
+    },
+    {
+      "path": "public/assets/fighters/jessica-andrade.home.webp",
+      "gitBlob": "ed3a0e69cca4736709a9d9223c623d802d63708f",
+      "replacement": "public/assets/fighters/jessica-andrade-thumb.webp",
+      "replacementBlob": "20b610802d80392587f5c086aeb76ce7b57d049c"
+    },
+    {
+      "path": "public/assets/fighters/joanna-jedrzejczyk.home.webp",
+      "gitBlob": "2257c2ac7c1e687b4695715aa4b4967e72b97bea",
+      "replacement": "public/assets/fighters/joanna-jedrzejczyk-thumb.webp",
+      "replacementBlob": "e4219376328adb8b367eb8a47477c8d91939d547"
+    },
+    {
+      "path": "public/assets/fighters/jon-jones.home.webp",
+      "gitBlob": "0462d7ece0809ccec967a94938e92d12f56acabf",
+      "replacement": "public/assets/fighters/jon-jones-thumb.webp",
+      "replacementBlob": "d6868898ab28207f6e476608532eea51e745fdcb"
+    },
+    {
+      "path": "public/assets/fighters/jose-aldo.home.webp",
+      "gitBlob": "a00251b0739e12c15c06e8213fae650d0e577240",
+      "replacement": "public/assets/fighters/jose-aldo-thumb.webp",
+      "replacementBlob": "64f6f6d12be02637671c5dc7f0c85342fae2c64b"
+    },
+    {
+      "path": "public/assets/fighters/joshua-van.home.webp",
+      "gitBlob": "4482ce6be00ddc2f1f6c12b44d6ed3808b7abc1f",
+      "replacement": "public/assets/fighters/joshua-van-thumb.webp",
+      "replacementBlob": "96a07c9e1c36f8ddaae5fc5a9f63e86ea54385f5"
+    },
+    {
+      "path": "public/assets/fighters/julianna-pena.home.webp",
+      "gitBlob": "aa160aff3880ebc81d48861f0dd3484aeacfafba",
+      "replacement": "public/assets/fighters/julianna-pena-thumb.webp",
+      "replacementBlob": "71b653bb03db927cfcec0e13989716668ab61f75"
+    },
+    {
+      "path": "public/assets/fighters/junior-dos-santos.home.webp",
+      "gitBlob": "0699d1428352d540623907ebc7bb7bb01d94b22e",
+      "replacement": "public/assets/fighters/junior-dos-santos-thumb.webp",
+      "replacementBlob": "1828b31a9783b214fe0ed8aacac85cc77aedd11b"
+    },
+    {
+      "path": "public/assets/fighters/justin-gaethje.home.webp",
+      "gitBlob": "c66d91e3fc997f40f50072e2da2d675841341307",
+      "replacement": "public/assets/fighters/justin-gaethje-thumb.webp",
+      "replacementBlob": "a306d3a1712457d5918170aa63be317c26a8b375"
+    },
+    {
+      "path": "public/assets/fighters/kamaru-usman.home.webp",
+      "gitBlob": "4d99d998e3266a3c72b1ede3f76e47e6d1168370",
+      "replacement": "public/assets/fighters/kamaru-usman-thumb.webp",
+      "replacementBlob": "d2a84200720ecd2317a3288ad35a22dd4a9ddb32"
+    },
+    {
+      "path": "public/assets/fighters/kayla-harrison.home.webp",
+      "gitBlob": "897956ce4572231cea600eed28b37de8749e9c11",
+      "replacement": "public/assets/fighters/kayla-harrison-thumb.webp",
+      "replacementBlob": "5b3151fad2a546939a65c028dc3857afd86c4f34"
+    },
+    {
+      "path": "public/assets/fighters/khabib-nurmagomedov.home.webp",
+      "gitBlob": "5639868c6c9d2476c0e9e71e4a7e2631611a2919",
+      "replacement": "public/assets/fighters/khabib-nurmagomedov-thumb.webp",
+      "replacementBlob": "688e91d41e71af4d2dc6124eff63ab5c90cb802b"
+    },
+    {
+      "path": "public/assets/fighters/khamzat-chimaev.home.webp",
+      "gitBlob": "92a77b34bd033f66649e5958144d2142ba655893",
+      "replacement": "public/assets/fighters/khamzat-chimaev-thumb.webp",
+      "replacementBlob": "29372b9e3394fe53ca560b38143c83cebf230162"
+    },
+    {
+      "path": "public/assets/fighters/leon-edwards.home.webp",
+      "gitBlob": "52a8b48ce9203b1e59c33309f56f4505c476c439",
+      "replacement": "public/assets/fighters/leon-edwards-thumb.webp",
+      "replacementBlob": "c857eca2b35fe5b39635cdb4a8871649216f83f4"
+    },
+    {
+      "path": "public/assets/fighters/lyoto-machida.home.webp",
+      "gitBlob": "46df6bf3f518d654d35e3596c446cae8bbd0dea4",
+      "replacement": "public/assets/fighters/lyoto-machida-thumb.webp",
+      "replacementBlob": "9a7fdca9a830030734743bb23bf776c3ecdff3cf"
+    },
+    {
+      "path": "public/assets/fighters/mackenzie-dern.home.webp",
+      "gitBlob": "b47022d64ea21337c1080a63c42a43d26f41128e",
+      "replacement": "public/assets/fighters/mackenzie-dern-thumb.webp",
+      "replacementBlob": "28158593847d40d147338917a8fce3ed9b92ab21"
+    },
+    {
+      "path": "public/assets/fighters/matt-hughes.home.webp",
+      "gitBlob": "27970b2b1b86dd7ee6d30699373220acc42b3f6d",
+      "replacement": "public/assets/fighters/matt-hughes-thumb.webp",
+      "replacementBlob": "d041638a8490236c21ba909633cd65eb1e3e38f7"
+    },
+    {
+      "path": "public/assets/fighters/max-holloway.home.webp",
+      "gitBlob": "888709ea106c8b4268118b8d149fd9d164d40db0",
+      "replacement": "public/assets/fighters/max-holloway-thumb.webp",
+      "replacementBlob": "adc173e59f2348cb230b106d50df10e8bf80e1a9"
+    },
+    {
+      "path": "public/assets/fighters/merab-dvalishvili.home.webp",
+      "gitBlob": "619ea63daa84495dd0bbade06c8c93be1f2bd744",
+      "replacement": "public/assets/fighters/merab-dvalishvili-thumb.webp",
+      "replacementBlob": "61faa300465033b5cb0980928d0a50a763b06878"
+    },
+    {
+      "path": "public/assets/fighters/michael-bisping.home.webp",
+      "gitBlob": "c77b2ba511bfd46b4f60ace6fb9fe18ddc5a907d",
+      "replacement": "public/assets/fighters/michael-bisping-thumb.webp",
+      "replacementBlob": "5570dee10f98e2e61184f9f487c77c2c557be978"
+    },
+    {
+      "path": "public/assets/fighters/miesha-tate.home.webp",
+      "gitBlob": "c184c4b635f93c5914ddd9587b019c798e3302c0",
+      "replacement": "public/assets/fighters/miesha-tate-thumb.webp",
+      "replacementBlob": "a34d2aa6156649778693f8c4ff2bb62081dc748d"
+    },
+    {
+      "path": "public/assets/fighters/natalia-silva.home.webp",
+      "gitBlob": "55221ec7ccdc1861e98113a22704bdc2f59f04e9",
+      "replacement": "public/assets/fighters/natalia-silva-thumb.webp",
+      "replacementBlob": "fd6e027b1c2231451d983dd5256bd6cb47ef4157"
+    },
+    {
+      "path": "public/assets/fighters/paddy-pimblett.home.webp",
+      "gitBlob": "2019049f2edda5843ac3f7edc9c25c770d233f45",
+      "replacement": "public/assets/fighters/paddy-pimblett-thumb.webp",
+      "replacementBlob": "3a191c678f8d14f2e9d71f59b98918ce85c90521"
+    },
+    {
+      "path": "public/assets/fighters/petr-yan.home.webp",
+      "gitBlob": "54786404d4da09b0f87c73874186dddd1ce63571",
+      "replacement": "public/assets/fighters/petr-yan-thumb.webp",
+      "replacementBlob": "6bdb45f36e89fba03636bf5a5af706fd423c6ddf"
+    },
+    {
+      "path": "public/assets/fighters/quinton-jackson.home.webp",
+      "gitBlob": "97e3cf6ffd348f83c2080b6dfbbc8cd179652cc3",
+      "replacement": "public/assets/fighters/quinton-jackson-thumb.webp",
+      "replacementBlob": "393d50cdfc6fb72c16065fe3c7cef00ce7468623"
+    },
+    {
+      "path": "public/assets/fighters/rafael-dos-anjos.home.webp",
+      "gitBlob": "145ecfc5702008ef334c54a1f11ff3e3822c8e22",
+      "replacement": "public/assets/fighters/rafael-dos-anjos-thumb.webp",
+      "replacementBlob": "153b0a33abca13e02eea7009e7879f576f4f76c9"
+    },
+    {
+      "path": "public/assets/fighters/randy-couture.home.webp",
+      "gitBlob": "50e6a267754d073513e3482dd24afd72dc6d7ae3",
+      "replacement": "public/assets/fighters/randy-couture-thumb.webp",
+      "replacementBlob": "6dbb23e24dfcf7e73841ed69d84b2df96cd580a0"
+    },
+    {
+      "path": "public/assets/fighters/rashad-evans.home.webp",
+      "gitBlob": "49edd1c67b3e9bfe4e389c57c71d7ec21c53f793",
+      "replacement": "public/assets/fighters/rashad-evans-thumb.webp",
+      "replacementBlob": "9a66c3748bfafafc5f956e6918b0ef9d03b8cc1c"
+    },
+    {
+      "path": "public/assets/fighters/robbie-lawler.home.webp",
+      "gitBlob": "3097975e6b6188147f5ec1ac48eee29ebd8f3adc",
+      "replacement": "public/assets/fighters/robbie-lawler-thumb.webp",
+      "replacementBlob": "6a20b52d940fce1a9d7fe60f7016b6aba4368fc5"
+    },
+    {
+      "path": "public/assets/fighters/robert-whittaker.home.webp",
+      "gitBlob": "5198912879b93790c0ead6b02de9992d63328040",
+      "replacement": "public/assets/fighters/robert-whittaker-thumb.webp",
+      "replacementBlob": "d44d12a46a6e5cdfa86518c45a130dc5010857e9"
+    },
+    {
+      "path": "public/assets/fighters/ronda-rousey.home.webp",
+      "gitBlob": "7e4a91027f9e328fe7d48b5ae268d29a6f22ab1a",
+      "replacement": "public/assets/fighters/ronda-rousey-thumb.webp",
+      "replacementBlob": "219a407c253ea772c141666e3ddb263f09433978"
+    },
+    {
+      "path": "public/assets/fighters/rose-namajunas.home.webp",
+      "gitBlob": "41a7148efc037ffb88e880ef0fa9c360f6d529c0",
+      "replacement": "public/assets/fighters/rose-namajunas-thumb.webp",
+      "replacementBlob": "632e52e061a5e8dd66f461a1d5e87aec2f2fc8ce"
+    },
+    {
+      "path": "public/assets/fighters/royce-gracie.home.webp",
+      "gitBlob": "1dc554db731b0f770496f9475d105b5e69215fa5",
+      "replacement": "public/assets/fighters/royce-gracie-thumb.webp",
+      "replacementBlob": "ce25b3841d5694a9f7d5af49b5d7256d92933f01"
+    },
+    {
+      "path": "public/assets/fighters/sean-omalley.home.webp",
+      "gitBlob": "67b5ebe8e11897be8a45edea0f0fe39a74e0cd8e",
+      "replacement": "public/assets/fighters/sean-omalley-thumb.webp",
+      "replacementBlob": "c27b927a9a23f38300295755d90145b4abe52545"
+    },
+    {
+      "path": "public/assets/fighters/sean-strickland.home.webp",
+      "gitBlob": "2e2c60e3620be0ed4b21b72ff251f823a4c11b99",
+      "replacement": "public/assets/fighters/sean-strickland-thumb.webp",
+      "replacementBlob": "89a1da7d5dd54aeb0205fbc7308653dbe9f1a4de"
+    },
+    {
+      "path": "public/assets/fighters/shogun-rua.home.webp",
+      "gitBlob": "dfdc98063b9b93915d4add8f4697f9822596072e",
+      "replacement": "public/assets/fighters/shogun-rua-thumb.webp",
+      "replacementBlob": "bc512bc0d5f4718f45dfd1095294f9c32c198488"
+    },
+    {
+      "path": "public/assets/fighters/stipe-miocic.home.webp",
+      "gitBlob": "e8af24c70b707a54f8bd6d9f492e45817b152018",
+      "replacement": "public/assets/fighters/stipe-miocic-thumb.webp",
+      "replacementBlob": "c7722a2166354ed562141431f37b0344c3ba82b5"
+    },
+    {
+      "path": "public/assets/fighters/tito-ortiz.home.webp",
+      "gitBlob": "fa394358663cf591bde9cf6e05d29d42ecc7a3c5",
+      "replacement": "public/assets/fighters/tito-ortiz-thumb.webp",
+      "replacementBlob": "45a0d3fbb492623386f01b2ec4890bfba52939de"
+    },
+    {
+      "path": "public/assets/fighters/tj-dillashaw.home.webp",
+      "gitBlob": "7942ed883e740b78544741a994f4a4a93b65ac85",
+      "replacement": "public/assets/fighters/tj-dillashaw-thumb.webp",
+      "replacementBlob": "b2f41ed0d87622d51998164c8ee7534b4d2d833e"
+    },
+    {
+      "path": "public/assets/fighters/tom-aspinall.home.webp",
+      "gitBlob": "d320ac840903c33f14da62ab5235fa9a4366dfe9",
+      "replacement": "public/assets/fighters/tom-aspinall-thumb.webp",
+      "replacementBlob": "f58e9420513bcd89b9ae6f5e32c7292d380dc0d3"
+    },
+    {
+      "path": "public/assets/fighters/tony-ferguson.home.webp",
+      "gitBlob": "0c140a4575fc10033a99bd54b70825c8ba869360",
+      "replacement": "public/assets/fighters/tony-ferguson-thumb.webp",
+      "replacementBlob": "54978b6124f476fa953ef11c2f285ea1443deb9c"
+    },
+    {
+      "path": "public/assets/fighters/tyron-woodley.home.webp",
+      "gitBlob": "f828ac8daab96cf7d99d2ad5dac9916103f5a121",
+      "replacement": "public/assets/fighters/tyron-woodley-thumb.webp",
+      "replacementBlob": "afb9d315244faf7287f657e3ee373af6ec3e591e"
+    },
+    {
+      "path": "public/assets/fighters/valentina-shevchenko.home.webp",
+      "gitBlob": "d8166f8cd430b7abe9e652e2407a92d4c374c750",
+      "replacement": "public/assets/fighters/valentina-shevchenko-thumb.webp",
+      "replacementBlob": "58638d385038009eb7e36d03403066bacf0e759d"
+    },
+    {
+      "path": "public/assets/fighters/vitor-belfort.home.webp",
+      "gitBlob": "d7d456dcc0bf997ccff09699dfbcd5139703d63d",
+      "replacement": "public/assets/fighters/vitor-belfort-thumb.webp",
+      "replacementBlob": "60e9bd5962d25a6bda83fca041151aa7a31fd3e5"
+    },
+    {
+      "path": "public/assets/fighters/zhang-weili.home.webp",
+      "gitBlob": "0f85e4819449a740bd8c95832566821bf05f286f",
+      "replacement": "public/assets/fighters/zhang-weili-thumb.webp",
+      "replacementBlob": "f1dbc153fa1423edceb9ff35c59baad151b95c72"
+    }
+  ],
+  "retainedNonHomeAssetCount": 639
+}

@@ -457,6 +457,19 @@ jobs:
             "assets/fighters/josh-hokit-spotlight.webp",
             "assets/fighters/kayla-harrison-spotlight.webp",
             "assets/fighters/amanda-nunes-spotlight.webp",
+            "assets/fighters/bilal-hasan-spotlight.webp",
+            "assets/fighters/diego-lopes-spotlight.webp",
+            "assets/fighters/quillan-salkilld-spotlight.webp",
+            "assets/fighters/damian-pinas-spotlight.webp",
+            "assets/fighters/fatima-kline-spotlight.webp",
+            "assets/fighters/ty-miller-spotlight.webp",
+            "assets/fighters/ateba-gautier-spotlight.webp",
+            "assets/fighters/gable-steveson-spotlight.webp",
+            "assets/fighters/alice-pereira-spotlight.webp",
+            "assets/fighters/jon-jones-thumb.webp",
+            "assets/fighters/alex-pereira-thumb.webp",
+            "assets/fighters/diego-lopes-thumb.webp",
+            "assets/fighters/alice-pereira-thumb.webp",
           ]) {
             const expected = fs.readFileSync(`dist/${path}`);
             if (expected.length < 1024 || expected.toString("ascii", 0, 4) !== "RIFF"

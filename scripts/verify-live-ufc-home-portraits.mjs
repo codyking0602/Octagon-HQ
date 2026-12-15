@@ -1,6 +1,6 @@
 /**
- * Exact-byte production proof for ALL owner-approved UFC Home-only ESPN portraits.
- * This is separate from canonical thumbnail verification: no thumb or ranking changes.
+ * Exact-byte production proof for the universal headshots used by UFC Home.
+ * Source registry preserved as provenance, not as a separate image library.
  */
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -15,9 +15,9 @@ if (!/^https:\/\/[a-z0-9.-]+\/?$/.test(origin)) {
 
 async function verifyExact(path) {
   const expected = fs.readFileSync(path);
-  if (expected.length < 12000 || expected.toString("ascii", 0, 4) !== "RIFF"
+  if (expected.length < 1024 || expected.toString("ascii", 0, 4) !== "RIFF"
     || expected.toString("ascii", 8, 12) !== "WEBP") {
-    throw new Error("Missing or invalid source Home WebP: " + path);
+    throw new Error("Missing or invalid universal headshot WebP: " + path);
   }
   const url = origin.replace(/\/$/, "") + "/" + path.replace(/^public\//, "");
   let error;
@@ -56,12 +56,11 @@ let verified = 0;
 async function worker() {
   while (next < portraits.length) {
     const slug = portraits[next++];
-    await verifyExact("public/assets/fighters/" + slug + ".home.webp");
+    await verifyExact("public/assets/fighters/" + slug + "-thumb.webp");
     verified++;
     console.log("Verified UFC Home " + verified + "/" + portraits.length + ": " + slug);
   }
 }
 await Promise.all(Array.from({ length: 6 }, () => worker()));
 console.log("Verified exact production bytes for ALL " + verified
-  + " UFC Home-only ESPN portraits on " + origin
-  + "; canonical ranking thumbnails were not touched.");
+  + " UFC Home universal thumbnails on " + origin);

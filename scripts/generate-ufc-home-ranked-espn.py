@@ -211,4 +211,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit("Retired by UFC media PR 7: use the reviewed universal thumbnail acquisition workflow. The old generator is retained as historical source evidence only.")
