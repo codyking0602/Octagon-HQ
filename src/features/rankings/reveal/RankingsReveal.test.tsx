@@ -38,6 +38,8 @@ async function advance(ms = 1200) {
 }
 
 describe("published Rankings Reveal on Home", () => {
+  const nativeShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+  const nativeClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
   beforeEach(() => {
     vi.useFakeTimers();
     mocks.identity.profile = { id: "member-a", canControlPicks: false };
@@ -48,11 +50,15 @@ describe("published Rankings Reveal on Home", () => {
     mocks.broadcasts.mockClear();
     vi.spyOn(document, "hidden", "get").mockReturnValue(false);
     vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
-    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) { this.setAttribute("open", ""); });
-    vi.spyOn(HTMLDialogElement.prototype, "close").mockImplementation(function (this: HTMLDialogElement) { this.removeAttribute("open"); });
+    Object.defineProperty(HTMLDialogElement.prototype, "showModal", { configurable: true, value: function (this: HTMLDialogElement) { this.setAttribute("open", ""); } });
+    Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value: function (this: HTMLDialogElement) { this.removeAttribute("open"); } });
   });
   afterEach(() => {
     cleanup();
+    if (nativeShowModal) Object.defineProperty(HTMLDialogElement.prototype, "showModal", nativeShowModal);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    if (nativeClose) Object.defineProperty(HTMLDialogElement.prototype, "close", nativeClose);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.useRealTimers();
