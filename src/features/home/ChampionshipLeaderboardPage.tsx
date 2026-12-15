@@ -1,3 +1,4 @@
+import { SeasonReveal } from "../picks/SeasonReveal";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ufcSeason } from "../picks/ufcSeason";
@@ -157,6 +158,7 @@ export default function ChampionshipLeaderboardPage() {
         </section>
       ) : data && sport !== "mlb" ? (
         <>
+          {sport === "ufc" && data.final && <SeasonReveal key={year + identity.profile.id} year={year} viewer={identity.profile.id} owner={!!identity.profile.canControlPicks} />}
           {sport === "ufc" && !data.entries.length && <p className="champ-board__notice">Standings open after the first completed card.</p>}
           <SeasonBoard sport={sport} championship={data} selectedTab={tab} selectedPlayer={selectedPlayer}
             onSelectPlayer={setSelectedPlayer} />
