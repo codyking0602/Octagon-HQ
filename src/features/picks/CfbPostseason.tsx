@@ -1,3 +1,4 @@
+import {CfpRoad} from "./CfpRoad";
 import {useEffect,useRef,useState} from "react";
 import {useIdentity} from "../identity/IdentityProvider";
 import {CFP_LOCK_AT,changeBracket,postseasonOptions,postseasonPoints,type Contest,type PostseasonPicks} from "./cfbPostseason";
@@ -56,6 +57,11 @@ export function CfbPostseason({tab,visible=true,published}:{tab:Contest;visible?
    setDraft(prev=>contest==="cfp"?s.picks:{...prev,...picks});
   }catch{setSaveError("Pick not saved. Please try again before the deadline.");}
   finally{savingRef.current=false;setSaving(false);}
+ }
+ // Only a fresh server snapshot authorizes the group broadcast. The tick
+ // still freezes editing at the original deadline while a refresh is pending.
+ if(tab==="cfp" && snapshot && profileId && Date.parse(snapshot.server_now)>=CFP_LOCK_AT){
+   return <CfpRoad snapshot={snapshot} profileId={profileId} visible={visible} stale={!!loadError} retry={()=>refreshRef.current()}/>;
  }
  const games=snapshot?.games.filter(g=>g.contest===tab)??[];
  const locked=now>=CFP_LOCK_AT;
