@@ -76,5 +76,76 @@
         "summary": "AFC South divisional matchup. Source: https://www.nfl.com/schedules/2026/by-week/week-15"
       }
     ]
+  },
+  "selection": {
+    "player_id": "sam-darnold",
+    "game_id": "lions-at-vikings"
+  },
+  "preparation": {
+    "spotlight": {
+      "name": "Sam Darnold",
+      "team": "Seattle Seahawks",
+      "position": "QB",
+      "stats": [
+        {
+          "label": "COMP/ATT",
+          "value": "14/18"
+        },
+        {
+          "label": "PASS YDS",
+          "value": "234"
+        },
+        {
+          "label": "PASS TD",
+          "value": "5"
+        },
+        {
+          "label": "PASS RTG",
+          "value": "158.3"
+        }
+      ],
+      "result": "W 38–10 vs New York Giants",
+      "measurements": "6 ft 3 in · 225 lbs",
+      "team_color": "#002244",
+      "highlight_url": "https://www.youtube.com/watch?v=epz4wlbMZMU",
+      "photo_source": "https://a.espncdn.com/i/headshots/nfl/players/full/3912547.png",
+      "photo_asset_path": "/assets/football/weekly/2026-12-15/nfl/spotlight.webp",
+      "photo_kind": "portrait"
+    },
+    "game": {
+      "away_team": "Detroit Lions",
+      "home_team": "Minnesota Vikings",
+      "kickoff_at": "2026-12-20T19:20:00-06:00",
+      "away_record": "10-3",
+      "home_record": "10-3"
+    },
+    "editorial": {
+      "source_urls": [
+        "https://www.seahawks.com/news/sam-darnold-s-remarkable-five-td-performance-helps-lead-seahawks-to-38-10-win-over-giants",
+        "https://www.seahawks.com/team/players-roster/sam-darnold/",
+        "https://www.vikings.com/news/mailbag-rare-win-week-14-patriots-keep-pace-playoff-race",
+        "https://www.nfl.com/games/lions-at-vikings-2026-reg-15"
+      ],
+      "breakdown": {
+        "setup": [
+          "Detroit and Minnesota enter the divisional rematch with matching 10–3 records. Minnesota earned a narrow win in New England, while Detroit brings a productive offense into a game with major NFC North playoff implications."
+        ],
+        "things": [
+          {
+            "title": "Detroit's scoring pressure",
+            "body": "The Lions' offense gives Minnesota little margin for empty possessions. The Vikings need to sustain drives and finish their red-zone chances to keep pace."
+          },
+          {
+            "title": "Pressure on the pocket",
+            "body": "Minnesota's defense can disrupt Detroit's passing rhythm with pressure. The Lions need clean protection and productive early downs to avoid obvious passing situations."
+          },
+          {
+            "title": "Possessions matter",
+            "body": "In a tight divisional race, turnovers and short fields can swing the result. Both teams need to avoid giving their opponent easy scoring opportunities."
+          }
+        ],
+        "bottom_line": "Detroit's productive offense meets a Minnesota defense that can create difficult passing downs. Protection, field position and finishing drives will shape this divisional rematch."
+      }
+    }
   }
 }
