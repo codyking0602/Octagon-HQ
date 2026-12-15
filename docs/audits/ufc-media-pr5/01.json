@@ -1,0 +1,725 @@
+[
+  {
+    "slug": "quillan-salkilld",
+    "name": "Quillan Salkilld",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5157667.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "e412659531b17131510df2597d306da4f2ff71f40494245967b7d83fe9243c4a",
+    "identity": "Quillan Salkilld | https://www.espn.com/mma/fighter/_/id/5157667/quillan-salkilld",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Quillan+Salkilld&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "921c5179cda78bc3b5c3a2947de1b2ad88a89fdf84900caa7a67b301c0c60d1f",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "abdul-rakhman-yakhyaev",
+    "name": "Abdul Rakhman Yakhyaev",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "43c18c57d0ed690cfe50de9960634d5eb45b7adef2572f6a8f663052e7e88d90",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "raul-rosas-jr",
+    "name": "Raul Rosas Jr",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5088844.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "a2e2935bb67cea7068273bb8a784c2966cb2323a20cad7efa7c6b87008d9a6fd",
+    "identity": "Raul Rosas Jr. | https://www.espn.com/mma/fighter/_/id/5088844/raul-rosas-jr",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Raul+Rosas+Jr&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "695386b72ca9dd4e18264646aa710eb2c2e7bb9e62e99a64c27d6540ffc40ff0",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "damian-pinas",
+    "name": "Damian Pinas",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5292022.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "533fac9e5bd7e0d7ef3c2880b21908af143e4fc97213f9e3575edb5305cec47a",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "fatima-kline",
+    "name": "Fatima Kline",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5028019.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "88075b70da3b0634734a18ca806a2b6b5c7d6ec94ed7376b81b67f1d8634ddaf",
+    "identity": "Fatima Kline | https://www.espn.com/mma/fighter/_/id/5028019/fatima-kline",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Fatima+Kline&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "dcfc23326216cac99369c6ebc7770d0efacefac17507e3fc2e56556d0080eaff",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "daniil-donchenko",
+    "name": "Daniil Donchenko",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5289841.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "c999ef8ef2b82d9c8d250d9e413b716965841eaf4849e1f5cb13441ac7c7ebbf",
+    "identity": "Daniil Donchenko | https://www.espn.com/mma/fighter/_/id/5289841/daniil-donchenko",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Daniil+Donchenko&limit=20",
+    "crop": [
+      82,
+      -5,
+      518,
+      431
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "21a2e30d5df42018e37d1afc165a32479b595af63fe9eec8d46aee88cb409c0e",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "ty-miller",
+    "name": "Ty Miller",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5290957.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "f868fe48b38601ab05a6cc9d977b653922df9c5d6590e6636be02d6673c1b324",
+    "identity": "Ty Miller | https://www.espn.com/mma/fighter/_/id/5290957/ty-miller",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Ty+Miller&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "2ead0ec26a8ba1c84eeb891f9b8912e4c155bbe16427ad618223019f601d3cca",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "ateba-gautier",
+    "name": "Ateba Gautier",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5218421.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "a18923e69ff150f95fda9a25b986551a218c1456ba79a9392650956de8bb0516",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "gable-steveson",
+    "name": "Gable Steveson",
+    "url": "https://ufc.com/images/2026-09/STEVESON_GABLE_09-19.png",
+    "sourceSize": [
+      520,
+      325
+    ],
+    "sourceSha256": "d5165041d828685341dcf49cd56383a45bdf1d09c301b71a9546a643252ea3c0",
+    "identity": "Gable Steveson | UFC athlete page",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Gable+Steveson&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/gable-steveson",
+    "ufcCandidate": [
+      "https://ufc.com/images/2026-09/STEVESON_GABLE_09-19.png",
+      520,
+      325,
+      "d5165041d828685341dcf49cd56383a45bdf1d09c301b71a9546a643252ea3c0"
+    ],
+    "espnAttempt": [
+      null,
+      null,
+      null,
+      "No unique exact ESPN MMA match with photo"
+    ],
+    "crop": [
+      97,
+      -13,
+      422,
+      312
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      325,
+      325
+    ],
+    "outputSha256": "474f4b5d43eb2b4a2c65730c23d0511ebdb94257167fd7394ac0d31e20f94ea9",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "alice-pereira",
+    "name": "Alice Pereira",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5261515.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "6e1e66e86efee4cf03ba1dc42e9db1999ecc6078dd6b34ad4a3a6d2d64ac9a19",
+    "identity": "Verified registry / local mapping alice-pereira",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "76dfbd56dbe45bc3338892ad36222f20fdc44fc7f238b0e63fab48d7c0269872",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "frank-shamrock",
+    "name": "Frank Shamrock",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2431343.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "ESPN 2431343",
+    "blocker": "PR4 ESPN 404 and UFC placeholder. No new evidence.",
+    "status": "held",
+    "outputSize": [
+      160,
+      160
+    ],
+    "outputSha256": "ddf06aeb1e3524b3bbcf50377119985b059e743932b152d0b53753c6d0515442",
+    "alpha": [
+      255,
+      255
+    ],
+    "review": "Preserved pending sourcing"
+  },
+  {
+    "slug": "abubakar-vagaev",
+    "name": "Abubakar Vagaev",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3960340.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "1c42985671ef9305edda540731f50e7ee2dcc1d69edb0e370601869b72b74755",
+    "identity": "Abubakar Vagaev | https://www.espn.com/mma/fighter/_/id/3960340/abubakar-vagaev",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Abubakar+Vagaev&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "26fd7f2ce3bc8a090783979bd1378130cff7a735dad970148f2077ab78aa1066",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "alberto-montes",
+    "name": "Alberto Montes",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4571450.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "2694922a3db27f7196a1a7b3b7e42fea4f1fb0e07e647f31304fb79534014201",
+    "identity": "Alberto Montes | https://www.espn.com/mma/fighter/_/id/4571450/alberto-montes",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Alberto+Montes&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "d44c67651c8cc48499b0f6ed2c29c0bedaafbf7670d8ab2a6b59ae3ef59dd370",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "aleksandar-rakic",
+    "name": "Aleksandar Rakic",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4079314.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "7a6fecbf127fcf746c9ab172568a27778090fea2fadf2f78690b64fff7f0bffb",
+    "identity": "Aleksandar Rakic | https://www.espn.com/mma/fighter/_/id/4079314/aleksandar-rakic",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Aleksandar+Rakic&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "01b0521075aaa4e3739a5ca62d23c341292c37e0093b2a1466d67c90eef4e816",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "alex-perez",
+    "name": "Alex Perez",
+    "url": "https://ufc.com/images/2026-08/PEREZ_ALEX_08-29.png",
+    "sourceSize": [
+      520,
+      325
+    ],
+    "sourceSha256": "688bc7350d3b3707fe9abb00e92998ad07d085ff80fb44102e4b24389615dd8f",
+    "identity": "Alex Perez | UFC athlete page",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Alex+Perez&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/alex-perez",
+    "ufcCandidate": [
+      "https://ufc.com/images/2026-08/PEREZ_ALEX_08-29.png",
+      520,
+      325,
+      "688bc7350d3b3707fe9abb00e92998ad07d085ff80fb44102e4b24389615dd8f"
+    ],
+    "espnAttempt": [
+      null,
+      null,
+      null,
+      "No unique exact ESPN MMA match with photo"
+    ],
+    "crop": [
+      97,
+      -3,
+      422,
+      322
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      325,
+      325
+    ],
+    "outputSha256": "8d095ce3fd7086c0e5b40b93e2c1ffb5ed887f616a4b46248182ef3adb5d2595",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "alexia-thainara",
+    "name": "Alexia Thainara",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5075992.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "81153b1f70467976e9e7a4e9f46501499fac72a769f30c89a57d7df857fc82e4",
+    "identity": "Alexia Thainara | https://www.espn.com/mma/fighter/_/id/5075992/alexia-thainara",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Alexia+Thainara&limit=20",
+    "crop": [
+      82,
+      -15,
+      518,
+      421
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "c3361e51a40a4f63611a722a2a5369d8cd8707d9fc8b8717e028be53b266824e",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "amanda-lemos",
+    "name": "Amanda Lemos",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4233196.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "e9da711c21ba9a4f2e9551989d4c9ca12688d146631660c32429b31ddb3c06bc",
+    "identity": "Amanda Lemos | https://www.espn.com/mma/fighter/_/id/4233196/amanda-lemos",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Amanda+Lemos&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "da25023a591e09621254adf4f888b513cce40b42fc3536c9bc0fcde582089b97",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "angela-hill",
+    "name": "Angela Hill",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3115931.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "877438bbcffb1823fcf630c8b04274477f614debb78a82d8bb85a1920baf7916",
+    "identity": "Angela Hill | https://www.espn.com/mma/fighter/_/id/3115931/angela-hill",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Angela+Hill&limit=20",
+    "crop": [
+      82,
+      -12,
+      518,
+      424
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "9b1c45e5de795fb5a77c2459cce6cece283989ab5e0705f38ceecd88934bcdbe",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "anthony-hernandez",
+    "name": "Anthony Hernandez",
+    "url": "https://ufc.com/images/2026-08/HERNANDEZ_ANTHONY_08-22.png",
+    "sourceSize": [
+      520,
+      325
+    ],
+    "sourceSha256": "27994d5e098430a3c668a6000c335e3a57bbe8935d9409ff24571ea4d95135d3",
+    "identity": "Anthony Hernandez | UFC athlete page",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Anthony+Hernandez&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/anthony-hernandez",
+    "ufcCandidate": [
+      "https://ufc.com/images/2026-08/HERNANDEZ_ANTHONY_08-22.png",
+      520,
+      325,
+      "27994d5e098430a3c668a6000c335e3a57bbe8935d9409ff24571ea4d95135d3"
+    ],
+    "espnAttempt": [
+      null,
+      null,
+      null,
+      "No unique exact ESPN MMA match with photo"
+    ],
+    "crop": [
+      97,
+      -5,
+      422,
+      320
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      325,
+      325
+    ],
+    "outputSha256": "839be3f9e1261e8537eb7ca3837aac1973bfd0dbc44294d6577c97c6bd75bfdc",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "anthony-wint",
+    "name": "Anthony Wint",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3128853.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "5f535cd642d28e219b0777ddaa95ed48722bcbba88e217282b05a6d8cea08cc7",
+    "identity": "Verified registry / local mapping anthony-wint",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "146feb7a471c35e08463c22716093d36f36d568ad889137d7fd468124729fe57",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "aoriqileng",
+    "name": "Aoriqileng",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4389085.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "02aeb0e3f874799b927cd436d5d3490119ecbf11e8c417d736140f0ad7ee7edf",
+    "identity": "Aoriqileng | https://www.espn.com/mma/fighter/_/id/4389085/aoriqileng",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Aoriqileng&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "4c8cc3dd6b6ba42d810e069d802d22faaaac7cf04d5702626482b0d3dc4883ac",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "axel-sola",
+    "name": "Axel Sola",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5245078.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "45ce6c2bc4548fe3627a2d04e42201483364149d299da0df66ca4393ae4a0f5e",
+    "identity": "Axel Sola | https://www.espn.com/mma/fighter/_/id/5245078/axel-sola",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Axel+Sola&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "9e9cbde88a760416afa0ab7f7ed8bbf7b0a3e3c3d0ada89e13a9293e8ac3b7f5",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "belal-muhammad",
+    "name": "Belal Muhammad",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3172112.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "e8304a9abf90c022fb0240ced5b3c9924e1b373ca58e836234ac5484ab72c233",
+    "identity": "Belal Muhammad | https://www.espn.com/mma/fighter/_/id/3172112/belal-muhammad",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Belal+Muhammad&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "a880c443a56acd2527d86002a64e8ad2f324d60f75b9a5ef16a8a69b0208d215",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "benoit-saint-denis",
+    "name": "Benoit Saint Denis",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4895362.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "207427f19051fbd8006ec3493478e4a58166614b7257b43f7cb02f2256ac887e",
+    "identity": "Benoît Saint Denis | https://www.espn.com/mma/fighter/_/id/4895362/benoit-saint-denis",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Benoit+Saint+Denis&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "9f43e5f84964d5d63cd28a8ca22e94c1693d0fae731a7ea4e2fa3526bd696191",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "billy-quarantillo",
+    "name": "Billy Quarantillo",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3900088.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "cef8c05b19ce4a1ff23169a69f94218c8da2b9e908bfb5f533d133e09287ef66",
+    "identity": "Billy Quarantillo | https://www.espn.com/mma/fighter/_/id/3900088/billy-quarantillo",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Billy+Quarantillo&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "aa9ad6c7fcd0633c78fd98ab02d8b457c0740f7c8b8d087319e28fd19b9f8379",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  }
+]
