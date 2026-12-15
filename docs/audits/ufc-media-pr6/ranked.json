@@ -1,0 +1,702 @@
+[
+  {
+    "slug": "jon-jones",
+    "page": "https://www.ufc.com/athlete/jon-jones",
+    "title": "Jon Jones",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-10/JONES_JON_L.png?itok=ZKUJM0wq",
+    "url": "https://ufc.com/images/2025-10/JONES_JON_L.png",
+    "native": [
+      1024,
+      2048
+    ],
+    "sourceSHA256": "faee0b289160b1719061e22cc40378ff9ff679ea0b3f685bd3745088b2ffa216",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "6195291af96bf56c2e34388f9f497944fe24d636660a0cf8c354aa2260e29743"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "kamaru-usman",
+    "page": "https://www.ufc.com/athlete/kamaru-usman",
+    "title": "Kamaru Usman",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-06/USMAN_KAMARU_L_06-14.png?itok=_E2PDHo4",
+    "url": "https://ufc.com/images/2025-06/USMAN_KAMARU_L_06-14.png",
+    "native": [
+      1039,
+      3324
+    ],
+    "sourceSHA256": "9e4b5f8d9846b8795804ac80187c503bb73bc79eb47b1056fe7954093aa0e4d7",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "75232c8f79e49bdfabc93741bd90a054869ea9201aba991373ea096e9ccd8dcc"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "max-holloway",
+    "page": "https://www.ufc.com/athlete/max-holloway",
+    "title": "Max Holloway",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2024-04/HOLLOWAY_MAX_L_04-13.png?itok=mcRfmIq0",
+    "url": "https://ufc.com/images/2024-04/HOLLOWAY_MAX_L_04-13.png",
+    "native": [
+      923,
+      3324
+    ],
+    "sourceSHA256": "80345fa4cf452c0451e2ed6d4a41aa035dc62cd7bdc88bbf064037e96eb015e3",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "16bd7a259f98d513d29052a76df4f11f19741ab5439446957e2e860310afb365"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "aljamain-sterling",
+    "page": "https://www.ufc.com/athlete/aljamain-sterling",
+    "title": "Aljamain Sterling",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-11/STERLING_ALJAMAIN_L_11-21.png?itok=6rVTAB8X",
+    "url": "https://ufc.com/images/2026-11/STERLING_ALJAMAIN_L_11-21.png",
+    "native": [
+      1041,
+      3324
+    ],
+    "sourceSHA256": "b7dc844b0ff35f0fc7da0558e4f4e10fe35c83aa49faff7456eceb4a6a10ed6b",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "6f31403a6c4931eef8cfd1d71e7d4da86752edd257006d16c36cfdd0b130a900"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "justin-gaethje",
+    "page": "https://www.ufc.com/athlete/justin-gaethje",
+    "title": "Justin Gaethje",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-06/GAETHJE_JUSTIN_R_BELT_06-14.png?itok=cyzUtrXX",
+    "url": "https://ufc.com/images/2026-06/GAETHJE_JUSTIN_R_BELT_06-14.png",
+    "native": [
+      1143,
+      3324
+    ],
+    "sourceSHA256": "a51abb2a885e04debb3bf50cb29aaecba104e65358fe740d57fb622816710924",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "29a4728c6daaecda82f5b65a96bf3760b8c9f590f246c64bbdaaf4b2161461ce"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "leon-edwards",
+    "page": "https://www.ufc.com/athlete/leon-edwards",
+    "title": "Leon Edwards",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-11/EDWARDS_LEON_L_11-15.png?itok=sqp_GH1G",
+    "url": "https://ufc.com/images/2025-11/EDWARDS_LEON_L_11-15.png",
+    "native": [
+      927,
+      3324
+    ],
+    "sourceSHA256": "7c6b208ef54349cc6b52a0e37d4d4a17697f6c6408f233031ada32e490b34ff7",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "481d198fcbbf59d44a0f95b00d1a3d4fab2a7f77391defe4558507ffd8c0acb9"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "ilia-topuria",
+    "page": "https://www.ufc.com/athlete/ilia-topuria",
+    "title": "Ilia Topuria",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-06/TOPURIA_ILIA_L_06-28.png?itok=DRPWPNCZ",
+    "url": "https://ufc.com/images/2025-06/TOPURIA_ILIA_L_06-28.png",
+    "native": [
+      998,
+      3324
+    ],
+    "sourceSHA256": "7bab189ea7f69b3e11a230146faca30945a87787651d6ae1ecaae1e5f789f3f1",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "88ae16d9f54c596607d7929fca116273f5dbb8a6fe4f8fce0873d3e8e049698c"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "robert-whittaker",
+    "page": "https://www.ufc.com/athlete/robert-whittaker",
+    "title": "Robert Whittaker",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-07/WHITTAKER_ROBERT_L_07-26.png?itok=9PCu_K6-",
+    "url": "https://ufc.com/images/2025-07/WHITTAKER_ROBERT_L_07-26.png",
+    "native": [
+      1052,
+      3324
+    ],
+    "sourceSHA256": "54dd12aba43a82034b79575043080ceb8342870f245851b6149c7e7fab51bc79",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "1b381a829b57b435bd03c4f8e486bb8cc758842f71f2154acdf2566ad9a0bdbb"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "sean-strickland",
+    "page": "https://www.ufc.com/athlete/sean-strickland",
+    "title": "Sean Strickland",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2024-01/STRICKLAND_SEAN_L_BELT_01-20.png?itok=4lpTjgRZ",
+    "url": "https://ufc.com/images/2024-01/STRICKLAND_SEAN_L_BELT_01-20.png",
+    "native": [
+      1350,
+      3324
+    ],
+    "sourceSHA256": "a11daad88b7124d72c5be89b0ac505322988c4b59e66025e1aef69efd6db7ad5",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "1b90383aa6cb1b8d7c3c2035f5e1fc27f2dfeac78eff27018dd3a9adc48730b8"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "deiveson-figueiredo",
+    "page": "https://www.ufc.com/athlete/deiveson-figueiredo",
+    "title": "Deiveson Figueiredo",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-10/FIGUEIREDO_DEIVESON_L_10-03.png?itok=EGUr0olh",
+    "url": "https://ufc.com/images/2026-10/FIGUEIREDO_DEIVESON_L_10-03.png",
+    "native": [
+      1218,
+      3324
+    ],
+    "sourceSHA256": "1d7bfad8fcb23e64123e09e82d8cc261bfdd0f5dde174b84d0f1abb7990c60bf",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "436b1833560af0396f5d8ec49d1b5c16f3db5a5bcdafd92ceb70bac3fd924819"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "conor-mcgregor",
+    "page": "https://www.ufc.com/athlete/conor-mcgregor",
+    "title": "Conor McGregor",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-07/MCGREGOR_CONOR_L_07-11.png?itok=oPFhXwIA",
+    "url": "https://ufc.com/images/2026-07/MCGREGOR_CONOR_L_07-11.png",
+    "native": [
+      1186,
+      3324
+    ],
+    "sourceSHA256": "cf8d8982f67e075ff813acab2db347d41ac9e8775bd6a81bbc00b33e7373dfb4",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "f53ffa63b064dae13969375b0984454779ee1851723c1977f2392e0bdbfbf8dc"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "brandon-moreno",
+    "page": "https://www.ufc.com/athlete/brandon-moreno",
+    "title": "Brandon Moreno",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/MORENO_BRANDON_L_12-12.png?itok=8adA0MOI",
+    "url": "https://ufc.com/images/2026-12/MORENO_BRANDON_L_12-12.png",
+    "native": [
+      1058,
+      3324
+    ],
+    "sourceSHA256": "a7bce8033e011ef648ce04fdd9efe36612d9a51b4fee1fb33f6a65bb4bb1eb55",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "b0cc4e522b8ade2b87307e968568b460d9519a74501452e7bbe0383e7a606b1b"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "tom-aspinall",
+    "page": "https://www.ufc.com/athlete/tom-aspinall",
+    "title": "Tom Aspinall",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2023-07/ASPINALL_TOM_L_07-22.png?itok=XWQCc5cc",
+    "url": "https://ufc.com/images/2023-07/ASPINALL_TOM_L_07-22.png",
+    "native": [
+      1163,
+      3324
+    ],
+    "sourceSHA256": "5c388f2ca825bfcc8fe679ec38984d274320cf9485506b5fbc3ca05ee4b24f8e",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "1c6e05282a4065d8f474fc3b82a92eabb2aaf4ba0a7e00991a5842a3672f3747"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "dricus-du-plessis",
+    "page": "https://www.ufc.com/athlete/dricus-du-plessis",
+    "title": "Dricus Du Plessis",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-07/DU_PLESSIS_DRICUS_L_07-18.png?itok=ms17eNrc",
+    "url": "https://ufc.com/images/2026-07/DU_PLESSIS_DRICUS_L_07-18.png",
+    "native": [
+      1110,
+      3324
+    ],
+    "sourceSHA256": "0e3c611bf826d09d4544df26b75825291bc7fc4b1794c3680a252ce63e9b842b",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "2476e692fbca13ec3f644464703c549ca76f45530c3820d2fa2092366223840b"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "khamzat-chimaev",
+    "page": "https://www.ufc.com/athlete/khamzat-chimaev",
+    "title": "Khamzat Chimaev",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-05/CHIMAEV_KHAMZAT_L_10-26.png?itok=j3RFR7hz",
+    "url": "https://ufc.com/images/2025-05/CHIMAEV_KHAMZAT_L_10-26.png",
+    "native": [
+      909,
+      3324
+    ],
+    "sourceSHA256": "24e420ab0133acc505ef8561492f46553ecfd5d574e67521cc707cb0c09303fd",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "8802b4876f53c2280a0d828b5487ca8686691c61336391f7850da0598b6d6fb7"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "sean-omalley",
+    "page": "https://www.ufc.com/athlete/sean-omalley",
+    "title": "Sean O'Malley",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-06/OMALLEY_SEAN_L_06-14.png?itok=mk-P63ge",
+    "url": "https://ufc.com/images/2026-06/OMALLEY_SEAN_L_06-14.png",
+    "native": [
+      962,
+      3324
+    ],
+    "sourceSHA256": "0cdaae1f389e5c2dffe75efc594b05550cbddc42c31f53d3bc77767cea738559",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "e18332469148cde5a4a65df48af2c9086512ae73f40b91c3aaf41855b19dbde3"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "paddy-pimblett",
+    "page": "https://www.ufc.com/athlete/paddy-pimblett",
+    "title": "Paddy Pimblett",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-01/5/PIMBLETT_PADDY_L_07-27.png?itok=SOnIEjUC",
+    "url": "https://ufc.com/images/2025-01/5/PIMBLETT_PADDY_L_07-27.png",
+    "native": [
+      935,
+      3324
+    ],
+    "sourceSHA256": "a1b3dc66731c5c4c32996f4e6ca0540655f7a05c4a5377da538bbd2ac524fbf2",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "536c090786393ce6d811c0f4537b90331a24c6a420e563d9bb1da34cca83ceca"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "valentina-shevchenko",
+    "page": "https://www.ufc.com/athlete/valentina-shevchenko",
+    "title": "Valentina Shevchenko",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-11/SHEVCHENKO_VALENTINA_L_BELT_11-15.png?itok=4KuKr99O",
+    "url": "https://ufc.com/images/2025-11/SHEVCHENKO_VALENTINA_L_BELT_11-15.png",
+    "native": [
+      1132,
+      3324
+    ],
+    "sourceSHA256": "bdb5df01835b35feadaa8b1110595738cd89d26c7c2669ead3facf4fd7986fb2",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "59d199d664c5c24d01e1acb2f56ff9125364d15ecdb94db0d47ca3a1e940636f"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "zhang-weili",
+    "page": "https://www.ufc.com/athlete/zhang-weili",
+    "title": "Zhang Weili",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2022-06/d6bd47bc-d423-4ae8-9073-f0abd7777751%252FWEILI_ZHANG_L_06-11.png?itok=QDyjRoZ7",
+    "url": "https://ufc.com/images/2022-06/d6bd47bc-d423-4ae8-9073-f0abd7777751%252FWEILI_ZHANG_L_06-11.png",
+    "native": [
+      997,
+      3324
+    ],
+    "sourceSHA256": "53872e8ba238a507c7e8d282d21d223003da5dae9ee919a4f3c5ad1167fbb4d2",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "0e0726ce3cf13f6869aaa7c1038d58df18b16a98278a66a3887561734d930f78"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "rose-namajunas",
+    "page": "https://www.ufc.com/athlete/rose-namajunas",
+    "title": "Rose Namajunas",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-06/NAMAJUNAS_ROSE_L_06-14.png?itok=SA42vJhp",
+    "url": "https://ufc.com/images/2025-06/NAMAJUNAS_ROSE_L_06-14.png",
+    "native": [
+      1015,
+      3324
+    ],
+    "sourceSHA256": "e28418197df11f2dd442ab648705596e96aea1b0a6210da1b57b3117c48aded5",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "4d8165efded068deeb58a317d406555a6775d0eea02053db4643c23169bb1954"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "jessica-andrade",
+    "page": "https://www.ufc.com/athlete/jessica-andrade",
+    "title": "Jéssica Andrade",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-08/ANDRADE_JESSICA_L_08-16.png?itok=EG1JyXfD",
+    "url": "https://ufc.com/images/2025-08/ANDRADE_JESSICA_L_08-16.png",
+    "native": [
+      901,
+      3324
+    ],
+    "sourceSHA256": "da7254b7cae791f234d0807f16aac5b470ab4e081b1f73cd7b246410bdbf1c94",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "e620256c3efbe6ecce57365cd253f65eedb8b7f81c1ae78160b019088bb7af59"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "alexa-grasso",
+    "page": "https://www.ufc.com/athlete/alexa-grasso",
+    "title": "Alexa Grasso",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-03/GRASSO_ALEXA_L_03-28.png?itok=O9csNdaV",
+    "url": "https://ufc.com/images/2026-03/GRASSO_ALEXA_L_03-28.png",
+    "native": [
+      945,
+      3324
+    ],
+    "sourceSHA256": "ddc34fb6cbdea4de1a602b261a38559318116d7f7d096e8c7b8c6609889b0901",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "da027279bbe5a650dc369a787efee876df9e3164b0237fce54386fa2a3344647"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "julianna-pena",
+    "page": "https://www.ufc.com/athlete/julianna-pena",
+    "title": "Julianna Peña",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2022-08/PENA_JULIANNA_L_12-11.png?itok=sk8A1suM",
+    "url": "https://ufc.com/images/2022-08/PENA_JULIANNA_L_12-11.png",
+    "native": [
+      883,
+      3324
+    ],
+    "sourceSHA256": "ebf10ba2266dce12a999b4d19b190602f128c4b1a4355493919442fa1fd15bbd",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "39483c5dffbd6a38463d9cbf53cf707940122a39d15c86ebe7150d6d0106d18a"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "miesha-tate",
+    "page": "https://www.ufc.com/athlete/miesha-tate",
+    "title": "Miesha Tate",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-01/5/TATE_MIESHA_L_12-02.png?itok=F-jJbygf",
+    "url": "https://ufc.com/images/2025-01/5/TATE_MIESHA_L_12-02.png",
+    "native": [
+      1049,
+      3324
+    ],
+    "sourceSHA256": "4ecc57b96610f521f2c35534796afbaaaaf22b8a8a88270b0f5e06e1b21b1463",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "837578ba92ebb7962e86d1816d0e368f08c44ebaaacb17990e548fe0ab766127"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "rafael-dos-anjos",
+    "page": "https://www.ufc.com/athlete/rafael-dos-anjos",
+    "title": "Rafael Dos Anjos",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-10/DOS_ANJOS_RAFAEL_L_10-03.png?itok=7LT0ljgc",
+    "url": "https://ufc.com/images/2026-10/DOS_ANJOS_RAFAEL_L_10-03.png",
+    "native": [
+      1116,
+      3324
+    ],
+    "sourceSHA256": "8ddfe3c0cb7a4d9d31c55f915d975469ad36ec0e74f5f0c821a91ad471b58d02",
+    "before": null,
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "dc67f706b969f803f8cca44e03eeb84417657b07e669095199ba658f7bdfaa81"
+    },
+    "action": "add",
+    "reason": "Missing dedicated spotlight",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  }
+]
