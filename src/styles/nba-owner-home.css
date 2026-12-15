@@ -167,48 +167,11 @@
 
 .nba-hq-owner__player {
   display: grid;
-  grid-template-columns: minmax(104px, .64fr) minmax(0, 1.36fr);
-  height: 156px;
-  min-height: 156px;
   overflow: hidden;
   border: 1px solid rgba(242, 163, 65, .49);
   border-radius: 16px;
   background: linear-gradient(130deg, #0b1929, #102443 85%);
 }
-.nba-hq-owner__photo {
-  position: relative;
-  display: block;
-  min-width: 0;
-  min-height: 156px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #16263a, #102035);
-}
-.nba-hq-owner__photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 65%, rgba(10,25,45,.8));
-  pointer-events: none;
-}
-.nba-hq-owner__photo img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 22%;
-  transform: scale(1.13) translateY(-3px);
-  transform-origin: 50% 100%;
-}
-.nba-hq-owner__player-copy {
-  display: grid;
-  align-content: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 8px 10px 8px 7px;
-}
-.nba-hq-owner__player-copy > span,
 .nba-hq-owner__weekly-pending > span {
   color: var(--nba-hq-orange);
   font-size: 8px;
@@ -216,74 +179,13 @@
   letter-spacing: .12em;
   white-space: nowrap;
 }
-.nba-hq-owner__player-copy h3,
 .nba-hq-owner__weekly-pending h3 {
   margin: 0;
   font-size: clamp(20px, 5.7vw, 28px);
   letter-spacing: -.045em;
   line-height: .97;
 }
-.nba-hq-owner__player-copy h3 a {
-  color: #fff;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.nba-hq-owner__player-copy > strong {
-  overflow: hidden;
-  color: #d5dde5;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .03em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.nba-hq-owner__week-context {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  color: #e4ad71;
-  font-size: 7px;
-  font-weight: 900;
-  letter-spacing: .02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.nba-hq-owner__stats {
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 4px;
-  margin: 3px 0 1px;
-  min-width: 0;
-}
-.nba-hq-owner__stats div,
 .nba-hq-owner__team-stats span { display: grid; gap: 1px; min-width: 0; }
-.nba-hq-owner__stats b {
-  color: white;
-  font-size: 10px;
-  line-height: 1;
-}
-.nba-hq-owner__stats small {
-  color: #bfc8d2;
-  font-size: 7px;
-  font-weight: 900;
-  line-height: 1;
-  white-space: nowrap;
-}
-.nba-hq-owner__watch {
-  display: grid;
-  place-items: center;
-  min-height: 32px;
-  margin-top: 2px;
-  border: 1px solid #efb77e;
-  border-radius: 11px;
-  background: linear-gradient(110deg,#9b471c 5%,#b45e28 73%,#cf8b4e 100%);
-  box-shadow: inset 0 -3px 0 #663417;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 950;
-  letter-spacing: .055em;
-  text-decoration: none;
-}
 .nba-hq-owner__player:has(.nba-hq-owner__weekly-pending) { height: 78px; min-height: 78px; background: #1b232b; }
 .nba-hq-owner__weekly-pending { grid-column: 1/-1; display: grid; align-content: center; gap: 4px; padding: 10px; }
 .nba-hq-owner__weekly-pending h3 { font-size: 14px; }
@@ -425,15 +327,10 @@
   .nba-hq-owner__picks-grid strong { font-size: 14px; }
   .nba-hq-owner__picks-grid a { padding-inline: 6px; font-size: 8px; }
   .nba-hq-owner__picks-grid small, .nba-hq-owner__picks-grid span { font-size: 7px; }
-  .nba-hq-owner__player-copy h3 { font-size: clamp(18px, 5.2vw, 23px); }
 }
 @media (max-width: 380px) {
   .nba-hq-owner__daily { gap: 6px; padding-inline: 9px; }
   .nba-hq-owner__daily-result { grid-template-columns: 1fr; gap: 4px; min-width: 62px; padding-left: 8px; }
-  .nba-hq-owner__player { grid-template-columns: minmax(100px, .64fr) minmax(0,1.36fr); }
-  .nba-hq-owner__player-copy { gap: 3px; padding-inline: 5px; }
-  .nba-hq-owner__stats b { font-size: 9px; }
-  .nba-hq-owner__stats small { font-size: 6px; }
   .nba-hq-owner__team-stats small { font-size: 6px; }
   .nba-hq-owner__team-link { grid-template-columns: 50px minmax(0,1fr); gap: 6px; }
   .nba-hq-owner__team-link img { width: 50px; height: 50px; }
@@ -459,117 +356,6 @@
 .nba-hq-owner__team-stats b { font-size:10px; }
 .nba-hq-owner__team-stats small { font-size:6px; }
 
-/* Permanent NBA Spotlight presentation, locked to Football's portrait/card/button
-   treatment. NBA contributes only its seven-day stats, date and team palette. */
-.nba-hq-owner__player {
-  display: grid;
-  grid-template-columns: minmax(110px, .68fr) minmax(0, 1.32fr);
-  height: auto;
-  min-height: 176px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--nba-player-secondary, #c48d4a) 45%, #314557);
-  border-radius: 16px;
-  background:
-    linear-gradient(90deg, var(--nba-player-secondary, #c48d4a) 0 3px, transparent 3px),
-    radial-gradient(ellipse at 95% 80%, color-mix(in srgb, var(--nba-player-secondary, #c48d4a) 52%, transparent), transparent 62%),
-    linear-gradient(113deg,
-      color-mix(in srgb, var(--nba-player-primary, #c48d4a) 28%, #080c11) 0%,
-      #080c11 46%,
-      color-mix(in srgb, var(--nba-player-secondary, #c48d4a) 42%, #080c11) 100%);
-}
-.nba-hq-owner__photo {
-  position: relative;
-  display: block;
-  min-width: 0;
-  min-height: 176px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: #111820;
-}
-.nba-hq-owner__photo::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: var(--nba-player-secondary, #c48d4a);
-  pointer-events: none;
-}
-.nba-hq-owner__photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 58%, rgba(7, 11, 15, .9));
-  pointer-events: none;
-}
-.nba-hq-owner__photo img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 176px;
-  /* ESPN transparent square headshots fill the full-height portrait well
-     when scaled by height. Contain made the player's head tiny and low. */
-  object-fit: cover;
-  object-position: 50% 35%;
-  transform: none;
-  pointer-events: none;
-}
-.nba-hq-owner__player-copy {
-  display: grid;
-  align-content: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 11px 11px 11px 8px;
-}
-.nba-hq-owner__player-copy > span {
-  color: color-mix(in srgb, var(--nba-player-secondary, #c48d4a) 70%, #f4f5f6);
-  font-size: 8px;
-  font-weight: 950;
-  letter-spacing: .13em;
-}
-.nba-hq-owner__player-copy h3 {
-  font-size: clamp(22px, 5.9vw, 31px);
-  line-height: .95;
-}
-.nba-hq-owner__player-copy > strong {
-  color: #d5dde5;
-  font-size: 9px;
-  letter-spacing: .08em;
-}
-.nba-hq-owner__week-context {
-  color: #bac4cc;
-  font-size: 8px;
-  letter-spacing: .025em;
-}
-.nba-hq-owner__stats {
-  gap: 5px;
-  margin: 4px 0 2px;
-}
-.nba-hq-owner__stats b { font-size: 10px; }
-.nba-hq-owner__stats small { color: #a6b2be; font-size: 6px; letter-spacing: 0; }
-.nba-hq-owner__watch {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  margin-top: 3px;
-  border: 1px solid color-mix(in srgb, var(--nba-player-primary, #c48d4a) 72%, white);
-  border-radius: 11px;
-  background: linear-gradient(110deg,
-    var(--nba-player-primary, #c48d4a) 5%,
-    color-mix(in srgb, var(--nba-player-primary, #c48d4a) 88%, var(--nba-player-secondary, #c48d4a)) 73%,
-    var(--nba-player-secondary, #c48d4a) 100%);
-  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--nba-player-secondary, #c48d4a) 85%, #000);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 950;
-  letter-spacing: .06em;
-}
 .nba-hq-owner__team { height: auto; min-height: 104px; }
 .nba-hq-owner__team-identity {
   display: flex;
@@ -598,23 +384,7 @@
 .nba-hq-owner__team-standing > b:last-child {
   color: color-mix(in srgb, var(--nba-week-team, #c48d4a) 67%, white);
 }
-@media (max-width: 430px) {
-  .nba-hq-owner__player {
-    grid-template-columns: minmax(104px, .64fr) minmax(0, 1.36fr);
-    min-height: 170px;
-  }
-  .nba-hq-owner__photo,
-  .nba-hq-owner__photo img { min-height: 170px; }
-  .nba-hq-owner__player-copy { padding: 10px 9px 10px 7px; }
-  .nba-hq-owner__player-copy h3 { font-size: 22px; }
-  .nba-hq-owner__stats b { font-size: 9px; }
-  .nba-hq-owner__stats small { font-size: 5.5px; }
-}
 @media (max-width: 360px) {
-  .nba-hq-owner__player-copy > strong,
-  .nba-hq-owner__week-context { font-size: 7px; }
-  .nba-hq-owner__stats b { font-size: 8px; }
-  .nba-hq-owner__stats small { font-size: 5px; }
   .nba-hq-owner__team-identity { column-gap: 6px; }
   .nba-hq-owner__team-standing { gap: 2px 5px; font-size: 8px; }
 }

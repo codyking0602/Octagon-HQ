@@ -101,7 +101,8 @@ describe("NBA weekly feed safety", () => {
     const player={...valid.player,highlightUrl:null,highlightSourceChannelId:undefined};
     expect(readVerifiedNbaWeekly({...valid,publishedAt:"2026-10-24T00:00:00Z",player})?.player.name).toBe("Example Player");
     expect(readVerifiedNbaWeekly({...valid,publishedAt:"2026-10-24T00:00:00Z",player:{...player,channelUrl:"https://example.com"}})).toBeNull();
-    expect(owner).toContain("weekly.player.highlightUrl ? \"WATCH HIGHLIGHT ↗\" : \"NBA CHANNEL ↗\"");
+    expect(owner).toContain("video={weekly.player.highlightUrl}");
+    expect(owner).toContain("channel={weekly.player.channelUrl}");
     expect(owner).not.toContain("weekly.team.highlightUrl");
     expect(owner).not.toContain("weekly.player.summary");
     expect(owner).not.toContain("weekly.team.summary");
@@ -114,47 +115,12 @@ describe("NBA weekly feed safety", () => {
 });
 
 describe("locked NBA / Football Spotlight presentation parity", () => {
-  const footballCss = readFileSync("src/styles/home-football-hq.css", "utf8");
-  const locked = css.slice(css.indexOf("/* Permanent NBA Spotlight presentation"));
-  it("uses Football's full-height cover portrait, photo gradient and two-color bottom strip", () => {
-    expect(footballCss).toContain("object-fit: cover;");
-    expect(footballCss).toContain("object-position: 50% 35%;");
-    expect(locked).toContain("object-fit: cover;");
-    expect(locked).toContain("object-position: 50% 35%;");
-    expect(locked).toContain("min-height: 176px;");
-    expect(locked).toContain("transparent 58%, rgba(7, 11, 15, .9)");
-    expect(locked).toContain("background: var(--nba-player-secondary, #c48d4a);");
-    expect(locked).not.toContain("object-fit: contain;");
-  });
-  it("locks the same two-color fade, border, bar, label and primary-to-secondary CTA for both sports", () => {
-    const declaration = (sheet: string, selector: string, property: string) =>
-      sheet.split(selector + " {").slice(1)
-        .map((part) => part.split("}")[0]?.match(new RegExp(property + ":\\s*([^;]+);"))?.[1] ?? "")
-        .filter(Boolean).at(-1) ?? "";
-    const normalize = (value: string) => value
-      .replaceAll("var(--nba-player-primary, #c48d4a)", "PRIMARY")
-      .replaceAll("var(--player-team-color)", "PRIMARY")
-      .replaceAll("var(--nba-player-secondary, #c48d4a)", "SECONDARY")
-      .replaceAll("var(--player-team-secondary)", "SECONDARY")
-      .replace(/\s+/g, "");
-    const pairs: Array<[string, string, string]> = [
-      [".football-player-spotlight", ".nba-hq-owner__player", "background"],
-      [".football-player-spotlight", ".nba-hq-owner__player", "border"],
-      [".football-player-spotlight__media::before", ".nba-hq-owner__photo::before", "background"],
-      [".football-player-spotlight__copy > span", ".nba-hq-owner__player-copy > span", "color"],
-      [".football-player-spotlight__copy a", ".nba-hq-owner__watch", "background"],
-      [".football-player-spotlight__copy a", ".nba-hq-owner__watch", "border"],
-      [".football-player-spotlight__copy a", ".nba-hq-owner__watch", "box-shadow"],
-    ];
-    for (const [footballSelector, nbaSelector, property] of pairs) {
-      const footballValue = normalize(declaration(footballCss, footballSelector, property));
-      const nbaValue = normalize(declaration(locked, nbaSelector, property));
-      expect(footballValue, footballSelector + " " + property).not.toBe("");
-      expect(nbaValue, nbaSelector + " " + property).toBe(footballValue);
-    }
-    expect(locked).toContain("@media (max-width: 430px)");
-    expect(owner).toContain("nbaTeamSecondaryColor(playerTeamId ??");
-    expect(owner).not.toContain("--nba-player-button");
+  it("shares the player layout with football and resolves the athlete’s own team", () => {
+    expect(owner).toContain("<CenterStage");
+    expect(owner).toContain("nbaTeamLogoSrc(playerTeamId");
+    expect(owner).toContain("nbaTeamColor(playerTeamId");
+    expect(owner).toContain("nbaTeamSecondaryColor(playerTeamId");
+    expect(owner).toContain("stats={weekly.player.stats}");
   });
   it("keeps NBA weekly averages while moving season context beside the team name", () => {
     expect(owner).toContain("nbaSpotlightWeekLabel(weekly.weekStart, weekly.weekEnd)");
@@ -165,6 +131,6 @@ describe("locked NBA / Football Spotlight presentation parity", () => {
     expect(owner).toContain("{weekly.team.record} THIS WEEK");
     expect(owner).not.toContain("AS OF");
     expect(owner).not.toContain("{weekly.team.seasonRecord} SEASON");
-    expect(locked).toContain("flex-wrap: wrap;");
+    expect(css).toContain("flex-wrap: wrap;");
   });
 });

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { nbaSpotlightWeekLabel, readVerifiedNbaWeekly } from "./nbaWeeklySpotlight";
 
 const css = readFileSync("src/styles/nba-owner-home.css", "utf8");
-const football = readFileSync("src/styles/home-football-hq.css", "utf8");
+const shared = readFileSync("src/features/home/spotlight/centerStage.module.css", "utf8");
 const component = readFileSync("src/features/nba/NbaOwnerHomeHq.tsx", "utf8");
 const current = JSON.parse(readFileSync("public/nba-weekly/active.json", "utf8")) as {
   player: { profileUrl: string; highlightUrl: string; gamesPlayed: number; summary?: string };
@@ -20,13 +20,12 @@ function rules(selector: string) {
 
 describe("Basketball HQ locked Football mobile sizing", () => {
   it("matches Football's compact picks, Daily, and player spotlight geometry", () => {
-    expect(football).toContain(".football-hq--compact-preview .football-player-spotlight {");
-    expect(football).toContain("min-height: 156px;");
+    expect(component).toContain("<CenterStage");
     expect(rules(".nba-hq-owner__picks")).toContain("height: 76px;");
     expect(rules(".nba-hq-owner__daily")).toContain("height: 63px;");
-    expect(rules(".nba-hq-owner__player")).toContain("height: 156px;");
+    expect(shared).toContain("height: 176px;");
     expect(rules(".nba-hq-owner__team")).toContain("height: 133px;");
-    expect(rules(".nba-hq-owner__watch")).toContain("min-height: 32px;");
+    expect(shared).toContain("height: 35px;");
     expect(css).toContain("@media (max-width: 350px)");
   });
   it("never renders player or team summaries and retains Football-sized cards", () => {
@@ -36,7 +35,7 @@ describe("Basketball HQ locked Football mobile sizing", () => {
     expect(current.player.gamesPlayed).toBeGreaterThanOrEqual(2);
     expect(current.player.gamesPlayed).toBeLessThanOrEqual(7);
     expect(component).toContain("weekly.player.gamesPlayed");
-    expect(css).toContain(".nba-hq-owner__week-context");
+    expect(shared).toContain(".context");
     expect(current.team.summary).toBeUndefined();
     expect(component).not.toContain('<b aria-hidden="true">›</b>');
     expect(readVerifiedNbaWeekly(current)).not.toBeNull();
@@ -48,7 +47,7 @@ describe("Basketball HQ locked Football mobile sizing", () => {
     expect(css).toContain("rgba(242, 163, 65, .40)");
     expect(css).toContain("rgba(242, 163, 65, .49)");
     expect(css).toContain("font-size: 7px;");
-    expect(rules(".nba-hq-owner__player")).toContain("height: 156px;");
+    expect(shared).toContain("height: 176px;");
     expect(rules(".nba-hq-owner__team")).toContain("height: 133px;");
     const selector = readFileSync("src/styles/home-sport-chooser.css", "utf8");
     expect(selector).not.toContain('.home-sport-chooser[data-home-sport="nba"]');
