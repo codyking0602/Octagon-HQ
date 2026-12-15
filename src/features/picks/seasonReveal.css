@@ -1,0 +1,61 @@
+.ufc-replay,.ufc-film button,.ufc-film a {
+  display:inline-grid;place-items:center;min-height:44px;border-radius:8px;
+  color:#ffdf98;background:#211c13;border:1px solid #886739;
+  padding:10px 15px;font:800 13px/1.2 system-ui;text-decoration:none;cursor:pointer;
+}
+.ufc-film {
+  --gold:linear-gradient(105deg,#ba853a,#fff1ba 38%,#c39246 70%,#f4dd95);
+  margin:auto;color:#fff;width:min(100vw,460px);height:min(100dvh,850px);
+  max-height:100dvh;max-width:100vw;overflow:hidden;border:1px solid #524023;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background:radial-gradient(ellipse at 50% 28%,#37281070,transparent 60%),
+    repeating-linear-gradient(120deg,transparent 0 19px,#ffffff04 20px 21px),#080809;
+  font-family:Arial,sans-serif;box-sizing:border-box;
+}
+.ufc-film::backdrop {background:#000d;backdrop-filter:blur(8px)}
+body:has(.ufc-film[open]) {overflow:hidden}
+.ufc-film[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.ufc-film header,.ufc-film footer,.ufc-film__stat,.ufc-film__track,.ufc-film__stat span {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.ufc-film header {padding:12px 16px}
+.ufc-film header strong {font:italic 1000 16px system-ui;letter-spacing:-.05em}
+.ufc-film header span {color:#ff4141}
+.ufc-film small,.ufc-film p {color:#e4c381;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ufc-film header small {font-size:9px}
+.ufc-film header button {border:0;background:transparent;color:#fff;font-size:24px}
+.ufc-film__track {padding:0 18px;gap:4px}
+.ufc-film__track i {height:3px;flex:1;background:#ffffff24}
+.ufc-film__track i[data-lit=true] {background:var(--gold)}
+.ufc-film main {align-self:center;overflow:auto;max-height:100%;padding:24px 20px;text-align:center;box-sizing:border-box;overscroll-behavior:contain;animation:ufc-enter .45s ease both}
+.ufc-film main>small {color:#b9ac97;letter-spacing:.2em}
+.ufc-film h2 {margin:16px 0 24px;font:italic 1000 clamp(35px,11vw,56px)/.97 system-ui;letter-spacing:-.065em;text-transform:uppercase;overflow-wrap:anywhere}
+.ufc-film p {margin:22px 0 8px;line-height:1.5}
+.ufc-film__stat {padding:12px 0;text-align:left;border-bottom:1px solid #ffffff21;font-weight:750;font-size:14px;overflow-wrap:anywhere}
+.ufc-film__stat b {color:#ffe4a5;text-align:right;font-variant-numeric:tabular-nums;max-width:62%}
+.ufc-film__podium {display:flex;align-items:end;gap:5px;margin-top:44px}
+.ufc-film__podium div {flex:1;min-width:0;animation:ufc-enter .65s .15s both}
+.ufc-film__podium b {overflow-wrap:anywhere;font-size:14px}
+.ufc-film__podium strong {display:block;margin-top:12px;padding:12px 0;font:italic 950 34px system-ui;height:66px;background:linear-gradient(#332511,#121212);border-top:2px solid #87662e}
+.ufc-film__podium [data-place="2"] strong {height:105px}
+.ufc-film__podium [data-place="1"] strong {height:155px;background:var(--gold);color:#16120b}
+.ufc-film__seal {
+  width:min(42vw,175px);aspect-ratio:1;position:relative;isolation:isolate;
+  margin:32px auto;display:grid;place-items:center;color:#ffdf97;font:italic 1000 clamp(39px,11vw,52px) system-ui;
+  letter-spacing:-.06em;animation:ufc-crown .95s cubic-bezier(.17,.81,.3,1.12) both;
+}
+.ufc-film__seal::before,.ufc-film__seal::after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);
+  background:var(--gold);
+}
+.ufc-film__seal::after {inset:5px;background:radial-gradient(#392910,#090909)}
+.ufc-film__winner {background:var(--gold);background-size:180%;background-clip:text;color:transparent;padding:.12em;animation:ufc-shine 2s .4s both}
+.ufc-film footer {flex-wrap:wrap;justify-content:center;padding:14px;border-top:1px solid #ffffff1c;background:#0c0b0b}
+.ufc-film footer p,.ufc-film footer div {margin:0 0 8px;text-align:center;width:100%;font-size:12px}
+.ufc-film footer>*:is(button,a) {flex:1;white-space:nowrap;padding-inline:9px}
+.ufc-film footer .gold {background:var(--gold);color:#171209}
+@keyframes ufc-enter {from {transform:translateY(22px);opacity:0}}
+@keyframes ufc-crown {from {opacity:0;transform:scale(.5) rotate(-14deg)} to {filter:drop-shadow(0 0 25px #fac15845)}}
+@keyframes ufc-shine {from {background-position:100% 0;opacity:0;transform:scale(.88)}to {background-position:0 0}}
+@media (prefers-reduced-motion:reduce) {.ufc-film * {animation:none!important}}

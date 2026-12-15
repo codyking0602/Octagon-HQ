@@ -7,3 +7,9 @@ The Championship uses the Central calendar year. The inaugural window starts Sep
 From 2027, one prediction on an included, decided bout qualifies a member. Every completed covered card counts, including prior misses at 50. No attendance cutoff is added. Event points and then correct predictions determine competition ranks (1, 1, 3). Each tied player gets the full placement, win and podium credit. Places 1–10 pay 100, 90, 82, 76, 71, 67, 64, 61, 59, 57, then one less down to 51.
 
 Sum integer points. Drop zero after one card, one after two cards and two thereafter. Equal lows drop oldest first, then event ID. Wins, top-three results and accuracy include dropped cards. Season order uses total, wins, podiums, then correct divided by submitted decided picks without display rounding. Remaining ties share rank and title. No entries means no champion. One-decimal percentages are for display only.
+
+## Annual reveal
+
+After finalization, the Picks control owner can preview the six chapters on the season board. Only the final confirmation publishes the reviewed edition and queues the existing Picks recap notification with UFC scope. One season key, a locked final row and the draft fingerprint prevent duplicate editions. No migration or scheduled task publishes. Members replay from /championship/ufc?season=YYYY&reveal=1. Shares include the podium and official score only.
+
+Wins and podiums in the Championship section include ties on covered cards in its window. Full-year numbers include every archived card. A perfect card needs at least one correct decision and no missed or incorrect graded bout. The upset highlight uses only confirmed winning underdog locks with frozen odds. It does not infer prices from present-day lines.
