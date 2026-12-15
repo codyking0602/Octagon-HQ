@@ -67,4 +67,15 @@ class Preflight(unittest.TestCase):
         bad=copy.deepcopy(data); bad["candidates"]["players"].append(dict(bad["candidates"]["players"][0],id="other-id"))
         with self.assertRaises(ValueError): validate_research_checkpoint(bad,"2026-12-15-nfl.json")
 
+    def test_explicit_nfl_gotw_correction(self):
+        path=Path(".football-editorial/2026-12-15-nfl.json")
+        data=json.loads(path.read_text())
+        validate(data,path.name)
+        for marker in ({"previous_game_id":data["selection"]["game_id"],"reason":"Explicit owner correction of game"},
+                       {"previous_game_id":"lions-at-vikings","reason":""},
+                       {"previous_game_id":"lions-at-vikings","reason":"Explicit owner correction of game","extra":True}):
+            bad=copy.deepcopy(data)
+            bad["preparation"]["editorial"]["gotw_correction"]=marker
+            with self.assertRaises(ValueError): validate(bad,path.name)
+
 if __name__=="__main__": unittest.main()
