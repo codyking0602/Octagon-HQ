@@ -60,24 +60,41 @@
   {
     "slug": "joshua-culibao",
     "name": "Joshua Culibao",
-    "url": null,
-    "sourceSize": null,
-    "sourceSha256": null,
-    "identity": null,
-    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Joshua+Culibao&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
-    "ufcPage": "https://www.ufc.com/athlete/joshua-culibao",
-    "status": "held",
-    "outputSize": [
-      160,
-      160
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4616087.png",
+    "sourceSize": [
+      600,
+      436
     ],
-    "outputSha256": "e79a7e4531680d1895e4b7a2acaaf5ddc65fd8cafd08ef4e07fe4b0b78b45ffc",
+    "sourceSha256": "22a1e7f81be8cf2712ccce52727db7bb6ca24945679503f0012643c791e39238",
+    "identity": "Josh Culibao | https://www.espn.com/mma/fighter/_/id/4616087/josh-culibao",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Josh+Culibao&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/joshua-culibao",
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "b56caa790dfda2aea3a0e38c9716fc2859b586b63824a6dba386343c68826633",
     "alpha": [
       0,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/4616087.png",
+        244478,
+        600,
+        436,
+        "22a1e7f81be8cf2712ccce52727db7bb6ca24945679503f0012643c791e39238"
+      ]
+    ],
+    "crop": [
+      82,
+      -21,
+      518,
+      415
+    ]
   },
   {
     "slug": "junior-tafa",
@@ -168,24 +185,41 @@
   {
     "slug": "katlyn-chookagian",
     "name": "Katlyn Chookagian",
-    "url": null,
-    "sourceSize": null,
-    "sourceSha256": null,
-    "identity": null,
-    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Katlyn+Chookagian&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
-    "ufcPage": "https://www.ufc.com/athlete/katlyn-chookagian",
-    "status": "held",
-    "outputSize": [
-      160,
-      160
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4026490.png",
+    "sourceSize": [
+      600,
+      436
     ],
-    "outputSha256": "2accf7032f5a59d9d3569edb7fd7c5c066b577c5b9f6f2a2580d86a9d9069e61",
+    "sourceSha256": "d0f26d7afbeac278fde4774520d34ec04f6a0181b6890c2a6149bd5820a2eb18",
+    "identity": "Katlyn Cerminara | https://www.espn.com/mma/fighter/_/id/4026490/katlyn-cerminara",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Katlyn+Cerminara&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/katlyn-chookagian",
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "07d984a50103798400bd6f75092d6ede4b1241ff9271e95db67b4ee8e862f90c",
     "alpha": [
       0,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/4026490.png",
+        206453,
+        600,
+        436,
+        "d0f26d7afbeac278fde4774520d34ec04f6a0181b6890c2a6149bd5820a2eb18"
+      ]
+    ],
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ]
   },
   {
     "slug": "kaue-fernandes",

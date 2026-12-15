@@ -218,24 +218,41 @@
   {
     "slug": "bec-rawlings",
     "name": "Bec Rawlings",
-    "url": null,
-    "sourceSize": null,
-    "sourceSha256": null,
-    "identity": null,
-    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Bec+Rawlings&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
-    "ufcPage": "https://www.ufc.com/athlete/bec-rawlings",
-    "status": "held",
-    "outputSize": [
-      160,
-      160
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3019035.png",
+    "sourceSize": [
+      720,
+      486
     ],
-    "outputSha256": "79d5db1f09d4ce2926bbeb59888d76eb3e173cc011fbeafcafc07ba8af50c3cf",
+    "sourceSha256": "1ed06fa0ab72a1650e9d06c412b596a5dd2523031accc3e66d332fb7cae7f691",
+    "identity": "Bec Rawlings | https://www.espn.com/mma/fighter/_/id/3019035/bec-rawlings",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Bec+Rawlings&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/bec-rawlings",
+    "status": "upgraded",
+    "outputSize": [
+      486,
+      486
+    ],
+    "outputSha256": "7788186f3de2c0feb03aeb69d27fced789adc1cc5b2b4285e9567a7a4e2ae029",
     "alpha": [
       0,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/3019035.png",
+        259893,
+        720,
+        486,
+        "1ed06fa0ab72a1650e9d06c412b596a5dd2523031accc3e66d332fb7cae7f691"
+      ]
+    ],
+    "crop": [
+      117,
+      0,
+      603,
+      486
+    ]
   },
   {
     "slug": "ben-askren",

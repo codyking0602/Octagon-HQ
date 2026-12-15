@@ -529,7 +529,7 @@
     "sourceSha256": null,
     "identity": null,
     "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Houston+Alexander&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
+    "blocker": "ESPN athlete ID returned no image and UFC lists no headshot.",
     "ufcPage": "https://www.ufc.com/athlete/houston-alexander",
     "status": "held",
     "outputSize": [
@@ -541,7 +541,13 @@
       0,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Preserved pending sourcing",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/2335529.png",
+        0
+      ]
+    ]
   },
   {
     "slug": "jake-shields",

@@ -2,24 +2,45 @@
   {
     "slug": "joe-stevenson",
     "name": "Joe Stevenson",
-    "url": null,
-    "sourceSize": null,
-    "sourceSha256": null,
-    "identity": null,
-    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Joe+Stevenson&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
-    "ufcPage": "https://www.ufc.com/athlete/joe-stevenson",
-    "status": "held",
-    "outputSize": [
-      160,
-      160
+    "url": "https://ufc.com/images/image/fighter_images/Joe_Stevenson/Joe_Stevenson_500x325.png?VersionId=JDDSY7tdokyp4zCQvPTqxOKS4MRJepkT",
+    "sourceSize": [
+      500,
+      325
     ],
-    "outputSha256": "3766b71c6323bdb6c2acc3b8e6b4fd56dea1c45a5119681b55b3c044501aa109",
+    "sourceSha256": "4d346fdf9c17f6435960a58e2030ea11836442dc2b1dd7a56e211c34632e5dc5",
+    "identity": "Joe Stevenson | UFC event headshot",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Joe+Stevenson&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/joe-stevenson",
+    "status": "upgraded",
+    "outputSize": [
+      325,
+      325
+    ],
+    "outputSha256": "8725b005c6cf7160bd8798be72106ee7d6358b17a3b12e03e25a0390b8eb5022",
     "alpha": [
       0,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/2335672.png",
+        0
+      ],
+      [
+        "https://ufc.com/images/image/fighter_images/Joe_Stevenson/Joe_Stevenson_500x325.png?VersionId=JDDSY7tdokyp4zCQvPTqxOKS4MRJepkT",
+        120702,
+        500,
+        325,
+        "4d346fdf9c17f6435960a58e2030ea11836442dc2b1dd7a56e211c34632e5dc5"
+      ]
+    ],
+    "crop": [
+      87,
+      -1,
+      412,
+      324
+    ]
   },
   {
     "slug": "jon-fitch",
@@ -298,24 +319,41 @@
   {
     "slug": "kimbo-slice",
     "name": "Kimbo Slice",
-    "url": null,
-    "sourceSize": null,
-    "sourceSha256": null,
-    "identity": null,
-    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Kimbo+Slice&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
-    "ufcPage": "https://www.ufc.com/athlete/kimbo-slice",
-    "status": "held",
-    "outputSize": [
-      160,
-      160
+    "url": "https://ufc.com/images/image/fighter_images/Kimbo_Slice/Kimbo_Slice_500x325.png?VersionId=p85Vh0zHVTxe9VsLHmy7lB64rYC5DzkE",
+    "sourceSize": [
+      500,
+      325
     ],
-    "outputSha256": "92284281deea7436febb67ae47bb815b09e32ca815092ec88e3314a794de074e",
+    "sourceSha256": "08d62b9501baa974ebfb80d9d8ab187e060914645dffbd2800819f91527364fa",
+    "identity": "Kimbo Slice | UFC event headshot",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Kimbo+Slice&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/kimbo-slice",
+    "status": "upgraded",
+    "outputSize": [
+      325,
+      325
+    ],
+    "outputSha256": "ec140c243964660a4c52a82a9c77f27c6460b1f42695307d3f928c5570d4ef19",
     "alpha": [
       0,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://ufc.com/images/image/fighter_images/Kimbo_Slice/Kimbo_Slice_500x325.png?VersionId=p85Vh0zHVTxe9VsLHmy7lB64rYC5DzkE",
+        168582,
+        500,
+        325,
+        "08d62b9501baa974ebfb80d9d8ab187e060914645dffbd2800819f91527364fa"
+      ]
+    ],
+    "crop": [
+      87,
+      0,
+      412,
+      325
+    ]
   },
   {
     "slug": "kris-moutinho",

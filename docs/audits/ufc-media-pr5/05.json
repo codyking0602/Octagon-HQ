@@ -118,24 +118,41 @@
   {
     "slug": "michelle-waterson",
     "name": "Michelle Waterson",
-    "url": null,
-    "sourceSize": null,
-    "sourceSha256": null,
-    "identity": null,
-    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Michelle+Waterson&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
-    "ufcPage": "https://www.ufc.com/athlete/michelle-waterson",
-    "status": "held",
-    "outputSize": [
-      160,
-      160
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2951504.png",
+    "sourceSize": [
+      600,
+      436
     ],
-    "outputSha256": "e71a2055e8b7cc1de37cfe6d81510775af6c0e61f913c6f3b459ff3a1e4c8967",
+    "sourceSha256": "dc079d6174e070da7701b4875ce58ae58eecbffe4976c8e657980e66ec6f1620",
+    "identity": "Michelle Waterson-Gomez | https://www.espn.com/mma/fighter/_/id/2951504/michelle-waterson-gomez",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Michelle+Waterson-Gomez&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/michelle-waterson",
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "475e62bd5b9e413159570dca43b19a96a96820f1f5c9d6f79d5ddb37cf2f6edb",
     "alpha": [
       0,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/2951504.png",
+        270551,
+        600,
+        436,
+        "dc079d6174e070da7701b4875ce58ae58eecbffe4976c8e657980e66ec6f1620"
+      ]
+    ],
+    "crop": [
+      82,
+      -7,
+      518,
+      429
+    ]
   },
   {
     "slug": "milos-janicic",

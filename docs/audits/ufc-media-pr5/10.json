@@ -118,24 +118,45 @@
   {
     "slug": "pearl-gonzalez",
     "name": "Pearl Gonzalez",
-    "url": null,
-    "sourceSize": null,
-    "sourceSha256": null,
-    "identity": null,
-    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Pearl+Gonzalez&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
-    "ufcPage": "https://www.ufc.com/athlete/pearl-gonzalez",
-    "status": "held",
-    "outputSize": [
-      160,
-      160
+    "url": "https://ufc.com/images/image/fighter_images/Pearl_Gonzalez/GONZALEZ_PEARL.png?VersionId=Tgtd5ZwDN6dOdTCNEXniFQe6gNllBQBx",
+    "sourceSize": [
+      520,
+      325
     ],
-    "outputSha256": "b1b396ec9b4c880cfb0ab00a0850566e00ad0ea0d23c4397b111f45b2996ece6",
+    "sourceSha256": "db96bb9b8d8f3bfbee89e581c66e73d8930640694bbd95059bb59beb8b1cac55",
+    "identity": "Pearl Gonzalez | UFC event headshot",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Pearl+Gonzalez&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/pearl-gonzalez",
+    "status": "upgraded",
+    "outputSize": [
+      325,
+      325
+    ],
+    "outputSha256": "a42f5c129e7f4d8ecb37a7d58c591c4227542e4cd17b200bf457bc4ba05ed21d",
     "alpha": [
       0,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/3028440.png",
+        0
+      ],
+      [
+        "https://ufc.com/images/image/fighter_images/Pearl_Gonzalez/GONZALEZ_PEARL.png?VersionId=Tgtd5ZwDN6dOdTCNEXniFQe6gNllBQBx",
+        185065,
+        520,
+        325,
+        "db96bb9b8d8f3bfbee89e581c66e73d8930640694bbd95059bb59beb8b1cac55"
+      ]
+    ],
+    "crop": [
+      97,
+      -17,
+      422,
+      308
+    ]
   },
   {
     "slug": "rachael-ostovich",
@@ -709,7 +730,7 @@
     "sourceSha256": null,
     "identity": null,
     "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Tim+Sylvia&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
+    "blocker": "ESPN athlete ID returned no image and UFC lists no headshot.",
     "ufcPage": "https://www.ufc.com/athlete/tim-sylvia",
     "status": "held",
     "outputSize": [
@@ -721,7 +742,13 @@
       255,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Preserved pending sourcing",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/2354048.png",
+        0
+      ]
+    ]
   },
   {
     "slug": "tony-kelley",

@@ -147,24 +147,41 @@
   {
     "slug": "tecia-torres",
     "name": "Tecia Torres",
-    "url": null,
-    "sourceSize": null,
-    "sourceSha256": null,
-    "identity": null,
-    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Tecia+Torres&limit=20",
-    "blocker": "No unique exact ESPN MMA match with photo / no verified UFC headshot",
-    "ufcPage": "https://www.ufc.com/athlete/tecia-torres",
-    "status": "held",
-    "outputSize": [
-      160,
-      160
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3032972.png",
+    "sourceSize": [
+      600,
+      436
     ],
-    "outputSha256": "16cf0a81791daccfb367705ec8e018f35b381962534a851bec8880feece0d5a1",
+    "sourceSha256": "56b39a4f066b74353b58d890eca1774ab694caac165e2361f1c7d04ec4a57446",
+    "identity": "Tecia Pennington | https://www.espn.com/mma/fighter/_/id/3032972/tecia-pennington",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Tecia+Pennington&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/tecia-torres",
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "1b434293bb4abe20f4f00acdb684d0f158c4069c1f10d69328245ac8e0d71183",
     "alpha": [
       0,
       255
     ],
-    "review": "Preserved pending sourcing"
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/3032972.png",
+        252633,
+        600,
+        436,
+        "56b39a4f066b74353b58d890eca1774ab694caac165e2361f1c7d04ec4a57446"
+      ]
+    ],
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ]
   },
   {
     "slug": "terrance-chatman",
