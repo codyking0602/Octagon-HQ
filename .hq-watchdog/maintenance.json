@@ -2,9 +2,9 @@
   "version": 1,
   "task": "hq-maintenance",
   "scheduled_slot": "2026-12-14T15:00",
-  "observed_at": "2026-12-14T21:04:45Z",
+  "observed_at": "2026-12-15T00:00:13.263Z",
   "outcome": "blocked",
-  "evidence": "Main a9554107f83d2af9f7726e3502116db875da068f; Validate V2 49384705776, backend deploy 49384705641 and frontend deploy 49384705711 successful. No open watchdog issues or maintenance PR found. Scheduled workflow lookup at current SHA returned no runs; latest watchdog result not independently verified. No repair justified. Football next occurrence not due.",
+  "evidence": "Main 6782b2c8f1730a662587b958581f388bb1746b74; Validate V2 49416138088, frontend 49416138034, backend 49416138172 and scheduled Daily monitor 49416226150 successful. No open HQ Watchdog issues or maintenance PR found; separate UFC media PR 2712 left untouched. Scheduled lookup on current and prior main did not return HQ Operational Watchdog; independent watchdog result unavailable. No proven repair; Football next occurrence not due.",
   "active_repair": null,
   "incidents": []
 }
