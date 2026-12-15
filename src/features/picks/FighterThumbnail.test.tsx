@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { FighterThumbnail, fighterThumbnailPath, normalizeRuntimeFighterMediaMap } from "./FighterThumbnail";
 
@@ -20,6 +20,20 @@ describe("runtime fighter media", () => {
 });
 
 describe("fighterThumbnailPath", () => {
+  it("uses the pilot frame only for normal picks and honors official-only errors", () => {
+    const props = { name: "Bilal Hasan", slug: "bilal-hasan" };
+    const view = render(<FighterThumbnail {...props} />);
+    expect(view.container.querySelector("[data-universal] img"))
+      .toHaveAttribute("src", "/assets/fighters/bilal-hasan-thumb.webp");
+    const official = "https://a.espncdn.com/i/headshots/mma/players/full/5264405.png";
+    view.rerender(<FighterThumbnail {...props} officialHeadshot={official} />);
+    expect(view.container.querySelector("[data-universal]")).toBeNull();
+    const img = view.container.querySelector("img")!;
+    expect(img).toHaveAttribute("src", official);
+    fireEvent.error(img);
+    expect(view.container.querySelector("img")).toBeNull();
+  });
+
   it("resolves the published Mairon Santos Alves slug to the existing official photo", () => {
     expect(fighterThumbnailPath("mairon-santos-alves")).toBe("/assets/fighters/mairon-santos-thumb.webp");
     const { container } = render(<FighterThumbnail name="Mairon Santos" slug="mairon-santos-alves" />);

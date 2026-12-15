@@ -36,19 +36,15 @@ describe("UFC Home-only ranked fighter sourced portraits", () => {
       .toHaveAttribute("src", "/assets/fighters/ciryl-gane-thumb.webp");
   });
 
-  it("works for every other sourced ranked fighter, without changing the fallback", () => {
-    const slug = UFC_HOME_PORTRAIT_SLUGS.find((item) =>
-      !["amanda-nunes", "ciryl-gane", "kayla-harrison"].includes(item),
-    );
-    expect(slug).toBeTruthy();
-    const view = render(<UfcHomeFighterPortrait fighter={fighter(slug!)} />);
-    expect(view.container.querySelector("img")).toHaveAttribute(
-      "src", "/assets/fighters/" + slug + ".home.webp",
-    );
-    fireEvent.error(view.container.querySelector("img")!);
-    expect(screen.getByTestId("canonical-thumb-fallback")).toHaveAttribute(
-      "src", "/assets/fighters/" + slug + "-thumb.webp",
-    );
+  it("keeps all non-pilot Home portraits on the approved files", () => {
+    const view = render(<UfcHomeFighterPortrait fighter={fighter("ciryl-gane")} />);
+    for (const slug of UFC_HOME_PORTRAIT_SLUGS) {
+      if (["jon-jones", "alex-pereira", "amanda-nunes"].includes(slug)) continue;
+      view.rerender(<UfcHomeFighterPortrait fighter={fighter(slug)} />);
+      expect(view.container.querySelector("img")).toHaveAttribute(
+        "src", "/assets/fighters/" + slug + ".home.webp",
+      );
+    }
   });
 
   it("does not let one fighter's photo failure block the next rotated fighter", () => {
@@ -59,11 +55,14 @@ describe("UFC Home-only ranked fighter sourced portraits", () => {
       .toHaveAttribute("src", "/assets/fighters/kayla-harrison.home.webp");
   });
 
-  it("uses the canonical Lopes thumbnail until a dedicated Home portrait is verified", () => {
-    render(<UfcHomeFighterPortrait fighter={fighter("diego-lopes")} />);
-    expect(screen.getByTestId("canonical-thumb-fallback"))
-      .toHaveAttribute("src", "/assets/fighters/diego-lopes-thumb.webp");
-  });
+  it.each(["jon-jones", "alex-pereira", "amanda-nunes", "bilal-hasan", "diego-lopes"])(
+    "uses the universal thumbnail for %s even with a retained Home file",
+    (slug) => {
+      render(<UfcHomeFighterPortrait fighter={fighter(slug)} />);
+      expect(screen.getByTestId("canonical-thumb-fallback"))
+        .toHaveAttribute("src", "/assets/fighters/" + slug + "-thumb.webp");
+    },
+  );
 
   it("keeps unlisted fighters on the canonical thumbnails", () => {
     render(<UfcHomeFighterPortrait fighter={fighter("not-an-hq-ranked-fighter")} />);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { blackCompositeEdgeBackground, thumbnailCropFor } from "./fighterPhotoProcessing";
+import { blackCompositeEdgeBackground, isUniversalThumbnail } from "./fighterPhotoProcessing";
 
 type FighterPhotoProps = {
   name: string;
@@ -15,7 +15,8 @@ function isThumbnailAsset(src: string) {
 export function FighterPhoto({ name, src, className = "", style }: FighterPhotoProps) {
   const [failed, setFailed] = useState(!src);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const processThumbnail = isThumbnailAsset(src);
+  const universal = isUniversalThumbnail(src);
+  const processThumbnail = !universal && isThumbnailAsset(src);
   const initials = name
     .split(" ")
     .map((part) => part[0])
@@ -38,14 +39,9 @@ export function FighterPhoto({ name, src, className = "", style }: FighterPhotoP
         return;
       }
 
-      const crop = thumbnailCropFor(src, image.naturalWidth, image.naturalHeight);
-      canvas.width = crop?.size ?? image.naturalWidth;
-      canvas.height = crop?.size ?? image.naturalHeight;
-      if (crop) {
-        context.drawImage(image, crop.x, crop.y, crop.size, crop.size, 0, 0, crop.size, crop.size);
-      } else {
-        context.drawImage(image, 0, 0);
-      }
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      context.drawImage(image, 0, 0);
       const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
       blackCompositeEdgeBackground(pixels);
       context.putImageData(pixels, 0, 0);
@@ -77,7 +73,7 @@ export function FighterPhoto({ name, src, className = "", style }: FighterPhotoP
 
   return (
     <img
-      className={`fighter-photo ${className}`}
+      className={`fighter-photo ${className}${universal ? " fighter-photo--universal" : ""}`}
       src={src}
       alt=""
       loading="lazy"

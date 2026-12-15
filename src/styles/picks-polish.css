@@ -1217,6 +1217,14 @@ img.pick-fighter-thumbnail--ufc-headshot {
 .pick-bout-card.is-main-event .pick-fighter-photo-frame > img.pick-fighter-thumbnail {
   transform: scale(1.04);
 }
+/* Native headshots are already framed for this tile. */
+.pick-bout-card .pick-choice > .pick-fighter-photo-frame[data-universal],
+.pick-bout-card .pick-fighter-photo-frame[data-universal] > img.pick-fighter-thumbnail {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
 /* Some approved square originals include additional empty breathing room. */
 .pick-bout-card:not(.is-main-event) .pick-fighter-photo-frame > img.pick-fighter-thumbnail:is(
   [data-fighter-slug="yousri-belgaroui"],

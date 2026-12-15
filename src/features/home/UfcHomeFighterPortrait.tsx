@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { FighterPhoto } from "../rankings/FighterPhoto";
+import { isUniversalThumbnail } from "../rankings/fighterPhotoProcessing";
 import type { RankingFighter } from "../rankings/rankingModel";
 import { UFC_HOME_PORTRAIT_SLUGS } from "./ufcHomePortraitSlugs";
 
-/** Independently sourced Home-only ESPN headshots; never replace canonical ranked thumbnails. */
+/** Retained Home portraits, including pre-pilot versions. */
 export const UFC_HOME_PORTRAIT_PROOFS: ReadonlySet<string> = new Set(UFC_HOME_PORTRAIT_SLUGS);
 
 export function UfcHomeFighterPortrait({ fighter }: { fighter: RankingFighter }) {
   const [failedSlug, setFailedSlug] = useState<string | null>(null);
-  const homePath = UFC_HOME_PORTRAIT_PROOFS.has(fighter.slug)
+  const homePath = UFC_HOME_PORTRAIT_PROOFS.has(fighter.slug) && !isUniversalThumbnail(fighter.thumbUrl)
     ? "/assets/fighters/" + fighter.slug + ".home.webp"
     : null;
 
