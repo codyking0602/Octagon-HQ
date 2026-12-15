@@ -1,0 +1,257 @@
+/* Score bug, field graphics and archived broadcasts share the same ink and brass. */
+.road{--gold:#f5ce80;--muted:#b9bec7;--edge:#ffffff23;--panel:#13171d;--sport:1000 italic 26px/.98 system-ui,sans-serif;color:#f6f6f8;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.road :is(.road-hero,.road-nav,.road-stages,.road-rank,.road-routes,.road-library) button,.road .road-watch,.road-show button{font:inherit;color:inherit;background:none;cursor:pointer;border:0;padding:0;min-width:0}
+.road button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.road img{display:block}
+.road-hero{isolation:isolate;position:relative;overflow:hidden;border-radius:15px;border:1px solid #806a43;background:#100f0f}
+.road-hero img,.road-hero:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.road-hero:before{content:"";background:linear-gradient(102deg,#080a0d 10%,#080a0dfc 44%,#080a0d12 65%),linear-gradient(0deg,#080a0d 0%,transparent 32%);z-index:-1}
+.road-hero>div{padding:15px 16px 10px}
+.road .road-hero h2,.road-crown h2,.road-opener h2{font:var(--sport);font-size:clamp(27px,7.85vw,44px);letter-spacing:-.055em;text-transform:uppercase;margin:7px 0 13px}
+.road-hero small,.road-cap,.road-crown>small,.road-medals>small,.road-opener small,.road-strip small{font-size:10px;line-height:1.35;letter-spacing:.11em;text-transform:uppercase;font-weight:850;color:var(--gold)}
+.road .road-hero>div button,.road .road-watch,.road-show footer button:last-child{font-weight:900;font-size:12px;padding:0 12px;border-radius:6px;min-height:39px;letter-spacing:.005em;background:linear-gradient(105deg,#d9ac55,#ffeaba 50%,#e3b458);color:#1a1409}
+.road-hero footer,.road-cap,.road-pair,.road-faces,.road-call,.road-medals>div,.road-strip,.road-team,.road-show header,.road-show footer{display:flex;gap:7px;align-items:center}
+.road-hero footer,.road-cap,.road-pair{justify-content:space-between}
+.road-hero footer{font-size:11px;background:#141311db;border-top:1px solid #ddbd754d;padding:9px 14px}
+.road-hero footer b{font-size:10px;letter-spacing:.08em;color:var(--gold)}
+.road-nav,.road-path,.road-stats,.road-advance,.road-duel{display:flex;gap:4px}
+.road-nav>*,.road-path>*,.road-stats>*,.road-advance>*,.road-duel>*{flex:1;min-width:0;text-align:center}
+.road-nav{padding:4px;border-radius:10px;background:#15181c;border:1px solid var(--edge)}
+.road .road-nav button{font-weight:800;font-size:12px;color:var(--muted);min-height:38px;border-radius:7px}
+.road .road-nav button[aria-pressed=true]{background:#3b301e;color:#ffdf9d;box-shadow:inset 0 0 0 1px #937140}
+.road-map{background:#13171d;border:1px solid var(--edge);border-radius:12px;padding:5px}
+.road-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;isolation:isolate}
+.road-stages svg{position:absolute;z-index:-1;left:0;top:27px;width:100%;height:144px;stroke:#807359;stroke-width:1.6;fill:none;pointer-events:none}
+.road .road-stages button{appearance:none;min-width:0;text-align:center;font-weight:750;font-size:11px;line-height:27px;color:var(--muted);border-radius:8px}
+.road-stages button[aria-pressed=true]{color:var(--gold);background:#fbd5870e;box-shadow:inset 0 0 0 1px #987643}
+.road-nodes{display:flex;height:144px;flex-direction:column;justify-content:space-around;align-items:center}
+.road-nodes>span{position:relative;line-height:26px;width:26px;border-radius:50%;background:#14161a;box-shadow:0 0 0 1px #6b675d}
+.road-nodes>span[data-pending=true] .football-pick-team-mark{opacity:.56}
+.road .road-nodes .football-pick-team-mark{width:26px;height:26px;padding:2px}
+.road-nodes b{position:absolute;bottom:-2px;right:-5px;width:14px;border-radius:50%;line-height:14px;font-size:10px;background:#ec8b76;color:#1b110c;box-shadow:0 0 0 1px #13171d}
+.road-nodes b[data-hit=true]{background:#79dcb1}
+.road-stages small{font-size:10px}
+.road-key{font-size:10px;text-align:center;color:var(--muted);padding:9px 0 4px}
+.road-key b{margin-left:5px;color:#8debc3}
+.road-key b+b{color:#fd9a8c}
+.road-hero button i,.road-library button i,.road-watch i{display:inline-block;margin-right:7px;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+.road-library button i{margin-left:auto;color:var(--gold)}
+.road .football-pick-team-mark{display:grid;place-items:center;background:#fff9ee;border-radius:100%;width:40px;height:40px;flex:0 0 40px;padding:4px;box-shadow:0 0 0 1px #ffffff30}
+.road .football-pick-team-mark img{position:static;width:100%;height:100%;min-width:0;object-fit:contain}
+.road-strip{padding:2px 10px;gap:12px}
+.road-strip div{display:grid;gap:3px}
+.road-strip div:first-of-type{flex:1}
+.road-strip div+div{border-left:1px solid var(--edge);padding-left:10px}
+.road-strip small{font-size:9px;letter-spacing:.06em;color:var(--muted)}
+.road-strip strong{font-size:15px;line-height:1.12}
+.road-votes,.road-split,.road-board,.road-game,.road-summary,.road-if,.road-library,.road-personal,.road-latest,.road-crown{min-width:0;overflow:hidden;background:var(--panel);border:1px solid var(--edge);border-radius:13px}
+.road-cap{padding:12px;border-bottom:1px solid var(--edge)}
+.road-cap b{font-size:12px;letter-spacing:.07em}
+.road-cap span{color:var(--muted);text-align:right;letter-spacing:.05em}
+.road-vote{display:flex;align-items:center;gap:12px;padding:12px;background:linear-gradient(102deg,color-mix(in srgb,var(--school) 43%,transparent),transparent 65%)}
+.road-vote+.road-vote,.road-rank+.road-rank,.road-medals>div+div,.road-if .road-call+.road-call{border-top:1px solid var(--edge)}
+.road-vote>div{min-width:0;flex:1}
+.road-vote .road-pair b{color:var(--gold);font-size:13px;white-space:nowrap}
+.road-vote strong,.road-team strong{font-size:16px;letter-spacing:-.02em}
+.road-meter{height:5px;border-radius:4px;background:#ffffff19;position:relative;margin-top:7px;overflow:hidden}
+.road-meter i{position:absolute;height:100%;top:0;left:0;transform-origin:left;background:color-mix(in srgb,var(--school) 48%,#fff)}
+.road .road-faces{cursor:pointer;width:100%;border:none;background:none;padding:8px 0 0;color:inherit;flex-wrap:wrap;gap:4px}
+.road-faces small{font-weight:800;color:var(--gold);font-size:10px}
+.road-faces small:nth-last-child(2){margin-left:auto}
+.road-faces small:last-child{font-size:15px}
+.road-names{font-size:12px;line-height:1.5;padding-top:7px}
+.road-routes .road-nav{margin-block:9px}
+.road .road-routes .road-nav button{font-size:12px}
+.road-routes p{margin-block:6px}
+.road-faces .member-mini-avatar{width:24px;height:24px;font-size:9px}
+.road-duel{gap:1px}
+.road-duel>div,.road-advance>div{position:relative;display:flex;align-items:center;flex-direction:column;gap:5px;background:linear-gradient(174deg,color-mix(in srgb,var(--school) 62%,#13171d),#13171d 80%);padding:13px 5px}
+.road-duel b{font:var(--sport);font-size:36px;color:var(--gold)}
+.road-duel small,.road-advance small,.road-path span{color:var(--muted);font-size:11px;line-height:1.4}
+.road .road-note,.road-votes p,.road-personal p{margin:0;padding:12px;color:#c4cbd7;font-size:12px;line-height:1.45}
+.road-board .road-note{border-top:1px solid var(--edge)}
+.road-rank>button{display:grid;grid-template-columns:33px 27px 1fr 27px 49px 10px;align-items:center;gap:6px;width:100%;text-align:left}
+.road .road-rank>button{padding:12px 9px}
+.road-rank[data-mine=true]{background:#f5ce8010;box-shadow:inset 3px 0 var(--gold)}
+.road-rank button>div{min-width:0}
+.road-rank button>b,.road-rank button>strong,.road-rank[data-mine=true] button>div strong{color:var(--gold)}
+.road-rank button>strong{text-align:right;white-space:nowrap}
+.road-rank button small{font-size:11px;font-weight:600;color:#a6e4c4}
+.road-rank button>div small{display:block;margin-top:2px}
+.road-rank button>strong small,.road-rank button small[data-out=true]{color:var(--muted)}
+.road-rank .road-meter{height:4px;margin-top:6px}
+.road-rank .road-meter i{background:#b4a07985}
+.road-rank .road-meter i+i{background:var(--gold)}
+.road-rank .football-pick-team-mark,.road-rank .member-mini-avatar{height:26px;width:26px}
+.road-more{background:#090c11;color:#d7dce4;padding:12px;font-size:12px;line-height:1.6}
+.road-routes .road-pair{padding:4px 0;border-bottom:1px solid var(--edge)}
+.road-routes>strong{display:block;color:var(--gold);padding:9px 0}
+.road .road-routes button{width:42px;height:40px;font-size:24px;background:#242933;border-radius:6px}
+.road button:disabled{cursor:default;opacity:.5}
+.road-call{padding:12px;font-size:12px;color:var(--muted);gap:10px}
+.road-call strong{display:block;font-size:15px;color:white;margin-top:3px}
+.road-if{display:grid;grid-template-columns:1fr 1fr}
+.road-if .road-cap{grid-column:1/-1}
+.road-if .road-call{flex-direction:column;text-align:center}
+.road-if .road-call+.road-call{border-top:none;border-left:1px solid var(--edge)}
+.road-if .road-call strong{color:var(--gold);font-size:13px;line-height:1.4}
+.road-game{padding:0 12px 10px}
+.road-game .road-cap{padding-inline:0}
+.road-team{padding:7px 8px;min-height:48px;margin-top:4px;border-left:3px solid var(--school);background:#ffffff06}
+.road-team[data-won=true]{background:linear-gradient(98deg,color-mix(in srgb,var(--school) 50%,#1a1e22),#20242c)}
+.road-team .football-pick-team-mark{width:32px;height:32px;flex-basis:32px}
+.road-team b{margin-left:auto;color:var(--gold);font-size:10px}
+.road-team>span:nth-child(2),.road-prediction small,.road-next{color:var(--muted);font-size:11px}
+.road-prediction{font-size:12px;padding-block:10px}
+.road-prediction small{display:block;padding-bottom:5px}
+.road-prediction strong{color:#ffa394}
+.road-prediction strong[data-hit=true]{color:#98edbf}
+.road-next{margin-top:9px;color:var(--gold);text-align:right}
+.road .road-watch{display:block;width:calc(100% - 24px);margin:0 auto 12px}
+.road-advance strong{font-size:11px}
+.road-advance .football-pick-team-mark{width:clamp(38px,11vw,54px);height:clamp(38px,11vw,54px);flex-basis:auto}
+.road-stats,.road-path{padding:12px 3px;border-block:1px solid var(--edge)}
+.road-stats div,.road-path div{font-size:10px;text-transform:uppercase;font-weight:850;color:var(--muted)}
+.road-stats div+div,.road-path div+div{border-left:1px solid var(--edge)}
+.road-stats b,.road-path b{display:block;color:var(--gold);font:var(--sport);font-size:22px;margin:4px 0}
+.road-stats i{font-size:13px;color:#fff}
+.road .road-library button{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--edge);min-height:51px;width:100%;padding:12px;font-weight:bold;text-align:left}
+.road-library button b,.road-library button span{color:var(--gold);font-size:12px}
+.road-crown{text-align:center;padding-top:17px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--school) 74%,#35332c),#0e1116 79%)}
+.road-crown h2{font-size:clamp(30px,9vw,54px);color:white;margin:12px 0 3px}
+.road-crown p{font-size:13px;margin:5px 0 15px}
+.road-medals{padding:12px 16px;background:linear-gradient(125deg,#342715,#16130f);border-top:1px solid #c49753;margin-top:16px;text-align:left}
+.road-medals>div{font-size:18px;font-weight:900;padding:7px 0}
+.road-medals b{color:var(--gold);margin-left:auto;white-space:nowrap}
+.road-show{margin:auto;position:fixed;inset:0;background:#090b0e;color:#fff;border:none;padding:0;width:min(100vw,530px);max-width:100vw;max-height:100dvh;height:100dvh;isolation:isolate;overflow:hidden}
+.road-show[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.road-show::backdrop{background:#030506e8}
+.road-show::before,.road-show::after{position:absolute;content:"";pointer-events:none;z-index:-1;inset:0;background:repeating-linear-gradient(115deg,#ffe29b06 0 1px,transparent 1px 12px),radial-gradient(ellipse at 90% 20%,#61421a63,transparent 54%),radial-gradient(ellipse at 0 90%,#633e173d,transparent 45%)}
+.road-show::after{inset:10% 18%;transform:skew(-8deg);background:linear-gradient(135deg,#ffc54c66,transparent 34%,transparent 64%,#ffcd8066);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,1px 2px,1px calc(100% - 1px),calc(100% - 1px) calc(100% - 1px),calc(100% - 1px) 1px,1px 1px)}
+.road-show header,.road-show footer{padding:10px 15px;justify-content:space-between}
+.road-show header{padding-top:max(10px,env(safe-area-inset-top));font:900 italic 14px system-ui}
+.road-show header span{font:800 10px system-ui;text-transform:uppercase;letter-spacing:.09em;color:var(--gold);text-align:center}
+.road-show header button{min-height:44px;min-width:54px;font:800 13px system-ui}
+.road-progress{display:flex;gap:4px;padding-inline:15px}
+.road-progress i{height:3px;background:#ffffff26;flex:1}
+.road-progress i[data-on=true]{background:var(--gold)}
+.road-show footer{padding-bottom:max(15px,env(safe-area-inset-bottom));border-top:1px solid #ffffff24}
+.road-show footer button{background:#1f2226;border-radius:7px;font-weight:800;font-size:13px;flex:1;min-height:44px}
+.road-stage{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:20px 14px}
+.road-scene{margin:auto 0}
+.road-opener{text-align:center;padding:18px 0}
+.road-opener>svg{width:79%;margin:0 auto 22px;display:block;stroke:#ffdc94;stroke-width:2;filter:drop-shadow(0 0 6px #ffbe5588)}
+.road-opener h2{font-size:clamp(38px,13vw,72px);font-weight:1000;line-height:.95;margin:12px auto 22px;background:linear-gradient(#fffef8 12%,#edc579 70%,#ac7828);background-clip:text;color:transparent}
+.road-opener p{font-weight:800;letter-spacing:.015em;color:#e7dfcf}
+.road-show .road-cap{display:grid;gap:9px;justify-content:center;text-align:center;margin-bottom:13px;border:0}
+.road-show .road-cap b{font:var(--sport);font-size:clamp(29px,9.5vw,47px);letter-spacing:-.05em}
+.road-show .road-cap span{text-align:center}
+.road-show :is(.road-split,.road-votes,.road-personal){background:transparent;border:0}
+.road-show .road-advance{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.road-show .road-advance>div{border-radius:10px;border:1px solid var(--edge)}
+.road-show .road-advance>div:only-child{grid-column:span 2}
+.road-show .road-advance strong{font-size:15px}
+.road-show .road-advance .football-pick-team-mark,.road-show .road-duel .football-pick-team-mark{height:65px;width:65px;flex-basis:65px}
+.road-show .road-stats{margin-top:18px;padding:18px 0}
+.road-show .road-stats b{font-size:26px}
+.road-show .road-note{text-align:center;font-size:14px}
+.road-show .road-crown{background:transparent;border:none;padding-top:18px}
+
+.road-history svg{display:block;width:100%;max-height:170px;margin-bottom:10px}
+.road-order{position:relative}
+.road-order>div{position:absolute;width:100%;top:0;height:37px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--edge)}
+.road-order strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.road-order small{color:var(--muted)}
+.road-order span{color:var(--gold)}
+@media(prefers-reduced-motion:no-preference){
+ .road-order>div{transition:transform .55s cubic-bezier(.2,.68,.1,1)}
+ .road-opener>svg path{stroke-dasharray:1;animation:road-trace 1s ease-out calc(var(--step,4)*.15s) both}
+ .road-scene{animation:road-cut .38s ease-out both}
+ .road-show .road-opener h2,.road-show .road-crest>.football-pick-team-mark{animation:road-lift .65s .28s cubic-bezier(.12,.76,.27,1) both}
+ .road-show .road-medals,.road-show .road-stats,.road-show .road-note{animation:road-rise .55s .88s both}
+ .road-show .road-vote,.road-show .road-advance>div,.road-show .road-path>div{animation:road-rise .5s calc(var(--step)*.18s) both}
+ .road-vote .road-meter i{animation:road-fill .65s calc(var(--step)*.11s) both}
+ .road-show .road-duel>div:first-child{animation:road-left .48s both}
+ .road-show .road-duel>div:last-child{animation:road-right .48s both}
+}
+@keyframes road-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes road-fill{from{transform:scaleX(.01)}}
+@keyframes road-lift{from{opacity:0;transform:translateY(12px) scale(.87)}}
+@keyframes road-cut{from{opacity:0;clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,130% 0,100% 100%,0 100%)}}
+@keyframes road-rise{from{opacity:0;transform:translateY(21px)}}
+@keyframes road-left{from{opacity:0;transform:translateX(-35%)}}
+@keyframes road-right{from{opacity:0;transform:translateX(35%)}}
+.road-crest{width:min(178px,100%);aspect-ratio:320/188;display:grid;place-items:center;margin:4px auto;color:#f9d790;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--school) 65%,#ffdc88),transparent)}
+.road-crest>svg,.road-crest>.football-pick-team-mark{grid-area:1/1}
+.road-crest>svg{width:100%;height:auto;filter:drop-shadow(0 0 4px #d69f4e95)}
+.road .road-crest>.football-pick-team-mark{width:36%;height:auto;aspect-ratio:1;padding:4%;box-shadow:0 0 0 2px #090b0c}
+.road-show .road-crest{width:min(100%,350px);margin:8px auto 0}
+.road-show .road-crown h2{font-size:clamp(38px,11vw,58px);color:#ffdf98}
+.road-show .road-crown p{margin:9px 0 24px;color:#e7e2d7}
+.road-show .road-medals{border-block:1px solid #be965a;padding:17px;background:linear-gradient(105deg,#553913c9,#241d12a3)}
+.road-show .road-medals>div{font-size:20px}
+.road-show .road-medals small,.road-show .road-crown>small,.road-show .road-opener small{font-size:12px;letter-spacing:.16em}
+.road-opponents{display:none}
+.road-show .road-opponents{display:flex;margin:0 auto 24px}
+.road-opponents div{display:grid;flex:1;justify-items:center;gap:6px;align-content:start;position:relative}
+.road-opponents div:before,.road-opponents div:after{content:"";background:#ecbf7369;height:1px;position:absolute;top:41px;right:0;width:calc(50% - 22px)}
+.road-opponents div:before{right:auto;left:0}
+.road-opponents div:first-child:before,.road-opponents div:last-child:after{display:none}
+.road-opponents small{font-size:10px;color:var(--gold);font-weight:800;line-height:15px;text-transform:uppercase}
+.road-opponents b{font-size:11px}
+.road-backing{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding-top:18px}
+.road-backing span:has(>.member-mini-avatar){display:grid;gap:6px;justify-items:center;font-size:12px;font-weight:800}
+.road-backing .member-mini-avatar,.road-person .member-mini-avatar,.road-show .road-medals .member-mini-avatar{width:43px;height:43px}
+.road-turn{text-align:center}
+.road-upset{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:26px}
+.road-upset>div{display:grid;justify-items:center;align-content:center;gap:9px;background:linear-gradient(170deg,var(--school),transparent);min-height:179px;clip-path:polygon(0 0,100% 0,100% 85%,50% 100%,0 85%)}
+.road-upset strong{font-size:18px}
+.road-upset small{font-weight:900;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+.road-upset .football-pick-team-mark{width:67px;height:67px;padding:6px}
+.road-turn .road-upset>div+div{filter:grayscale(1)}
+.road-turn .road-upset>div+div strong{text-decoration:line-through}
+.road-turn>strong{font:var(--sport);font-size:70px;color:var(--gold)}
+.road-turn p{font-size:18px;font-weight:900;text-transform:uppercase}
+.road-person{display:none}
+.road-show .road-person{display:flex;gap:12px;align-items:center;padding:14px;border-block:1px solid #edc98191;background:#edc98110;font-size:18px}
+.road-person small{margin-left:auto;color:var(--gold);font-weight:800}
+.road-advance small[data-hit=true]{color:#94e9c4}
+.road-show .road-advance small{font-weight:800;font-size:13px}
+.road-show .road-advance strong{font-size:16px}
+.road-show .road-path{padding-block:19px}
+.road-show .road-call{margin:14px 0;justify-content:center}
+.road-show .road-call strong{font-size:18px}
+.road-show .road-opener p{margin:12px auto 0;font-size:15px;line-height:1.4}
+.road-order>div>b:first-child{min-width:29px}
+.road-order .member-mini-avatar{width:24px;height:24px}
+@media(prefers-reduced-motion:no-preference){
+ .road-show .road-crest path{stroke-dasharray:1;animation:road-trace 1s cubic-bezier(.1,.48,.39,1) calc(var(--step)*.1s) both}
+ .road-show .road-crest circle{animation:road-dial 1.45s cubic-bezier(.2,.75,.25,1) both}
+ .road-show .road-opponents>div{animation:road-rise .46s calc(.75s + var(--step)*.17s) both}
+ .road-show .road-medals{animation:road-cut .55s 1.65s both}
+ .road-show .road-turn .road-upset>div+div{animation:road-drop .7s .55s both}
+ .road-show .road-turn>strong{display:block;animation:road-lift .5s .96s both}
+}
+@keyframes road-dial{from{opacity:0;transform:rotate(-72deg) scale(.8)}}
+@keyframes road-drop{from{filter:grayscale(0);transform:translateY(0)}to{filter:grayscale(1);transform:translateY(14px)}}
+.road-night{text-align:center}
+.road-night .road-upset{position:relative;align-items:stretch;gap:8px;margin-block:24px 32px}
+.road-night .road-upset:before{content:"VS";position:absolute;top:37%;left:50%;transform:translateX(-50%) skew(-8deg);background:var(--gold);color:#14100a;font:1000 17px system-ui;z-index:2;padding:3px 6px}
+.road-night .road-upset>div{min-height:225px;padding:12px 5px 25px;grid-template-rows:auto auto 48px auto}
+.road-night strong{align-self:center;line-height:1.05}
+.road-night .football-pick-team-mark{width:76px;height:76px}
+.road-night>small{font-size:11px;text-transform:uppercase;color:var(--gold);letter-spacing:.12em;font-weight:850}
+.road-night p{margin:7px auto;font-size:19px;line-height:1.32;font-weight:900}
+.road-person .member-mini-avatar,.road-backing .member-mini-avatar,.road-medals .member-mini-avatar{flex-shrink:0}
+@media(prefers-reduced-motion:no-preference){
+ .road-night .road-upset>div:first-child{animation:road-left .64s both}
+ .road-night .road-upset>div+div{animation:road-right .64s both}
+ .road-night .road-upset:before{animation:road-rise .43s .53s both}
+}
+@media(max-height:810px){
+ .road-stage{padding-block:12px}
+ .road-history svg{max-height:105px}
+ .road-show .road-crown{padding-top:8px}
+ .road-show .road-opponents{margin-bottom:16px}
+ .road-show .road-medals{padding-block:10px}
+}
