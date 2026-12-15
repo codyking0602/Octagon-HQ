@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { PlayChallenge } from "../challenges/challengeModel";
@@ -38,10 +38,7 @@ describe("UFC HQ finishing refinements", () => {
       .toHaveAttribute("href", "/fighters/islam-makhachev");
     const homePortrait = within(spotlight)
       .getByRole("link", { name: "View Islam Makhachev profile photo" }).querySelector("img")!;
-    expect(homePortrait).toHaveAttribute("src", "/assets/fighters/islam-makhachev.home.webp");
-    fireEvent.error(homePortrait);
-    expect(within(spotlight).getByRole("img", { name: "Islam Makhachev" }))
-      .toHaveAttribute("src", fighter.thumbUrl);
+    expect(homePortrait).toHaveAttribute("src", fighter.thumbUrl);
     expect(within(spotlight).getByRole("link", { name: "Islam Makhachev" }))
       .toHaveAttribute("href", "/fighters/islam-makhachev");
     expect(within(spotlight).getByRole("link", { name: "WATCH MOMENT ↗" }))

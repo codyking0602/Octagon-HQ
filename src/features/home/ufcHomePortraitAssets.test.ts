@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { canonicalRankingInputs } from "../rankings/data/rankingInputs";
@@ -75,6 +76,22 @@ describe("UFC Home portraits from independently sourced ESPN originals", () => {
     expect(thumb.readUInt32LE(21) & (1 << 28)).not.toBe(0);
   });
 
+  it("matches the reviewed Home migration ledger including retained originals", () => {
+    const ledger = JSON.parse(readFileSync("docs/audits/ufc-media-pr4/ledger.json", "utf8")) as {
+      slug: string; url: string; outputSize: number[]; outputSha256: string;
+    }[];
+    const pilots = ["jon-jones", "alex-pereira", "amanda-nunes"];
+    expect(ledger.map(row => row.slug).sort()).toEqual(
+      Object.keys(manifest.sources).filter(slug => !pilots.includes(slug)).sort(),
+    );
+    for (const row of ledger) {
+      expect(row.url).toBe(manifest.sources[row.slug].url);
+      const file = readFileSync("public/assets/fighters/" + row.slug + "-thumb.webp");
+      expect(dimensions(file)).toEqual(row.outputSize);
+      expect(createHash("sha256").update(file).digest("hex"), row.slug).toBe(row.outputSha256);
+    }
+  });
+
   it.each(Object.keys(manifest.sources))(
     "%s ships a genuine ESPN-source 640x640 Home-only WebP and a separate thumbnail",
     (slug) => {
@@ -94,13 +111,11 @@ describe("UFC Home portraits from independently sourced ESPN originals", () => {
         expect(image.toString("ascii", 8, 12)).toBe("WEBP");
       }
       expect(dimensions(home)).toEqual([640, 640]);
-      // Unmigrated thumbnails retain their existing dimensions.
       const [thumbWidth, thumbHeight] = dimensions(thumb);
-      expect(thumbWidth).toBeGreaterThan(0);
-      expect(thumbHeight).toBeGreaterThan(0);
-      if (["ciryl-gane", "kayla-harrison"].includes(slug)) {
-        expect([thumbWidth, thumbHeight]).toEqual([160, 160]);
-      }
+      expect(thumbWidth).toBeGreaterThanOrEqual(320);
+      expect(thumbHeight).toBe(thumbWidth);
+      expect(thumb.toString("ascii", 12, 16)).toBe("VP8L");
+      expect(thumb.readUInt32LE(21) & (1 << 28)).not.toBe(0);
       expect(home.byteLength).toBeGreaterThan(12000);
       expect(home.byteLength).toBeLessThan(250_000);
       expect(statSync(path + ".home.webp").size).toBe(home.byteLength);

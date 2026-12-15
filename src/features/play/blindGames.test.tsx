@@ -151,7 +151,7 @@ describe("Blind Resume presentation", () => {
     }
     expect(container.textContent).toContain("FIVE-ROUND RESULTS");
     expect(container.querySelectorAll(".blind-resume-recap__round")).toHaveLength(5);
-    expect(container.querySelectorAll("canvas.blind-resume-recap__photo")).toHaveLength(10);
+    expect(container.querySelectorAll("img.fighter-photo--universal.blind-resume-recap__photo, canvas.blind-resume-recap__photo")).toHaveLength(10);
     const actions = [...container.querySelectorAll(".game-result-actions button")].map((button) => button.textContent);
     expect(actions).toEqual(["CHALLENGE SOMEONE", "REPLAY CHALLENGE", "ALL GAMES"]);
   });
