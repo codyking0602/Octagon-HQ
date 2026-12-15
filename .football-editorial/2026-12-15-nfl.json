@@ -48,11 +48,11 @@
         "summary": "AFC North divisional matchup. Source: https://www.nfl.com/schedules/2026/by-week/week-15"
       },
       {
-        "id": "lions-at-vikings",
-        "away_team": "Detroit Lions",
-        "home_team": "Minnesota Vikings",
-        "kickoff_at": "2026-12-20T19:20:00-06:00",
-        "summary": "NFC North Sunday Night Football in Minnesota. Source: https://www.nfl.com/schedules/2026/by-week/week-15"
+        "id": "bears-at-bills",
+        "away_team": "Chicago Bears",
+        "home_team": "Buffalo Bills",
+        "kickoff_at": "2026-12-19T19:20:00-06:00",
+        "summary": "Two 11–2 teams meet in Saturday prime time; Chicago has won eight straight. Source: https://www.chicagobears.com/schedule/2026/"
       },
       {
         "id": "cowboys-at-rams",
@@ -79,7 +79,7 @@
   },
   "selection": {
     "player_id": "sam-darnold",
-    "game_id": "lions-at-vikings"
+    "game_id": "bears-at-bills"
   },
   "preparation": {
     "spotlight": {
@@ -113,38 +113,45 @@
       "photo_kind": "portrait"
     },
     "game": {
-      "away_team": "Detroit Lions",
-      "home_team": "Minnesota Vikings",
-      "kickoff_at": "2026-12-20T19:20:00-06:00",
-      "away_record": "10-3",
-      "home_record": "10-3"
+      "away_team": "Chicago Bears",
+      "home_team": "Buffalo Bills",
+      "kickoff_at": "2026-12-19T19:20:00-06:00",
+      "away_record": "11-2",
+      "home_record": "11-2"
     },
     "editorial": {
       "source_urls": [
+        "https://www.chicagobears.com/schedule/2026/",
+        "https://www.chicagobears.com/news/game-recap-bears-extend-winning-streak-to-eight-with-road-victory-miami",
+        "https://www.buffalobills.com/game-day/2026/reg-week14/bills-at-packers/",
+        "https://www.buffalobills.com/news/top-3-things-we-learned-from-bills-vs-packers-week-14",
+        "https://www.nfl.com/games/bears-at-bills-2026-reg-15",
         "https://www.seahawks.com/news/sam-darnold-s-remarkable-five-td-performance-helps-lead-seahawks-to-38-10-win-over-giants",
-        "https://www.seahawks.com/team/players-roster/sam-darnold/",
-        "https://www.vikings.com/news/mailbag-rare-win-week-14-patriots-keep-pace-playoff-race",
-        "https://www.nfl.com/games/lions-at-vikings-2026-reg-15"
+        "https://www.seahawks.com/team/players-roster/sam-darnold/"
       ],
       "breakdown": {
         "setup": [
-          "Detroit and Minnesota enter the divisional rematch with matching 10–3 records. Minnesota earned a narrow win in New England, while Detroit brings a productive offense into a game with major NFC North playoff implications."
+          "Two 11–2 division leaders meet in Buffalo with playoff positioning at stake. Chicago has won eight straight, while Buffalo erased a 17-point deficit to beat Green Bay 40–37."
         ],
         "things": [
           {
-            "title": "Detroit's scoring pressure",
-            "body": "The Lions' offense gives Minnesota little margin for empty possessions. The Vikings need to sustain drives and finish their red-zone chances to keep pace."
+            "title": "Allen against Chicago's defense",
+            "body": "Josh Allen accounted for five touchdowns against Green Bay. Chicago must limit extended plays and keep Buffalo from converting broken pockets into explosive gains."
           },
           {
-            "title": "Pressure on the pocket",
-            "body": "Minnesota's defense can disrupt Detroit's passing rhythm with pressure. The Lions need clean protection and productive early downs to avoid obvious passing situations."
+            "title": "Williams and early-down efficiency",
+            "body": "Caleb Williams helped Chicago score on its first five possessions against Miami. Sustained drives can keep Allen off the field and put pressure on Buffalo's defense."
           },
           {
-            "title": "Possessions matter",
-            "body": "In a tight divisional race, turnovers and short fields can swing the result. Both teams need to avoid giving their opponent easy scoring opportunities."
+            "title": "The turnover margin",
+            "body": "Buffalo entered the matchup with a negative turnover differential. In a meeting of two evenly matched contenders, ball security and finishing possessions may decide who controls the tempo."
           }
         ],
-        "bottom_line": "Detroit's productive offense meets a Minnesota defense that can create difficult passing downs. Protection, field position and finishing drives will shape this divisional rematch."
+        "bottom_line": "Chicago's winning streak meets Buffalo's explosive offense. The quarterbacks' ability to turn pressure into productive plays and each defense's ability to finish drives should shape this matchup."
+      },
+      "gotw_correction": {
+        "previous_game_id": "lions-at-vikings",
+        "reason": "Owner explicitly requested Bears–Bills after the original shortlist omitted the Saturday marquee matchup."
       }
     }
   }
