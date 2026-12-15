@@ -86,7 +86,7 @@ export function CenterStage(props: Props) {
   const moment = sport === "ufc";
   const channelOnly = !video?.trim();
   const columns = props.eventDay && supporting.length === 3
-    ? "1.38fr 1fr .65fr" : `repeat(${Math.max(1, supporting.length)}, minmax(0, 1fr))`;
+    ? "1.38fr 1fr .65fr" : `repeat(${supporting.length}, minmax(0, 1fr))`;
 
   return (
     <article className={styles.card} aria-label={props.label} data-spotlight={sport}
@@ -113,17 +113,21 @@ export function CenterStage(props: Props) {
           <div className={styles.kicker}><b>{sport}</b><i />Spotlight</div>
           <div className={styles.headline}>
             <strong className={styles.number} data-fit>{headline?.value ?? "—"}</strong>
-            <span data-fit>{headline?.label ?? "Stats pending"}</span>
+            <span data-fit>{headline?.label ?? "Stats unavailable"}</span>
           </div>
         </div>
         {context && <span className={styles.context} data-fit>{context}</span>}
       </div>
       <div className={styles.score}>
-        <div className={styles.metrics} style={{ gridTemplateColumns: columns }}>
-          {supporting.map(stat => <div className={styles.metric} key={stat.label}>
-            <b data-fit>{stat.value}</b><small data-fit>{stat.label}</small>
-          </div>)}
-        </div>
+        {supporting.length > 0 ? (
+          <div className={styles.metrics} style={{ gridTemplateColumns: columns }}>
+            {supporting.map(stat => <div className={styles.metric} key={stat.label}>
+              <b data-fit>{stat.value}</b><small data-fit>{stat.label}</small>
+            </div>)}
+          </div>
+        ) : !action && (
+          <ProfileLink className={styles.watch} profile={profile}>View profile</ProfileLink>
+        )}
         {action && <a className={styles.watch} href={action} target="_blank" rel="noopener noreferrer"
           aria-label={channelOnly ? "NBA Channel" : moment ? "WATCH MOMENT ↗" : "WATCH HIGHLIGHT ↗"}>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 3.7q0-2 1.8-1L21 11q1.6 1 0 2L6.8 21.3Q5 22.4 5 20z" /></svg>

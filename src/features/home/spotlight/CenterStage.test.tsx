@@ -21,8 +21,9 @@ describe("Center Stage", () => {
     expect(screen.getByText("GA")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: props.name })).toHaveAttribute("href", props.profile.href);
     expect(screen.getByRole("link", { name: props.portraitLabel })).toHaveAttribute("href", props.profile.href);
-    expect(screen.getAllByRole("link")).toHaveLength(2);
-    expect(screen.getByText("Stats pending")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View profile" })).toHaveAttribute("href", props.profile.href);
+    expect(screen.queryByRole("link", { name: /WATCH/ })).toBeNull();
+    expect(screen.getByText("Stats unavailable")).toBeInTheDocument();
   });
 
   it("labels the supplied channel honestly and gives an available clip priority", () => {
