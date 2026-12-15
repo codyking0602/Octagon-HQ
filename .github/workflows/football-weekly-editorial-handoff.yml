@@ -22,6 +22,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  actions: read
 
 concurrency:
   group: football-weekly-editorial-handoff
@@ -30,7 +31,7 @@ concurrency:
 jobs:
   stage-and-verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +43,7 @@ jobs:
         env:
           PREVIOUS_SHA: ${{ github.event.before }}
           EVENT_NAME: ${{ github.event_name }}
+          GH_READ_TOKEN: ${{ github.token }}
           SELECTED_WEEK: ${{ inputs.week }}
           SELECTED_SPORT: ${{ inputs.sport }}
           ENDPOINT: https://rvbspcjvebgwqzssayts.supabase.co/functions/v1/football-weekly-editorial-handoff
@@ -54,6 +56,7 @@ jobs:
           from football_editorial_preflight import validate
 
           base = pathlib.Path(".football-editorial")
+          backend_changed = False
           if os.environ["EVENT_NAME"] == "workflow_dispatch":
               week, sport = os.environ["SELECTED_WEEK"], os.environ["SELECTED_SPORT"]
               if not re.fullmatch(r"20\d{2}-\d{2}-\d{2}", week) or sport not in ("cfb", "nfl"):
@@ -65,6 +68,7 @@ jobs:
                   raise SystemExit("Cannot prove exact changed manifest list")
               changed = subprocess.check_output(
                   ["git", "diff", "--name-only", prev, "HEAD"], text=True).splitlines()
+              backend_changed = any(p.startswith("supabase/") for p in changed)
               paths = [pathlib.Path(p) for p in changed if re.fullmatch(
                   r"\.football-editorial/20\d{2}-\d{2}-\d{2}-(cfb|nfl)\.json", p)]
           if not paths:
@@ -96,6 +100,29 @@ jobs:
                           record = game.get(f"{side}_record") if isinstance(game, dict) else None
                           if not isinstance(record, str) or not re.fullmatch(pattern, record):
                               raise RuntimeError(f"{path}: missing or invalid sourced {side}_record")
+                  # A correction may be shipped with its narrowly scoped backend
+                  # implementation. Keep the owner-signed push run, but never
+                  # submit to the old implementation before its exact deployment.
+                  if backend_changed and isinstance(preparation, dict) and "gotw_correction" in preparation.get("editorial", {}):
+                      deployment_url = ("https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"]
+                          + "/actions/workflows/deploy-supabase.yml/runs?event=push&head_sha="
+                          + os.environ["GITHUB_SHA"])
+                      deadline = time.monotonic() + 28 * 60
+                      while True:
+                          deployment_request = urllib.request.Request(deployment_url, headers={
+                              "Authorization": "Bearer " + os.environ["GH_READ_TOKEN"],
+                              "Accept": "application/vnd.github+json",
+                          })
+                          with urllib.request.urlopen(deployment_request, timeout=20) as deployment_response:
+                              deployments = json.load(deployment_response).get("workflow_runs", [])
+                          matching = [run for run in deployments if run.get("head_sha") == os.environ["GITHUB_SHA"]]
+                          if matching and matching[0].get("status") == "completed":
+                              if matching[0].get("conclusion") != "success":
+                                  raise RuntimeError("Exact correction backend deployment failed")
+                              break
+                          if time.monotonic() >= deadline:
+                              raise RuntimeError("Exact correction backend deployment not verified")
+                          time.sleep(20)
                   body = json.dumps(data).encode()
                   token = json.load(urllib.request.urlopen(token_request, timeout=15))["value"]
                   for attempt in range(4):
