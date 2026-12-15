@@ -1,0 +1,306 @@
+[
+  {
+    "slug": "ilimbek-akylbek",
+    "page": "https://www.ufc.com/athlete/ilimbek-akylbek",
+    "title": "Ilimbek Akylbek",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/AKYLBEK_ILIMBEK_R_09-26.png?itok=BN8GrDS2",
+    "url": "https://ufc.com/images/2026-09/AKYLBEK_ILIMBEK_R_09-26.png",
+    "native": [
+      1085,
+      3324
+    ],
+    "sourceSHA256": "7aa7053305dcce1e0fa0750cd98fd9cd1b77b68049a96740f2142d13d5c344e6",
+    "before": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "84409803c02e9d6edec53cba6e8a897868c0dff16cbe4be66d6deb5ebea4a687"
+    },
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "8c10ba156972d1798bd8153710ef20f9192746f8219853860e73b63a25dd25dc"
+    },
+    "action": "repair",
+    "reason": "Wire and cage fragments behind raised arms",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "mehemmedeli-osmanli",
+    "page": "https://www.ufc.com/athlete/mehemmedeli-osmanli",
+    "title": "Mahammadali Osmanli",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/OSMANLI_MAHAMMADALI_L_09-26.png?itok=mnIypG99",
+    "url": "https://ufc.com/images/2026-09/OSMANLI_MAHAMMADALI_L_09-26.png",
+    "native": [
+      882,
+      3324
+    ],
+    "sourceSHA256": "a390c795340a9123904516979272e943c015ffe35b5a6477c838edeb02efd061",
+    "before": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "f3a4b04b428dad0f6a1faf56e779d8e882dd38463a2200001894fe8596cc0911"
+    },
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "d9a1639ebbb1894759b82b7c76875fa8545f4c8baa776e0f2b61504b85400e32"
+    },
+    "action": "repair",
+    "reason": "Referee and arena remnants, small subject",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "melissa-amaya",
+    "page": "https://www.ufc.com/athlete/melissa-amaya",
+    "title": "Melissa Amaya",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/AMAYA_MELISSA_L_09-26.png?itok=DTruqACs",
+    "url": "https://ufc.com/images/2026-09/AMAYA_MELISSA_L_09-26.png",
+    "native": [
+      956,
+      3324
+    ],
+    "sourceSHA256": "b0e5a9eb60ecfe24b4e21a5275eaa5246e76cd4ad24a0202a2a3ee9b85573a55",
+    "before": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "8294b6614d1f1a18792d8fdcda94def0d0f1a08fc3b66d381518e43d2aab9a85"
+    },
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "ca6ece85476a2251e93a5866c5f34da32662e122c217faa677d614f5b2fe7cb5"
+    },
+    "action": "repair",
+    "reason": "Missing hand and clipped opposite arm",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "rinya-nakamura",
+    "page": "https://www.ufc.com/athlete/rinya-nakamura",
+    "title": "Rinya Nakamura",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/NAKAMURA_RINYA_L_08-02.png?itok=ZQi1Nt7h",
+    "url": "https://ufc.com/images/2026-09/NAKAMURA_RINYA_L_08-02.png",
+    "native": [
+      1077,
+      3324
+    ],
+    "sourceSHA256": "3a56014512af4bfbfb97044b766fab3cad3d8802456e685ea3e82fb5d33ac65d",
+    "before": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "0b0dddf05f2866d03f8be91f07600797e0df3e5948ae83e551d07e95841b8fa7"
+    },
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "3c4b04ae2b7e05e06ec523d0166e6ffd46612d23c3eada2261bc96560daf9be1"
+    },
+    "action": "repair",
+    "reason": "Distant thigh-length pose",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "salahdine-parnasse",
+    "page": "https://www.ufc.com/athlete/salahdine-parnasse",
+    "title": "Salahdine Parnasse",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/PARNASSE_SALAHDINE_R_09-05.png?itok=vr379U53",
+    "url": "https://ufc.com/images/2026-09/PARNASSE_SALAHDINE_R_09-05.png",
+    "native": [
+      1057,
+      3324
+    ],
+    "sourceSHA256": "5e95bbd2019cacdced107a3d848fb4d2ae21d77ddd162c356cce798b066f9931",
+    "before": {
+      "size": [
+        563,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "e3a8b626239d58df436dee6ec6987f53cfa0956cf89da8684dd2e03ca5faf2f7"
+    },
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "4315d17a561a7e004baa7d9031214ab49a8f5b7c7ba924796e52ebb8affd37a8"
+    },
+    "action": "repair",
+    "reason": "Flat lateral clipping at shoulder",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "valesca-machado",
+    "page": "https://www.ufc.com/athlete/valesca-machado",
+    "title": "Tina Black",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/BLACK_TINA_R_09-26.png?itok=2j8vJKR6",
+    "url": "https://ufc.com/images/2026-09/BLACK_TINA_R_09-26.png",
+    "native": [
+      918,
+      3324
+    ],
+    "sourceSHA256": "a60142c594d833a62aec4a1dc811a8b8c4b2d4225696654bd1822341814411af",
+    "before": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "c8e5988e4cb5f017ae1ea31d55a098af504eb0e229963d7993f05288a0b89c5f"
+    },
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "0d471c25ac1277d5c085d8095fa24ed96e3ff0b166075c8370793b8ae062b4ba"
+    },
+    "action": "repair",
+    "reason": "Faint rectangular residue under elbow and around hip",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "wang-cong",
+    "page": "https://www.ufc.com/athlete/wang-cong",
+    "title": "Wang Cong",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-02/CONG_WANG_L_02-07.png?itok=LBnTljRc",
+    "url": "https://ufc.com/images/2026-02/CONG_WANG_L_02-07.png",
+    "native": [
+      985,
+      3324
+    ],
+    "sourceSHA256": "1171d51e97ebf33b8bbc370c8b791fea63fae31e61c7658170070de1b6473708",
+    "before": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "af7bfa1dc4500118d75c4581e3e932cc8e66ddf332c5782c2b25264d7def5a23"
+    },
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "b4d834726e9c541552472a99adf65f244a8e3847ead37055556a0837a8d79592"
+    },
+    "action": "repair",
+    "reason": "Cropped crown",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  },
+  {
+    "slug": "natalia-silva",
+    "page": "https://www.ufc.com/athlete/natalia-silva",
+    "title": "Natalia Silva",
+    "activity": "Active",
+    "reference": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-10/SILVA_NATALIA_L_BELT.png?itok=5plvSdDF",
+    "url": "https://ufc.com/images/2026-10/SILVA_NATALIA_L_BELT.png",
+    "native": [
+      1175,
+      3324
+    ],
+    "sourceSHA256": "79c9b24976316d469a8471078b9ed1eafc0e7c21b359babb0b95107248394e95",
+    "before": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "4d593d8956574a15f3a82ae7c7065000a754245d098d62dc47a4e6e0edb7e95c"
+    },
+    "output": {
+      "size": [
+        626,
+        800
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "304bf8a0fa775aa4dd3d61b2baaf46ea08c1f0582d9d29db5db345edcb2eac40"
+    },
+    "action": "repair",
+    "reason": "Cropped crown",
+    "review": "Pass · identity, face, framing, alpha edges and background reviewed"
+  }
+]

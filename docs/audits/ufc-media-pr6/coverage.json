@@ -1,0 +1,512 @@
+[
+  {
+    "slug": "jon-jones",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/jon-jones",
+    "decision": "added"
+  },
+  {
+    "slug": "georges-st-pierre",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/georges-st-pierre",
+    "decision": "inactive"
+  },
+  {
+    "slug": "anderson-silva",
+    "activity": "unknown",
+    "page": "https://www.ufc.com/athlete/anderson-silva",
+    "decision": "historical, no current use identified"
+  },
+  {
+    "slug": "demetrious-johnson",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/demetrious-johnson",
+    "decision": "inactive"
+  },
+  {
+    "slug": "islam-makhachev",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "alexander-volkanovski",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "khabib-nurmagomedov",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/khabib-nurmagomedov",
+    "decision": "inactive"
+  },
+  {
+    "slug": "matt-hughes",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/matt-hughes",
+    "decision": "inactive"
+  },
+  {
+    "slug": "kamaru-usman",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/kamaru-usman",
+    "decision": "added"
+  },
+  {
+    "slug": "max-holloway",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/max-holloway",
+    "decision": "added"
+  },
+  {
+    "slug": "stipe-miocic",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/stipe-miocic",
+    "decision": "inactive"
+  },
+  {
+    "slug": "jose-aldo",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/jose-aldo",
+    "decision": "inactive"
+  },
+  {
+    "slug": "randy-couture",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/randy-couture",
+    "decision": "inactive"
+  },
+  {
+    "slug": "israel-adesanya",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "daniel-cormier",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/daniel-cormier",
+    "decision": "inactive"
+  },
+  {
+    "slug": "alex-pereira",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "chuck-liddell",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/chuck-liddell",
+    "decision": "inactive"
+  },
+  {
+    "slug": "charles-oliveira",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "tj-dillashaw",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/tj-dillashaw",
+    "decision": "inactive"
+  },
+  {
+    "slug": "merab-dvalishvili",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "frankie-edgar",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/frankie-edgar",
+    "decision": "inactive"
+  },
+  {
+    "slug": "francis-ngannou",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/francis-ngannou",
+    "decision": "inactive"
+  },
+  {
+    "slug": "cain-velasquez",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/cain-velasquez",
+    "decision": "inactive"
+  },
+  {
+    "slug": "benson-henderson",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/benson-henderson",
+    "decision": "inactive"
+  },
+  {
+    "slug": "aljamain-sterling",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/aljamain-sterling",
+    "decision": "added"
+  },
+  {
+    "slug": "junior-dos-santos",
+    "activity": "unknown",
+    "page": "https://www.ufc.com/athlete/junior-dos-santos",
+    "decision": "historical, no current use identified"
+  },
+  {
+    "slug": "bj-penn",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/bj-penn",
+    "decision": "inactive"
+  },
+  {
+    "slug": "justin-gaethje",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/justin-gaethje",
+    "decision": "added"
+  },
+  {
+    "slug": "tyron-woodley",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/tyron-woodley",
+    "decision": "inactive"
+  },
+  {
+    "slug": "glover-teixeira",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/glover-teixeira",
+    "decision": "inactive"
+  },
+  {
+    "slug": "dustin-poirier",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/dustin-poirier",
+    "decision": "retired after UFC 318 despite Active label"
+  },
+  {
+    "slug": "alex-pantoja",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "leon-edwards",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/leon-edwards",
+    "decision": "added"
+  },
+  {
+    "slug": "tito-ortiz",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/tito-ortiz",
+    "decision": "inactive"
+  },
+  {
+    "slug": "ilia-topuria",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/ilia-topuria",
+    "decision": "added"
+  },
+  {
+    "slug": "fabricio-werdum",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/fabricio-werdum",
+    "decision": "inactive"
+  },
+  {
+    "slug": "robbie-lawler",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/robbie-lawler",
+    "decision": "inactive"
+  },
+  {
+    "slug": "robert-whittaker",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/robert-whittaker",
+    "decision": "added"
+  },
+  {
+    "slug": "tony-ferguson",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/tony-ferguson",
+    "decision": "inactive"
+  },
+  {
+    "slug": "henry-cejudo",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/henry-cejudo",
+    "decision": "inactive"
+  },
+  {
+    "slug": "chris-weidman",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/chris-weidman",
+    "decision": "inactive"
+  },
+  {
+    "slug": "frank-shamrock",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/frank-shamrock",
+    "decision": "inactive"
+  },
+  {
+    "slug": "petr-yan",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "sean-strickland",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/sean-strickland",
+    "decision": "added"
+  },
+  {
+    "slug": "deiveson-figueiredo",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/deiveson-figueiredo",
+    "decision": "added"
+  },
+  {
+    "slug": "conor-mcgregor",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/conor-mcgregor",
+    "decision": "added"
+  },
+  {
+    "slug": "brandon-moreno",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/brandon-moreno",
+    "decision": "added"
+  },
+  {
+    "slug": "vitor-belfort",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/vitor-belfort",
+    "decision": "inactive"
+  },
+  {
+    "slug": "lyoto-machida",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/lyoto-machida",
+    "decision": "inactive"
+  },
+  {
+    "slug": "rashad-evans",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/rashad-evans",
+    "decision": "inactive"
+  },
+  {
+    "slug": "tom-aspinall",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/tom-aspinall",
+    "decision": "added"
+  },
+  {
+    "slug": "dricus-du-plessis",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/dricus-du-plessis",
+    "decision": "added"
+  },
+  {
+    "slug": "dominick-cruz",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/dominick-cruz",
+    "decision": "inactive"
+  },
+  {
+    "slug": "royce-gracie",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/royce-gracie",
+    "decision": "inactive"
+  },
+  {
+    "slug": "khamzat-chimaev",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/khamzat-chimaev",
+    "decision": "added"
+  },
+  {
+    "slug": "michael-bisping",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/michael-bisping",
+    "decision": "inactive"
+  },
+  {
+    "slug": "anthony-pettis",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/anthony-pettis",
+    "decision": "inactive"
+  },
+  {
+    "slug": "sean-omalley",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/sean-omalley",
+    "decision": "added"
+  },
+  {
+    "slug": "quinton-jackson",
+    "activity": "unknown",
+    "page": "https://www.ufc.com/athlete/quinton-jackson",
+    "decision": "historical, no current use identified"
+  },
+  {
+    "slug": "shogun-rua",
+    "activity": "unknown",
+    "page": "https://www.ufc.com/athlete/shogun-rua",
+    "decision": "historical, no current use identified"
+  },
+  {
+    "slug": "forrest-griffin",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/forrest-griffin",
+    "decision": "inactive"
+  },
+  {
+    "slug": "brock-lesnar",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/brock-lesnar",
+    "decision": "inactive"
+  },
+  {
+    "slug": "dan-henderson",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/dan-henderson",
+    "decision": "inactive"
+  },
+  {
+    "slug": "chael-sonnen",
+    "activity": "unknown",
+    "page": "https://www.ufc.com/athlete/chael-sonnen",
+    "decision": "historical, no current use identified"
+  },
+  {
+    "slug": "paddy-pimblett",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/paddy-pimblett",
+    "decision": "added"
+  },
+  {
+    "slug": "amanda-nunes",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "valentina-shevchenko",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/valentina-shevchenko",
+    "decision": "added"
+  },
+  {
+    "slug": "zhang-weili",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/zhang-weili",
+    "decision": "added"
+  },
+  {
+    "slug": "joanna-jedrzejczyk",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/joanna-jedrzejczyk",
+    "decision": "inactive"
+  },
+  {
+    "slug": "rose-namajunas",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/rose-namajunas",
+    "decision": "added"
+  },
+  {
+    "slug": "ronda-rousey",
+    "activity": "Retired",
+    "page": "https://www.ufc.com/athlete/ronda-rousey",
+    "decision": "inactive"
+  },
+  {
+    "slug": "jessica-andrade",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/jessica-andrade",
+    "decision": "added"
+  },
+  {
+    "slug": "cris-cyborg",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/cris-cyborg",
+    "decision": "inactive"
+  },
+  {
+    "slug": "carla-esparza",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/carla-esparza",
+    "decision": "inactive"
+  },
+  {
+    "slug": "alexa-grasso",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/alexa-grasso",
+    "decision": "added"
+  },
+  {
+    "slug": "kayla-harrison",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "mackenzie-dern",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "julianna-pena",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/julianna-pena",
+    "decision": "added"
+  },
+  {
+    "slug": "miesha-tate",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/miesha-tate",
+    "decision": "added"
+  },
+  {
+    "slug": "holly-holm",
+    "activity": "Not Fighting",
+    "page": "https://www.ufc.com/athlete/holly-holm",
+    "decision": "inactive"
+  },
+  {
+    "slug": "rafael-dos-anjos",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/rafael-dos-anjos",
+    "decision": "added"
+  },
+  {
+    "slug": "joshua-van",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "ciryl-gane",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "natalia-silva",
+    "activity": "Already covered",
+    "page": null,
+    "decision": "existing"
+  },
+  {
+    "slug": "diego-lopes",
+    "activity": "Active",
+    "page": "https://www.ufc.com/athlete/diego-lopes",
+    "decision": "added"
+  }
+]
