@@ -65,8 +65,18 @@ describe("UFC Home portraits from independently sourced ESPN originals", () => {
     }
   });
 
+  it.each([
+    ["jon-jones", 436], ["alex-pereira", 436], ["amanda-nunes", 436],
+    ["bilal-hasan", 436], ["diego-lopes", 325],
+  ] as const)("%s ships a native square lossless WebP with alpha", (slug, side) => {
+    const thumb = readFileSync("public/assets/fighters/" + slug + "-thumb.webp");
+    expect(dimensions(thumb)).toEqual([side, side]);
+    expect(thumb.toString("ascii", 12, 16)).toBe("VP8L");
+    expect(thumb.readUInt32LE(21) & (1 << 28)).not.toBe(0);
+  });
+
   it.each(Object.keys(manifest.sources))(
-    "%s ships a genuine ESPN-source 640x640 Home-only WebP and preserves its compact thumb",
+    "%s ships a genuine ESPN-source 640x640 Home-only WebP and a separate thumbnail",
     (slug) => {
       const path = "public/assets/fighters/" + slug;
       const source = manifest.sources[slug];
@@ -84,11 +94,11 @@ describe("UFC Home portraits from independently sourced ESPN originals", () => {
         expect(image.toString("ascii", 8, 12)).toBe("WEBP");
       }
       expect(dimensions(home)).toEqual([640, 640]);
-      // Legacy ranking thumbs have different native sizes. Preserve them unchanged.
+      // Unmigrated thumbnails retain their existing dimensions.
       const [thumbWidth, thumbHeight] = dimensions(thumb);
       expect(thumbWidth).toBeGreaterThan(0);
       expect(thumbHeight).toBeGreaterThan(0);
-      if (["ciryl-gane", "kayla-harrison", "amanda-nunes"].includes(slug)) {
+      if (["ciryl-gane", "kayla-harrison"].includes(slug)) {
         expect([thumbWidth, thumbHeight]).toEqual([160, 160]);
       }
       expect(home.byteLength).toBeGreaterThan(12000);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blackCompositeEdgeBackground, thumbnailCropFor } from "./fighterPhotoProcessing";
+import { blackCompositeEdgeBackground, isUniversalThumbnail } from "./fighterPhotoProcessing";
 
 function image(width: number, height: number, pixels: number[][]) {
   return {
@@ -56,15 +56,12 @@ describe("blackCompositeEdgeBackground", () => {
   });
 });
 
-describe("thumbnail crop framing", () => {
-  it("removes Lopes's lower blank band while keeping his head near the top", () => {
-    expect(thumbnailCropFor("/assets/fighters/diego-lopes-thumb.webp", 320, 320)).toEqual({ x: 32, y: 0, size: 256 });
-    expect(thumbnailCropFor("assets/fighters/diego-lopes-thumb.webp?v=2", 320, 320)).toEqual({ x: 32, y: 0, size: 256 });
-  });
-
-  it("preserves other approved fighter portraits and the Lopes spotlight", () => {
-    expect(thumbnailCropFor("/assets/fighters/brock-lesnar-thumb.webp", 320, 320)).toBeNull();
-    expect(thumbnailCropFor("/assets/fighters/dan-henderson-thumb.webp", 320, 320)).toBeNull();
-    expect(thumbnailCropFor("/assets/fighters/diego-lopes-spotlight.webp", 2048, 1075)).toBeNull();
+describe("universal thumbnails", () => {
+  it("matches only reviewed local thumbnail paths, including cache keys", () => {
+    expect(isUniversalThumbnail("/assets/fighters/diego-lopes-thumb.webp?v=2")).toBe(true);
+    expect(isUniversalThumbnail("/assets/fighters/diego-lopes.webp")).toBe(false);
+    expect(isUniversalThumbnail("/assets/fighters/alex-pereira-spotlight.webp")).toBe(false);
+    expect(isUniversalThumbnail("/assets/fighters/brock-lesnar-thumb.webp")).toBe(false);
+    expect(isUniversalThumbnail("https://example.org/assets/fighters/jon-jones-thumb.webp")).toBe(false);
   });
 });

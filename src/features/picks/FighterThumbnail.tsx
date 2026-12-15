@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getSupabaseClient } from "../../lib/supabase";
+import { isUniversalThumbnail } from "../rankings/fighterPhotoProcessing";
 import { ShaneContenderBadge, shaneContenderForSlug } from "./ShaneContenderSpotlight";
 
 const thumbnailModules = import.meta.glob<{ default: string }>(
@@ -152,7 +153,11 @@ export function FighterThumbnail({ name, slug, officialHeadshot, suppressContend
       )}
     </i>
   ) : (
-    <span className="pick-fighter-photo-frame" aria-hidden="true">
+    <span
+      className="pick-fighter-photo-frame"
+      data-universal={(!officialOnly && isUniversalThumbnail(source)) || undefined}
+      aria-hidden="true"
+    >
       <img
         className={`pick-fighter-thumbnail${officialHeadshot?.includes("/images/styles/event_results_athlete_headshot/") ? " pick-fighter-thumbnail--ufc-headshot" : ""}`}
         data-fighter-slug={canonicalSlug}
