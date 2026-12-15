@@ -61,7 +61,7 @@ describe("universal thumbnails", () => {
     expect(isUniversalThumbnail("/assets/fighters/diego-lopes-thumb.webp?v=2")).toBe(true);
     expect(isUniversalThumbnail("/assets/fighters/diego-lopes.webp")).toBe(false);
     expect(isUniversalThumbnail("/assets/fighters/alex-pereira-spotlight.webp")).toBe(false);
-    expect(isUniversalThumbnail("/assets/fighters/brock-lesnar-thumb.webp")).toBe(false);
+    expect(isUniversalThumbnail("/assets/fighters/frank-shamrock-thumb.webp")).toBe(false);
     expect(isUniversalThumbnail("https://example.org/assets/fighters/jon-jones-thumb.webp")).toBe(false);
   });
 });

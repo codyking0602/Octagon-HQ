@@ -20,6 +20,10 @@ describe("runtime fighter media", () => {
 });
 
 describe("fighterThumbnailPath", () => {
+  it("uses the local reviewed Joshua Van portrait for ordinary picks", () => {
+    expect(fighterThumbnailPath("joshua-van")).toBe("/assets/fighters/joshua-van-thumb.webp");
+  });
+
   it("uses the pilot frame only for normal picks and honors official-only errors", () => {
     const props = { name: "Bilal Hasan", slug: "bilal-hasan" };
     const view = render(<FighterThumbnail {...props} />);

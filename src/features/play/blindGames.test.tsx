@@ -151,7 +151,7 @@ describe("Blind Resume presentation", () => {
     }
     expect(container.textContent).toContain("FIVE-ROUND RESULTS");
     expect(container.querySelectorAll(".blind-resume-recap__round")).toHaveLength(5);
-    expect(container.querySelectorAll("canvas.blind-resume-recap__photo")).toHaveLength(10);
+    expect(container.querySelectorAll("img.fighter-photo--universal.blind-resume-recap__photo, canvas.blind-resume-recap__photo")).toHaveLength(10);
     const actions = [...container.querySelectorAll(".game-result-actions button")].map((button) => button.textContent);
     expect(actions).toEqual(["CHALLENGE SOMEONE", "REPLAY CHALLENGE", "ALL GAMES"]);
   });
@@ -292,8 +292,13 @@ describe("Blind Rank presentation", () => {
 
   it("uses the thumbnail, locks five placements, then starts a new casual lineup", () => {
     const { container } = renderBlindRank();
-    const currentPhoto = container.querySelector<HTMLCanvasElement>(".blind-rank-current__photo");
-    expect(currentPhoto?.tagName).toBe("CANVAS");
+    const currentPhoto = container.querySelector(".blind-rank-current__photo");
+    if (currentPhoto instanceof HTMLImageElement) {
+      expect(currentPhoto).toHaveClass("fighter-photo--universal");
+      expect(currentPhoto.src).toMatch(/-thumb\.webp$/);
+    } else {
+      expect(currentPhoto).toBeInstanceOf(HTMLCanvasElement);
+    }
     expect(container.querySelectorAll(".blind-rank-slot")).toHaveLength(5);
 
     for (let placement = 0; placement < 4; placement += 1) {
