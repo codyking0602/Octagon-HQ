@@ -1,0 +1,744 @@
+[
+  {
+    "slug": "johnny-walker",
+    "name": "Johnny Walker",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3146944.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "36b3934e3e86bff75b9d39ed29300da40e57f78b512790221871d32490670d77",
+    "identity": "Johnny Walker | https://www.espn.com/mma/fighter/_/id/3146944/johnny-walker",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Johnny+Walker&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "26abf82ecc6c950f6467e0c149b7ebb921048195711105337000a4a84142f341",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "josh-emmett",
+    "name": "Josh Emmett",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4011299.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "5c434b5abc8315b545bbdd9169221ec08c3c62e4e9db153ccc543857e054e44c",
+    "identity": "Josh Emmett | https://www.espn.com/mma/fighter/_/id/4011299/josh-emmett",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Josh+Emmett&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "f6b955fdded34bf1e9a80e1f5ba87c46803d623d858ceb7e29d55e25fe5e8888",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "joshua-culibao",
+    "name": "Joshua Culibao",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4616087.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "22a1e7f81be8cf2712ccce52727db7bb6ca24945679503f0012643c791e39238",
+    "identity": "Josh Culibao | https://www.espn.com/mma/fighter/_/id/4616087/josh-culibao",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Josh+Culibao&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/joshua-culibao",
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "b56caa790dfda2aea3a0e38c9716fc2859b586b63824a6dba386343c68826633",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/4616087.png",
+        244478,
+        600,
+        436,
+        "22a1e7f81be8cf2712ccce52727db7bb6ca24945679503f0012643c791e39238"
+      ]
+    ],
+    "crop": [
+      82,
+      -21,
+      518,
+      415
+    ]
+  },
+  {
+    "slug": "junior-tafa",
+    "name": "Junior Tafa",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5122234.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "a204142acea5c9ce234a271a44b9c832f4f7e969b774dc5a2477e6eb54bd28e6",
+    "identity": "Verified registry / local mapping junior-tafa",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "c14e4797910fafc857701376ded409ebc0a1daaffd2486bda0afcc5a63e47480",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "kai-asakura",
+    "name": "Kai Asakura",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4336757.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "d8219c7100a9bfe1b69928a1914ff25b4eb6b32b68e10d6535c4dcc8355a8e03",
+    "identity": "Kai Asakura | https://www.espn.com/mma/fighter/_/id/4336757/kai-asakura",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Kai+Asakura&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "dc4d3375ddd7909606e0635f441fbffb0cab70233ca0fe36005e171221ea4a5e",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "karolina-kowalkiewicz",
+    "name": "Karolina Kowalkiewicz",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3102702.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "86185b4571101e4422e335957e399004b48a97c5aeb20a2c773ef3a6ffa1da2a",
+    "identity": "Karolina Kowalkiewicz | https://www.espn.com/mma/fighter/_/id/3102702/karolina-kowalkiewicz",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Karolina+Kowalkiewicz&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "a2132e5447ca8175cbbb644f6cab0ab7a1ccbcde56450024bbcc10f4add7f311",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "katlyn-chookagian",
+    "name": "Katlyn Chookagian",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4026490.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "d0f26d7afbeac278fde4774520d34ec04f6a0181b6890c2a6149bd5820a2eb18",
+    "identity": "Katlyn Cerminara | https://www.espn.com/mma/fighter/_/id/4026490/katlyn-cerminara",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Katlyn+Cerminara&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/katlyn-chookagian",
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "07d984a50103798400bd6f75092d6ede4b1241ff9271e95db67b4ee8e862f90c",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on followup.jpg",
+    "attempts": [
+      [
+        "https://a.espncdn.com/i/headshots/mma/players/full/4026490.png",
+        206453,
+        600,
+        436,
+        "d0f26d7afbeac278fde4774520d34ec04f6a0181b6890c2a6149bd5820a2eb18"
+      ]
+    ],
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ]
+  },
+  {
+    "slug": "kaue-fernandes",
+    "name": "Kaue Fernandes",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5172124.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "19f8998f97f6688fc9f870df5f19e4a4fd6731a931dd56911642822cb50d9a9f",
+    "identity": "Kauê Fernandes | https://www.espn.com/mma/fighter/_/id/5172124/kaue-fernandes",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Kaue+Fernandes&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "e9cc7ce8b192f4046a60518f0174dc14e5909abc311a8a678088145cd916fe9c",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "kennedy-nzechukwu",
+    "name": "Kennedy Nzechukwu",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4245094.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "6706f67033753d18826690caf2a19068693ae8a246d82f4be6ea8f5e0bad599e",
+    "identity": "Kennedy Nzechukwu | https://www.espn.com/mma/fighter/_/id/4245094/kennedy-nzechukwu",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Kennedy+Nzechukwu&limit=20",
+    "crop": [
+      82,
+      -15,
+      518,
+      421
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "9f1f84a6a23416fabd00c57808129f8ff00fa5717e52b0e74d6bcba2dc10e557",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "kevin-holland",
+    "name": "Kevin Holland",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3943695.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "50647f6008dc4922b4f94fc9bc24c76ae66625b43a8f59a41d1cd514ea1ab140",
+    "identity": "Verified registry / local mapping kevin-holland",
+    "crop": [
+      82,
+      -6,
+      518,
+      430
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "c4875c48e41bba37af2d2f631115edb9db5489199510a70fdf173c32f925ef31",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "khalil-rountree-jr",
+    "name": "Khalil Rountree Jr",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4028627.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "b4247de41ae1336d00f1f1dc72ddefc9eb8096d97855af60e91b72c5e0d962c3",
+    "identity": "Khalil Rountree Jr. | https://www.espn.com/mma/fighter/_/id/4028627/khalil-rountree-jr",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Khalil+Rountree+Jr&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "a704e30dec9d97118719a51aab2bfe8cfe88e5b0cabbf05d4e615a34972c82e3",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "king-green",
+    "name": "King Green",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2502364.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "e8ab173dfb117469acfd0f3a64acf4753babadfab175c6ed6eab30d23a20b7f8",
+    "identity": "Verified registry / local mapping king-green",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "68eb9d89c088edc706e3160f682c62b8e727911931ee171da84d1dda26f0342b",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "lauren-murphy",
+    "name": "Lauren Murphy",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3075001.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "73b7e30649a0107dbf597b5be5b6b2b1e1572fa28d8c2365f673af06896697c6",
+    "identity": "Lauren Murphy | https://www.espn.com/mma/fighter/_/id/3075001/lauren-murphy",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Lauren+Murphy&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "bd74f078ad3cb2e5e8e3b16fe33ed6b417804104c657604756d6da2c4e77d861",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "liu-ce",
+    "name": "Liu Ce",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5292011.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "d4e2a1363e2fa7cf6edcc29e134292b218d5ed9b3fa2288dbb4848ebfb3028d6",
+    "identity": "Liu Ce | https://www.espn.com/mma/fighter/_/id/5292011/liu-ce",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Liu+Ce&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "fdf73e9f5a4294d72b2fc62b9dc48f751ecde7df673b973a5bf9695c8a7a9c5a",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "magomed-ankalaev",
+    "name": "Magomed Ankalaev",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4273399.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "d5f6d937e6a7f828a621fe2b5c101b6a534d9a2287b5a4efa3fffda5f72a9aca",
+    "identity": "Magomed Ankalaev | https://www.espn.com/mma/fighter/_/id/4273399/magomed-ankalaev",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Magomed+Ankalaev&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "fd81c9ff47cfb1f7fadeb6d6a48914b10d8d9246fb047153f258673dc19cb347",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "magomed-zaynukov",
+    "name": "Magomed Zaynukov",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5311034.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "4d78984f49716b23669f14d54fff305054a9667629c4e27f7b3e7b83103a4f7f",
+    "identity": "Magomed Zaynukov | https://www.espn.com/mma/fighter/_/id/5311034/magomed-zaynukov",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Magomed+Zaynukov&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "bf3f1974ab065489a368e457828fe408a3f2e5b0a1b34103edc06822fe88c33e",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "manon-fiorot",
+    "name": "Manon Fiorot",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4608674.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "b221ee3d875fa9548322e61f9d3f460dd5bd3b160a127a1529aca9aa634eeb40",
+    "identity": "Manon Fiorot | https://www.espn.com/mma/fighter/_/id/4608674/manon-fiorot",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Manon+Fiorot&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "142162c892efa44fb81fedabb634cf91ddc28666f40744f9697dc2474ed6e64b",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "mansur-abdul-malik",
+    "name": "Mansur Abdul Malik",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5211221.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "7ae671d4516e4c1b5fbea109ef2b5d208034a3e9008071e7d8844a7b6cf6e90a",
+    "identity": "Mansur Abdul-Malik | https://www.espn.com/mma/fighter/_/id/5211221/mansur-abdul-malik",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Mansur+Abdul+Malik&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "53ebce99e01777618c7bc14b912777c5b32dad38d4ba698637075536b04db9c9",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "marcin-tybura",
+    "name": "Marcin Tybura",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3093559.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "237b5bb53766c9d523d226c6884284755aa0f0968548baba78bc7d53c751c4bb",
+    "identity": "Marcin Tybura | https://www.espn.com/mma/fighter/_/id/3093559/marcin-tybura",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Marcin+Tybura&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "1f15167cf6c2a82933fe36187e2177032f9009908caeb0b7b017c08592825877",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "mario-bautista",
+    "name": "Mario Bautista",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4410868.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "0c18a7e85c19f8e0e5f1ca7f769b6df6a1c2d62d23a6f8ea858e4bbea99398d7",
+    "identity": "Mario Bautista | https://www.espn.com/mma/fighter/_/id/4410868/mario-bautista",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Mario+Bautista&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "a3174babaef5f4e78baf38beb098eb2369dcfeceb4a2c7f7f3912508272144cf",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "marlon-vera",
+    "name": "Marlon Vera",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3155424.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "f7c8d34fa36b9ef67e5be9949c87f9580bed14fd06129796d888f895d93d94ef",
+    "identity": "Marlon Vera | https://www.espn.com/mma/fighter/_/id/3155424/marlon-vera",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Marlon+Vera&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "b2483d7a28f15d244eaecc10d3c30e69e5ce4209c10b76bdbe896472bdba7eb4",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "marquel-mederos",
+    "name": "Marquel Mederos",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5157668.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "28d7149c4b84b67cbd7c734c03130c2281567a28bad0631223cf27bf7ebef7db",
+    "identity": "MarQuel Mederos | https://www.espn.com/mma/fighter/_/id/5157668/marquel-mederos",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Marquel+Mederos&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "c2172d9d37a95ea77365d253ed5e2ded010bda3516f85e3eaba44de17f5979a3",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "marvin-vettori",
+    "name": "Marvin Vettori",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4001851.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "5e6aa708e722fe58c865d2bf86d1a8b73f68405f60e8c736ba9d46e9ebf24528",
+    "identity": "Marvin Vettori | https://www.espn.com/mma/fighter/_/id/4001851/marvin-vettori",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Marvin+Vettori&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "e37a339b9795aae865bad9cd3814cd95e1d57465d7fe22d47db7edf2cf1b453b",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "mason-jones",
+    "name": "Mason Jones",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4419470.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "22e3a020c5b906182c33760d0619ca540449a96c8840a6349d2ad29ae60f8473",
+    "identity": "Mason Jones | https://www.espn.com/mma/fighter/_/id/4419470/mason-jones",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Mason+Jones&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "879a4433c36e866e9c579405540582749753178f32925c85c311250aa31bc1ff",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "mateusz-gamrot",
+    "name": "Mateusz Gamrot",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3068125.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "990a1f4241adbea40dcb95bf98016d46c93389fd73d04cd96bf591464c0dbb20",
+    "identity": "Mateusz Gamrot | https://www.espn.com/mma/fighter/_/id/3068125/mateusz-gamrot",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Mateusz+Gamrot&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "ab8a07c3c8fd59f91685df13696c63ef29a94abb5599d3da7d3a5c554d92f3e3",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  }
+]

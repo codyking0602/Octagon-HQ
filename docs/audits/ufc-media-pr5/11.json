@@ -1,0 +1,539 @@
+[
+  {
+    "slug": "travis-browne",
+    "name": "Travis Browne",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2504648.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "6fc7b2d2c252fde7afe41cd203bd3fcc2536fab325eebfd6ef268e38eebebeac",
+    "identity": "Travis Browne | https://www.espn.com/mma/fighter/_/id/2504648/travis-browne",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Travis+Browne&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "1688b4f8a4be24490221de2c56f0c73eac719fd5918c38206f6dc819d3e04b3f",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "uriah-hall",
+    "name": "Uriah Hall",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2553996.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "a79743dc41d9ecd7d22abe1f81c6f816ef1356e9b0f15e37b581557ba0419d5e",
+    "identity": "Uriah Hall | https://www.espn.com/mma/fighter/_/id/2553996/uriah-hall",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Uriah+Hall&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "26751756deb640d670cb0b02c578ee39041d08cd7a3f79c409d12029db3dd3ea",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "urijah-faber",
+    "name": "Urijah Faber",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335682.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "dc718fafb0516e4dfaa4d0580e8db2e5af4c633639baaa9bacf8d2ad951821de",
+    "identity": "Urijah Faber | https://www.espn.com/mma/fighter/_/id/2335682/urijah-faber",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Urijah+Faber&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "2cbaae1ec0bc2192bb0b729682735eb263fa210b7f50c649b68acc3f5459e0d2",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "walt-harris",
+    "name": "Walt Harris",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3023815.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "79ef3ddc04f863d08c199a5ae497ddd508fab2f78c6e1c758351669a33f9d2b7",
+    "identity": "Walt Harris | https://www.espn.com/mma/fighter/_/id/3023815/walt-harris",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Walt+Harris&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "bf6b9ea545842ae809483c7eb4055e411c42d2635b0483f6f4546a5b8f89bcaf",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "wanderlei-silva",
+    "name": "Wanderlei Silva",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2335467.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "ea1120d39912353a40ee0a153fe61e60d213dec00818f500fdd7fa041057f229",
+    "identity": "Wanderlei Silva | https://www.espn.com/mma/fighter/_/id/2335467/wanderlei-silva",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Wanderlei+Silva&limit=20",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "0dcb614f35d7d9ee3b1b9fd0ab6f550f8f98108271f5641987a69651360f9a9e",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "yoel-romero",
+    "name": "Yoel Romero",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2569939.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "5552fef01c5d431aa0d71fa15889732d2903650b0939a5efbdde5036bfd6522d",
+    "identity": "Yoel Romero | https://www.espn.com/mma/fighter/_/id/2569939/yoel-romero",
+    "lookup": "https://site.web.api.espn.com/apis/search/v2?query=Yoel+Romero&limit=20",
+    "ufcPage": "https://www.ufc.com/athlete/yoel-romero",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "note": "Manual exception to corner check. Both bottom corners are shoulders.",
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "b0d481d32350a92a85b0b33fe59278ccb78052053ff17be6d2316af7d3b9e5ea",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "aaron-pico",
+    "name": "Aaron Pico",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4199009.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "4bb53b07fe42dce9a0c66230d3b5e6f407110438e14565ea145acc51954b61a0",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "abdul-rakhman-yakhyaev-20261026",
+    "name": "Abdul Rakhman Yakhyaev 20261026",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "f89bf040e2b2e319444f4ee3193aa20fba30cfbc1a391dceb4ff6b71e7fb381f",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "abus-magomedov",
+    "name": "Abus Magomedov",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3077822.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "fa5cfcd3e923ad177d66aed2a1f83f75ad40b91369a02a7c5aa01fae6e3610f9",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "akbar-abdullaev",
+    "name": "Akbar Abdullaev",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5210077.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "11ee1ddbc27501901f6caa17af025ff2a31ab8b3c1eb4dee02d968fbfade6aed",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "alden-coria",
+    "name": "Alden Coria",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5099732.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "d23ad31ea3377828767c5405debacbb44c41b428502e40aff075e6d7595ba06e",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "alexander-volkov",
+    "name": "Alexander Volkov",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/2993650.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "803a984d2348f874c1280dd3240e98c030a8aaae24717529412b7986e2b3f7db",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "andre-fili",
+    "name": "Andre Fili",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3074464.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "8c495c738077164126f94fde4d520a994fe9fe8b719e80fd778b483f31dddef6",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "andrey-pulyaev",
+    "name": "Andrey Pulyaev",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5211225.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "f4f81c6f11ddfb3a30586fb3b1f1db5237887e65380bb81a122e952503f4b7fd",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "azamat-murzakanov",
+    "name": "Azamat Murzakanov",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4227265.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "b05ef9050608a306b61e345ceb1c00e9478b93f998e53c81fd562eca7b519246",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "benardo-sopaj",
+    "name": "Benardo Sopaj",
+    "url": "https://ufc.com/images/2026-05/SOPAJ_BENARDO_05-16.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "c54b55e9be49964085b22d6144b1aa05af6b2fc286206771416ed4868a71a410",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "brady-hiestand",
+    "name": "Brady Hiestand",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "7bb019a9738e9b91daa687625d2e7506b4e7cdfe6da94e669a819b6a02ac5490",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "brendan-allen",
+    "name": "Brendan Allen",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4025699.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "45f11114d039e205a13def33aa2ddc6a4d6d5be5b2a0eeae9b79edd77f5a2504",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "cam-nelson",
+    "name": "Cam Nelson",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "d050977de65ce9fbec850049ce94c761ba7156a6a9f809434cc9dec936601b77",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "cam-rowston",
+    "name": "Cam Rowston",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4694832.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "330a7247b20dc6211c6668eb05f881d9fdd34df8b38586338e361a1b477caeb8",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "carlos-leal",
+    "name": "Carlos Leal",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "18f676ed52c0e0e60c628472cd435e8869251a0a7e4d32790868e8b4b8a30425",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "cesar-almeida",
+    "name": "Cesar Almeida",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5144068.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "2913135dc32a6eca5b38ffdfed80db39dcf38de5b8bdc4a47425c0186518c5d0",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "charles-johnson",
+    "name": "Charles Johnson",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4375156.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "3ed8ed6810d8c2a980b06c277a8a179732c1e2653aa6868d5b638e8901d2e6ef",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "charles-radtke",
+    "name": "Charles Radtke",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4416297.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "5eca6b89ae4db90689b465594c02b9548a957274d6cee579d485b780c002f495",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "chris-duncan",
+    "name": "Chris Duncan",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4867356.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "4f05b38c05c85ef5993d6c9678f2f57f24ce34b8b2fc5a0fd0767f539c2f713d",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  }
+]

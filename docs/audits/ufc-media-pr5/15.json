@@ -1,0 +1,106 @@
+[
+  {
+    "slug": "valesca-machado",
+    "name": "Tina Black",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4836549.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "178a259e9e2a346a0a4f8902acdc4532464d7cad69db64ff58d6108d5ba31347",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "wang-cong",
+    "name": "Wang Cong",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4215200.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "21173884e18376cf4d34a333d49525ed12026a23b9bd30e65f3a68767caed6e7",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "yana-santos",
+    "name": "Yana Santos",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3154898.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "e09064b9f5d86a79e231c831a75a9b73b077b9685aca839b3c0f4a03aabe7a2d",
+    "identity": "Verified registry / local mapping yana-santos",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "7b8e3a4a256bb39cf6fe3477dbb55fd4ae5d64e2cd84d6fd166d527a3297d28e",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "yousri-belgaroui",
+    "name": "Yousri Belgaroui",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5149815.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "8e44f5b3b1632d0db6af8ad4c31955907be84dc2392668430fe258efbfebf131",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "zachary-reese",
+    "name": "Zachary Reese",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "628bd566ce6bdd4000507f8ec23a4ff12ea30d874c08a786e5cd9c3463c8f7fe",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  }
+]

@@ -1,0 +1,495 @@
+[
+  {
+    "slug": "mickey-gall",
+    "name": "Mickey Gall",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "86b35aa03dc03b697c49b1c02bb502e4769d7e6ca8fb5900a0d16c7314e67c87",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "mike-malott",
+    "name": "Mike Malott",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3165120.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "854fa9de5500983aeabee4ff5df9d743943d3e397c651b013d8075dfe86441e2",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "movsar-evloev",
+    "name": "Movsar Evloev",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4029275.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "d977195543f06ff43246b7deed885127a1b69b505b10b5caed04381870e06a6d",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "nate-landwehr",
+    "name": "Nate Landwehr",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3821549.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "068f408b30b5cfecec87824aad83ba0a46a3b08ca89d3c12cdb6be261a887d75",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "nikita-krylov",
+    "name": "Nikita Krylov",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3026263.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "d3445e0fd4c850970e2bf2113461f5372f2778ac4a6d5c1de0bf364e4d4dec9e",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "nurullo-aliev",
+    "name": "Nurullo Aliev",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5092398.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "a104069152364930ee64f65c083fbd6f5aa52c74999e47758b2052d907afecdd",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "ode-osbourne",
+    "name": "Ode' Osbourne",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4424224.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "e7f0f3c4e32822f2b18ff98c577c1706d91f0c7ac782724470d5854b5bd8143f",
+    "identity": "Verified registry / local mapping ode-osbourne",
+    "crop": [
+      82,
+      -4,
+      518,
+      432
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "62f7745c2f3c0fa2e98192bc5ada42dd2f83b6f94bc38808f839437e91039b26",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "otari-tanzilovi",
+    "name": "Otari Tanzilovi",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5212853.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "5dfb2a948d4324668274e54e520791cdc62bf3a3169e15750899718049127f92",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "payton-talbott",
+    "name": "Payton Talbott",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5144008.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "d933b894dcc6f555b9017805c00b7f03aa5d01244c0af78b0cbb4aa3a113716f",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "quentin-pasley",
+    "name": "Quentin Pasley",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5307124.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "035d5de99d8a33297a8c2780cff22ac64635751b1fa9f8bae884919e1d3a8c75",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "ramazan-temirov",
+    "name": "Ramazan Temirov",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4895691.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "f8faa8ad37d3a5073efe5fec12b725df2587b0f2963fd4bae88ac03981ff49ec",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "randy-brown",
+    "name": "Randy Brown",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3960071.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "6ab0b3a0379289022bedfd60108543792686220a4ad30ff8a450cd2985a819d4",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "raoni-barcelos",
+    "name": "Raoni Barcelos",
+    "url": "https://ufc.com/images/2026-09/BARCELOS_RAONI_09-26.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "1b32b38833ba8603f40fc10cae02412cbda38bb6611a981dad3572bffea9e10f",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "renato-moicano",
+    "name": "Renato Moicano",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/3028863.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "99c18a7bda779e76894947f4ec193821a49dd57bfa21ea7efb4b32ff427ab945",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "rinya-nakamura",
+    "name": "Rinya Nakamura",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "24140143d422512a2d3cc395a378ba31bde8de0c796f25125c3ea153a0647310",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "rizvan-kuniev",
+    "name": "Rizvan Kuniev",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4001837.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "481de84242e859a407523cce98ab728c8bff3a181406e86038a3d90b7e081109",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "robert-bryczek",
+    "name": "Robert Bryczek",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "1c8fd62debc18388a2ddc8d6b623a2bdce48034c0806ede6ed01733650724fc3",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "roberto-soldic",
+    "name": "Roberto Soldić",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4274796.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "d108fd0049d426d84a9968336041b162535cc926193df77039b401116d12ad8e",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "rodolfo-vieira",
+    "name": "Rodolfo Vieira",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "b05d53a690bf9059a6555fa9b109f509dbc2f7efcce16393931bdb12a02b27dc",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "roman-kopylov",
+    "name": "Roman Kopylov",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/4300149.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "12ad789187a2d2a012b7fc5c18b49834148e55224f6cf58056ce9306d9ef0ec5",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "sean-clancy-jr",
+    "name": "Sean Clancy Jr",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "946d736b7236ff5b4b0cd16b8056f6104367e44dc2e15015a5232f4d3df70e36",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "serhiy-sidey",
+    "name": "Serhiy Sidey",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "6f6ac4c57a54cdec2cd621dd01df0596d9e9d04aa7883efb77d50aa89a92df5d",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "tanner-boser",
+    "name": "Tanner Boser",
+    "url": null,
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "e1ef0cbf21f6977c3aaa871a50aac67c9d9274dd3425639d14b8160dff2ac395",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "timmy-cuamba",
+    "name": "Timmy Cuamba",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5123311.png",
+    "sourceSize": null,
+    "sourceSha256": null,
+    "identity": "Existing local file. Registry reference only.",
+    "status": "retained",
+    "outputSize": [
+      320,
+      320
+    ],
+    "outputSha256": "2b12ca50134399a3887798d5d321f5e72d3a802e565e0629a11e8cd249290f01",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  },
+  {
+    "slug": "tom-nolan",
+    "name": "Tom Nolan",
+    "url": "https://a.espncdn.com/i/headshots/mma/players/full/5144007.png",
+    "sourceSize": [
+      600,
+      436
+    ],
+    "sourceSha256": "1d877522c96f5a0eafe1661846b0c27fc16fc2b8126a8827c706753db38dc774",
+    "identity": "Verified registry / local mapping tom-nolan",
+    "crop": [
+      82,
+      0,
+      518,
+      436
+    ],
+    "status": "upgraded",
+    "outputSize": [
+      436,
+      436
+    ],
+    "outputSha256": "33c311c4e2aab70312f391d996aa623b32d8ef53c0f98c30e0813ad6aa7c490a",
+    "alpha": [
+      0,
+      255
+    ],
+    "review": "Reviewed on contrast background"
+  }
+]
