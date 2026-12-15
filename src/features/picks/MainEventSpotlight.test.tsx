@@ -106,4 +106,14 @@ describe("MainEventSpotlight", () => {
     expect(image).toHaveAttribute("src", "/assets/fighters/diego-lopes-spotlight.webp");
   });
 
+  it("uses initials rather than a profile or headshot when a dedicated cutout is unavailable", () => {
+    const missingBout = { ...futureBout, redFighterSlug: "georges-st-pierre", redFighterName: "Georges St-Pierre" };
+    const missingSpotlight = { ...generated, red: { ...generated.red, fighterSlug: "georges-st-pierre" }, watchSpotlights: [] };
+    render(<MainEventSpotlight bout={missingBout} spotlight={missingSpotlight} />);
+    fireEvent.click(screen.getByRole("button", { name: /View matchup breakdown/i }));
+    const dialog = screen.getByRole("dialog", { name: "Georges St-Pierre vs. Future Blue" });
+    expect(dialog.querySelector('img[alt="Georges St-Pierre"]')).toBeNull();
+    expect(dialog.querySelector(".main-event-spotlight__fighter.is-red .main-event-spotlight__photo-fallback")).not.toBeNull();
+  });
+
 });

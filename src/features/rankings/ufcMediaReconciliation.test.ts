@@ -61,7 +61,7 @@ describe("UFC media reconciliation (audit only)", () => {
     }));
     const home = JSON.parse(fs.readFileSync("src/features/home/ufcHomeEspnSources.json", "utf8"));
     const picksResolver = fs.readFileSync("src/features/picks/FighterThumbnail.tsx", "utf8");
-    const spotlightResolver = fs.readFileSync("src/features/picks/MainEventSpotlight.tsx", "utf8");
+    const spotlightResolver = fs.readFileSync("src/features/picks/fighterSpotlightAssets.ts", "utf8");
     const mapPairs = (source: string, name: string) => {
       const section = source.split("const " + name + " = new Map([")[1]?.split("]);")[0] ?? "";
       return Array.from(section.matchAll(/\[\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\]/g), m => [m[1], m[2]]);

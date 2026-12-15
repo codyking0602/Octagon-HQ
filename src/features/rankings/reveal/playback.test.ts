@@ -32,3 +32,14 @@ it("waits for decode and leaves failed portraits out of playback", async () => {
     expect(decode).toHaveBeenCalledTimes(2);
   } finally { vi.unstubAllGlobals(); }
 });
+
+it("uses dedicated local cutouts for ranked fighters and all SKCS portraits, never a different role", async () => {
+  const decode = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("Image", class { src = ""; decode = decode; naturalWidth = 626; });
+  try {
+    const ready = await portraits([{ slug: "bilal-hasan" }, { slug: "diego-lopes" }, { slug: "jon-jones" }, { slug: "georges-st-pierre" }]);
+    expect([...ready.keys()].sort()).toEqual(["bilal-hasan", "diego-lopes", "jon-jones"]);
+    for (const [slug, image] of ready) expect(image.src).toBe("/assets/fighters/" + slug + "-spotlight.webp");
+    expect(decode).toHaveBeenCalledTimes(3);
+  } finally { vi.unstubAllGlobals(); }
+});

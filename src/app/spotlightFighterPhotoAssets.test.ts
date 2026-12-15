@@ -1,38 +1,38 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { fighterSpotlightPath, localFighterSpotlightPath } from "../features/picks/fighterSpotlightAssets";
+import { shanesWatchlist } from "../features/home/shanesWatchlist";
 
-const spotlight = readFileSync("src/features/picks/MainEventSpotlight.tsx", "utf8");
-
-describe("Fight Spotlight fighter photo assets", () => {
-  it("reserves -spotlight files for Spotlight without replacing profile or thumbnail assets", () => {
-    expect(spotlight).toContain("const spotlightPhotoBySlug = new Map(");
-    expect(spotlight).toContain("/-spotlight\\.(webp|png|jpe?g)$/i");
-    expect(spotlight).toContain('.replace(/-spotlight$/i, "")');
-    expect(spotlight).toContain("!/-(?:thumb|spotlight)\\.(webp|png|jpe?g)$/i");
+describe("dedicated Fight Spotlight and Rankings Reveal assets", () => {
+  it.each(shanesWatchlist.fighters)("resolves a local spotlight for $name", fighter => {
+    const source = localFighterSpotlightPath(fighter.id);
+    expect(source).toBe("/assets/fighters/" + fighter.id + "-spotlight.webp");
+    expect(existsSync("public" + source)).toBe(true);
+    expect(fighterSpotlightPath(fighter.id)).toBe(source);
   });
 
-  it("prefers the dedicated Spotlight photo while preserving the existing profile and thumbnail chain", () => {
-    const spotlightIndex = spotlight.indexOf("spotlightPhotoBySlug.get(slug)");
-    const profileIndex = spotlight.indexOf("profilePhotoBySlug.get(slug)");
-    const thumbnailIndex = spotlight.indexOf("fighterThumbnailPath(slug)");
-
-    expect(spotlightIndex).toBeGreaterThan(-1);
-    expect(profileIndex).toBeGreaterThan(spotlightIndex);
-    expect(thumbnailIndex).toBeGreaterThan(profileIndex);
+  it.each([
+    ["ian-garry", "ian-garry"],
+    ["ian-machado-garry", "ian-garry"],
+    ["alex-pantoja", "alex-pantoja"],
+    ["alexandre-pantoja", "alex-pantoja"],
+    ["abdulrakhman-yakhyaev", "abdul-rakhman-yakhyaev"],
+    ["diego-lopes", "diego-lopes"],
+    ["anthony-hernandez", "anthony-hernandez"],
+    ["gregory-rodrigues", "gregory-rodrigues"],
+  ])("resolves %s to its dedicated cutout %s", (slug, asset) => {
+    expect(localFighterSpotlightPath(slug)).toBe("/assets/fighters/" + asset + "-spotlight.webp");
   });
 
-  it("resolves the uploaded Garry Spotlight asset to the canonical Machado Garry fighter slug", () => {
-    expect(existsSync("public/assets/fighters/ian-garry-spotlight.webp")).toBe(true);
-    expect(spotlight).toContain('["ian-garry", "ian-machado-garry"]');
+  it("never substitutes a profile, thumbnail or headshot for a missing spotlight", () => {
+    for (const slug of ["georges-st-pierre", "frank-shamrock", "patricio-pitbull", "unknown-fighter"]) {
+      expect(localFighterSpotlightPath(slug)).toBeUndefined();
+      expect(fighterSpotlightPath(slug)).toBeUndefined();
+    }
   });
 
-  it("resolves the uploaded Pantoja Spotlight asset to the current Alexandre Pantoja fighter slug", () => {
-    expect(existsSync("public/assets/fighters/alex-pantoja-spotlight.webp")).toBe(true);
-    expect(spotlight).toContain('["alex-pantoja", "alexandre-pantoja"]');
-  });
-
-  it("ships dedicated Spotlight cutouts for the Sacramento main event", () => {
-    expect(existsSync("public/assets/fighters/anthony-hernandez-spotlight.webp")).toBe(true);
-    expect(existsSync("public/assets/fighters/gregory-rodrigues-spotlight.webp")).toBe(true);
+  it("preserves the official remote full-body preview source, but not in Reveals", () => {
+    expect(localFighterSpotlightPath("mauricio-ruffy")).toBeUndefined();
+    expect(fighterSpotlightPath("mauricio-ruffy")).toContain("athlete_bio_full_body");
   });
 });
