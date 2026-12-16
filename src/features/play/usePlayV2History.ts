@@ -4,7 +4,7 @@ import type { PlaySport } from "./playRegistry";
 import { createTodayChallengeRepository } from "./todayChallengeRepository";
 import { summarizePlayV2History } from "./playV2Stats";
 
-export function usePlayV2History(sport: PlaySport, profileId: string, memberName?: string | null) {
+export function usePlayV2History(sport: PlaySport | "nba", profileId: string, memberName?: string | null) {
   const repository = useMemo(() => createTodayChallengeRepository(undefined, sport), [sport]);
   const query = useQuery({
     queryKey: ["play-v2-official-history", sport, profileId, memberName ?? "me"],
@@ -17,6 +17,7 @@ export function usePlayV2History(sport: PlaySport, profileId: string, memberName
     [query.data],
   );
   return {
+    rows: query.data ?? [],
     performance,
     loading: query.isLoading,
     error: query.error ?? null,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import native from "../play/PlayNative.tsx?raw";
 import page from "./NbaPlayPage.tsx?raw";
 import shared from "../play/PlayV2Page.tsx?raw";
 import nbaCss from "../../styles/nba-games-hub.css?raw";
@@ -8,10 +9,10 @@ import { NBA_CASUAL_GAME_TYPES, NBA_DAILY_WEIGHTED_CYCLE, NBA_OFFICIAL_GAMES_REL
 describe("NBA Play mirrors UFC Play layout", () => {
   it("uses the identical compact card primitives in the correct hierarchy", () => {
     const sections = [
-      'className="play-v2__heading"',
+      '<PlayHeading',
       'className="play-v2__daily"',
-      'className="play-v2__room"',
       '<MatchupsCompact sport="nba" />',
+      "<CasualGames",
     ];
     let lastIndex = -1;
     for (const section of sections) {
@@ -19,13 +20,10 @@ describe("NBA Play mirrors UFC Play layout", () => {
       expect(at).toBeGreaterThan(lastIndex);
       lastIndex = at;
     }
-    expect(page).toContain('className="play-v2__room-grid"');
-    expect(page).toContain("const [expanded, setExpanded] = useState(false)");
-    expect(page).toContain("aria-expanded={expanded}");
-    expect(page).toContain("{expanded ? <div");
+    expect(native).toContain('className="play-casual__grid"');
+    expect(page).toContain("<WeeklyFeature");
+    expect(page).not.toContain("aria-expanded={expanded}");
     expect(page.indexOf('navigate("/nba/gm")')).toBeGreaterThan(page.indexOf('NBA_CASUAL_GAME_TYPES.map(game =>'));
-    expect(page).toContain("<span>{NBA_CASUAL_GAME_TYPES.length + 1} GAMES</span>");
-    expect(page).toContain('className="play-v2__game"');
     expect(page).not.toContain('className="play-v2__performance"');
     expect(page).toContain('className="play-v2__daily-row"');
     expect(page).not.toContain("<span>DAILY WINS</span>");
@@ -34,7 +32,7 @@ describe("NBA Play mirrors UFC Play layout", () => {
     expect(page).not.toContain("PERSONAL BEST");
     expect(page).not.toContain("const best =");
     expect(page).not.toContain("<TodayChallengeHub");
-    expect(page).toContain('className="play-v2__daily-actions"');
+    expect(page).toContain("<PlayRecord");
     expect(page).toContain("<CurrentChallengeActions");
     expect(playCss).toContain(".play-v2__daily {");
     expect(nbaCss).toContain('.play-v2[data-sport="nba"]');
@@ -44,7 +42,7 @@ describe("NBA Play mirrors UFC Play layout", () => {
     expect(NBA_CASUAL_GAME_TYPES).toHaveLength(9);
     expect(new Set(NBA_DAILY_WEIGHTED_CYCLE).size).toBe(9);
     expect(NBA_OFFICIAL_GAMES_RELEASE_READY).toBe(true);
-    expect(page).toContain('dailyCompleted ? "VIEW RESULT"');
+    expect(page).toContain('dailyCompleted ? "View result"');
     expect(page).toContain("Owner-only scored rehearsal · not ranked publicly");
     expect(page).toContain('controlsId="nba-play-daily-leaders"');
     expect(page).toContain("inauguralDaily ? `NBA launch · day ${inauguralDayNumber} of 3 · closes Oct 31`");

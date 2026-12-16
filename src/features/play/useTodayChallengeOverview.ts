@@ -35,6 +35,23 @@ export const todayChallengeLeaderboardQueryKey = (
   scheduleVersion,
 ] as const;
 
+export function useChallengeBoard(
+  profileId: string,
+  sport: TodayChallengeSport,
+  day?: string,
+  version?: string,
+  suppliedRepository?: TodayChallengeRepository | null,
+  enabled = true,
+) {
+  const repository = useMemo(() => suppliedRepository === undefined
+    ? createTodayChallengeRepository(undefined, sport) : suppliedRepository, [sport, suppliedRepository]);
+  return useQuery({
+    queryKey: todayChallengeLeaderboardQueryKey(profileId, day ?? "unavailable", version ?? "unavailable", sport),
+    queryFn: () => repository!.loadDailyLeaderboard(day!, version!),
+    enabled: enabled && Boolean(profileId && repository && day && version),
+  });
+}
+
 export function useTodayChallengeOverview({
   profileId,
   enabled,
@@ -60,19 +77,7 @@ export function useTodayChallengeOverview({
     queryFn: () => repository!.loadStandings(),
     enabled: ready,
   });
-  const leaderboard = useQuery({
-    queryKey: todayChallengeLeaderboardQueryKey(
-      profileId,
-      projection?.centralDay ?? "unavailable",
-      projection?.scheduleVersion ?? "unavailable",
-      sport,
-    ),
-    queryFn: () => repository!.loadDailyLeaderboard(
-      projection!.centralDay,
-      projection!.scheduleVersion,
-    ),
-    enabled: ready && Boolean(projection),
-  });
+  const leaderboard = useChallengeBoard(profileId, sport, projection?.centralDay, projection?.scheduleVersion, repository, ready);
   const currentEntry = standings.data?.entries.find((entry) => entry.isCurrentUser) ?? null;
 
   return {

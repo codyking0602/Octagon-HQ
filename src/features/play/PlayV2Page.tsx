@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { createFootballGmMatchRepository } from "./footballGmMatchRepository";
 import { createWheelFootballRepository } from "./wheelFootballRepository";
@@ -10,7 +10,7 @@ import { isDailyRankKeepCombo } from "./DailyRankKeepComboStatus";
 import { dailyOfficialDisplayScore } from "./DailyTwoGameStatus";
 import { playLandingDestination, playLandingGameIds } from "./PlayLandingPresentation";
 import { playGameDefinition, type PlaySport } from "./playRegistry";
-import { challengeCadenceNote, isWeeklyChallengePeriod } from "./challengeCadencePresentation";
+import { challengeCadenceNote } from "./challengeCadencePresentation";
 import { todayChallengeAdapter } from "./todaysChallengeAdapters";
 import { TodayChallengeRepositoryError } from "./todayChallengeRepository";
 import { FootballSpecialDailyHubMark, footballSpecialDailyStyle, footballSpecialDailyThemeForDay } from "./footballSpecialDailyTheme";
@@ -19,52 +19,32 @@ import { useTodayChallengeOverview } from "./useTodayChallengeOverview";
 import { DailyAnswerDetail } from "./TodayChallengeHub";
 import { MemberMiniAvatar } from "../members/MemberMiniAvatar";
 import type { TodayChallengeLeaderboard, TodayChallengeProjection, TodayChallengeSport } from "./todayChallengeRepository";
-import type { ReactNode } from "react";
+import { CasualGames, fullWeek, periodText, PlayHeading, WeeklyFeature, weeklyPeriod } from "./PlayNative";
+import { PlayRecord } from "./PlayRecord";
 import "../../styles/play-v2.css";
 import "../../styles/football-special-daily.css";
 
-const GAME_COPY: Record<string, string> = {
-  "gm-football": "Build a three-year dynasty",
-  "wheel-football": "Spin. Draft. Compete.",
-  "wheel-ufc": "Build your fight roster",
-  "draft-room": "Outbid your rivals",
-  "auction": "Build your collection",
-  "find-leader": "Find the hidden statistical leader",
-  "who-am-i": "Guess from the clues",
-  "higher-lower": "Head-to-head comparisons",
-  "average-fan": "Beat the fan and clear the board",
-  "sports-feud": "Clear two boards, then Fast Money",
-  "millionaire": "Eight questions. Three lifelines.",
-  "bar-trivia": "Three rounds and Last Call",
-  "wavelength": "Find the hidden number",
-  "hit-the-number": "Build a lineup to hit the target",
-  "blind-resume": "Choose the stronger résumé",
-};
-
-function shortName(title: string) {
-  return title === "Wheel of Football" ? "Wheel of Football" : title === "Wheel of UFC" ? "Wheel of UFC" : title;
-}
-
 /** Only the current published challenge; the server guards answer reveal. */
-export function CurrentChallengeActions({ children, projection, leaderboard, loading, sport, controlsId }: {
+export function CurrentChallengeActions({ children, projection, leaderboard, loading, sport, controlsId, retry }: {
   children: ReactNode; projection: TodayChallengeProjection; leaderboard: TodayChallengeLeaderboard | null;
-  loading: boolean; sport: TodayChallengeSport; controlsId: string;
+  loading: boolean; sport: TodayChallengeSport; controlsId: string; retry: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const entry = leaderboard?.unlocked ? leaderboard.entries.find(row => row.profileId === selected) : undefined;
+  const unlocked = projection.officialAttempt && leaderboard?.unlocked;
+  const entry = unlocked ? leaderboard.entries.find(row => row.profileId === selected) : undefined;
   return <>
-    <div className="play-v2__daily-actions">
-      {children}
-      <button type="button" aria-expanded={open} aria-controls={controlsId} onClick={() => setOpen(value => !value)}>
-        {open ? "HIDE STANDINGS" : "STANDINGS"} ↗
-      </button>
-    </div>
-    {open ? <div id={controlsId} className="play-v2__daily-leaders">
-      {loading ? <p>Loading standings…</p> : !leaderboard?.unlocked
-        ? <p>Finish your official game to unlock scores and results.</p>
+    {children}
+    {projection.officialAttempt && <button type="button" className="play-standings" aria-expanded={open}
+      aria-controls={open ? controlsId : undefined} onClick={() => setOpen(value => !value)}>
+      {open ? "Hide standings" : "Standings"} · Provisional
+    </button>}
+    {open && projection.officialAttempt ? <div id={controlsId} className="play-v2__daily-leaders">
+      {loading ? <p role="status">Loading standings…</p>
+        : !leaderboard ? <button type="button" className="play-standings" onClick={retry}>Retry standings</button>
+        : !unlocked ? <p>Standings are still locked.</p>
         : !leaderboard.entries.length ? <p>No official finishes yet.</p>
-        : leaderboard.entries.slice().sort((a,b) => a.rank-b.rank).map(row => (
+        : leaderboard.entries.slice().sort((a, b) => a.rank - b.rank).map(row => (
           <button key={row.profileId} type="button" className="play-v2__leader-row"
             aria-label={"View " + row.displayName + "'s official challenge result"} onClick={() => setSelected(row.profileId)}>
             <span className="play-v2__leader-name"><b>#{row.rank}</b>
@@ -98,19 +78,20 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
     ? "Blind Rank + Keep/Cut" : adapter?.title ?? gatedAdapter?.title ?? "Weekly Challenge";
   const completed = Boolean(projection?.officialAttempt);
   const saved = !completed && Boolean(projection?.progressRevision);
-  const weekly = isWeeklyChallengePeriod(projection?.centralDay, projection?.scheduleVersion);
+  const weekly = weeklyPeriod(projection?.centralDay, projection?.scheduleVersion);
   const cadenceNote = challengeCadenceNote(projection?.centralDay, projection?.scheduleVersion);
   const dailyRoute = sport === "football" ? "/football/today" : adapter?.dailyRoute ?? "/play";
-  const ownLeaderboardEntry = overview.leaderboard?.entries.find((entry) => entry.isCurrentUser);
+  const [params] = useSearchParams();
+  if (params.get("record") === "1") return <PlayRecord profileId={profileId} sport={sport}
+    standings={overview.standings} loading={overview.standingsLoading} currentDay={projection?.centralDay} />;
+  const ownLeaderboardEntry = completed && overview.leaderboard?.unlocked
+    ? overview.leaderboard.entries.find(entry => entry.isCurrentUser) : undefined;
   const officialDailyScore = dailyOfficialDisplayScore(projection, ownLeaderboardEntry?.normalizedScore);
   return (
     <section className="play-v2__daily" aria-label="Weekly Challenge" data-sport={sport}
       data-special-daily={specialTheme?.rivalryAccent ? "red-river" : specialTheme ? "team" : undefined}
       style={specialTheme ? footballSpecialDailyStyle(specialTheme) : undefined}>
-      <div className="play-v2__section-top">
-        <span>WEEKLY CHALLENGE</span>
-        <span className="play-v2__daily-status">{completed ? "COMPLETE" : saved ? "IN PROGRESS" : weeklyAuctionGate ? "WEEKLY FIRST" : weekly ? "OFFICIAL WEEKLY" : "OFFICIAL CHALLENGE"}</span>
-      </div>
+      {!projection && <div className="play-v2__section-top">Game of the Week{weeklyAuctionGate && <span>WEEKLY FIRST</span>}</div>}
       {runtime.loading && !projection ? (
         <p className="play-v2__muted" role="status">Loading the official game…</p>
       ) : weeklyAuctionGate && gatedAdapter ? (
@@ -135,26 +116,16 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
       ) : (
         <>
           {specialTheme ? <FootballSpecialDailyHubMark theme={specialTheme} /> : null}
-          <div className="play-v2__daily-row">
-            <div className="play-v2__daily-title">
-              <h2>{title}</h2>
-              <span>{completed
-                ? "Official result saved"
-                : saved ? "Your progress is saved" : "One official attempt · save as you play"}</span>
-            </div>
-            {completed ? (
-              <div className="play-v2__daily-score"><strong>{officialDailyScore}</strong><span>/100</span></div>
-            ) : (
-              <span className="play-v2__daily-arrow" aria-hidden="true">↗</span>
-            )}
-          </div>
-          {cadenceNote ? <p className="play-v2__muted">{cadenceNote}</p> : null}
           <CurrentChallengeActions key={projection.id} projection={projection} leaderboard={overview.leaderboard}
-            loading={overview.leaderboardLoading} sport={sport} controlsId="play-v2-daily-leaders">
-            <button type="button" onClick={() => navigate(dailyRoute)}>
-              {completed ? "VIEW RESULT" : saved ? "RESUME CHALLENGE" : weekly ? "PLAY THIS WEEK" : "PLAY CURRENT GAME"} →
-            </button>
+            loading={overview.leaderboardLoading} retry={overview.refresh} sport={sport} controlsId="play-v2-daily-leaders">
+            <WeeklyFeature title={title} game={isDailyRankKeepCombo(projection) ? "combo" : projection.gameType}
+              score={officialDailyScore} rank={ownLeaderboardEntry?.rank}
+              label={completed ? "Official result" : saved ? "In progress" : weekly ? undefined : "Official challenge"}
+              note={periodText(projection.centralDay, fullWeek(projection.scheduleVersion))}
+              action={completed ? "View result" : saved ? "Resume challenge" : weekly ? "Play challenge" : "Play current game"}
+              onOpen={() => navigate(dailyRoute)} />
           </CurrentChallengeActions>
+          {cadenceNote && !fullWeek(projection.scheduleVersion) && <p className="play-v2__muted">{cadenceNote}</p>}
           {specialTheme?.videoUrl ? (
             <a className="play-v2__rivalry-video" href={specialTheme.videoUrl}
               target="_blank" rel="noopener noreferrer" aria-label={specialTheme.rivalryAccent ? "Watch the Red River rivalry video on YouTube" : `Watch ${specialTheme.eventLabel} video on YouTube`}>
@@ -167,7 +138,7 @@ function DailyCompact({ sport, profileId }: { sport: PlaySport; profileId: strin
   );
 }
 
-/** Shared Game Room matchup treatment for UFC, Football and NBA. */
+/** Shared matchup treatment for UFC, Football and NBA. */
 export function MatchupsCompact({ sport }: { sport: PlaySport | "nba" }) {
   const { activeProfile, profiles, challenges, loading, error, refresh, markOpened, viewResults,
     dismissChallenge, cancelPendingAuction } = usePlayChallenges();
@@ -197,22 +168,17 @@ export function MatchupsCompact({ sport }: { sport: PlaySport | "nba" }) {
     }), [challenges, sport, activeProfile]);
   const openMatchups = allMatchups.filter((challenge) => {
     const status = challengeStatus(challenge, activeProfile!.id);
-    return status !== "completed" && status !== "declined";
+    const expires = Date.parse(challenge.expiresAt);
+    return status !== "completed" && status !== "declined" && (!Number.isFinite(expires) || expires > Date.now());
   });
-  const visible = detailsOpen ? allMatchups : openMatchups.slice(0, 3);
-  const yourTurn = openMatchups.filter((challenge) =>
-    challenge.recipientId === activeProfile?.id
-    && challenge.responderResult === null
-    && new Date(challenge.expiresAt).getTime() > Date.now()
-    && ["new", "opened"].includes(challengeStatus(challenge, activeProfile!.id))
-  ).length;
+  const record = searchParams.get("record") === "1";
+  const visible = record || detailsOpen ? allMatchups : openMatchups.slice(0, 3);
 
   // Home's challenge badge lands directly on this section, after the Play tab has mounted.
   useEffect(() => {
     if (location.hash !== "#challenge-center" || loading) return;
-    document.getElementById("challenge-center")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("challenge-center")?.scrollIntoView({ behavior: "instant", block: "start" });
   }, [location.hash, loading]);
-
 
   // Preserve shared challenge deep links without mounting the old Challenge Center.
   useEffect(() => {
@@ -276,158 +242,129 @@ export function MatchupsCompact({ sport }: { sport: PlaySport | "nba" }) {
     const status = challengeStatus(challenge, activeProfile!.id);
     const direction = challengeDirection(challenge, activeProfile!.id);
     const turnBased = ["gm-football", "wheel-football", "wheel-ufc"].includes(challenge.gameId);
-    if (status === "completed") return "Completed · view results";
-    if (status === "declined") return "Ended";
-    if (direction === "received" && status === "new") return "Your response needed · accept invitation";
-    if (turnBased && status === "opened") return "Match in progress · check whose turn";
-    if (direction === "received") return "Your turn · finish the challenge";
-    if (status === "waiting") return "Invitation pending · waiting for opponent";
-    return "Waiting for opponent's result";
+    if (status === "completed") return "View results";
+    if (status === "declined" || Date.parse(challenge.expiresAt) <= Date.now()) return "Ended";
+    if (direction === "received" && status === "new") return "View invite";
+    if (status === "opened" && (turnBased || challenge.gameId === "draft-room" || challenge.gameId === "auction")) return "Open match";
+    return direction === "received" ? "Your turn" : "Waiting";
   }
 
+  const failure = error ? <p className="play-v2__muted" role="status">
+    {error} <button type="button" onClick={() => void refresh()}>RETRY</button>
+  </p> : null;
+  if (!visible.length) return failure ?? (loading
+    ? <p className="play-v2__muted" role="status">Loading your matchups…</p> : null);
   return (
     <section id="challenge-center" className="play-v2__matchups" aria-label="Your Matchups">
-      <div className="play-v2__section-top">
-        <span>YOUR MATCHUPS</span>
-        {yourTurn > 0 ? <button className="play-v2__pending-badge" type="button"
-          aria-label={`${yourTurn} matchups awaiting your turn`}
-          onClick={() => document.getElementById("challenge-center")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-          {yourTurn} YOUR TURN
-        </button> : null}
-        <button type="button" onClick={() => setDetailsOpen((open) => !open)} aria-expanded={detailsOpen}>
-          {detailsOpen ? "SHOW LESS" : "VIEW ALL"} ↗
-        </button>
+      <div className="play-match-heading">
+        <h2>Your Matchups</h2>
+        {!record && openMatchups.length > 0 && <button type="button" onClick={() => setDetailsOpen(!detailsOpen)} aria-expanded={detailsOpen}>
+          {detailsOpen ? "Show less" : "View all"} ›
+        </button>}
       </div>
-      {detailsOpen ? (
+      {detailsOpen || record ? (
         <div className="play-v2__matchup-tools">
           <span>{allMatchups.length} total · {openMatchups.length} active</span>
           <button type="button" disabled={loading} onClick={() => void refresh()}>REFRESH ↻</button>
         </div>
       ) : null}
-      {error ? <p className="play-v2__muted" role="status">{error} <button type="button" onClick={() => void refresh()}>RETRY</button></p> : null}
-      {loading && !allMatchups.length ? <p className="play-v2__muted">Loading your matchups…</p> :
-        !visible.length ? <p className="play-v2__muted">{detailsOpen ? "No matchups yet." : "No open matchups. Challenge a friend from the Game Room."}</p> :
-          <div className="play-v2__matchup-list">
-            {visible.map((challenge) => {
-              const partner = profiles.find((p) => p.id === challengeCounterpartId(challenge, activeProfile!.id));
-              const status = challengeStatus(challenge, activeProfile!.id);
-              const direction = challengeDirection(challenge, activeProfile!.id);
-              const ended = status === "completed" || status === "declined";
-              const cancellable = status === "new" && direction === "received" || status === "waiting" && direction === "sent";
-              const canRemove = detailsOpen && (ended || cancellable || !["gm-football", "wheel-football", "wheel-ufc", "auction", "draft-room"].includes(challenge.gameId));
-              return (
-                <div className="play-v2__matchup-item" key={challenge.code}>
-                  <button type="button" className="play-v2__matchup-row" onClick={() => openMatch(challenge)}
-                    aria-label={challenge.gameTitle + " vs " + (partner?.displayName ?? "Friend") + " · " + statusLabel(challenge)}>
-                    <span className="play-v2__matchup-avatar">
-                      {partner?.avatarPhotoData ? <img src={partner.avatarPhotoData} alt="" /> : partner?.initials ?? "HQ"}
-                    </span>
-                    <span className="play-v2__matchup-copy">
-                      <strong>{challenge.gameTitle} vs {partner?.displayName ?? "Friend"}</strong>
-                      <small>{statusLabel(challenge)}</small>
-                    </span>
-                    {direction === "received" && new Date(challenge.expiresAt).getTime() > Date.now() && (status === "new" || status === "opened")
-                      ? <span className="play-v2__matchup-alert">YOUR TURN</span>
-                      : <span aria-hidden="true">↗</span>}
-                  </button>
-                  {canRemove ? (
-                    <button type="button" className="play-v2__matchup-remove" disabled={busyCode === challenge.code}
-                      onClick={() => void removeMatch(challenge)}>
-                      {cancellable ? direction === "received" ? "DECLINE" : "CANCEL" : "REMOVE"}
-                    </button>
-                  ) : null}
-                </div>
-              );
-            })}
-            {!detailsOpen && openMatchups.length > 3 ? (
-              <button type="button" className="play-v2__more" onClick={() => setDetailsOpen(true)}>
-                VIEW {openMatchups.length - 3} MORE MATCHUPS →
+      {failure}
+      <div className="play-v2__matchup-list">
+        {visible.map((challenge) => {
+          const partner = profiles.find((p) => p.id === challengeCounterpartId(challenge, activeProfile!.id));
+          const status = challengeStatus(challenge, activeProfile!.id);
+          const direction = challengeDirection(challenge, activeProfile!.id);
+          const ended = status === "completed" || status === "declined";
+          const cancellable = status === "new" && direction === "received" || status === "waiting" && direction === "sent";
+          const canRemove = (detailsOpen || record) && (ended || cancellable || !["gm-football", "wheel-football", "wheel-ufc", "auction", "draft-room"].includes(challenge.gameId));
+          return (
+            <div className="play-v2__matchup-item" key={challenge.code}>
+              <button type="button" className="play-v2__matchup-row" onClick={() => openMatch(challenge)}
+                aria-label={challenge.gameTitle + " vs " + (partner?.displayName ?? "Friend") + " · " + statusLabel(challenge)}>
+                <MemberMiniAvatar displayName={partner?.displayName ?? "Friend"} initials={partner?.initials}
+                  avatarPhotoData={partner?.avatarPhotoData} />
+                <span className="play-v2__matchup-copy">
+                  <strong>{partner?.displayName ?? "Friend"}</strong>
+                  <small>{challenge.gameTitle}</small>
+                </span>
+                <span className="play-match-action">{statusLabel(challenge)} ›</span>
               </button>
-            ) : null}
-          </div>
-      }
-    </section>
-  );
-}
-
-function WeeklyCurrent({}: Record<string, never>) {
-  return (
-    <section className="play-v2__weekly play-v2__weekly--compact" aria-label="Monthly NFL GM Challenge">
-      <Link className="play-v2__weekly-link" to="/football/weekly-gm">
-        <span className="play-v2__weekly-copy">
-          <small>MONTHLY FEATURED · FOOTBALL</small>
-          <strong>NFL GM CHALLENGE</strong>
-        </span>
-        <b>PLAY THIS MONTH →</b>
-      </Link>
-      <Link className="play-v2__weekly-standings" to="/football/weekly-gm#monthly-standings">STANDINGS ↗</Link>
+              {canRemove ? (
+                <button type="button" className="play-v2__matchup-remove" disabled={busyCode === challenge.code}
+                  onClick={() => void removeMatch(challenge)}>
+                  {cancellable ? direction === "received" ? "DECLINE" : "CANCEL" : "REMOVE"}
+                </button>
+              ) : null}
+            </div>
+          );
+        })}
+        {!record && !detailsOpen && openMatchups.length > 3 ? (
+          <button type="button" className="play-v2__more" onClick={() => setDetailsOpen(true)}>
+            VIEW {openMatchups.length - 3} MORE MATCHUPS →
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }
 
 function GameRoom({ sport }: { sport: PlaySport }) {
   const navigate = useNavigate();
-  const [expanded, setExpanded] = useState(false);
-  const games = playLandingGameIds(sport).map((id) => playGameDefinition(id, sport));
-  return (
-    <section className="play-v2__room" aria-label="Game Room">
-      <button type="button" className="play-v2__room-heading play-v2__room-toggle" aria-expanded={expanded} aria-controls="casual-game-grid" onClick={() => setExpanded(open => !open)}>
-        <span className="play-v2__room-title"><small>Game Room</small><strong>Casual Games</strong></span>
-        <span>{games.length} GAMES</span><span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
-      </button>
-      {expanded ? <div id="casual-game-grid" className="play-v2__room-grid">
-        {games.map((game) => (
-          <button type="button" key={game.id} className="play-v2__game"
-            onClick={() => navigate(playLandingDestination(sport, game.id))}>
-            <span className="play-v2__game-mark" aria-hidden="true">{game.icon}</span>
-            <strong>{shortName(game.title)}</strong>
-            <small>{GAME_COPY[game.id] ?? game.description}</small>
-            <span className="play-v2__game-arrow" aria-hidden="true">↗</span>
-          </button>
-        ))}
-      </div> : null}
-    </section>
-  );
+  const gm = useRef<HTMLDialogElement>(null);
+  const games = playLandingGameIds(sport).map(id => {
+    const game = playGameDefinition(id, sport);
+    return {
+      id, title: game.title,
+      open: () => id === "gm-football" ? gm.current?.showModal() : navigate(playLandingDestination(sport, game.id)),
+    };
+  });
+  return <CasualGames games={games} label="Casual Games">
+    {sport === "football" && <dialog ref={gm} aria-labelledby="gm-title" className="play-gm">
+      <form method="dialog"><h2 id="gm-title">NFL GM</h2><button type="submit" aria-label="Close">×</button></form>
+      <Link to="/football/weekly-gm">Monthly NFL GM Challenge →</Link>
+      <Link to="/football/weekly-gm#monthly-standings">Monthly standings →</Link>
+      <Link to={playLandingDestination(sport, "gm-football")}>Solo &amp; head-to-head →</Link>
+    </dialog>}
+  </CasualGames>;
 }
 
 export default function PlayV2Page({ sport }: { sport: PlaySport }) {
   const identity = useIdentity();
   const profileId = identity.status === "ready" ? identity.profile?.id : null;
+  const [params] = useSearchParams();
+  const record = Boolean(profileId) && params.get("record") === "1";
   return (
-    <div className="page play-v2" data-sport={sport} data-testid="play-v2-hub">
-      <header className="play-v2__heading">
-        <div><h1>Play</h1></div>
-      </header>
-      {sport === "football" ? <WeeklyCurrent /> : null}
-      {profileId ? (
-        <>
+    <div className="page play-v2" data-sport={sport} data-record={record} data-testid="play-v2-hub">
+      <PlayHeading member={Boolean(profileId)} record={record} />
+      <div className="play-lead">
+        {profileId ? (
           <DailyCompact sport={sport} profileId={profileId} />
-        </>
-      ) : (
-        <section className="play-v2__daily" aria-label="Weekly Challenge" data-sport={sport}>
-          <div className="play-v2__section-top">
-            <span>WEEKLY CHALLENGE</span>
-            <span className="play-v2__daily-status">SIGN IN</span>
-          </div>
-          {identity.status === "loading" ? (
-            <p className="play-v2__muted" role="status">Loading your HQ profile…</p>
-          ) : (
-            <>
-              <h2>Play the weekly challenge</h2>
-              <p className="play-v2__muted">Sign in to save your challenge progress and personal results.</p>
-              {identity.status === "unconfigured" ? (
-                <p className="play-v2__muted">Profiles are temporarily unavailable.</p>
-              ) : (
-                <div className="play-v2__daily-actions">
-                  <button type="button" onClick={identity.openDialog}>SIGN IN OR JOIN →</button>
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      )}
-      <GameRoom sport={sport} />
-      {profileId ? <MatchupsCompact sport={sport} /> : null}
+        ) : (
+          <section className="play-v2__daily" aria-label="Weekly Challenge" data-sport={sport}>
+            <div className="play-v2__section-top">
+              <span>Game of the Week</span>
+              <span className="play-v2__daily-status">SIGN IN</span>
+            </div>
+            {identity.status === "loading" ? (
+              <p className="play-v2__muted" role="status">Loading your HQ profile…</p>
+            ) : (
+              <>
+                <h2>Play the weekly challenge</h2>
+                <p className="play-v2__muted">Sign in to save your challenge progress and personal results.</p>
+                {identity.status === "unconfigured" ? (
+                  <p className="play-v2__muted">Profiles are temporarily unavailable.</p>
+                ) : (
+                  <div className="play-v2__daily-actions">
+                    <button type="button" onClick={identity.openDialog}>SIGN IN OR JOIN →</button>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
+        {profileId ? <MatchupsCompact sport={sport} /> : null}
+      </div>
+      {!record && <GameRoom sport={sport} />}
     </div>
   );
 }

@@ -18,7 +18,7 @@ describe("NBA GM public V8 launch boundaries",()=>{
     expect(router).toContain('path: "nba/bar-trivia", element: <NbaWhoAmIOwnerGate>');
     expect(hub).toContain('navigate("/nba/gm")');
     expect(hub).not.toContain('owner ? <button type="button" className="play-v2__game"');
-    expect(hub).toContain('Build your seven-player franchise · 3 seasons');
+    expect(hub).toContain('id: "gm-nba", title: "NBA GM"');
     expect(page).not.toContain("OWNER ONLY · NOT PUBLIC");
     expect(page).not.toContain("Owner-only playtest");
   });

@@ -3,6 +3,8 @@ import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import NbaPlayPage from "../nba/NbaPlayPage";
+import { playLandingDestination, playLandingGameIds } from "./PlayLandingPresentation";
 import PlayV2Page from "./PlayV2Page";
 import { TodayChallengeRepositoryError } from "./todayChallengeRepository";
 
@@ -14,6 +16,8 @@ const mocked = vi.hoisted(() => ({
   openDialog: vi.fn(),
   runtime: vi.fn(),
   history: vi.fn(),
+  board: vi.fn(),
+  titles: 0,
   profiles: [] as Record<string, unknown>[],
   challenges: [] as Record<string, unknown>[],
   viewResults: vi.fn(),
@@ -42,7 +46,9 @@ vi.mock("./WeeklyOverallChampionBanner", () => ({ WeeklyOverallChampionBanner: (
 vi.mock("./DailyRankKeepComboStatus", () => ({ isDailyRankKeepCombo: () => false }));
 vi.mock("./useTodayChallengeRuntime", () => ({ useTodayChallengeRuntime: (...args: unknown[]) => mocked.runtime(...args) }));
 vi.mock("./useTodayChallengeOverview", () => ({
+  useChallengeBoard: (...args: unknown[]) => mocked.board(...args),
   useTodayChallengeOverview: () => ({
+    standings: { entries: [{ profileId: mocked.profile?.id, isCurrentUser: true, weeklyTitles: mocked.titles }] },
     leaderboardLoading: false,
     leaderboard: {
       unlocked: true,
@@ -65,6 +71,8 @@ beforeEach(() => {
   mocked.openDialog.mockClear();
   mocked.runtime.mockClear();
   mocked.history.mockClear();
+  mocked.board.mockClear();
+  mocked.titles = 0;
   mocked.profiles.length = 0;
   mocked.challenges.length = 0;
   mocked.viewResults.mockClear();
@@ -85,20 +93,15 @@ describe("public Football/UFC Play 2.0 release", () => {
     });
     preview("football");
     const hub = screen.getByTestId("play-v2-hub");
-    // Weekly Football is permanently the two-franchise GM championship.
-    expect(within(hub).getByRole("region", { name: "Monthly NFL GM Challenge" }))
-      .toHaveTextContent("NFL GM CHALLENGE");
-    expect(within(hub).getByRole("link", { name: /play this month/i }))
-      .toHaveAttribute("href", "/football/weekly-gm");
+    expect(within(hub).queryByRole("region", { name: "Monthly NFL GM Challenge" })).not.toBeInTheDocument();
+    expect(hub.querySelector('dialog a[href="/football/weekly-gm"]')).toHaveTextContent("Monthly NFL GM Challenge");
+    expect(hub.querySelector('dialog a[href="/football/weekly-gm#monthly-standings"]')).toBeInTheDocument();
     expect(within(hub).getByRole("region", { name: "Weekly Challenge" })).toHaveTextContent("Sports Feud");
     expect(within(hub).queryByText("DAILY AVERAGE")).not.toBeInTheDocument();
     expect(within(hub).queryByText("81.3")).not.toBeInTheDocument();
 
-    const casual = within(hub).getByRole("button", { name: /casual games/i });
-    expect(casual).toHaveAttribute("aria-expanded", "false");
-    expect(within(hub).queryByRole("button", { name: /wheel of football/i })).not.toBeInTheDocument();
-    fireEvent.click(casual);
-    expect(casual).toHaveAttribute("aria-expanded", "true");
+    const casual = within(hub).getByRole("region", { name: "Casual Games" });
+    expect(within(casual).getAllByRole("button")).toHaveLength(12);
     expect(within(hub).getByRole("button", { name: /wheel of football/i })).toBeInTheDocument();
     expect(within(hub).queryByRole("button", { name: /the gm · college/i })).not.toBeInTheDocument();
     expect(within(hub).queryByTestId("classic-center")).not.toBeInTheDocument();
@@ -106,8 +109,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(within(hub).queryByText(/CLASSIC PLAY/)).not.toBeInTheDocument();
     expect(within(hub).getByRole("button", { name: /who am i/i })).toBeInTheDocument();
     expect(within(hub).getByRole("button", { name: /higher or lower/i })).toBeInTheDocument();
-    expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
-    expect(within(hub).getByRole("region", { name: "Game Room" }).compareDocumentPosition(within(hub).getByRole("region", { name: "Your Matchups" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(hub).queryByRole("region", { name: "Your Matchups" })).not.toBeInTheDocument();
     fireEvent.click(within(hub).getByRole("button", { name: /^standings/i }));
     const result = within(hub).getByRole("button", { name: /View SHANE.s official challenge result/i });
     expect(result).toHaveTextContent("77/100");
@@ -190,7 +192,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(within(daily).getByLabelText("RED RIVER EDITION: TEXAS vs OKLAHOMA")).toBeInTheDocument();
     expect(within(daily).getByRole("link", { name: /watch the red river rivalry video/i }))
       .toHaveAttribute("href", "https://www.youtube.com/shorts/W4f0b2CwUGM");
-    expect(daily).toHaveTextContent("Who Wants to Be a Millionaire?");
+    expect(within(daily).getByRole("button", { name: /Who Wants to Be a Millionaire/i })).toBeInTheDocument();
     expect(daily).toHaveTextContent("83");
     expect(within(daily).getByRole("button", { name: /view result/i })).toBeInTheDocument();
     expect(within(daily).getByRole("button", { name: /^standings/i })).toBeInTheDocument();
@@ -296,7 +298,7 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it("does not manufacture a UFC weekly and explains missing official history", () => {
+  it("keeps all UFC games accessible without a monthly section", () => {
     mocked.runtime.mockReturnValue({
       projection: { gameType: "who_am_i", progressRevision: 0, officialAttempt: null, publicState: {} },
       loading: false, error: null, refresh: vi.fn(),
@@ -307,12 +309,9 @@ describe("public Football/UFC Play 2.0 release", () => {
     expect(screen.queryByRole("region", { name: "Monthly NFL GM Challenge" })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Your Play Performance" })).not.toBeInTheDocument();
 
-    const casual = screen.getByRole("button", { name: /casual games/i });
-    expect(casual).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(casual);
-    expect(screen.getByRole("button", { name: /wheel of ufc/i })).toBeInTheDocument();
-    fireEvent.click(casual);
-    expect(screen.queryByRole("button", { name: /wheel of ufc/i })).not.toBeInTheDocument();
+    const casual = screen.getByRole("region", { name: "Casual Games" });
+    expect(within(casual).getAllByRole("button")).toHaveLength(12);
+    expect(within(casual).getByRole("button", { name: /wheel of ufc/i })).toBeInTheDocument();
   });
   it("keeps the new matchup list as the only manager and uses real member photos", () => {
     mocked.runtime.mockReturnValue({
@@ -333,8 +332,10 @@ describe("public Football/UFC Play 2.0 release", () => {
     });
     preview("football");
     const region = screen.getByRole("region", { name: "Your Matchups" });
-    expect(region.querySelector(".play-v2__matchup-avatar img")).toHaveAttribute("src", "data:image/png;base64,photo");
-    expect(region).toHaveTextContent("Invitation pending");
+    expect(region.querySelector(".member-mini-avatar img")).toHaveAttribute("src", "data:image/png;base64,photo");
+    expect(region).toHaveTextContent("Waiting");
+    expect(region.compareDocumentPosition(screen.getByRole("region", { name: "Casual Games" }))
+      & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(within(region).getByRole("button", { name: /view all/i }));
     expect(region).toHaveTextContent("1 total · 1 active");
     expect(screen.queryByTestId("classic-center")).not.toBeInTheDocument();
@@ -358,19 +359,19 @@ describe("public Football/UFC Play 2.0 release", () => {
     const hub = screen.getByTestId("play-v2-hub");
     expect(within(hub).queryByText("DAILY AVERAGE")).not.toBeInTheDocument();
     expect(within(hub).queryByText("84.0")).not.toBeInTheDocument();
-    expect(within(hub).getByRole("region", { name: "Your Matchups" })).toBeInTheDocument();
-    expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
+    expect(within(hub).queryByRole("region", { name: "Your Matchups" })).not.toBeInTheDocument();
+    expect(hub.querySelectorAll(".play-casual__grid button")).toHaveLength(12);
     expect(within(hub).queryByText(/College/)).not.toBeInTheDocument();
 
   });
 
-  it("shows signed-out visitors the public Game Room without leaking member-specific data", () => {
+  it("shows signed-out visitors the public Casual library without leaking member-specific data", () => {
     mocked.profile = null;
     mocked.status = "signed-out";
     preview("ufc");
     const hub = screen.getByTestId("play-v2-hub");
-    expect(within(hub).getByRole("region", { name: "Game Room" })).toBeInTheDocument();
-    expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
+    expect(within(hub).getByRole("region", { name: "Casual Games" })).toBeInTheDocument();
+    expect(hub.querySelectorAll(".play-casual__grid button")).toHaveLength(12);
     expect(within(hub).getByText(/Sign in to save your challenge progress/)).toBeInTheDocument();
     expect(within(hub).queryByRole("region", { name: "Your Play Performance" })).not.toBeInTheDocument();
     expect(within(hub).queryByRole("region", { name: "Your Matchups" })).not.toBeInTheDocument();
@@ -386,8 +387,90 @@ describe("public Football/UFC Play 2.0 release", () => {
     preview("football");
     const hub = screen.getByTestId("play-v2-hub");
     expect(within(hub).getByText("Loading your HQ profile…")).toBeInTheDocument();
-    expect(within(hub).getByText("12 GAMES")).toBeInTheDocument();
+    expect(hub.querySelectorAll(".play-casual__grid button")).toHaveLength(12);
     expect(within(hub).queryByText(/The GM · College/)).not.toBeInTheDocument();
   });
 
+});
+
+describe("HQ Native weekly Play", () => {
+  const projection = {
+    id: "current", centralDay: "2026-12-28", scheduleVersion: "football-weekly-v2",
+    gameType: "who_am_i", publicState: { subject: "Hidden player" }, officialAttempt: null,
+  };
+
+  function Address() {
+    const location = useLocation();
+    return <output data-testid="destination">{location.pathname + location.search}</output>;
+  }
+
+  it.each(["football", "ufc", "nba"] as const)("opens every authorized %s Casual destination from its emblem", sport => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-16T19:00:00Z"));
+    try {
+      mocked.runtime.mockReturnValue({ projection });
+      render(<MemoryRouter>
+        {sport === "nba" ? <NbaPlayPage /> : <PlayV2Page sport={sport} />}
+        <Address />
+      </MemoryRouter>);
+      const destinations = sport === "nba"
+        ? Object.fromEntries(["gm", "sports-feud", "average-fan", "millionaire", "bar-trivia",
+          "who-am-i", "higher-lower", "wavelength", "hit-the-number", "find-leader"].map(key => [
+          key === "gm" ? "gm-nba" : key, "/nba/" + (key === "find-leader" ? "find-the-leader" : key),
+        ]))
+        : Object.fromEntries(playLandingGameIds(sport).map(key => [key, playLandingDestination(sport, key)]));
+      const casual = screen.getByRole("region", { name: "Casual Games" });
+      const buttons = within(casual).getAllByRole("button");
+      expect(buttons).toHaveLength(Object.keys(destinations).length);
+      for (const button of buttons) {
+        const id = button.dataset.game!;
+        expect(button).toHaveAccessibleName();
+        expect(button.querySelector("img")).toHaveAttribute("src");
+        if (id === "gm-football") {
+          expect(casual.querySelector("dialog a:last-child")).toHaveAttribute("href", destinations[id]);
+        } else {
+          fireEvent.click(button);
+          expect(screen.getByTestId("destination").textContent).toBe(destinations[id]);
+        }
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("uses the published version across years and keeps the mystery and unearned standings private", () => {
+    mocked.runtime.mockReturnValue({ projection });
+    preview("football");
+    const cover = screen.getByRole("button", { name: /play challenge.*who am i/i });
+    expect(cover).toHaveAccessibleDescription("Dec 28–Jan 3");
+    expect(cover).toHaveAttribute("data-art", "who_am_i");
+    expect(document.body.innerHTML).not.toContain("Hidden player");
+    const weekly = screen.getByRole("region", { name: "Weekly Challenge" });
+    expect(weekly).not.toHaveTextContent(/standings|80\/100|#1 so far/i);
+  });
+
+  it.each([0, 2])("keeps rank one provisional and credits only the server's %i confirmed titles", titles => {
+    mocked.titles = titles;
+    mocked.runtime.mockReturnValue({ projection: { ...projection, officialAttempt: { normalizedScore: 80 } } });
+    const history = ["2026-12-28", "2026-12-21"].map(day => ({
+      day, scheduleVersion: projection.scheduleVersion, gameType: "who_am_i", normalizedScore: 80,
+    }));
+    mocked.history.mockReturnValue({ rows: history });
+    mocked.board.mockReturnValue({ data: { unlocked: false, entries: [{ displayName: "Private opponent" }] } });
+    preview("football");
+    expect(screen.getByRole("button", { name: /view result/i })).toHaveAccessibleDescription(/80\/100.*#1 so far/);
+    expect(screen.getByText(/Provisional/)).toBeVisible();
+    expect(screen.queryByText(/champion/i)).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: /my record/i }));
+    const record = screen.getByRole("region", { name: "Weekly record" });
+    expect(record).toHaveTextContent(titles + " weekly titles");
+    expect(Boolean(within(record).queryByText("Weekly champion"))).toBe(titles > 0);
+    expect(mocked.board).not.toHaveBeenCalled();
+    fireEvent.click(within(record).getByRole("button", { name: /Dec 21/ }));
+    expect(mocked.board).toHaveBeenCalledWith(mocked.profile!.id, "football", "2026-12-21", projection.scheduleVersion);
+    expect(record).toHaveTextContent("Standings unavailable");
+    expect(record).not.toHaveTextContent("Private opponent");
+    fireEvent.click(screen.getByRole("link", { name: /back to play/i }));
+    expect(screen.getByRole("region", { name: "Casual Games" })).toBeVisible();
+  });
 });
