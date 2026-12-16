@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
 import { CurrentChallengeActions, MatchupsCompact } from "../play/PlayV2Page";
-import { challengeCadenceNote, isWeeklyChallengePeriod } from "../play/challengeCadencePresentation";
+import { challengeCadenceNote } from "../play/challengeCadencePresentation";
 import { dailyOfficialDisplayScore } from "../play/DailyTwoGameStatus";
 import { useTodayChallengeOverview } from "../play/useTodayChallengeOverview";
 import { useTodayChallengeRuntime } from "../play/useTodayChallengeRuntime";
@@ -12,6 +12,8 @@ import {
   NBA_GAMES_LAUNCH_DAY, NBA_REGULAR_SEASON_LAST_DAY, nbaCanAccessPublicCasual, nbaCanAccessReleasedGames, nbaCentralDay,
   nbaOwnerPreviewDaily, nbaPublicChallengeSlot, type NbaDailyGame,
 } from "./nbaDailySchedule";
+import { CasualGames, fullWeek, PlayHeading, periodText, WeeklyFeature, weeklyPeriod } from "../play/PlayNative";
+import { PlayRecord } from "../play/PlayRecord";
 import "../../styles/play-v2.css";
 import "../../styles/nba-games-hub.css";
 
@@ -25,18 +27,6 @@ const NBA_GAME_ROUTES: Record<NbaDailyGame, string> = {
   bar_trivia: "/nba/bar-trivia",
   hit_the_number: "/nba/hit-the-number",
   higher_lower: "/nba/higher-lower",
-};
-
-const NBA_CASUAL_GAME_META: Record<(typeof NBA_CASUAL_GAME_TYPES)[number], { icon: string; description: string }> = {
-  who_am_i: { icon: "?", description: "Guess from the clues" },
-  find_leader: { icon: "#1", description: "Find the hidden statistical leader" },
-  hit_the_number: { icon: "∑", description: "Build a lineup to hit the target" },
-  higher_lower: { icon: "↕", description: "Compare NBA legends and seasons" },
-  wavelength: { icon: "≈", description: "Find the hidden number" },
-  average_fan: { icon: "AF", description: "Beat the fan and clear the board" },
-  sports_feud: { icon: "F", description: "Clear two boards, then Fast Money" },
-  millionaire: { icon: "$1M", description: "Eight questions. Three lifelines." },
-  bar_trivia: { icon: "BT", description: "Three rounds and Last Call" },
 };
 
 function previewRoute(game: NbaDailyGame) {
@@ -55,7 +45,7 @@ const dailyGameOrder: readonly NbaDailyGame[] = [
  */
 export default function NbaPlayPage() {
   const navigate = useNavigate();
-  const { profile, status } = useIdentity();
+  const { profile } = useIdentity();
   const day = nbaCentralDay();
   const owner = canPreviewNbaWhoAmI(profile);
   const published = nbaCanAccessReleasedGames(day);
@@ -67,14 +57,16 @@ export default function NbaPlayPage() {
   const inauguralDayNumber = day === "2026-10-29" ? 1 : day === "2026-10-30" ? 2 : 3;
   const featured = published ? slot?.gameType : owner ? ownerPreview ?? slot?.gameType : null;
   const [showOwnerCatalog, setShowOwnerCatalog] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [params] = useSearchParams();
+  const hasRecord = Boolean(profile && day >= NBA_GAMES_LAUNCH_DAY);
+  const record = hasRecord && params.get("record") === "1";
   const dailySport = ownerTest ? "nba_preview" : "nba";
   const dailyEnabled = (published || ownerTest) && Boolean(profile?.id);
   const runtime = useTodayChallengeRuntime({
     profileId: profile?.id ?? "signed-out", enabled: dailyEnabled, sport: dailySport,
   });
   const overview = useTodayChallengeOverview({
-    profileId: profile?.id ?? "signed-out", enabled: dailyEnabled,
+    profileId: profile?.id ?? "signed-out", enabled: dailyEnabled || record,
     projection: runtime.projection, sport: dailySport,
   });
   const dailyProjection = runtime.projection;
@@ -82,98 +74,61 @@ export default function NbaPlayPage() {
   const dailyCompleted = Boolean(dailyProjection?.officialAttempt);
   const dailySaved = !dailyCompleted && Boolean(dailyProjection?.progressRevision);
   const dailyRoute = ownerTest ? "/nba/today?mode=owner-test" : "/nba/today";
-  const ownStanding = overview.leaderboard?.entries.find(entry => entry.isCurrentUser);
+  const ownStanding = dailyCompleted && overview.leaderboard?.unlocked ? overview.leaderboard.entries.find(entry => entry.isCurrentUser) : undefined;
   const dailyScore = dailyOfficialDisplayScore(dailyProjection, ownStanding?.normalizedScore);
-  const weekly = isWeeklyChallengePeriod(dailyProjection?.centralDay, dailyProjection?.scheduleVersion) || (!dailyProjection && day >= "2026-12-03");
+  const weekly = weeklyPeriod(dailyProjection?.centralDay, dailyProjection?.scheduleVersion) || (!dailyProjection && day >= "2026-12-03");
   const cadenceNote = ownerTest ? null : challengeCadenceNote(dailyProjection?.centralDay ?? slot?.day, dailyProjection?.scheduleVersion ?? (day >= "2026-12-03" && day < "2026-12-07" ? "nba-daily-regular-v3-oct30-public" : undefined));
 
-  return <div className="page play-v2 nba-games-hub" data-sport="nba" data-testid="nba-play-v2-hub">
-    <header className="play-v2__heading">
-      <div><h1>Play</h1></div>
-    </header>
-
-    <section className="play-v2__daily" aria-label={"Weekly Challenge"} data-sport="nba">
-      <div className="play-v2__section-top">
-        <span>WEEKLY CHALLENGE</span>
-        <span className="play-v2__daily-status">{ownerTest ? "PRIVATE OWNER TEST" : !published && day > NBA_REGULAR_SEASON_LAST_DAY ? "SEASON COMPLETE" : !published && casualPublic ? "STARTS OCT 30" : dailyCompleted ? "COMPLETE" : dailySaved ? "IN PROGRESS" : published ? weekly ? "OFFICIAL WEEKLY" : "OFFICIAL CHALLENGE" : "STARTS OCT 30"}</span>
-      </div>
-      {dailyEnabled && runtime.loading && !dailyProjection ? (
-        <p className="play-v2__muted" role="status">Loading the NBA challenge…</p>
-      ) : dailyEnabled && !dailyProjection ? (
-        <div className="play-v2__error">
-          <p>{runtime.error instanceof Error ? runtime.error.message : "The NBA challenge is unavailable."}</p>
-          <button type="button" onClick={() => void runtime.refresh()}>TRY AGAIN ↗</button>
-        </div>
-      ) : dailyGame ? <>
-        <div className="play-v2__daily-row">
-          <div className="play-v2__daily-title">
-            <h2>{NBA_DAILY_GAME_LABELS[dailyGame]}</h2>
-            <span>{dailyCompleted
-              ? ownerTest ? "Private test score saved" : "Official result saved"
-              : dailySaved ? "Your progress is saved"
-              : ownerTest ? "Owner-only scored rehearsal · not ranked publicly"
-              : inauguralDaily ? `NBA launch · day ${inauguralDayNumber} of 3 · closes Oct 31`
-              : weekly ? "New every Monday · play all week" : slot?.isPublicationDay ? "New every other day · 48-hour window" : "Day 2 of 2 · challenge still open"}</span>
+  return <div className="page play-v2 nba-games-hub" data-sport="nba" data-record={record} data-testid="nba-play-v2-hub">
+    <PlayHeading member={hasRecord} record={record} />
+    <div className="play-lead">
+      {record && profile ? <PlayRecord profileId={profile.id} sport="nba" standings={overview.standings}
+        currentDay={dailyProjection?.centralDay} loading={overview.standingsLoading} /> :
+      <section className="play-v2__daily" aria-label="Weekly Challenge" data-sport="nba">
+        {!dailyGame && <div className="play-v2__section-top">Game of the Week</div>}
+        {dailyEnabled && runtime.loading && !dailyProjection ? (
+          <p className="play-v2__muted" role="status">Loading the NBA challenge…</p>
+        ) : dailyEnabled && !dailyProjection ? (
+          <div className="play-v2__error">
+            <p>{runtime.error instanceof Error ? runtime.error.message : "The NBA challenge is unavailable."}</p>
+            <button type="button" onClick={() => void runtime.refresh()}>TRY AGAIN ↗</button>
           </div>
-          {dailyCompleted
-            ? <div className="play-v2__daily-score"><strong>{dailyScore}</strong><span>/100</span></div>
-            : <span className="play-v2__daily-arrow" aria-hidden="true">↗</span>}
-        </div>
-        {cadenceNote && !dailyProjection?.scheduleVersion?.endsWith("-weekly-v1") ? <p className="play-v2__muted">{cadenceNote}</p> : null}
-        {dailyProjection && profile ? <CurrentChallengeActions key={dailyProjection.id} projection={dailyProjection}
-          leaderboard={overview.leaderboard} loading={overview.leaderboardLoading} sport={dailySport} controlsId="nba-play-daily-leaders">
-          <button type="button" onClick={() => navigate(dailyRoute)}>
-            {dailyCompleted ? "VIEW RESULT" : dailySaved ? "RESUME CHALLENGE" : ownerTest ? "PLAY OWNER TEST" : weekly ? "PLAY THIS WEEK" : "PLAY CURRENT GAME"} →
-          </button>
-        </CurrentChallengeActions> : <div className="play-v2__daily-actions">
-          <button type="button" onClick={() => navigate(dailyRoute)}>PLAY CHALLENGE →</button>
-        </div>}
-      </> : <>
-        <div className="play-v2__daily-row">
-          <div className="play-v2__daily-title">
-            <h2>{day < NBA_GAMES_LAUNCH_DAY ? "NBA Challenge · October 30" : day > NBA_REGULAR_SEASON_LAST_DAY ? "NBA regular-season challenge is complete" : "NBA Challenge temporarily unavailable"}</h2>
-            <span>{day < NBA_GAMES_LAUNCH_DAY
-              ? "Official NBA Challenge begins October 30 · every 48 hours"
-               : day > NBA_REGULAR_SEASON_LAST_DAY ? "NBA Casual games remain open year-round" : "Please try again shortly or enjoy NBA Casual while we restore the challenge."}</span>
+        ) : dailyGame ? <>
+          {dailyProjection && profile ? <CurrentChallengeActions key={dailyProjection.id} projection={dailyProjection}
+            leaderboard={overview.leaderboard} loading={overview.leaderboardLoading} retry={overview.refresh} sport={dailySport} controlsId="nba-play-daily-leaders">
+            <WeeklyFeature game={dailyGame} title={NBA_DAILY_GAME_LABELS[dailyGame]}
+              label={ownerTest ? "PRIVATE OWNER TEST" : dailyCompleted ? "Official result" : dailySaved ? "In progress" : weekly ? undefined : "Official challenge"}
+              score={dailyScore} rank={ownerTest ? undefined : ownStanding?.rank}
+              note={periodText(dailyProjection.centralDay, fullWeek(dailyProjection.scheduleVersion))}
+              action={dailyCompleted ? "View result" : dailySaved ? "Resume challenge" : ownerTest ? "Play owner test" : weekly ? "Play challenge" : "Play current game"}
+              onOpen={() => navigate(dailyRoute)} />
+          </CurrentChallengeActions> : <WeeklyFeature game={dailyGame} title={NBA_DAILY_GAME_LABELS[dailyGame]}
+            action="Play challenge" note={slot ? periodText(slot.day, weekly && day >= "2026-12-07") : "NBA"}
+            onOpen={() => navigate(dailyRoute)} />}
+          {ownerTest && <p className="play-v2__muted">Owner-only scored rehearsal · not ranked publicly</p>}
+          {inauguralDaily ? `NBA launch · day ${inauguralDayNumber} of 3 · closes Oct 31` : null}
+          {cadenceNote && dailyProjection && !fullWeek(dailyProjection.scheduleVersion) && <p className="play-v2__muted">{cadenceNote}</p>}
+        </> : <>
+          <div className="play-v2__daily-row">
+            <div className="play-v2__daily-title">
+              <h2>{day < NBA_GAMES_LAUNCH_DAY ? "NBA Challenge · October 30" : day > NBA_REGULAR_SEASON_LAST_DAY ? "NBA regular-season challenge is complete" : "NBA Challenge temporarily unavailable"}</h2>
+              <span>{day < NBA_GAMES_LAUNCH_DAY
+                ? "Official NBA Challenge begins October 30 · every 48 hours"
+                 : day > NBA_REGULAR_SEASON_LAST_DAY ? "NBA Casual games remain open year-round" : "Please try again shortly or enjoy NBA Casual while we restore the challenge."}</span>
+            </div>
           </div>
-        </div>
-        <p className="play-v2__muted">NBA Cup Picks and all nine Casual games are available now.</p>
-      </>}
-    </section>
-
-    <section className="play-v2__room" aria-label="Game Room">
-      <button type="button" className="play-v2__room-heading play-v2__room-toggle" aria-expanded={expanded} aria-controls="nba-casual-game-grid" onClick={() => setExpanded(open => !open)}>
-        <span className="play-v2__room-title"><small>Game Room</small><strong>Casual Games</strong></span>
-        <span>{NBA_CASUAL_GAME_TYPES.length + 1} GAMES</span><span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
-      </button>
-      {expanded ? <div id="nba-casual-game-grid" className="play-v2__room-grid">
-        {NBA_CASUAL_GAME_TYPES.map(game => {
-          const meta = NBA_CASUAL_GAME_META[game];
-          return <button key={game} type="button" className="play-v2__game"
-            disabled={!owner && !casualPublic} onClick={() => navigate(NBA_GAME_ROUTES[game])}>
-            <span className="play-v2__game-mark" aria-hidden="true">{meta.icon}</span>
-            <strong>{NBA_DAILY_GAME_LABELS[game]}</strong>
-            <small>{meta.description}</small>
-            <span className="play-v2__game-arrow" aria-hidden="true">↗</span>
-          </button>;
-        })}
-        <button type="button" className="play-v2__game"
-          onClick={() => navigate("/nba/gm")}>
-          <span className="play-v2__game-mark" aria-hidden="true">GM</span>
-          <strong>NBA GM</strong>
-          <small>Build your seven-player franchise · 3 seasons</small>
-          <span className="play-v2__game-arrow" aria-hidden="true">↗</span>
-        </button>
-
-      </div> : null}
-    </section>
-
-    {profile ? <MatchupsCompact sport="nba" /> : (
-      <section className="play-v2__matchups" aria-label="Your Matchups">
-        <div className="play-v2__section-top"><span>YOUR MATCHUPS</span></div>
-        <p className="play-v2__muted">{status === "loading" ? "Loading your HQ profile…" : "Sign in to see your matchups."}</p>
-      </section>
-    )}
+          <p className="play-v2__muted">NBA Cup Picks and all nine Casual games are available now.</p>
+        </>}
+      </section>}
+      {profile && <MatchupsCompact sport="nba" />}
+    </div>
+    {!record && <CasualGames label="Casual Games" games={[
+      ...NBA_CASUAL_GAME_TYPES.map(game => ({
+        id: game, title: NBA_DAILY_GAME_LABELS[game], disabled: !owner && !casualPublic,
+        open: () => navigate(NBA_GAME_ROUTES[game]),
+      })),
+      { id: "gm-nba", title: "NBA GM", open: () => navigate("/nba/gm") },
+    ]} />}
 
     {owner && !published ? <section className="nba-games-hub__owner-tools" aria-label="Historical owner preview catalog">
       <button type="button" className="nba-games-hub__owner-toggle"

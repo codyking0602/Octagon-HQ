@@ -8,14 +8,14 @@ const router = readFileSync("src/app/router.tsx", "utf8");
 const styles = readFileSync("src/styles/play-v2.css", "utf8");
 
 describe("Football Weekly Auction Play quick access", () => {
-  it("keeps the approved Weekly Featured Play 2.0 card permanently on GM without layout changes", () => {
+  it("keeps monthly GM and its standings available inside Casual", () => {
     expect(footballPlay).toContain('<PlayV2Page sport="football" />');
-    expect(playV2).toContain("<WeeklyCurrent />");
-    expect(playV2).toContain("MONTHLY FEATURED");
-    expect(playV2).toContain("NFL GM CHALLENGE");
+    expect(playV2).not.toContain("<WeeklyCurrent />");
+    expect(playV2).toContain("gm.current?.showModal()");
+    expect(playV2).toContain("Monthly NFL GM Challenge");
     expect(playV2).not.toContain("AUCTION CENTER");
     expect(playV2).toContain('to="/football/weekly-gm"');
-    expect(playV2).toContain("PLAY THIS MONTH →");
+    expect(playV2).toContain("/football/weekly-gm#monthly-standings");
     expect(playV2).not.toContain('to="/championship/football?tab=play"');
     expect(playV2).not.toContain("EDIT BIDS");
     expect(playV2).not.toContain("previous_final");
@@ -30,10 +30,10 @@ describe("Football Weekly Auction Play quick access", () => {
     expect(footballToday).toContain("setShowWeeklyAuction(true)");
   });
 
-  it("keeps the approved Football Weekly Featured treatment compact on phones", () => {
-    expect(styles).toContain(".play-v2__weekly");
-    expect(styles).toContain(".play-v2__weekly--compact");
-    expect(styles).toContain(".play-v2__weekly-link");
+  it("keeps the Football GM entry compact on phones", () => {
+    expect(styles).toContain(".play-casual__grid");
+    expect(styles).toContain("repeat(2,minmax(0,1fr))");
+    expect(styles).toContain(".play-gm");
     expect(styles).toContain(".play-v2[data-sport=\"football\"]");
     expect(styles).toContain("@media (max-width: 380px)");
   });

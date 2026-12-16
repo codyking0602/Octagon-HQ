@@ -27,26 +27,27 @@ describe("weekly GM champions, archive and compact Play", () => {
     expect(gm).not.toContain("WEEKLY GM LEADERBOARD");
     expect(gm).not.toContain("PAST WEEKLY GM CHAMPIONSHIPS");
     expect(play).not.toContain("<WeeklyGmChampionAnnouncement");
-    expect(play).toContain("MONTHLY FEATURED");
+    expect(play).toContain("Monthly NFL GM Challenge");
   });
   it("keeps Auction Center history, without the owner QA cards", () => {
     expect(auction).toContain("repository.loadHistory()");
     expect(auction).not.toContain("WEEKLY AUCTION PLAYTHROUGH LAB");
     expect(auction).not.toContain("BEST NFL TEAM-SEASONS PLAYTHROUGH");
   });
-  it("moves shorter performance below the Game Room and keeps personal performance without competitive wins", () => {
-    expect(play.indexOf("<GameRoom sport={sport} />")).toBeLessThan(play.indexOf("<MatchupsCompact sport={sport} />"));
+  it("orders matchups before Casual and keeps competitive wins off the landing page", () => {
+    expect(play.indexOf("<MatchupsCompact sport={sport} />")).toBeGreaterThan(0);
+    expect(play.indexOf("<GameRoom sport={sport} />")).toBeGreaterThan(play.indexOf("<MatchupsCompact sport={sport} />"));
     expect(play).not.toContain("function PerformancePreview");
     expect(play).not.toContain("entry.isCurrentUser)?.wins");
     expect(play).not.toContain("DAILY WINS");
     expect(play).not.toContain("PERSONAL BEST");
-    expect(styles).toContain(".play-v2__performance .play-v2__metrics > div");
+    expect(styles).toContain(".play-record__award");
   });
   it("shows actionable challenge badges and anchors Home to the right Play section", () => {
     expect(play).toContain('id="challenge-center"');
     expect(play).toContain('location.hash !== "#challenge-center"');
     expect(play).toContain("scrollIntoView");
-    expect(play).toContain("YOUR TURN");
+    expect(play).toContain("Your turn");
     expect(play).toContain("challenge.expiresAt");
   });
 });
