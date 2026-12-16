@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-15T18:00",
-  "observed_at": "2026-12-15T17:59:18-06:00",
-  "outcome": "completed",
-  "evidence": "Restored missing maintenance heartbeat. Main c9818cc2fc90d3dbc48bc75b0530285d55c73eef: Validate 49659992735, frontend 49659992766, backend 49659992969 successful. Actual watchdog 49562330077 job 152605150129 verified both Dec 15 Football releases and portraits, all runtime probes healthy/not-due; only three missing execution receipts. Latest scheduled run on current main not returned. Separate owner receipts remain not-started; no maintenance repair PR found, no code/data changes. Independent closure pending.",
+  "scheduled_slot": "2026-12-16T00:00",
+  "observed_at": "2026-12-16T00:00:42-06:00",
+  "outcome": "blocked",
+  "evidence": "Main c9818cc2fc90d3dbc48bc75b0530285d55c73eef: Validate 49659992735, frontend 49659992766, backend 49659992969 successful. Latest available watchdog evidence 49562330077/job 152605150129 verified Dec 15 Football publication and portraits; current-main schedule/dispatch query returned no watchdog run. Three receipt incidents still open; separate Football Weekly and UFC Prep receipts remain not-started. No proven repair defect or active maintenance PR identified; no code/data changes. Independent current health/closure not verified.",
   "active_repair": null,
   "incidents": [
     {
