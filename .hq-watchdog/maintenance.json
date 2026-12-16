@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-16T06:00",
-  "observed_at": "2026-12-16T05:56:01-06:00",
-  "outcome": "idle",
-  "evidence": "Main c9818cc2fc90d3dbc48bc75b0530285d55c73eef; watchdog 49741171633/job 153229962523 verified frontend/backend, both Football releases/portraits, NBA, rankings, Picks, notifications; failure solely three separate editorial receipt incidents. Daily recovery 49741223770 and scheduled monitor 49747751946 succeeded. Main Validate 49659992735, frontend 49659992766, backend 49659992969 green. No active maintenance PR or actionable proven code defect; no duplicate Football work.",
+  "scheduled_slot": "2026-12-16T12:00",
+  "observed_at": "2026-12-16T12:04:19-06:00",
+  "outcome": "completed",
+  "evidence": "Main c9818cc2fc90d3dbc48bc75b0530285d55c73eef; watchdog 49865148402/job 153660197846 verified frontend/backend, NBA, DB/schedulers, both Football releases and portraits, rankings, Picks, notifications. Daily recovery dispatched by watchdog; no competing retry. Football completion receipt Dec 15 completed. Three separate editorial receipt incidents remain; no active maintenance PR. Restored missing maintenance heartbeat #2745; independent closure pending.",
   "active_repair": null,
   "incidents": [
     {
@@ -43,6 +43,19 @@
       "attempts": [],
       "last_notified_fingerprint": null,
       "last_observed_state": "open; separate editorial owner"
+    },
+    {
+      "issue_number": 2745,
+      "domain": "maintenance-agent",
+      "fingerprint": "missing-maintenance-heartbeat-2026-12-16T09:00",
+      "attempts": [
+        {
+          "at": "2026-12-16T12:04:19-06:00",
+          "evidence": "Restore current slot heartbeat after watchdog 49865148402/job 153660197846 verified missing prior slot."
+        }
+      ],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "open; current heartbeat restored pending independent watchdog closure"
     }
   ]
 }
