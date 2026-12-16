@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-16T00:00",
-  "observed_at": "2026-12-16T00:00:42-06:00",
-  "outcome": "blocked",
-  "evidence": "Main c9818cc2fc90d3dbc48bc75b0530285d55c73eef: Validate 49659992735, frontend 49659992766, backend 49659992969 successful. Latest available watchdog evidence 49562330077/job 152605150129 verified Dec 15 Football publication and portraits; current-main schedule/dispatch query returned no watchdog run. Three receipt incidents still open; separate Football Weekly and UFC Prep receipts remain not-started. No proven repair defect or active maintenance PR identified; no code/data changes. Independent current health/closure not verified.",
+  "scheduled_slot": "2026-12-16T06:00",
+  "observed_at": "2026-12-16T05:56:01-06:00",
+  "outcome": "idle",
+  "evidence": "Main c9818cc2fc90d3dbc48bc75b0530285d55c73eef; watchdog 49741171633/job 153229962523 verified frontend/backend, both Football releases/portraits, NBA, rankings, Picks, notifications; failure solely three separate editorial receipt incidents. Daily recovery 49741223770 and scheduled monitor 49747751946 succeeded. Main Validate 49659992735, frontend 49659992766, backend 49659992969 green. No active maintenance PR or actionable proven code defect; no duplicate Football work.",
   "active_repair": null,
   "incidents": [
     {
@@ -18,7 +18,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "open; awaiting independent watchdog closure"
+      "last_observed_state": "closed independently by watchdog 49741171633"
     },
     {
       "issue_number": 2735,
@@ -26,7 +26,7 @@
       "fingerprint": "missing-receipt-2026-12-14",
       "attempts": [],
       "last_notified_fingerprint": null,
-      "last_observed_state": "open; separate owner receipt not-started"
+      "last_observed_state": "open; separate editorial owner"
     },
     {
       "issue_number": 2736,
@@ -34,7 +34,15 @@
       "fingerprint": "missing-receipt-2026-12-15",
       "attempts": [],
       "last_notified_fingerprint": null,
-      "last_observed_state": "open; separate owner receipt not-started"
+      "last_observed_state": "open; separate editorial owner"
+    },
+    {
+      "issue_number": 2744,
+      "domain": "editorial-bar-trivia",
+      "fingerprint": "missing-receipt-2026-12-15",
+      "attempts": [],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "open; separate editorial owner"
     }
   ]
 }
