@@ -1,3 +1,4 @@
+import { advancePremierWavelengthChild, isPremierWavelengthChild } from "../play/wavelengthPremierFrozen";
 import { advanceTwoGameDailyRuntime, isTwoGameDailyContext } from "../play/dailyTwoGameRuntime";
 import { wavelengthScore } from "../play/wavelengthEngine";
 import { hitTheNumberScore } from "../play/hitTheNumberEngine";
@@ -31,6 +32,7 @@ function publicClue(id:string){
   const item=clue(id);return{id:item.id,category:item.category,text:item.text};
 }
 export function wavelength(context:NbaOfficialDailyRuntimeContext,action:R):OfficialDailyAdvanceResult{
+  if (isPremierWavelengthChild(context)) return advancePremierWavelengthChild(context, action, "nba");
   const target=num(context.privateSetupEvidence.target,1,100,"target");
   const seed=String(context.privateSetupEvidence.seed??"");
   if(!seed)throw new Error("Missing NBA Wavelength seed.");

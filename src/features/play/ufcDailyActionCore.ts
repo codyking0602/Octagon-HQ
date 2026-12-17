@@ -1,3 +1,4 @@
+import { advancePremierWavelengthChild, isPremierWavelengthChild } from "./wavelengthPremierFrozen";
 // Canonical persisted-board-only UFC evaluators. Never import publication game banks.
 import type { OfficialDailyRuntimeContext, OfficialDailyAdvanceResult } from "./todaysChallengeRuntime";
 import { seededLineupRandom } from "./lineupModel";
@@ -70,6 +71,7 @@ function wavelengthRecentHistoryFromEvidence(evidence: JsonRecord): WavelengthRe
 }
 
 export function advanceUfcWavelength(context: OfficialDailyRuntimeContext, action: JsonRecord): OfficialDailyAdvanceResult {
+  if (isPremierWavelengthChild(context)) return advancePremierWavelengthChild(context, action, "ufc");
   const target = integer(context.privateSetupEvidence.target, "Wavelength target", 1, 100);
   const priorGuesses = Array.isArray(context.submissionState.guesses)
     ? context.submissionState.guesses.map((value) => integer(value, "Wavelength guess", 1, 100))

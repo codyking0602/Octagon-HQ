@@ -1,3 +1,4 @@
+import { advancePremierWavelengthChild, isPremierWavelengthChild } from "./wavelengthPremierFrozen";
 import {
   footballWavelengthAvailableClues,
   nextFootballWavelengthClue,
@@ -52,6 +53,7 @@ export function advanceFootballWavelengthRound(
   context: OfficialDailyRuntimeContext,
   action: unknown,
 ): OfficialDailyAdvanceResult {
+  if (isPremierWavelengthChild(context)) return advancePremierWavelengthChild(context, action, "football");
   const parsedAction = record(action);
   const target = integer(context.privateSetupEvidence.target, "Football Wavelength target", 1, 100);
   const seed = String(context.privateSetupEvidence.seed ?? "");
