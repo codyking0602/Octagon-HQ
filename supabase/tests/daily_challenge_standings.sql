@@ -2,6 +2,15 @@ begin;
 
 select set_config('request.jwt.claim.role', 'service_role', true);
 
+-- The legacy fixture publishes five consecutive days, not five weeks. Run it
+-- before the 48-hour and Weekly schedules in this rollback-only transaction.
+create or replace function private.daily_challenge_central_day(
+  p_at timestamptz default now()
+) returns date language sql stable set search_path = '' as $clock$
+  select case when p_at = now() then date '2026-10-20'
+    else (p_at at time zone 'America/Chicago')::date end;
+$clock$;
+
 -- Historical leaderboard fixture intentionally creates five consecutive UFC
 -- boards. Since October 25, official UFC publication is every 48 hours.
 -- Exercise this historical fixture in rollback-only isolation; the separate
@@ -24,8 +33,7 @@ declare
   v_cody uuid := '76000000-0000-4000-8000-000000000001';
   v_shane uuid := '76000000-0000-4000-8000-000000000002';
   v_tony uuid := '76000000-0000-4000-8000-000000000003';
-  -- Anchor synthetic five-day standings to the currently playable UFC date;
-  -- on a 48-hour hold day there is no new official board to count.
+  -- Anchor the five daily boards to this transaction's historical fixture clock.
   v_today date := private.daily_challenge_active_day(private.daily_challenge_central_day(now()), 'ufc');
   v_games text[] := array[
     'find_leader',

@@ -2,6 +2,18 @@ begin;
 
 select set_config('request.jwt.claim.role', 'service_role', true);
 
+-- The generalized fixture exercises the pre-cadence contract. Freeze only the
+-- transaction clock's Central date so Weekly Mondays and the December bridge
+-- cannot move its synthetic legacy board out of its real write window. Literal
+-- timestamps still exercise the real timezone calculation below. The function
+-- and any fixture DDL are restored by ROLLBACK; no production code changes.
+create or replace function private.daily_challenge_central_day(
+  p_at timestamptz default now()
+) returns date language sql stable set search_path = '' as $clock$
+  select case when p_at = now() then date '2026-10-20'
+    else (p_at at time zone 'America/Chicago')::date end;
+$clock$;
+
 -- This legacy grader/RLS fixture deliberately publishes synthetic same-day
 -- boards. The October 25+ cadence gate is separately enforced by
 -- locked_three_sport_daily_cadence.sql. Bypass it *only inside this rollback*
@@ -24,8 +36,7 @@ declare
   v_cody uuid := '71000000-0000-4000-8000-000000000001';
   v_shane uuid := '71000000-0000-4000-8000-000000000002';
   v_tony uuid := '71000000-0000-4000-8000-000000000003';
-  -- Use the currently playable UFC board day, not the raw Central date:
-  -- on off-cycle October 26 the live 48-hour board remains October 25.
+  -- Start on the fixed legacy board day used by the fixture clock above.
   v_today date := private.daily_challenge_active_day(private.daily_challenge_central_day(now()), 'ufc');
   v_ftl uuid;
   v_resume uuid;
@@ -212,7 +223,7 @@ begin
   perform set_config('request.jwt.claim.sub', v_cody::text, true);
 
   v_public := public.get_today_challenge_public();
-  if (v_public->>'id')::uuid <> v_ftl
+  if (v_public->>'id')::uuid is distinct from v_ftl
     or v_public->>'setup_key' <> 'ftl-' || v_today::text
     or v_public->>'content_version' <> 'find-leader-v2-20260724'
     or v_public->>'scoring_version' <> 'play-official-score-v1'
