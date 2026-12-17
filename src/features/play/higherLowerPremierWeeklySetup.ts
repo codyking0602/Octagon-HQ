@@ -1,3 +1,4 @@
+import { isPremierWeeklyVersionFor } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import {
   FOOTBALL_HIGHER_LOWER_VERSION, footballHigherLowerQuestionEvidence, footballHigherLowerSemanticPairKey,
   parseFootballHigherLowerBoard, type FootballHigherLowerQuestion,
@@ -76,7 +77,7 @@ export function buildApprovedHigherLowerWeeklySetup(
   sport: Sport, day: string, scheduleVersion: string, selected: Rounds, catalog: readonly CatalogEntry[],
 ): OfficialDailySetupPublication {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(day + "T12:00:00Z") : new Date(NaN);
-  if (!["ufc", "football", "nba"].includes(sport) || scheduleVersion !== `${sport}-weekly-premier-v1`
+  if (!["ufc", "football", "nba"].includes(sport) || !isPremierWeeklyVersionFor(scheduleVersion, sport)
     || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1
     || selected.length !== 2 || selected.some(round => round.length !== 10)) {
     throw new Error("Invalid Premier Higher or Lower descriptor.");

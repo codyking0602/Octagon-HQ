@@ -1,3 +1,4 @@
+import { premierWeeklySportForVersion } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import { seededLineupRandom } from "./lineupModel";
 import { desiredWavelengthCorrection } from "./wavelengthEngine";
 import type { OfficialDailyAdvanceResult, OfficialDailyRuntimeContext } from "./todaysChallengeRuntime";
@@ -112,7 +113,7 @@ export function isPremierWavelengthChild(context: OfficialDailyRuntimeContext) {
   // falling through to the historical catalog. Legacy keys remain untouched.
   return "premier_wavelength_pool" in context.privateSetupEvidence
     || context.setupKey.includes(PREMIER_WAVELENGTH_POLICY)
-    || /(?:^|[:|])(?:ufc|football|nba)-weekly-premier-v1(?:[:|]|$)/.test(context.setupKey);
+    || context.setupKey.split(/[:|]/).some(part => premierWeeklySportForVersion(part) !== undefined);
 }
 
 export function advancePremierWavelengthChild(

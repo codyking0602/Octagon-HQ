@@ -1,3 +1,4 @@
+import { isPremierWeeklyVersionFor } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import {
   AVERAGE_FAN_BOARD_QUESTION_COUNT,
   AVERAGE_FAN_CONTENT_VERSION,
@@ -304,7 +305,7 @@ export function buildApprovedAverageFanWeeklySetup(
 ): OfficialDailySetupPublication {
   const scope: AverageFanDailyScope = sport === "nfl" || sport === "cfb" ? "football" : sport;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : new Date(NaN);
-  if (scheduleVersion !== `${scope}-weekly-premier-v1` || !Number.isFinite(date.getTime())
+  if (!isPremierWeeklyVersionFor(scheduleVersion, scope) || !Number.isFinite(date.getTime())
     || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1) {
     throw new Error("Average Fan Premier Weekly descriptor is invalid.");
   }

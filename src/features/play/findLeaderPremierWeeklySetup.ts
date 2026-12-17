@@ -1,3 +1,4 @@
+import { isPremierWeeklyVersionFor } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import {buildNbaFindLeaderDailyPublication} from "../nba/nbaFindLeaderDailyPublication";
 import {buildFootballDailyPersistenceSetup} from "./footballDailyPublicationFindLeader";
 import {buildOfficialDailySetup, serializeUfcFindLeaderBoard, type OfficialDailySetupPublication} from "./todaysChallengeRuntime";
@@ -89,7 +90,7 @@ export function buildApprovedFindLeaderWeeklySetup(
   const [first,second] = selected.map(entry=>entry.league);
   const sport = (first==="NFL"&&second==="CFB")||(first==="CFB"&&second==="NFL")
     ? "football" : first==="NBA"&&second==="NBA" ? "nba" : first==="UFC"&&second==="UFC" ? "ufc" : null;
-  if (!sport || !isDate(day) || new Date(day).getUTCDay()!==1 || scheduleVersion!==`${sport}-weekly-premier-v1`) {
+  if (!sport || !isDate(day) || new Date(day).getUTCDay()!==1 || !isPremierWeeklyVersionFor(scheduleVersion, sport)) {
     throw new Error("Invalid Find the Leader Premier Weekly descriptor or league pair.");
   }
   const identities = new Set<string>(), metrics = new Set<string>();

@@ -1,3 +1,4 @@
+import { isPremierWeeklyVersionFor, premierWeeklySportForVersion } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 /** Offline-only preparation. The runtime consumes sealed SQL rows, not this
  * module. Never commit the compiled output or import it into client code. */
 import { createHash } from "node:crypto";
@@ -58,18 +59,16 @@ export async function premierWeeklyDigest(value: unknown): Promise<string> {
 }
 
 function sportFor(manifest: PremierWeeklyManifest): PremierWeeklySport {
-  switch (manifest.version) {
-    case "ufc-weekly-premier-v1": return "ufc";
-    case "football-weekly-premier-v1": return "football";
-    case "nba-weekly-premier-v1": return "nba";
-  }
+  const sport = premierWeeklySportForVersion(manifest.version);
+  if (!sport) throw new Error("Invalid Premier Weekly release version.");
+  return sport;
 }
 
 export function buildPremierWeeklyOfflineBoard(
   slot: PremierWeeklySlot, sport: PremierWeeklySport, day: string,
   version: PremierWeeklyManifest["version"], index: number, binding?: PremierWeeklyOfflineBinding,
 ): OfficialDailySetupPublication {
-  if (version !== `${sport}-weekly-premier-v1`
+  if (!isPremierWeeklyVersionFor(version, sport)
     || (sport === "football" ? slot.league !== "nfl" && slot.league !== "cfb" : slot.league !== sport)) {
     throw new Error("Premier Weekly board has the wrong sport or league.");
   }
