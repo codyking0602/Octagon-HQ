@@ -505,6 +505,34 @@ export function buildNbaMillionaireDailySetup(
   );
 }
 
+/** Serialize an exact, server-approved Weekly run without legacy calendar slot lookup. */
+export function buildApprovedMillionaireWeeklySetup(
+  league: MillionaireLeague,
+  day: string,
+  scheduleVersion: string,
+  ordinal: number,
+  approvedQuestionIds: readonly string[],
+  approvedRun: MillionaireRun,
+): OfficialDailySetupPublication {
+  const scope = league === "nfl" || league === "cfb" ? "football" : league;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : new Date(NaN);
+  if (scheduleVersion !== `${scope}-weekly-premier-v1` || !Number.isFinite(date.getTime())
+    || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1
+    || !Number.isSafeInteger(ordinal) || ordinal < 0) {
+    throw new Error("Millionaire Premier Weekly descriptor is invalid.");
+  }
+  assertMillionaireRun(approvedRun);
+  if (approvedQuestionIds.length !== 8 || new Set(approvedQuestionIds).size !== 8
+    || approvedRun.some((question, index) => question.sport !== scope || question.id !== approvedQuestionIds[index]
+      || (scope === "football" && !question.id.startsWith(`millionaire-${league}-`)))) {
+    throw new Error("Millionaire Premier Weekly run does not match the approved content.");
+  }
+  const run = balanceRun(approvedRun, ordinal);
+  assertMillionaireRun(run);
+  return millionairePublicationFromRun(league, day, scheduleVersion, ordinal, (ordinal % 3) + 1, run,
+    league === "nba" ? MILLIONAIRE_DAILY_CONTENT_VERSION : MILLIONAIRE_FUTURE_EDITORIAL_CONTENT_VERSION);
+}
+
 export function buildMillionaireDailySetup(
   sport: "ufc" | "football",
   day: string,
