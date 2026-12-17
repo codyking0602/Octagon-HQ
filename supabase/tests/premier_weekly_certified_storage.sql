@@ -79,7 +79,19 @@ begin
      or private.premier_weekly_write_allowed('2027-01-10','2027-01-04','ufc-weekly-v1') is not null
      or private.daily_challenge_central_day(timestamptz '2027-03-15 04:59:59+00') <> date '2027-03-14'
      or private.daily_challenge_central_day(timestamptz '2027-03-15 05:00:00+00') <> date '2027-03-15' then
-    raise exception 'Premier Weekly changeover or real write boundary is incorrect';
+    raise exception 'Premier Weekly changeover or real write boundary is incorrect: %', jsonb_build_object(
+      'legacy_sunday', private.daily_challenge_active_day('2027-01-03','ufc'),
+      'premier_sunday', private.daily_challenge_active_day('2027-01-10','ufc'),
+      'next_game', private.daily_challenge_expected_game('ufc-weekly-premier-v1','2027-01-11'),
+      'before_open', private.premier_weekly_write_allowed('2027-01-03','2027-01-04','ufc-weekly-premier-v1'),
+      'during_week', private.premier_weekly_write_allowed('2027-01-10','2027-01-04','ufc-weekly-premier-v1'),
+      'after_close', private.premier_weekly_write_allowed('2027-01-11','2027-01-04','ufc-weekly-premier-v1'),
+      'legacy_override', private.premier_weekly_write_allowed('2027-01-10','2027-01-04','ufc-weekly-v1'),
+      'clock_before', private.daily_challenge_central_day(timestamptz '2027-03-15 04:59:59+00'),
+      'clock_after', private.daily_challenge_central_day(timestamptz '2027-03-15 05:00:00+00'),
+      'schedule_before', private.daily_challenge_schedule_for_day('2027-01-03','ufc'),
+      'schedule_during', private.daily_challenge_schedule_for_day('2027-01-10','ufc')
+    );
   end if;
   begin
     perform public.publish_daily_challenge_setup('2027-01-04','ufc-weekly-premier-v1','millionaire',
