@@ -59,11 +59,16 @@ describe("frozen Premier Weekly Wavelength", () => {
         expect(() => step(ctx as never, { guess: 12 })).toThrow();
         const result = step(ctx as never, { type: "next_game" });
         ctx = {...ctx, publicState: result.publicState, submissionState: result.submissionState};
+        const corrupt = structuredClone(ctx);
+        const saved = corrupt.submissionState.rounds as { clue_ids: string[] }[];
+        saved[0]!.clue_ids[2] = "not-in-approved-pool";
+        expect(() => step(corrupt as never, { guess: 50 })).toThrow(/previous game evidence/);
       }
     }
     expect(ctx.publicState.round_scores).toEqual([100, 80]);
     expect(ctx.publicState.score).toBe(90);
     const rounds = ctx.submissionState.rounds as { clue_ids: string[] }[];
+    expect(new Set(rounds.flatMap(r => r.clue_ids)).size).toBe(8);
     for (const [round, saved] of rounds.entries()) {
       expect(saved.clue_ids).toHaveLength(4);
       expect(saved.clue_ids.every(id => ids.includes(id))).toBe(true);

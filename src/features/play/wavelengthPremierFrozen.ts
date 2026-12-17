@@ -70,8 +70,9 @@ export function selectPremierWavelengthClue(
   used: readonly PremierWavelengthClue[],
   reserved: string | null,
   direction = 0,
+  previousGameIds: readonly string[] = [],
 ): PremierWavelengthClue {
-  const usedIds = new Set(used.map(c => c.id));
+  const usedIds = new Set([...used.map(c => c.id), ...previousGameIds]);
   const categories = new Set(used.map(c => c.category));
   const subjects = new Set(used.flatMap(c => c.subject ? [c.subject] : []));
   const themes = new Set(used.map(c => c.theme));
@@ -121,7 +122,16 @@ export function advancePremierWavelengthChild(
 ): OfficialDailyAdvanceResult {
   const evidence = context.privateSetupEvidence;
   const pool = verifyPremierWavelengthPool(evidence.premier_wavelength_pool, sport);
-  const { target, seed, opening_clue_id: opening, reserved_clue_id: reserved } = evidence;
+  const { target, seed, opening_clue_id: opening, reserved_clue_id: reserved, game_number: game } = evidence;
+  const previousGameIds = evidence.premier_wavelength_previous_clue_ids ?? [];
+  if ((game !== 1 && game !== 2) || !Array.isArray(previousGameIds)
+      || previousGameIds.length !== (game === 1 ? 0 : 4)
+      || !previousGameIds.every(id => validString(id) && pool.clues.some(clue => clue.id === id))
+      || new Set(previousGameIds).size !== previousGameIds.length
+      || previousGameIds.includes(opening)
+      || (game === 2 && previousGameIds[0] !== reserved)) {
+    throw new Error("Invalid previous game evidence for Premier Wavelength.");
+  }
   if (context.gameType !== "wavelength" || !validNumber(target) || !validString(seed)
       || !validString(opening) || !validString(reserved) || opening === reserved
       || target !== context.privateGradingEvidence.target
@@ -134,7 +144,8 @@ export function advancePremierWavelengthChild(
   if (!validNumber(guess) || !Array.isArray(prev) || prev.length >= 4 || !prev.every(validNumber)
       || !Array.isArray(priorIds) || !priorIds.every(validString)
       || priorIds.length !== prev.length + 1 || priorIds[0] !== opening
-      || priorIds.includes(reserved) || new Set(priorIds).size !== priorIds.length) {
+      || priorIds.includes(reserved) || priorIds.some(id => previousGameIds.includes(id))
+      || new Set(priorIds).size !== priorIds.length) {
     throw new Error("Invalid Premier Wavelength progress.");
   }
   const used = priorIds.map(id => {
@@ -152,7 +163,7 @@ export function advancePremierWavelengthChild(
     const random = seededLineupRandom(PREMIER_WAVELENGTH_POLICY, seed, "adaptive", guesses.length, ...guesses);
     used.push(selectPremierWavelengthClue(
       pool, desiredWavelengthCorrection(target, guess, guesses.length), target, random,
-      used, reserved, Math.sign(target - guess),
+      used, reserved, Math.sign(target - guess), previousGameIds,
     ));
   }
   const finalSubmission = complete ? { guesses } : null;

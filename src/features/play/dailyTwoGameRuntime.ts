@@ -220,6 +220,16 @@ export function advanceTwoGameDailyRuntime(
   const childSubmission = storedRoundState(savedRounds[index]);
   const childPublic = record(context.publicState.active_round, "Two-game Daily active state");
   const activeContext = childContext(context, child, childSubmission, childPublic);
+  if (context.gameType === "wavelength" && index === 1
+      && "premier_wavelength_pool" in activeContext.privateSetupEvidence) {
+    // Project only persisted server progress, never an action field or a
+    // public reveal. Legacy Wavelength boards keep their original selection.
+    const previousIds = storedRoundState(savedRounds[0]).clue_ids;
+    activeContext.privateSetupEvidence = {
+      ...activeContext.privateSetupEvidence,
+      premier_wavelength_previous_clue_ids: previousIds,
+    };
+  }
   const advanced = advanceChild(activeContext, parsedAction);
 
   const nextSavedRounds = [...savedRounds];

@@ -115,7 +115,7 @@ export function buildApprovedWavelengthWeeklySetup(
       },
       revealSetup: {},
       privateSetupEvidence: {
-        seed: seed + "|" + round, target, opening_clue_id: opening.id, reserved_clue_id: reserved.id,
+        seed: seed + "|" + round, target, opening_clue_id: opening.id, reserved_clue_id: reserved.id, game_number: round,
         premier_wavelength_pool: pool,
       },
       privateGradingEvidence: { target },
