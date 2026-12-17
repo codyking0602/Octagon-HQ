@@ -1870,6 +1870,14 @@ const COMMON_SHORT_ANSWER_ALIASES: Readonly<Record<string, readonly string[]>> =
   "offensive pass interference": ["OPI"],
 };
 
+// Scope program abbreviations to the specific question. For example, USC
+// must not gain a global alias that accepts South Carolina for this game.
+const EDITORIAL_SHORT_ANSWER_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  "average-fan:nfl:00-xo:nickel:short": ["nickel defense", "nickel package", "nickel personnel"],
+  "average-fan:cfb:tradition:renegade:short": ["FSU", "Florida State Seminoles"],
+  "average-fan:cfb:authored:00-g5:stanford-usc-2007:short": ["Southern California", "USC Trojans"],
+};
+
 function enrichHumanShortAnswerAliases(bank: readonly AverageFanQuestion[]) {
   const surnameOwners = new Map<string, Set<string>>();
 
@@ -1911,6 +1919,7 @@ function enrichHumanShortAnswerAliases(bank: readonly AverageFanQuestion[]) {
     }
 
     proposed.push(...(COMMON_SHORT_ANSWER_ALIASES[normalizedAliasKey(question.answer)] ?? []));
+    proposed.push(...(EDITORIAL_SHORT_ANSWER_ALIASES[question.id] ?? []));
 
     const answerKey = normalizedAliasKey(question.answer);
     const surname = questionExpectsPerson(question) ? personSurnameAlias(question.answer) : null;
