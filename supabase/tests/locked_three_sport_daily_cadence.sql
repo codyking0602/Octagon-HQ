@@ -48,7 +48,7 @@ begin
   -- Inspect the locked immutable v22 cycles directly after their cutover.
   -- Historic fresh-replay schedule rows have deployment-relative starts_on
   -- dates and should not shadow future rotation collision assertions.
-  for v_day in select d::date from generate_series(date '2026-10-25',date '2026-12-06',interval '1 day') d loop
+  for v_day in select d::date from generate_series(date '2026-10-25',date '2026-12-02',interval '1 day') d loop
     v_football:=private.daily_challenge_expected_game(
       case when v_day >= date '2026-10-27' then 'football-daily-v22-higher-lower-oct27'
         else private.daily_challenge_schedule_for_day(v_day,'football') end,v_day);
@@ -76,7 +76,17 @@ begin
     if v_day between date '2026-11-01' and date '2027-04-11'
       and v_nba is not null and v_ufc is not null then raise exception 'UFC/NBA date collision %',v_day;end if;
   end loop;
-  if v_counts<>array[43,22,19] then raise exception 'historical pre-weekly cadence totals changed: %',v_counts;end if;
+  if v_counts<>array[39,20,17] then raise exception 'historical pre-bridge cadence totals changed: %',v_counts;end if;
+  -- The December 3 transition intentionally freezes one last legacy board
+  -- per track through Sunday; never count projected 48h releases after it.
+  foreach v_sport in array array['football','ufc','nba'] loop
+    for v_day in select d::date from generate_series(date '2026-12-03',date '2026-12-06',interval '1 day') d loop
+      if private.daily_challenge_active_day(v_day,v_sport) is distinct from
+        (case when v_sport='ufc' then date '2026-12-02' else date '2026-12-03' end) then
+        raise exception 'December transition board identity drifted for % on %',v_sport,v_day;
+      end if;
+    end loop;
+  end loop;
   v_old:=public.get_daily_challenge_materialization_request('ufc','2026-10-25T20:00:00Z'::timestamptz);
   v_new:=public.get_daily_challenge_materialization_request('ufc','2026-10-26T20:00:00Z'::timestamptz);
   -- Fresh CI dynamically seeds older pre-cutover schedule versions, whereas
