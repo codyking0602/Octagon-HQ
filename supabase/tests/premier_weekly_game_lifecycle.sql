@@ -40,6 +40,9 @@ declare
   v_receipt jsonb;
   v_id uuid;
   v_msg text;
+  v_before jsonb;
+  v_streak jsonb;
+  v_entry jsonb;
 begin
   select jsonb_agg('fixture-a-'||i order by i),jsonb_agg('fixture-b-'||i order by i),
     jsonb_agg('higher'::text order by i),
@@ -153,6 +156,32 @@ begin
   if not exists (select 1 from jsonb_array_elements(v_view) e
     where e->>'day'=v_open::text and e->>'schedule_version'=v_version and e->>'normalized_score'='70') then
     raise exception 'Premier historical player record lost the official score: %',v_view;
+  end if;
+  -- Roll the same official result through one active grace week and then
+  -- a missed closed week. Both views must agree without regrading the attempt.
+  v_before := public.get_my_daily_challenge_streak('ufc');
+  select e into strict v_entry
+    from jsonb_array_elements(public.get_daily_challenge_standings('ufc')->'entries') e
+    where e->>'profile_id'=v_profile::text;
+  if v_before->>'current_streak' is distinct from '1'
+     or v_before->>'best_streak' is distinct from '1'
+     or v_entry->>'current_streak' is distinct from '1'
+     or v_entry->>'best_streak' is distinct from '1'
+     or v_entry->>'all_time_played' is distinct from '1' then
+    raise exception 'Premier streak lost an official score during the active grace week: %, %', v_before,v_entry;
+  end if;
+  perform set_config('premier.lifecycle_day','2027-03-29',true);
+  v_streak := public.get_my_daily_challenge_streak('ufc');
+  select e into strict v_entry
+    from jsonb_array_elements(public.get_daily_challenge_standings('ufc')->'entries') e
+    where e->>'profile_id'=v_profile::text;
+  if v_streak->>'current_streak' is distinct from '0'
+     or v_streak->>'best_streak' is distinct from '1'
+     or v_entry->>'current_streak' is distinct from '0'
+     or v_entry->>'best_streak' is distinct from '1'
+     or v_entry->>'all_time_played' is distinct from '1'
+     or v_entry->>'best_score' is distinct from '70' then
+    raise exception 'Premier missed week changed a best streak or immutable official score: %, %', v_streak,v_entry;
   end if;
 end
 $proof$;
