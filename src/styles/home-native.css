@@ -235,24 +235,20 @@
   .hn-stats small { font-size: 14px; }
 }
 
-.hn-seasonal { --hn-seasonal-accent: #e5a868; }
-.hn-seasonal[data-contest="cfp"] { --hn-seasonal-accent: #e2ca85; }
+.hn-seasonal {
+  --hn-seasonal-accent: #efd592;
+  background: linear-gradient(98deg, rgb(236 197 116 / 5%), transparent 65%);
+}
 .hn-seasonal-mark {
   flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid color-mix(in srgb, var(--hn-seasonal-accent) 52%, #223149);
-  border-radius: 13px;
-  background: linear-gradient(145deg, #263447, #101821 68%);
-  color: var(--hn-seasonal-accent);
+  width: var(--hn-seal, 56px);
+  height: var(--hn-seal, 56px);
+  object-fit: contain;
 }
-.hn-seasonal-mark svg { width: 34px; height: 34px; }
-.hn-seasonal .hn-label { color: var(--hn-seasonal-accent); }
+.hn-seasonal :is(.hn-label, .hn-stats > strong) { color: var(--hn-seasonal-accent); }
 .hn-seasonal .hn-stats > strong { white-space: nowrap; }
+.hn-seasonal .hn-stats > small { white-space: nowrap; }
 @media (max-width: 390px) {
-  .hn-seasonal-mark { width: 40px; height: 40px; }
-  .hn-seasonal-mark svg { width: 29px; height: 29px; }
   .hn-seasonal .hn-copy strong { font-size: 16px; }
+  .hn-seasonal .hn-stats > strong { font-size: 17px; }
 }
