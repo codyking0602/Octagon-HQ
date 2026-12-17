@@ -76,6 +76,7 @@ on:
       - "supabase/migrations/202612312101_premier_weekly_certified_storage.sql"
       - "supabase/migrations/202612312102_premier_weekly_calendar.sql"
       - "supabase/tests/premier_weekly_certified_storage.sql"
+      - "supabase/tests/premier_weekly_game_lifecycle.sql"
       - "supabase/tests/generalized_todays_challenge_backend.sql"
       - "supabase/tests/daily_challenge_runtime_progress.sql"
       - "supabase/tests/daily_challenge_rotation.sql"
@@ -220,6 +221,10 @@ jobs:
       - name: Verify certified Premier board storage and exact date lookup
         shell: bash
         run: psql "$DB_URL" --set ON_ERROR_STOP=on --file supabase/tests/premier_weekly_certified_storage.sql
+
+      - name: Verify a full Premier game lifecycle and immutable leaderboard
+        shell: bash
+        run: psql "$DB_URL" --set ON_ERROR_STOP=on --file supabase/tests/premier_weekly_game_lifecycle.sql
 
       - name: Execute generalized SQL, RPC, RLS, scoring, DST, and replay proof
         shell: bash
