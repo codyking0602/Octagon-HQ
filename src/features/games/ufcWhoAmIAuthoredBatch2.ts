@@ -1487,7 +1487,7 @@ export const ufcWhoAmIAuthoredBatch2: readonly UfcWhoAmIAuthoredIdentity[] = [
           },
           {
             "id": "ufc-rose-namajunas-b-6",
-            "text": "Three straight wins later put me across from Joanna Jedrzejczyk for another title opportunity.",
+            "text": "A submission win over Michelle Waterson set up my first title bout with Joanna Jedrzejczyk.",
             "band": "strong",
             "verification": "verified",
             "sourceIds": [
