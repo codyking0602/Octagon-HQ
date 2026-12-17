@@ -1417,7 +1417,7 @@ export const ufcWhoAmIAuthoredBatch6: readonly UfcWhoAmIAuthoredIdentity[] = [
           },
           {
             "id": "ufc-charles-oliveira-a-9",
-            "text": "Islam Makhachev ended that championship run in a 2022 title fight.",
+            "text": "I lost to Islam Makhachev in a fight for the vacant lightweight title.",
             "band": "giveaway",
             "verification": "verified",
             "sourceIds": [
@@ -2133,7 +2133,7 @@ export const ufcWhoAmIAuthoredBatch6: readonly UfcWhoAmIAuthoredIdentity[] = [
           },
           {
             "id": "ufc-bj-penn-b-5",
-            "text": "After spending time outside the UFC, I returned and shocked Matt Hughes with a first-round submission for the welterweight title.",
+            "text": "I submitted Matt Hughes in the first round to win the welterweight title before leaving the UFC for K-1.",
             "band": "helpful",
             "verification": "verified",
             "sourceIds": [

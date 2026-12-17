@@ -712,7 +712,7 @@ export const ufcWhoAmIAuthoredBatch1: readonly UfcWhoAmIAuthoredIdentity[] = [
           },
           {
             "id": "ufc-aljamain-sterling-a-5",
-            "text": "One of those wins ended with a rare kneebar submission of Cody Stamann late in the third round.",
+            "text": "I submitted Cody Stamann with a rare kneebar in the second round.",
             "band": "helpful",
             "verification": "verified",
             "sourceIds": [
@@ -1062,7 +1062,7 @@ export const ufcWhoAmIAuthoredBatch1: readonly UfcWhoAmIAuthoredIdentity[] = [
           },
           {
             "id": "ufc-justin-gaethje-b-8",
-            "text": "I later won a five-round decision over Michael Chandler in Madison Square Garden.",
+            "text": "I won a three-round decision over Michael Chandler at Madison Square Garden.",
             "band": "strong",
             "verification": "verified",
             "sourceIds": [

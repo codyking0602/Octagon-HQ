@@ -661,7 +661,7 @@ export const ufcWhoAmIAuthoredExpansion133Batch1: readonly UfcWhoAmIAuthoredIden
           },
           {
             "id": "ufc-jamahal-hill-a-3",
-            "text": "My first five Octagon results included four victories and one no contest.",
+            "text": "My first four UFC bouts ended with two wins, one loss and one no contest.",
             "band": "helpful",
             "verification": "verified",
             "sourceIds": [
@@ -1194,7 +1194,7 @@ export const ufcWhoAmIAuthoredExpansion133Batch1: readonly UfcWhoAmIAuthoredIden
           },
           {
             "id": "ufc-arman-tsarukyan-b-5",
-            "text": "A first-round head-kick knockout of Joaquim Silva was one of my early UFC finishes.",
+            "text": "I stopped Joaquim Silva with strikes in the third round.",
             "band": "helpful",
             "verification": "verified",
             "sourceIds": [
@@ -1710,7 +1710,7 @@ export const ufcWhoAmIAuthoredExpansion133Batch1: readonly UfcWhoAmIAuthoredIden
           },
           {
             "id": "ufc-belal-muhammad-a-5",
-            "text": "I later avenged an earlier loss with a five-round championship performance.",
+            "text": "I won a title by decision against an opponent whose first bout with me was a no contest.",
             "band": "helpful",
             "verification": "verified",
             "sourceIds": [
