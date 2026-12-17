@@ -17,6 +17,11 @@ const emblems = {
 } satisfies Partial<Record<PlayGameId, string>>;
 const order = Object.keys(emblems);
 
+export function gameEmblem(game: string) {
+  const mark = emblems[game.replaceAll("_", "-") as keyof typeof emblems];
+  return mark ? images[`./artwork/${mark}.svg`] : undefined;
+}
+
 export interface CasualEntry {
   id: string;
   title: string;
@@ -33,11 +38,11 @@ export function CasualGames({ games, label, children }: {
     <h2>{label}</h2>
     <div className="play-casual__grid">
       {entries.map(({ key, title, disabled, open }) => {
-        const mark = emblems[key as keyof typeof emblems];
+        const mark = gameEmblem(key);
         const name = key === "gm-football" ? "NFL GM" : key === "average-fan" ? "Are You Smarter Than an Average Fan?"
           : key === "blind-resume" ? "Blind Résumé" : title;
         return <button type="button" key={key} data-game={key} onClick={open} disabled={disabled}>
-          {mark && <img width="43" height="43" alt="" src={images[`./artwork/${mark}.svg`]} />}
+          {mark && <img width="43" height="43" alt="" src={mark} />}
           <span>{name}{key === "gm-football" && <small>Monthly &amp; solo</small>}</span>
         </button>;
       })}

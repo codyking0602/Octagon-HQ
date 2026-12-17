@@ -24,7 +24,7 @@ afterEach(() => {
 describe("Octagon Verdict Intelligence flow", () => {
   it("removes the old header shortcut while keeping Intelligence out of primary navigation", async () => {
     renderRoute("/");
-    expect(await screen.findByRole("heading", { name: "Your HQ" })).toBeInTheDocument();
+    expect(await screen.findByRole("combobox", { name: "Home sport" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Open UFC Intelligence" })).not.toBeInTheDocument();
 
     const primary = screen.getByRole("navigation", { name: "Primary navigation" });

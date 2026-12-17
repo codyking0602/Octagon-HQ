@@ -1,5 +1,6 @@
+import type { CupBracketEntry } from "./nbaCupStandings";
 import {getSupabaseClient} from "../../lib/supabase";
-import {validCupPicks,type CupGroupPicks} from "./nbaCup2026";
+import {validCupBracket,validCupPicks,type CupGroupPicks} from "./nbaCup2026";
 export type CupPreview={season:number;locked:boolean;picks:CupGroupPicks;updated_at:string|null};
 export async function loadCupPreview():Promise<CupPreview>{
   const client=getSupabaseClient();
@@ -35,4 +36,24 @@ export async function loadCupStandings():Promise<CupStandingMember[]>{
     return typeof member.profile_id!=="string"||typeof member.display_name!=="string"||!validCupPicks(member.picks);
   }))throw new Error("NBA Cup standings could not be verified.");
   return entries as CupStandingMember[];
+}
+
+export async function loadCupBrackets(): Promise<CupBracketEntry[]> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error("NBA Cup is not connected.");
+  const {data,error} = await client.from("nba_cup_bracket_picks_2026")
+    .select("profile_id,picks,profiles(display_name)").returns<CupBracketEntry[]>();
+  if (error || !data || data.some(row => !validCupBracket(row.picks) || !row.profiles?.display_name))
+    throw new Error("Bracket standings unavailable");
+  return data;
+}
+
+export async function loadOwnBracket(profileId: string) {
+  const client = getSupabaseClient();
+  if (!client) throw new Error("NBA Cup is not connected.");
+  const {data,error} = await client.from("nba_cup_bracket_picks_2026").select("picks").eq("profile_id",profileId).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  if (!validCupBracket(data.picks)) throw new Error("Saved bracket could not be verified.");
+  return data.picks;
 }

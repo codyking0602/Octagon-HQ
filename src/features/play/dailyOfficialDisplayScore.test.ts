@@ -55,10 +55,9 @@ describe("canonical completed Daily score on every screen", () => {
   it("routes NBA Play, Basketball HQ, NBA saved result, UFC/Football Play and Home, and Daily hub through the same selector", () => {
     const paths = [
       "src/features/nba/NbaPlayPage.tsx",
-      "src/features/nba/NbaOwnerHomeHq.tsx",
       "src/features/nba/NbaOfficialDailyPage.tsx",
       "src/features/play/PlayV2Page.tsx",
-      "src/features/home/HomePage.tsx",
+      "src/features/home/HomeEntries.tsx",
       "src/features/play/TodayChallengeHub.tsx",
     ];
     for (const path of paths) {

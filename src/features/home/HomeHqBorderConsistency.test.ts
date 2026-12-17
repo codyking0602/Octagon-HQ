@@ -37,14 +37,14 @@ describe("Home sports share a restrained outline hierarchy", () => {
       .toContain('.home-challenge-card[data-special-daily="red-river"]');
   });
 
-  it("keeps Your HQ and its selector neutral even when Basketball is active", () => {
+  it("keeps the legacy selector neutral even when Basketball is active", () => {
     expect(chooser).not.toContain('data-home-sport="nba"');
     expect(chooser).toContain("border: 1px solid #363d46;");
   });
 
   it("keeps full weekly Basketball HQ on All Sports without duplicate standings", () => {
-    expect(home).toContain('<NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} hideChampionship />');
-    expect(home).toContain("visibleOrder.map(sport =>");
+    expect(home).toContain('<NbaOwnerHomeHq key={profileId} profileId={profileId} signedIn={signedIn}');
+    expect(home).toContain('visibleOrder.filter(s => ownerSport === "all" || ownerSport === s)');
     expect(home).not.toContain("<NbaHomeHq");
     expect(basketball).toContain("hideChampionship = false");
     expect(basketball).toContain("{!hideChampionship ? (");

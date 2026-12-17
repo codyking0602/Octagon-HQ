@@ -321,7 +321,7 @@ describe("owner Football challenge notification count", () => {
 });
 
 describe("Football HQ Home summary", () => {
-  it("keeps all Football content but replaces only the owner's Picks card with percentage summary", () => {
+  it("keeps the locked Football slate, season standings and both editorial matchups accessible", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-10-23T20:00:00Z"));
     render(
@@ -341,19 +341,19 @@ describe("Football HQ Home summary", () => {
     );
     const hq = screen.getByRole("region", { name: "Football HQ" });
     expect(hq).toHaveClass("football-hq--compact-preview");
-    expect(within(hq).getByText("1 OF 3")).toBeInTheDocument();
-    expect(within(hq).getByText("67% WIN RATE")).toBeInTheDocument();
+    expect(within(hq).getByText("1/3 saved")).toBeInTheDocument();
+    expect(within(hq).getByText("Picks locked")).toBeInTheDocument();
     expect(hq.querySelector(".picks-progress__track")).not.toBeInTheDocument();
     expect(within(hq).queryByText("10 PTS")).not.toBeInTheDocument();
-    expect(within(hq).getByRole("link", { name: "VIEW PICKS →" })).toHaveAttribute("href", "/football/picks");
+    expect(within(hq).getByRole("link", { name: /Open Football Picks/ })).toHaveAttribute("href", "/football/picks");
     expect(within(hq).getByText("DAILY CHALLENGE")).toBeInTheDocument();
     expect(within(hq).getByRole("link", { name: "WATCH HIGHLIGHT ↗" })).toBeInTheDocument();
-    expect(hq.querySelectorAll(".football-hq-game-row")).toHaveLength(2);
+    expect(hq.querySelectorAll(".hn-game")).toHaveLength(2);
     expect(within(hq).getByRole("heading", { name: "FOOTBALL HQ" })).toBeInTheDocument();
     expect(within(hq).queryByText("This week")).not.toBeInTheDocument();
     expect(within(hq).queryByText("PICKS · COLLEGE · NFL")).not.toBeInTheDocument();
-    expect(within(hq).getByText("CFB")).toBeInTheDocument();
-    expect(within(hq).getByText("NFL")).toBeInTheDocument();
+    expect(within(hq).getByText("CFB · Game of the week")).toBeInTheDocument();
+    expect(within(hq).getByText("NFL · Game of the week")).toBeInTheDocument();
     expect(within(hq).queryByText("COLLEGE GAME OF THE WEEK")).not.toBeInTheDocument();
     expect(within(hq).queryByText("NFL GAME OF THE WEEK")).not.toBeInTheDocument();
     expect(within(hq).getByRole("link", { name: "Open matchup breakdown for Alabama at Mississippi State" }))
@@ -364,18 +364,18 @@ describe("Football HQ Home summary", () => {
       .toHaveAttribute("href", "https://www.sports-reference.com/cfb/schools/alabama/2026.html");
     expect(within(hq).getByRole("link", { name: "Open 2026 Kansas City Chiefs Sports Reference page" }))
       .toHaveAttribute("href", "https://www.pro-football-reference.com/teams/kan/2026.htm");
-    expect(within(hq).getByRole("link", { name: "SCHEDULE →" })).toHaveAttribute("href", "/football/picks");
+    expect(within(hq).getByRole("link", { name: /Football Picks standings/ })).toHaveAttribute("href", "/championship/football?tab=picks");
     expect(within(hq).queryByRole("link", { name: "VIEW FULL SCHEDULE →" })).not.toBeInTheDocument();
-    expect(within(hq).getByText("FEATURED GAMES")).toBeInTheDocument();
+    expect(within(hq).getByText(/Chiefs/)).toBeInTheDocument();
     expect(within(hq).queryByText("VS")).not.toBeInTheDocument();
     expect(within(hq).queryByText("PICKS LOCKED")).not.toBeInTheDocument();
     expect(within(hq).queryByText("LOCKED")).not.toBeInTheDocument();
-    expect(within(hq).queryByText("Raiders")).not.toBeInTheDocument();
-    expect(within(hq).getByText("Kansas City")).toBeInTheDocument();
-    expect(within(hq).getByText("Las Vegas")).toBeInTheDocument();
+    expect(within(hq).getByText(/Raiders/)).toBeInTheDocument();
+    expect(hq.querySelector(".hn-entries")?.nextElementSibling).toHaveClass("hn-features");
+    expect(hq.querySelector(".hn-features [data-spotlight]")).toBeInTheDocument();
   });
 
-  it("keeps OPEN PICKS when a slate has not locked in owner preview", () => {
+  it("retains the Football Picks route before a slate locks", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-09-15T19:30:00Z"));
     render(
@@ -394,7 +394,7 @@ describe("Football HQ Home summary", () => {
       </MemoryRouter>,
     );
     const hq = screen.getByRole("region", { name: "Football HQ" });
-    expect(within(hq).getByRole("link", { name: "OPEN PICKS →" }))
+    expect(within(hq).getByRole("link", { name: /Open Football Picks/ }))
       .toHaveAttribute("href", "/football/picks");
     expect(within(hq).queryByText("LOCKED")).not.toBeInTheDocument();
   });
@@ -414,7 +414,6 @@ describe("Football HQ Home summary", () => {
           error=""
           signedIn
           dailyChallenge={<a href="/football/today">DAILY CHALLENGE</a>}
-          weeklyGames={{ rank: 1, weeklyTitles: 2 }}
         />
       </MemoryRouter>,
     );

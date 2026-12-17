@@ -49,7 +49,7 @@ describe("The HQ universal Home foundation", () => {
   it("renders the approved football-season Home hierarchy without standalone feed sections", async () => {
     const router = renderHome();
 
-    expect(await screen.findByRole("heading", { name: "Your HQ" })).toBeInTheDocument();
+    expect(await screen.findByRole("combobox", { name: "Home sport" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/");
 
     const sections = screen.getAllByTestId("home-section");
@@ -66,7 +66,7 @@ describe("The HQ universal Home foundation", () => {
       window.localStorage.setItem(SELECTED_SPORT_STORAGE_KEY, sport);
       renderHome();
 
-      await screen.findByRole("heading", { name: "Your HQ" });
+      await screen.findByRole("combobox", { name: "Home sport" });
       expectNeutralHome();
     },
   );
@@ -74,22 +74,22 @@ describe("The HQ universal Home foundation", () => {
   it("keeps each Daily Challenge inside its sport HQ", async () => {
     window.localStorage.setItem("the-hq:home-sport", "all");
     renderHome();
-    await screen.findByRole("heading", { name: "Your HQ" });
+    await screen.findByRole("combobox", { name: "Home sport" });
 
     const ufcHq = screen.getByRole("region", { name: "UFC HQ" });
     const footballHq = screen.getByRole("region", { name: "Football HQ" });
 
-    expect(screen.getByRole("heading", { name: "Your HQ" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Your HQ" })).not.toBeInTheDocument();
     expect(within(ufcHq).getByRole("heading", { name: "UFC HQ" })).toBeInTheDocument();
     expect(within(ufcHq).getByRole("article", { name: "UFC Fighter Spotlight" })).toBeInTheDocument();
-    expect(within(ufcHq).getByRole("link", { name: "FULL BOARD →" })).toHaveAttribute("href", "/fighters-to-watch");
+    expect(within(ufcHq).getByRole("link", { name: /Shane’s Contender Series/ })).toHaveAttribute("href", expect.stringMatching(/^\/fighters-to-watch#/));
     expect(within(footballHq).getByRole("heading", { name: "FOOTBALL HQ" })).toBeInTheDocument();
     expect(within(ufcHq).getByRole("link", { name: /Open UFC Weekly Challenge/i })).toHaveAttribute("href", "/play");
     expect(within(footballHq).getByRole("link", { name: /Open Football Weekly Challenge/i })).toHaveAttribute("href", "/football/today");
-    expect(ufcHq).toHaveClass("home-sport-hq");
-    expect(footballHq).toHaveClass("home-sport-hq");
+    expect(ufcHq).toHaveClass("hn-sport");
+    expect(footballHq).toHaveClass("hn-sport");
     expect(within(footballHq).getByRole("article", { name: "Football Player Spotlight" })).toBeInTheDocument();
-    expect(within(footballHq).getByRole("link", { name: "OPEN PICKS →" })).toHaveAttribute("href", "/football/picks");
+    expect(within(footballHq).getByRole("link", { name: /Open Football Picks/ })).toHaveAttribute("href", "/football/picks");
   });
 
   it("keeps a single Home route owner", () => {

@@ -29,6 +29,9 @@ const mocks = vi.hoisted(() => {
       loading: false,
       summary: { ...emptySummary },
       footballSummary: { ...emptySummary },
+      footballEvent: null,
+      footballSelections: {},
+      footballHistory: { season: 2026, summary: emptySummary, events: [], seasonStandings: [] },
       history: {
         season: 2026,
         summary: { ...emptySummary },
@@ -91,14 +94,6 @@ vi.mock("../play/useTodayChallengeOverview", () => ({
     error: null,
     refresh: vi.fn(),
   }),
-}));
-
-vi.mock("./RankingSpotlightCard", () => ({
-  RankingSpotlightCard: () => <article>RANKING SPOTLIGHT</article>,
-}));
-
-vi.mock("./ShanesWatchlistCard", () => ({
-  ShanesWatchlistCard: () => <a href="/fighters-to-watch">SHANE’S CONTENDER SERIES</a>,
 }));
 
 const cody: ChallengeProfile = {
@@ -225,18 +220,18 @@ describe("Home UFC HQ", () => {
     expect(within(section).queryByRole("heading", { name: "UFC Fight Night" })).not.toBeInTheDocument();
     expect(within(section).queryByText("Ankalaev vs. Guskov")).not.toBeInTheDocument();
     expect(within(section).queryByText("Etihad Arena · Abu Dhabi, United Arab Emirates")).not.toBeInTheDocument();
-    expect(within(section).getByText("1 OF 2")).toBeInTheDocument();
-    expect(within(section).getByText("1 PICK LEFT")).toBeInTheDocument();
-    
-    expect(within(section).getByText("2026 PICKS RECORD")).toBeInTheDocument();
-    expect(within(section).getByRole("link", { name: "Open UFC Championship Picks leaderboard" }))
+    expect(within(section).getByText("1/2 saved")).toBeInTheDocument();
+    expect(within(section).getByText("1 pick left")).toBeInTheDocument();
+
+    expect(within(section).getByText(/Locks /)).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /UFC Picks standings/ }))
       .toHaveAttribute("href", "/championship/ufc?tab=picks");
-    expect(within(section).getByText("NO RESULTS YET")).toBeInTheDocument();
-    expect(within(section).getByRole("link", { name: "OPEN PICKS →" })).toHaveAttribute("href", "/picks");
+    expect(within(section).getByText("Season #2")).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /Open UFC Picks/ })).toHaveAttribute("href", "/picks");
     expect(section.querySelector(".picks-progress__track")).not.toBeInTheDocument();
     expect(within(section).getByRole("link", { name: /Open UFC Weekly Challenge/i })).toBeInTheDocument();
-    expect(within(section).getByText("RANKING SPOTLIGHT")).toBeInTheDocument();
-    expect(within(section).getByRole("link", { name: "SHANE’S CONTENDER SERIES" })).toHaveAttribute("href", "/fighters-to-watch");
+    expect(within(section).getByRole("article", {name: "UFC Fighter Spotlight"})).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /Shane’s Contender Series/i })).toHaveAttribute("href", expect.stringMatching(/^\/fighters-to-watch#/));
   });
 
   it("hides the redundant Picks Ready status when the entire UFC card is selected", () => {
@@ -246,17 +241,18 @@ describe("Home UFC HQ", () => {
     };
     renderHome();
     const section = ufcHq();
-    expect(within(section).getByText("2 OF 2")).toBeInTheDocument();
+    expect(within(section).getByText("2/2 saved")).toBeInTheDocument();
     expect(within(section).queryByText("PICKS READY")).not.toBeInTheDocument();
-    expect(within(section).getByRole("link", { name: "OPEN PICKS →" })).toHaveAttribute("href", "/picks");
+    expect(within(section).getByRole("link", { name: /Open UFC Picks/ })).toHaveAttribute("href", "/picks");
   });
 
   it("uses settled picks for UFC season win rate, without showing points", () => {
+    mocks.picks.event = null;
     mocks.picks.summary = { ...mocks.emptySummary, correct: 17, incorrect: 7 };
     renderHome();
     const section = ufcHq();
-    expect(within(section).getByText("71% WIN RATE")).toBeInTheDocument();
-    expect(within(section).getByText("17-7")).toBeInTheDocument();
+    expect(within(section).getByText("71% win rate")).toBeInTheDocument();
+    expect(within(section).getByText("17 of 24 correct")).toBeInTheDocument();
     expect(section.querySelector(".picks-progress__track")).not.toBeInTheDocument();
   });
 
@@ -267,13 +263,13 @@ describe("Home UFC HQ", () => {
     renderHome();
 
     const section = ufcHq();
-    expect(within(section).getAllByText("UNAVAILABLE").length).toBeGreaterThan(0);
+    expect(within(section).getAllByText("Picks unavailable").length).toBeGreaterThan(0);
     expect(within(section).queryByRole("link", { name: "OPEN UFC →" })).not.toBeInTheDocument();
-    expect(within(section).getByText("RANKING SPOTLIGHT")).toBeInTheDocument();
-    expect(within(section).getByRole("link", { name: "SHANE’S CONTENDER SERIES" })).toBeInTheDocument();
+    expect(within(section).getByRole("article", {name: "UFC Fighter Spotlight"})).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /Shane’s Contender Series/i })).toBeInTheDocument();
 
     const footballSection = screen.getByRole("region", { name: "Football HQ" });
-    expect(within(footballSection).getByText("FOOTBALL PICKS")).toBeInTheDocument();
+    expect(within(footballSection).getByText("Football picks")).toBeInTheDocument();
     expect(within(footballSection).getByRole("article", { name: /Football Player Spotlight|In memory of Mike Ditka/ })).toBeInTheDocument();
     expect(within(footballSection).queryByLabelText("Football Game of the Week")).not.toBeInTheDocument();
   });

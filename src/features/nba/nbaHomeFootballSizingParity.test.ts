@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { nbaSpotlightWeekLabel, readVerifiedNbaWeekly } from "./nbaWeeklySpotlight";
 
-const css = readFileSync("src/styles/nba-owner-home.css", "utf8");
+const css = readFileSync("src/styles/home-native.css", "utf8");
 const shared = readFileSync("src/features/home/spotlight/centerStage.module.css", "utf8");
 const component = readFileSync("src/features/nba/NbaOwnerHomeHq.tsx", "utf8");
 const current = JSON.parse(readFileSync("public/nba-weekly/active.json", "utf8")) as {
@@ -10,23 +10,16 @@ const current = JSON.parse(readFileSync("public/nba-weekly/active.json", "utf8")
   team: { profileUrl: string; highlightUrl?: string; summary?: string };
 };
 
-function rules(selector: string) {
-  // A selector may appear in a base declaration and multiple mobile overrides.
-  // Examine all of its blocks, not whichever declaration happens to be last.
-  const blocks = css.split(selector + " {").slice(1).map(part => part.slice(0, part.indexOf("}")));
-  expect(blocks.length, `Missing CSS block ${selector}`).toBeGreaterThan(0);
-  return blocks.join("\n");
-}
-
 describe("Basketball HQ locked Football mobile sizing", () => {
   it("matches Football's compact picks, Daily, and player spotlight geometry", () => {
     expect(component).toContain("<CenterStage");
-    expect(rules(".nba-hq-owner__picks")).toContain("height: 76px;");
-    expect(rules(".nba-hq-owner__daily")).toContain("height: 63px;");
+    expect(component).toContain("<PicksEntry");
+    expect(component).toContain("<WeeklyRow");
+    expect(css).toContain("--hn-row:94px");
+    expect(css).toContain("--hn-row: 103px");
+    expect(css).toContain("--hn-row:112px");
     expect(shared).toContain("height: 176px;");
-    expect(rules(".nba-hq-owner__team")).toContain("height: 133px;");
     expect(shared).toContain("height: 35px;");
-    expect(css).toContain("@media (max-width: 350px)");
   });
   it("never renders player or team summaries and retains Football-sized cards", () => {
     expect(component).not.toContain("weekly.player.summary");
@@ -42,17 +35,11 @@ describe("Basketball HQ locked Football mobile sizing", () => {
     expect(current.player.profileUrl).toContain("https://www.basketball-reference.com/");
     expect(current.team.profileUrl).toMatch(/^https:\/\/www\.basketball-reference\.com\/teams\/[A-Z]{3}\/2027\.html$/);
   });
-  it("shows orange sport borders, readable stat labels and preserves compact dimensions", () => {
-    expect(css).toContain("rgba(242, 163, 65, .52)");
-    expect(css).toContain("rgba(242, 163, 65, .40)");
-    expect(css).toContain("rgba(242, 163, 65, .49)");
-    expect(css).toContain("font-size: 7px;");
-    expect(shared).toContain("height: 176px;");
-    expect(rules(".nba-hq-owner__team")).toContain("height: 133px;");
-    const selector = readFileSync("src/styles/home-sport-chooser.css", "utf8");
-    expect(selector).not.toContain('.home-sport-chooser[data-home-sport="nba"]');
-    expect(selector).toContain("border: 1px solid #363d46;");
-    expect(readFileSync("src/features/home/HomePage.tsx", "utf8")).toContain('data-home-sport={ownerSport}');
+  it("uses Basketball's orange accent within the shared Home layout", () => {
+    expect(css).toContain('.hn-sport[data-sport="nba"] { --hn-accent: #ffb462');
+    expect(component).toContain('className="hn-sport" data-sport="nba"');
+    expect(component).toContain('className="hn-feature hn-basketball"');
+    expect(readFileSync("src/features/home/HomePage.tsx", "utf8")).toContain('aria-label="Home sport" value={ownerSport}');
   });
   it("avoids raw dates, owner testing clutter, fabricated rankings, and team videos", () => {
     expect(nbaSpotlightWeekLabel("2026-10-20", "2026-10-23")).toBe("OPENING WEEK");
@@ -62,8 +49,8 @@ describe("Basketball HQ locked Football mobile sizing", () => {
     expect(component).not.toContain("OWNER PREVIEW");
     expect(component).not.toContain("Practice · Unranked");
     expect(component).not.toContain("Official score locked");
-    expect(component).toContain("STARTS OCT 29");
-    expect(component).toContain('className="nba-hq-owner__daily-result"');
+    expect(component).toContain("Starts Oct 29");
+    expect(component).toContain('<WeeklyRow sport="nba"');
     expect(component).toContain("RANK UNAVAILABLE");
     expect(component).toContain("SCORING PENDING");
     expect(component).not.toContain("weekly.team.highlightUrl");

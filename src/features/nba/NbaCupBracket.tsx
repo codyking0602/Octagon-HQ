@@ -1,3 +1,4 @@
+import {loadOwnBracket} from "./nbaCupRepository";
 import {useEffect,useState,type CSSProperties} from "react";
 import {getSupabaseClient} from "../../lib/supabase";
 import {NBA_TEAM_BY_ID} from "./nbaFutures";
@@ -13,15 +14,12 @@ export function NbaCupBracket({profileId,results={}}:{profileId:string;results?:
   const [locked,setLocked]=useState(Date.now()>=CUP_BRACKET_LOCK_AT);
   useEffect(()=>{
     let active=true;
-    const client=getSupabaseClient();
-    if(!client){setError("NBA Cup is not connected.");setLoading(false);return;}
-    void (async()=>{
-      try{
-        const {data,error}=await client.from("nba_cup_bracket_picks_2026").select("picks").eq("profile_id",profileId).maybeSingle();
-        if(error)throw error;
-        if(active){if(data){if(!validCupBracket(data.picks))throw new Error("Saved bracket could not be verified.");setPicks(data.picks);setSaved(data.picks);}setReady(true);}
-      }catch{if(active)setError("Could not load your bracket.");}finally{if(active)setLoading(false);}
-    })();
+    void loadOwnBracket(profileId).then(saved => {
+      if(!active)return;
+      if(saved){setPicks(saved);setSaved(saved);}
+      setReady(true);
+    }).catch(()=>{if(active)setError("Could not load your bracket.");})
+      .finally(()=>{if(active)setLoading(false);});
     const timer=window.setInterval(()=>setLocked(Date.now()>=CUP_BRACKET_LOCK_AT),1000);
     return()=>{active=false;window.clearInterval(timer);};
   },[profileId]);

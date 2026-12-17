@@ -1,7 +1,7 @@
 import {cupStandings,type CupBracketEntry} from "./nbaCupStandings";
 import {NbaCupConclusion} from "./NbaCupConclusion";
 import {useEffect,useState,type CSSProperties,type ReactNode} from "react";
-import {getSupabaseClient} from "../../lib/supabase";
+import {loadCupBrackets} from "./nbaCupRepository";
 import {NBA_TEAM_BY_ID} from "./nbaFutures";
 import {NbaTeamMark,nbaTeamColor} from "./nbaTeamBranding";
 import {CUP_GROUPS,CUP_GROUP_WINNERS,CUP_BRACKET_LOCK_AT,cupGroupsFinal,cupCorrectGroups,cupPickCount,cupGroupOutcome,cupGroupPoints,cupWildcardCount,validCupBracket,type CupGroupPicks,type CupGroupId} from "./nbaCup2026";
@@ -96,16 +96,9 @@ export function NbaCupLockedView({picks,members,loading,error,scoreFeed=null,sco
   useEffect(()=>{
     if(!bracketLocked||!profileId)return;
     let active=true;
-    const client=getSupabaseClient();
-    if(!client){setBracketError(true);return;}
     setBracketEntries(null);setBracketError(false);
-    void (async()=>{
-      try{
-        const {data,error}=await client.from("nba_cup_bracket_picks_2026").select("profile_id,picks,profiles(display_name)").returns<CupBracketEntry[]>();
-        if(error||!data||data.some(row=>!validCupBracket(row.picks)||!row.profiles?.display_name))throw new Error("Bracket standings unavailable");
-        if(active)setBracketEntries(data);
-      }catch{if(active)setBracketError(true);}
-    })();
+    void loadCupBrackets().then(rows => { if(active)setBracketEntries(rows); })
+      .catch(() => { if(active)setBracketError(true); });
     return()=>{active=false;};
   },[bracketLocked,profileId]);
   const results=scoreFeed?.knockoutResults??{};

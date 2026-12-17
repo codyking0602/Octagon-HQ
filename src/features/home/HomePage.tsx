@@ -1,6 +1,6 @@
 import { RankingsReveal } from "../rankings/reveal/RankingsReveal";
 import { SkcsFightWeek } from "./SkcsFightWeek";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useOptionalSport } from "../../app/SportProvider";
 import { prioritizedSports, sportsForDisplay, sportNames } from "../../app/sportPriority";
 import { useOptionalNotifications } from "../notifications/NotificationProvider";
@@ -9,27 +9,12 @@ import { challengeIsHidden, type PlayChallenge } from "../challenges/challengeMo
 import { challengeSport } from "../challenges/challengeRuntime";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
-import {
-  eventPicksLocked,
-  groupRankLabel,
-  pickProgress,
-  pickRecord,
-} from "../picks/picksModel";
-import { picksSeasonStandings } from "../picks/picksSeasonStandings";
+import { PicksRow, WeeklyRow } from "./HomeEntries";
 import { usePicks } from "../picks/PicksProvider";
-import {
-  TodayChallengeRepositoryError,
-  type TodayChallengeLeaderboard,
-  type TodayChallengeProjection,
-} from "../play/todayChallengeRepository";
-import { challengeCadenceNote } from "../play/challengeCadencePresentation";
+import { TodayChallengeRepositoryError } from "../play/todayChallengeRepository";
 import { todayChallengeAdapter } from "../play/todaysChallengeAdapters";
-import { dailyOfficialDisplayScore } from "../play/DailyTwoGameStatus";
-import { FootballSpecialDailyHubMark, footballSpecialDailyThemeForDay, footballSpecialDailyThemeForCentralToday, footballSpecialDailyStyle } from "../play/footballSpecialDailyTheme";
-import {
-  useHqDailyChallengeStreak,
-  useTodayChallengeOverview,
-} from "../play/useTodayChallengeOverview";
+import { footballSpecialDailyThemeForDay, footballSpecialDailyThemeForCentralToday } from "../play/footballSpecialDailyTheme";
+import { useTodayChallengeOverview } from "../play/useTodayChallengeOverview";
 import { useTodayChallengeRuntime } from "../play/useTodayChallengeRuntime";
 import { allTime } from "../rankings/rankingModel";
 import { FootballHq } from "./FootballHq";
@@ -42,7 +27,6 @@ import { canViewMlbPlayoffs } from "../mlb/mlbPlayoffsConfig";
 import { useFootballHomeSpotlightPhotos } from "./homeFeatureMedia";
 import { dailyRankingSpotlight } from "./homeSpotlightModel";
 import { UfcEventDaySpotlight } from "./UfcEventDaySpotlight";
-import { ShanesWatchlistCard } from "./ShanesWatchlistCard";
 import { HqImpostorHomeCard } from "../impostor/HqImpostorHomeCard";
 import "../../styles/home-football-hq.css";
 import "../../styles/football-special-daily.css";
@@ -52,106 +36,7 @@ import "../../styles/home-hq-border-consistency.css";
 // The closeout banner is on Home; its CSS must not depend on visiting the archived recap route.
 import "../../styles/mlb-season-archive.css";
 
-function readableError(error: unknown) {
-  return error instanceof Error && error.message ? error.message : "";
-}
-
-function todayRank(leaderboard: TodayChallengeLeaderboard | null) {
-  if (!leaderboard?.unlocked) return null;
-  return leaderboard.entries.find((entry) => entry.isCurrentUser)?.rank ?? null;
-}
-
-function TodayChallengeCard({
-  sport,
-  title,
-  to,
-  signedIn,
-  loading,
-  error,
-  projection,
-  leaderboard,
-  gatedPreview = false,
-}: {
-  sport: "ufc" | "football";
-  title: string;
-  to: string;
-  signedIn: boolean;
-  loading: boolean;
-  error: string;
-  projection: TodayChallengeProjection | null;
-  leaderboard: TodayChallengeLeaderboard | null;
-  gatedPreview?: boolean;
-}) {
-  const attempt = projection?.officialAttempt ?? null;
-  const ownLeaderboardEntry = leaderboard?.entries.find((entry) => entry.isCurrentUser);
-  const displayedScore = dailyOfficialDisplayScore(projection, ownLeaderboardEntry?.normalizedScore);
-  const status = !signedIn
-    ? "SIGN IN"
-    : gatedPreview
-      ? "READY"
-      : loading && !projection
-        ? "LOADING"
-        : error && !projection
-          ? "UNAVAILABLE"
-          : attempt
-            ? "COMPLETED"
-            : (projection?.progressRevision ?? 0) > 0
-              ? "IN PROGRESS"
-              : projection
-                ? "NOT PLAYED"
-                : "UNAVAILABLE";
-  const cadenceNote = challengeCadenceNote(projection?.centralDay, projection?.scheduleVersion);
-  const sportLabel = sport === "ufc" ? "UFC" : "FOOTBALL";
-  const specialTheme = sport === "football"
-    ? projection ? footballSpecialDailyThemeForDay(projection.centralDay) : footballSpecialDailyThemeForCentralToday()
-    : null;
-
-  return (
-    <Link
-      className="home-challenge-card"
-      data-sport={sport}
-      data-special-daily={specialTheme?.rivalryAccent ? "red-river" : specialTheme ? "team" : undefined}
-      style={specialTheme ? footballSpecialDailyStyle(specialTheme) : undefined}
-      to={to}
-      aria-label={`Open ${sportLabel} Weekly Challenge`}
-    >
-      <div className="home-challenge-card__copy">
-        <div className="home-challenge-card__topline">
-          <span>{sportLabel} WEEKLY CHALLENGE</span>
-          <small>{status}</small>
-        </div>
-        {specialTheme ? <FootballSpecialDailyHubMark theme={specialTheme} /> : null}
-        <h3>{title}</h3>
-        {!signedIn ? (
-          <p>Sign in to save your result.</p>
-        ) : attempt ? (
-          <p>Your result is saved.</p>
-        ) : gatedPreview ? (
-          <p>Ready when you are.</p>
-        ) : status === "IN PROGRESS" ? (
-          <p>Pick up where you left off.</p>
-        ) : status === "NOT PLAYED" ? (
-          <p>Ready when you are.</p>
-        ) : status === "LOADING" ? (
-          <p>Checking the challenge.</p>
-        ) : (
-          <p>{error || "Weekly Challenge is unavailable."}</p>
-        )}
-        {cadenceNote ? <p>{cadenceNote}</p> : null}
-      </div>
-      <div className="home-challenge-card__result">
-        {attempt ? (
-          <strong>{displayedScore}<small>/100</small></strong>
-        ) : gatedPreview ? (
-          <strong>PLAY NOW</strong>
-        ) : (
-          <strong>{status}</strong>
-        )}
-        <span>{gatedPreview ? "" : "OPEN "}<b aria-hidden="true">→</b></span>
-      </div>
-    </Link>
-  );
-}
+import "../../styles/home-native.css";
 
 /** Received and unanswered UFC challenges, matching the locked Football header semantics. */
 export function outstandingUfcChallengeCount(challenges: readonly PlayChallenge[], profileId: string, now = Date.now()) {
@@ -189,9 +74,6 @@ export default function HomePage() {
     : 0;
   const mlbVisible = canViewMlbPlayoffs(identity.profile);
   const nbaVisible = canPreviewNba(identity.profile);
-  // Approved compact Home HQ designs are public, including signed-out visitors.
-  const ownerPreview = true;
-  const compactFootballPreview = true;
   const sportPreference = useOptionalSport();
   const notifications = useOptionalNotifications();
   const sportOrder = prioritizedSports(notifications && (notifications.pushSportStatus === "ready" || notifications.pushSportStatus === "saving") ? notifications.pushSports : null);
@@ -200,23 +82,40 @@ export default function HomePage() {
   const homeSport = sportPreference?.homeSport ?? "football";
   const ownerSport: SportFilter = (homeSport === "nba" && !nbaVisible) || homeSport === "mlb"
     ? "football" : homeSport;
-  const setOwnerSport = (next: SportFilter) => sportPreference?.setHomeSport(next);
-  const hqDailyStreak = useHqDailyChallengeStreak({ profileId, enabled: signedIn });
-  const ufcDailyRuntime = useTodayChallengeRuntime({ profileId, enabled: signedIn, sport: "ufc" });
+  const sportControl = useRef<HTMLSelectElement>(null);
+  const restoreFocus = useRef(false);
+  const setOwnerSport = (next: SportFilter) => {
+    restoreFocus.current = true;
+    sportPreference?.setHomeSport(next);
+  };
+  // Changing sport moves the heading. Keep keyboard users at the new selector.
+  useLayoutEffect(() => {
+    if (restoreFocus.current) sportControl.current?.focus({ preventScroll: true });
+    restoreFocus.current = false;
+  }, [ownerSport]);
+  const selector = <select ref={sportControl} aria-label="Home sport" value={ownerSport}
+    onChange={e => setOwnerSport(e.target.value as SportFilter)}>
+    <option value="all">All sports</option>
+    {visibleOrder.map(s => <option key={s} value={s}>{sportNames[s]}</option>)}
+  </select>;
+  const chooser = ownerSport === "all" ? null : selector;
+  const showFootball = ownerSport === "all" || ownerSport === "football";
+  const showUfc = ownerSport === "all" || ownerSport === "ufc";
+  const ufcDailyRuntime = useTodayChallengeRuntime({ profileId, enabled: signedIn && showUfc, sport: "ufc" });
   const ufcDailyOverview = useTodayChallengeOverview({
     profileId,
-    enabled: signedIn,
+    enabled: signedIn && showUfc,
     projection: ufcDailyRuntime.projection,
     sport: "ufc",
   });
   const footballDailyRuntime = useTodayChallengeRuntime({
     profileId,
-    enabled: signedIn,
+    enabled: signedIn && showFootball,
     sport: "football",
   });
   const footballDailyOverview = useTodayChallengeOverview({
     profileId,
-    enabled: signedIn,
+    enabled: signedIn && showFootball,
     projection: footballDailyRuntime.projection,
     sport: "football",
   });
@@ -239,95 +138,32 @@ export default function HomePage() {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date()));
-  const ufcDailyLoading = ufcDailyRuntime.loading || ufcDailyOverview.loading;
-  const footballDailyLoading = footballDailyRuntime.loading || footballDailyOverview.loading;
-  const ufcDailyError = readableError(ufcDailyRuntime.error) || readableError(ufcDailyOverview.error);
-  const footballDailyError = readableError(footballDailyRuntime.error) || readableError(footballDailyOverview.error);
-  const hqStreakError = readableError(hqDailyStreak.error);
   const currentEvent = picks.event;
   const recordSeason = currentEvent?.season ?? picks.history?.season ?? new Date().getFullYear();
-  const picksProgress = pickProgress(currentEvent, picks.selections);
-  const settledUfcPicks = picks.summary.correct + picks.summary.incorrect;
-  const ufcWinPercentage = settledUfcPicks > 0
-    ? Math.round(100 * picks.summary.correct / settledUfcPicks) : null;
-  const picksLocked = currentEvent ? eventPicksLocked(currentEvent) : false;
-  const picksRemaining = Math.max(0, picksProgress.total - picksProgress.completed);
-  const picksStatus = !signedIn
-    ? "SIGN IN TO PLAY"
-    : picks.loading && !currentEvent
-      ? "LOADING"
-      : picks.error && !currentEvent
-        ? "UNAVAILABLE"
-        : picksLocked
-          ? "PICKS LOCKED"
-          : picksProgress.total > 0 && picksRemaining === 0
-            ? "PICKS READY"
-            : picksProgress.total > 0
-              ? `${picksRemaining} PICK${picksRemaining === 1 ? "" : "S"} LEFT`
-              : "WAITING FOR CARD";
-  const ufcStandings = picksSeasonStandings(picks.history, "mma");
-  const currentUfcStanding = ufcStandings.find((standing) => standing.isCurrentUser) ?? null;
-  const currentUfcRank = currentUfcStanding
-    ? groupRankLabel(currentUfcStanding.rank, ufcStandings)
-    : "";
-  const currentUfcRankLabel = currentUfcRank
-    ? currentUfcRank.startsWith("T-") ? currentUfcRank : `#${currentUfcRank}`
-    : "";
-  const footballStandings = picksSeasonStandings(picks.footballHistory, "football");
-  const currentFootballStanding = footballStandings.find((standing) => standing.isCurrentUser) ?? null;
-  const currentFootballRank = currentFootballStanding
-    ? groupRankLabel(currentFootballStanding.rank, footballStandings)
-    : "";
-  const currentFootballRankLabel = currentFootballRank
-    ? currentFootballRank.startsWith("T-") ? currentFootballRank : `#${currentFootballRank}`
-    : "";
-
-  const ufcDailyChallenge = (
-    <TodayChallengeCard
-      sport="ufc"
-      title={ufcDailyAdapter?.title ?? "Weekly Challenge"}
-      to={ufcDailyAdapter?.dailyRoute ?? "/play"}
-      signedIn={signedIn}
-      loading={ufcDailyLoading}
-      error={ufcDailyError}
-      projection={ufcDailyRuntime.projection}
-      leaderboard={ufcDailyOverview.leaderboard}
-    />
-  );
+  const ufcDailyChallenge = <WeeklyRow sport="ufc" profileId={profileId}
+    title={ufcDailyAdapter?.title ?? "UFC games"} to={ufcDailyAdapter?.dailyRoute ?? "/play"}
+    projection={ufcDailyRuntime.projection} leaderboard={ufcDailyOverview.leaderboard}
+    standings={ufcDailyOverview.standings} loading={ufcDailyRuntime.loading} error={!!ufcDailyRuntime.error} />;
 
   const footballDailyTheme = footballDailyRuntime.projection
     ? footballSpecialDailyThemeForDay(footballDailyRuntime.projection.centralDay)
     : footballSpecialDailyThemeForCentralToday();
-  const footballDailyChallenge = (
-    <>
-    <TodayChallengeCard
-      sport="football"
-      title={footballDailyAdapter?.title ?? "Weekly Challenge"}
-      to="/football/today"
-      signedIn={signedIn}
-      loading={footballDailyLoading}
-      error={footballDailyError}
-      projection={footballDailyRuntime.projection}
-      leaderboard={footballDailyOverview.leaderboard}
-      gatedPreview={footballDailyGatedPreview}
-    />
-    {footballDailyTheme?.videoUrl ? (
-      <a className="home-red-river-video" href={footballDailyTheme.videoUrl} target="_blank" rel="noopener noreferrer" aria-label={footballDailyTheme.rivalryAccent ? "Watch the Red River rivalry video on YouTube" : `Watch ${footballDailyTheme.eventLabel} video on YouTube`}>
-        <span>{footballDailyTheme.eventLabel}</span><strong>{footballDailyTheme.rivalryAccent ? "WATCH RIVALRY VIDEO ↗" : "WATCH EVENT VIDEO ↗"}</strong>
-      </a>
-    ) : null}
-    </>
-  );
+  const footballDailyChallenge = <WeeklyRow sport="football" profileId={profileId}
+    title={footballDailyAdapter?.title ?? "Football games"} to="/football/today"
+    publishedGame={footballWeeklyAuctionGate?.previewGameType ?? undefined} preview={footballDailyGatedPreview}
+    projection={footballDailyRuntime.projection} leaderboard={footballDailyOverview.leaderboard}
+    standings={footballDailyOverview.standings} loading={footballDailyRuntime.loading} error={!!footballDailyRuntime.error} />;
 
   const footballHq = (
     <FootballHq
       event={picks.footballEvent}
-      compactPreview={compactFootballPreview}
+      compactPreview
+      chooser={chooser} profileId={profileId} videoUrl={footballDailyTheme?.videoUrl}
       selections={picks.footballSelections}
       history={picks.footballHistory}
       summary={picks.footballSummary}
       loading={picks.loading}
-      error={picks.footballHomeError}
+      error={picks.footballHomeError || picks.footballSummaryError || picks.error}
       signedIn={signedIn}
       dailyChallenge={footballDailyChallenge}
       playerPhotoSources={footballPlayerPhotos}
@@ -338,129 +174,39 @@ export default function HomePage() {
 
   const ufcHq = (
     <section
-      className="home-section home-sport-hq home-sport-hq--ufc home-section--ufc-hq ufc-hq--compact"
-      data-testid="home-section"
-      data-home-section="ufc-hq"
-      aria-label="UFC HQ"
-    >
-      <header className="home-sport-hq__heading">
-        <h2 className="ufc-hq__center-title">UFC HQ</h2>
-        {incomingUfcChallenges > 0 ? (
-          <Link className="ufc-hq__challenge-alert" to="/play#challenge-center"
-            aria-label={`${incomingUfcChallenges} outstanding UFC challenge${incomingUfcChallenges === 1 ? "" : "s"}; open Challenge Center`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 5.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4 3v-3a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M8 10h8m-8 4h5"/>
-            </svg>
-            <b>{incomingUfcChallenges > 9 ? "9+" : incomingUfcChallenges}</b>
-          </Link>
-        ) : null}
+      className="hn-sport" data-sport="ufc" data-testid="home-section" data-home-section="ufc-hq" aria-label="UFC HQ">
+      <header className="hn-heading">
+        <div className="hn-choice"><h2>UFC HQ</h2>{chooser}</div>
+        <span>All-time rankings</span>
       </header>
-
-      <section className="surface-card home-event-card home-event-card--compact" aria-label="UFC Picks and standing">
-        <div className="home-event-card__topline"><p className="eyebrow">UFC PICKS</p></div>
-        <div className="football-hq-compact-picks" aria-label="UFC picks summary">
-          <div className="football-hq-compact-picks__completion">
-            <small>YOUR PICKS</small>
-            <strong>{signedIn && currentEvent ? `${picksProgress.completed} OF ${picksProgress.total}` : "—"}</strong>
-            {picksStatus !== "PICKS LOCKED" && picksStatus !== "PICKS READY" ? <span>{picksStatus}</span> : null}
-          </div>
-          <Link className="football-hq-compact-picks__record" to="/championship/ufc?tab=picks"
-            aria-label="Open UFC Championship Picks leaderboard">
-            <small>{recordSeason} PICKS RECORD</small>
-            <strong>{signedIn ? pickRecord(picks.summary) : "—"}</strong>
-            <span>{!signedIn ? "SIGN IN TO TRACK" : ufcWinPercentage === null ? "NO RESULTS YET" : `${ufcWinPercentage}% WIN RATE`}</span>
-          </Link>
-          {currentEvent ? (
-            identity.profile ? (
-              <Link className="football-hq-compact-picks__action" to="/picks">{picksLocked ? "VIEW PICKS →" : "OPEN PICKS →"}</Link>
-            ) : (
-              <button className="football-hq-compact-picks__action" type="button" onClick={identity.openDialog}>SIGN IN →</button>
-            )
-          ) : null}
+      <div className="hn-layout">
+        <div className="hn-entries">
+          <PicksRow sport="mma" event={currentEvent} history={picks.history} selections={picks.selections}
+            summary={picks.summary} signedIn={signedIn} loading={picks.loading} error={picks.error}
+            members={picks.groupProgress} lock={picks.underdogLock} onSignIn={identity.openDialog} />
+          {ufcDailyChallenge}
         </div>
-        {signedIn && <UfcHomeHonors league={picks.history?.league} year={recordSeason} />}
-      </section>
-
-      {signedIn ? <SkcsFightWeek /> : null}
-      {ufcDailyChallenge}
-      <UfcEventDaySpotlight event={currentEvent} history={picks.history} fighters={allTime} fallback={spotlight} />
-      <ShanesWatchlistCard compact />
+        <div className="hn-features">
+          <UfcEventDaySpotlight event={currentEvent} history={picks.history} fighters={allTime} fallback={spotlight} />
+          <SkcsFightWeek home={{event: currentEvent, history: picks.history, signedIn}} />
+        </div>
+      </div>
+      {incomingUfcChallenges > 0 && <Link className="hn-turn" to="/play#challenge-center">
+        UFC matchups · {incomingUfcChallenges} pending ›</Link>}
+      {signedIn && <UfcHomeHonors league={picks.history?.league} year={recordSeason} />}
     </section>
   );
+  const panels = {
+    football: footballHq,
+    ufc: ufcHq,
+    nba: nbaVisible && <NbaOwnerHomeHq key={profileId} profileId={profileId} signedIn={signedIn}
+      chooser={chooser} hideChampionship />,
+  };
   return (
-    <div className={`page home-page${compactFootballPreview ? " home-page--compact-football-preview" : ""}`}>
-      {ownerPreview ? (
-        <header className="home-sport-chooser" data-home-sport={ownerSport} aria-label="Your HQ dashboard">
-          <div className="home-sport-chooser__identity">
-            <h2>Your HQ</h2>
-          </div>
-          <label className="home-champ-preview__filter home-sport-chooser__filter">
-            <span className="sr-only">Home sport</span>
-            <select aria-label="Home sport" value={ownerSport} onChange={(event) => setOwnerSport(event.target.value as SportFilter)}>
-              <option value="all">All sports</option>
-              {visibleOrder.map(sport => <option key={sport} value={sport}>{sportNames[sport]}</option>)}
-            </select>
-          </label>
-        </header>
-      ) : (
-      <section
-        className="home-section home-section--your-hq"
-        data-testid="home-section"
-        data-home-section="your-hq"
-        aria-label="Your HQ"
-      >
-        <section className="surface-card hq-card" aria-labelledby="your-hq-title">
-          <div className="section-heading hq-card__heading">
-            <h2 id="your-hq-title">Your HQ</h2>
-          </div>
-
-          {!identity.profile ? (
-            <div className="hq-card__grid" aria-label="Your HQ profile stats">
-              <article className="hq-stat"><strong>—</strong><span>Challenge streak</span><small>UFC OR FOOTBALL CHALLENGE</small></article>
-              <article className="hq-stat"><strong>—</strong><span>Football Picks</span><small>SIGN IN TO TRACK</small></article>
-              <article className="hq-stat"><strong>—</strong><span>UFC Picks</span><small>SIGN IN TO TRACK</small></article>
-            </div>
-          ) : (
-            <div className="hq-card__grid">
-              <article className={`hq-stat${hqStreakError ? " is-unavailable" : ""}`}>
-                <strong>{hqDailyStreak.loading ? "…" : hqStreakError ? "—" : hqDailyStreak.streak.currentStreak}</strong>
-                <span>Challenge streak</span>
-                <small>{hqStreakError ? "UNAVAILABLE" : "UFC OR FOOTBALL CHALLENGE"}</small>
-              </article>
-
-              <article className={`hq-stat${picks.footballSummaryError ? " is-unavailable" : ""}`}>
-                <strong>{picks.loading ? "…" : picks.footballSummaryError ? "—" : pickRecord(picks.footballSummary)}</strong>
-                <span>Football Picks</span>
-                <div className="hq-stat__standings">
-                  <small>
-                    {picks.footballSummaryError
-                      ? "UNAVAILABLE"
-                      : currentFootballRankLabel
-                        ? `${currentFootballRankLabel} OF ${footballStandings.length} · PICKS STANDING`
-                        : "NO PICKS STANDING"}
-                  </small>
-                </div>
-              </article>
-
-              <article className={`hq-stat${picks.error ? " is-unavailable" : ""}`}>
-                <strong>{picks.loading ? "…" : picks.error ? "—" : pickRecord(picks.summary)}</strong>
-                <span>UFC Picks</span>
-                <div className="hq-stat__standings">
-                  <small>
-                    {picks.error
-                      ? "UNAVAILABLE"
-                      : currentUfcRankLabel
-                        ? `${currentUfcRankLabel} OF ${ufcStandings.length} · PICKS STANDING`
-                        : "NO PICKS STANDING"}
-                  </small>
-                </div>
-              </article>
-            </div>
-          )}
-        </section>
-      </section>
-      )}
-
+    <div className="page home-page home-native home-page--compact-football-preview">
+      {!chooser && <div className="hn-heading"><div className="hn-choice"><h2>All sports</h2>{selector}</div></div>}
+      {visibleOrder.filter(s => ownerSport === "all" || ownerSport === s).map(s =>
+        s !== "mlb" && <Fragment key={s}>{panels[s]}</Fragment>)}
       {identity.ready && <RankingsReveal key={profileId + location.key} />}
 
       {closeoutVisible ? (
@@ -474,24 +220,7 @@ export default function HomePage() {
         </section>
       ) : null}
 
-      {(!ownerPreview || ownerSport === "all") ? <HqImpostorHomeCard /> : null}
-
-      {ownerSport !== "all" ? (
-        ownerSport === "football" ? footballHq
-          : ownerSport === "ufc" ? ufcHq
-          : ownerSport === "nba" && nbaVisible ? <NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} hideChampionship />
-          : null
-      ) : (
-        <>
-          {visibleOrder.map(sport => (
-            <Fragment key={sport}>
-              {sport === "football" ? footballHq : sport === "ufc" ? ufcHq
-                : sport === "nba" ? <NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} hideChampionship />
-                : null}
-            </Fragment>
-          ))}
-        </>
-      )}
+      {ownerSport === "all" && <HqImpostorHomeCard />}
     </div>
   );
 }

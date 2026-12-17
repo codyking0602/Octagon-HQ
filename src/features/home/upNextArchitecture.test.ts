@@ -32,13 +32,13 @@ describe("retired Up Next ownership", () => {
   });
 
   it("keeps canonical sport HQ owners while allowing public preference ordering", () => {
-    expect(home).toContain('data-home-section="your-hq"');
+    expect(home).not.toContain('data-home-section="your-hq"');
     expect(home).toContain('data-home-section="ufc-hq"');
     expect(footballHome).toContain('data-home-section="football-hq"');
     expect(home).not.toContain('data-home-section="whats-new"');
     expect(home).not.toContain('data-home-section="todays-challenges"');
-    expect(home).toContain("visibleOrder.map(sport =>");
-    expect(home).toContain('sport === "football" ? footballHq');
-    expect(home).toContain('sport === "ufc" ? ufcHq');
+    expect(home).toContain("visibleOrder.filter(");
+    expect(home).toContain('football: footballHq');
+    expect(home).toContain('ufc: ufcHq');
   });
 });
