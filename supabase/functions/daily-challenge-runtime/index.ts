@@ -2012,4 +2012,3 @@ Deno.serve(async (request) => {
     return safeError(status, status === 400 ? "INVALID_DAILY_ACTION" : "DAILY_RUNTIME_FAILED", message);
   }
 });
-

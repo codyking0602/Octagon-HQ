@@ -158,4 +158,3 @@ export async function compilePremierWeeklyRelease(
   const certification_sha256 = await premierWeeklyDigest({ manifest, boards: snapshot });
   return { release: { version: manifest.version, sport, anchor_monday: manifest.anchorMonday, certification_sha256 }, boards: snapshot };
 }
-

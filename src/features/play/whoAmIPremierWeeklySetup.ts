@@ -73,4 +73,3 @@ export function buildApprovedWhoAmIWeeklySetup(
   publication.privateSetupEvidence.source_clue_ids = selected.map(entry=>[...entry.clueIds]);
   return publication;
 }
-

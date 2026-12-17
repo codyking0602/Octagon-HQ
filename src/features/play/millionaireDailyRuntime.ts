@@ -589,4 +589,3 @@ export function buildMillionaireCasualRun(league: "ufc" | "nfl" | "cfb", seed: s
   assertMillionaireRun(run);
   return run;
 }
-

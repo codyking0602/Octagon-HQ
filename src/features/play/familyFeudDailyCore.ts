@@ -862,4 +862,3 @@ export function advanceFamilyFeudDailyCore(
     finalSubmission: final,
   };
 }
-

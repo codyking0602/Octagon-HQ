@@ -152,4 +152,3 @@ export function premierWeeklySlotForDescriptor(
   }
   return slot;
 }
-

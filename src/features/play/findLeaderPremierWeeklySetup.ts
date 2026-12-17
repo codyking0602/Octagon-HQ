@@ -130,4 +130,3 @@ export function buildApprovedFindLeaderWeeklySetup(
   };
   return buildTwoGameDailyPublication({sport,gameType:"find_leader",day,scheduleVersion,children:[bind(selected[0]),bind(selected[1])]});
 }
-

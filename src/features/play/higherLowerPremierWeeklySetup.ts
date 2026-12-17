@@ -162,4 +162,3 @@ export function buildApprovedHigherLowerWeeklySetup(
   };
   return buildTwoGameDailyPublication({ sport, day, scheduleVersion, gameType: "higher_lower", children: [bind(selected[0], 0), bind(selected[1], 1)] });
 }
-

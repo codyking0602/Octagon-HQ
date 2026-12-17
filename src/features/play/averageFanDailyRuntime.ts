@@ -721,4 +721,3 @@ export function advanceAverageFanDailyRuntime(
 
   throw new Error(`Average Fan action is not valid during ${phase}.`);
 }
-

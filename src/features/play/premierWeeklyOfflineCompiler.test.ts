@@ -55,4 +55,3 @@ describe("offline Premier Weekly board compiler", () => {
     await expect(premierWeeklyDigest({ z: Infinity })).rejects.toThrow("Nonfinite");
   });
 });
-

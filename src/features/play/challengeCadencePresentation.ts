@@ -33,4 +33,3 @@ export function challengePeriodLabel(centralDay: string, scheduleVersion?: strin
   }).format(new Date(centralDay + "T12:00:00Z"));
   return isMondayWeeklyVersion(scheduleVersion) ? "Week of " + label : isWeeklyChallengePeriod(centralDay, scheduleVersion) ? "Through Dec 6" : label;
 }
-

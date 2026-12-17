@@ -136,4 +136,3 @@ export function buildApprovedWavelengthWeeklySetup(
   }
   throw new Error("Exact approved Premier Wavelength pool could not build a distinct two-game setup.");
 }
-
