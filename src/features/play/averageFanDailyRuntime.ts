@@ -288,6 +288,58 @@ export function buildAverageFanDailySetup(
   const sport = dailySport(scope, history);
   const questions = boardFor(sport, day, scheduleVersion, history, blockedCurrentEventSourceIds);
   const finalQuestion = finalFor(sport, day, scheduleVersion, history, questions);
+  return publishAverageFanSetup(scope, sport, day, scheduleVersion, questions, finalQuestion);
+}
+
+/**
+ * Serializes an already approved, versioned Weekly snapshot. The caller
+ * must obtain these IDs from the trusted server manifest, never a client.
+ * The old Daily rotation and fallback policies are intentionally not used.
+ */
+export function buildApprovedAverageFanWeeklySetup(
+  sport: AverageFanDailySport,
+  day: string,
+  scheduleVersion: string,
+  approved: { readonly questionIds: readonly string[]; readonly finalQuestionId: string },
+): OfficialDailySetupPublication {
+  const scope: AverageFanDailyScope = sport === "nfl" || sport === "cfb" ? "football" : sport;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : new Date(NaN);
+  if (scheduleVersion !== `${scope}-weekly-premier-v1` || !Number.isFinite(date.getTime())
+    || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1) {
+    throw new Error("Average Fan Premier Weekly descriptor is invalid.");
+  }
+  const ids = [...approved.questionIds, approved.finalQuestionId];
+  if (approved.questionIds.length !== AVERAGE_FAN_BOARD_QUESTION_COUNT || new Set(ids).size !== ids.length) {
+    throw new Error("Average Fan Premier Weekly must bind eight distinct questions and a distinct Final.");
+  }
+  const bank = new Map<string, AverageFanQuestion>(
+    AVERAGE_FAN_CONTENT_BANKS[sport].map((question) => [question.id, question]),
+  );
+  const lookup = (id: string) => {
+    const question = bank.get(id);
+    if (!question || question.contentType !== "evergreen") {
+      throw new Error("Average Fan Premier Weekly question is not in the eligible evergreen bank.");
+    }
+    return question;
+  };
+  const questions = approved.questionIds.map(lookup);
+  const finalQuestion = lookup(approved.finalQuestionId);
+  if (questions.some((question) => !averageFanQuestionEligibleForBoard(question, date.toISOString()))
+    || AVERAGE_FAN_PLAYABLE_GRADES.some((grade) => questions.filter((question) => question.grade === grade).length !== 2)
+    || !averageFanQuestionEligibleForFinal(finalQuestion, date.toISOString())) {
+    throw new Error("Average Fan Premier Weekly question grades or Final are invalid.");
+  }
+  return publishAverageFanSetup(scope, sport, day, scheduleVersion, questions, finalQuestion);
+}
+
+function publishAverageFanSetup(
+  scope: AverageFanDailyScope,
+  sport: AverageFanDailySport,
+  day: string,
+  scheduleVersion: string,
+  questions: readonly AverageFanQuestion[],
+  finalQuestion: AverageFanQuestion,
+): OfficialDailySetupPublication {
   const questionIds = questions.map((question) => question.id);
   const proof = `${AVERAGE_FAN_DAILY_CONTENT_VERSION}:${stableLineupHash([
     AVERAGE_FAN_CONTENT_VERSION,
