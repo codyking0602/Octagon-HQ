@@ -321,6 +321,24 @@ describe("owner Football challenge notification count", () => {
 });
 
 describe("Football HQ Home summary", () => {
+
+  it("places Bowl Mania and CFP after Weekly Challenge and before editorial", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-16T20:00:00Z"));
+    render(<MemoryRouter><FootballHq event={event} selections={{}} history={history} summary={summary}
+      compactPreview loading={false} error="" signedIn={false}
+      dailyChallenge={<a data-home-part="weekly" href="/football/today">Weekly Challenge</a>} />
+    </MemoryRouter>);
+    const hq = screen.getByRole("region", { name: "Football HQ" });
+    expect(Array.from(hq.querySelectorAll(".hn-entries [data-home-part]"), item =>
+      item.getAttribute("data-contest") ?? item.getAttribute("data-home-part")))
+      .toEqual(["picks", "weekly", "bowl", "cfp"]);
+    const cfpLink = within(hq).getByRole("link", { name: /CFP Championship Experience/ });
+    expect(cfpLink.compareDocumentPosition(hq.querySelector(".hn-features")!))
+      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(hq.querySelector(".football-hq-postseason")).toBeNull();
+  });
+
   it("keeps the locked Football slate, season standings and both editorial matchups accessible", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-10-23T20:00:00Z"));
