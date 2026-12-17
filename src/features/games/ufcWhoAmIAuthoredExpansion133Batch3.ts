@@ -195,7 +195,7 @@ export const ufcWhoAmIAuthoredExpansion133Batch3: readonly UfcWhoAmIAuthoredIden
           },
           {
             "id": "ufc-brandon-royval-b-9",
-            "text": "My résumé includes multiple UFC Fight Night headliners and two title fights with Alexandre Pantoja.",
+            "text": "I fought Alexandre Pantoja twice, including a flyweight title bout at UFC 296.",
             "band": "giveaway",
             "verification": "verified",
             "sourceIds": [
@@ -1782,7 +1782,7 @@ export const ufcWhoAmIAuthoredExpansion133Batch3: readonly UfcWhoAmIAuthoredIden
           },
           {
             "id": "ufc-paige-vanzant-a-5",
-            "text": "I followed with decision wins over Felice Herrig and Alex Chambers.",
+            "text": "I beat Felice Herrig by decision and submitted Alex Chambers in the third round.",
             "band": "helpful",
             "verification": "verified",
             "sourceIds": [

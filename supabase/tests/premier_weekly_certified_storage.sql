@@ -18,6 +18,8 @@ declare
   v_msg text;
   v_receipt jsonb;
   v_second_receipt jsonb;
+  v_legacy_day date;
+  v_legacy_version text;
 begin
   if has_table_privilege('anon','private.premier_weekly_boards','SELECT')
      or has_table_privilege('authenticated','private.premier_weekly_boards','SELECT')
@@ -69,8 +71,15 @@ begin
     get stacked diagnostics v_msg = message_text;
     if v_msg <> 'Premier Weekly descriptor is not the canonical active or next opening' then raise; end if;
   end;
+  -- Fresh database migrations can date-stamp historic schedule rows at
+  -- replay time. Compare against the exact pre-install state instead of
+  -- assuming that every environment has the deployed legacy schedule.
+  v_legacy_day := private.daily_challenge_active_day('2027-01-03','ufc');
+  v_legacy_version := private.daily_challenge_schedule_for_day('2027-01-03','ufc');
   perform private.install_sealed_premier_weekly_schedule('ufc-weekly-premier-v1',repeat('a',64));
-  if private.daily_challenge_active_day('2027-01-03','ufc') <> date '2026-12-28'
+  if v_legacy_version is null or v_legacy_version = 'ufc-weekly-premier-v1'
+     or private.daily_challenge_active_day('2027-01-03','ufc') is distinct from v_legacy_day
+     or private.daily_challenge_schedule_for_day('2027-01-03','ufc') is distinct from v_legacy_version
      or private.daily_challenge_active_day('2027-01-10','ufc') <> date '2027-01-04'
      or private.daily_challenge_expected_game('ufc-weekly-premier-v1','2027-01-11') <> 'average_fan'
      or private.premier_weekly_write_allowed('2027-01-03','2027-01-04','ufc-weekly-premier-v1') is distinct from false
@@ -80,7 +89,7 @@ begin
      or private.daily_challenge_central_day(timestamptz '2027-03-15 04:59:59+00') <> date '2027-03-14'
      or private.daily_challenge_central_day(timestamptz '2027-03-15 05:00:00+00') <> date '2027-03-15' then
     raise exception 'Premier Weekly changeover or real write boundary is incorrect: %', jsonb_build_object(
-      'legacy_sunday', private.daily_challenge_active_day('2027-01-03','ufc'),
+      'legacy_sunday', private.daily_challenge_active_day('2027-01-03','ufc'), 'legacy_day_before_install',v_legacy_day, 'legacy_version_before_install',v_legacy_version,
       'premier_sunday', private.daily_challenge_active_day('2027-01-10','ufc'),
       'next_game', private.daily_challenge_expected_game('ufc-weekly-premier-v1','2027-01-11'),
       'before_open', private.premier_weekly_write_allowed('2027-01-03','2027-01-04','ufc-weekly-premier-v1'),

@@ -520,14 +520,17 @@ export function buildFindLeaderBoard(
   const statLabel = definition.scope?.division && !usesDivisionBoutScoring(day)
     ? definition.statLabel.replace(/ at (lightweight|welterweight|middleweight|heavyweight|bantamweight|featherweight)$/i, " by a $1")
     : definition.statLabel;
+  const eligibility = definition.minimumWins
+    ? ` Only fighters with at least ${definition.minimumWins} UFC wins qualify.`
+    : "";
   return {
     version,
     day,
     definitionId: definition.id,
-    question: `Who leads this group in ${statLabel.replace(/^all-time\s+/i, "")}?`,
-    context: definition.scope?.division && usesDivisionBoutScoring(day)
+    question: `Who leads this group in ${statLabel.replace(/^all-time\s+/i, "")}?${eligibility}`,
+    context: (definition.scope?.division && usesDivisionBoutScoring(day)
       ? `Highest ${statLabel} among the ten fighters shown. Only bouts contested at ${definition.scope.division.toLowerCase()} count; fights in other divisions do not.`
-      : `Highest ${statLabel} among the ten fighters shown. The overall UFC record holder does not have to appear.`,
+      : `Highest ${statLabel} among the ten fighters shown. The overall UFC record holder does not have to appear.`) + eligibility,
     statLabel,
     shortLabel: definition.shortLabel,
     family: definition.family,
