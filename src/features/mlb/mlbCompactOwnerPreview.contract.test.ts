@@ -9,7 +9,7 @@ const css = readFileSync("src/styles/mlb-playoffs.css", "utf8");
 
 describe("MLB compact public Home", () => {
   it("retires the active MLB Home card while keeping historical components intact", () => {
-    expect(homepage).toContain("const compactFootballPreview = true;");
+    expect(homepage).toContain("home-page--compact-football-preview");
     expect(homepage).not.toContain("<MlbHomeHq");
     expect(homepage).not.toContain("<MlbSeasonArchive");
     expect(homepage).toContain('href="/championship/mlb"');

@@ -2,21 +2,23 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { NBA_REGULAR_SEASON_LAST_DAY, nbaCanAccessReleasedGames, nbaCentralDay,
   nbaPublicChallengeSlot, NBA_DAILY_GAME_LABELS } from "./nbaDailySchedule";
-import { NBA_FUTURES_SELECTIONS, emptyNbaFutures, nbaFuturesProgress } from "./nbaFutures";
-import { loadNbaFutures } from "./nbaFuturesRepository";
+import { PicksEntry, WeeklyRow } from "../home/HomeEntries";
+import type { Scorecard } from "../home/homePicks";
+import { loadNbaHomePicks } from "./nbaHomePicks";
+import { CUP_BRACKET_LOCK_AT, CUP_GROUP_FINAL_AT } from "./nbaCup2026";
 import { useTodayChallengeRuntime } from "../play/useTodayChallengeRuntime";
 import { useTodayChallengeOverview } from "../play/useTodayChallengeOverview";
-import { dailyOfficialDisplayScore } from "../play/DailyTwoGameStatus";
+
 import { nbaSpotlightWeekLabel, readVerifiedNbaWeekly, type NbaWeeklySpotlight } from "./nbaWeeklySpotlight";
 import { CenterStage } from "../home/spotlight/CenterStage";
 import { SpotlightPortrait } from "../home/spotlight/SpotlightPortrait";
 import { nbaTeamColor, nbaTeamLogoSrc, nbaTeamSecondaryColor } from "./nbaTeamBranding";
-import { NBA_TEAMS } from "./nbaFutures";
+import { NBA_FUTURES_LOCK_AT, NBA_TEAMS } from "./nbaFutures";
 import type { CSSProperties } from "react";
 import "../../styles/nba-owner-home.css";
 
-export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }: { profileId: string; signedIn: boolean; hideChampionship?: boolean }) {
-  const [futures, setFutures] = useState<{ count: number; locked: boolean } | null>(null);
+export function NbaOwnerHomeHq({ profileId, signedIn, chooser, hideChampionship = false }: { profileId: string; signedIn: boolean; chooser?: React.ReactNode; hideChampionship?: boolean }) {
+  const [card, setCard] = useState<Scorecard | null>(null);
   const [weekly, setWeekly] = useState<NbaWeeklySpotlight | null>(null);
   const playerTeamId = weekly?.player.teamId ?? NBA_TEAMS.find(team=>team.name===weekly?.player.team)?.id;
   const day = nbaCentralDay();
@@ -35,16 +37,36 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
   });
 
   useEffect(() => {
-    let live = true;
-    void loadNbaFutures().then(snapshot => {
-      if (!live) return;
-      setFutures({
-        count: snapshot.own ? nbaFuturesProgress({ ...emptyNbaFutures(), ...snapshot.own }) : 0,
-        locked: snapshot.locked,
+    if (!signedIn) return;
+    let revision = 0;
+    let timer: number | undefined;
+    let lastRead = 0;
+    function refresh() {
+      const request = ++revision;
+      lastRead = Date.now();
+      void loadNbaHomePicks(profileId).then(value => {
+        if (request === revision) setCard(value);
+      }).catch(() => {
+        if (request === revision) setCard({
+          label: "Basketball picks", headline: "Picks unavailable", detail: "Open Picks to retry",
+        });
       });
-    }).catch(() => { if (live) setFutures(null); });
-    return () => { live = false; };
-  }, []);
+      window.clearTimeout(timer);
+      const next = [Date.parse(NBA_FUTURES_LOCK_AT), CUP_GROUP_FINAL_AT, CUP_BRACKET_LOCK_AT]
+        .find(at => at > lastRead);
+      if (next && next - lastRead < 2 ** 31) timer = window.setTimeout(refresh, next - lastRead);
+    }
+    function resume() {
+      if (document.visibilityState === "visible" && Date.now() - lastRead > 60_000) refresh();
+    }
+    refresh();
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      revision++;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [profileId, signedIn]);
   useEffect(() => {
     let live = true;
     void fetch("/nba-weekly/active.json", { cache: "no-store" })
@@ -54,106 +76,66 @@ export function NbaOwnerHomeHq({ profileId, signedIn, hideChampionship = false }
     return () => { live = false; };
   }, []);
 
-  const count = futures?.count;
-  const hasCompleted = Boolean(daily.projection?.officialAttempt);
-  const ownLeaderboardEntry = dailyOverview.leaderboard?.unlocked
-    ? dailyOverview.leaderboard.entries.find(entry => entry.isCurrentUser)
-    : null;
-  const score = dailyOfficialDisplayScore(daily.projection, ownLeaderboardEntry?.normalizedScore);
-  const hasSaved = !hasCompleted && Boolean(daily.projection?.progressRevision);
   const dailyLink = dailyEnabled ? "/nba/today" : "/nba";
-  const dailyLabel = dailyType ? NBA_DAILY_GAME_LABELS[dailyType] : "Basketball Weekly Challenge";
-  const dailyState = !dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "SEASON COMPLETE" : "STARTS OCT 29"
-    : !signedIn ? "SIGN IN" : hasCompleted ? "COMPLETED" : hasSaved ? "IN PROGRESS"
-    : daily.loading && !daily.projection ? "LOADING" : daily.error && !daily.projection ? "UNAVAILABLE" : "AVAILABLE";
-
+  const game = daily.projection?.gameType ?? dailyType;
+  const dailyLabel = game && game in NBA_DAILY_GAME_LABELS
+    ? NBA_DAILY_GAME_LABELS[game as keyof typeof NBA_DAILY_GAME_LABELS] : "Basketball games";
   return (
     <>
-      <section className="home-section home-sport-hq home-sport-hq--nba nba-hq--owner-preview" data-home-section="nba-hq" aria-label="Basketball HQ">
-        <header className="nba-hq-owner__heading">
-          <h2>BASKETBALL HQ</h2>
-          <small>2026–27 NBA</small>
+      <section className="hn-sport" data-sport="nba" data-home-section="nba-hq" aria-label="Basketball HQ">
+        <header className="hn-heading">
+          <div className="hn-choice"><h2>Basketball HQ</h2>{chooser}</div>
+          <span>NBA · 2026–27</span>
         </header>
-
-        <section className="nba-hq-owner__picks" aria-label="Basketball Picks">
-          <h3>BASKETBALL PICKS</h3>
-          <div className="nba-hq-owner__picks-grid">
-            <div><small>FUTURES PICKS</small><strong>{count == null ? "—" : `${count} OF ${NBA_FUTURES_SELECTIONS}`}</strong></div>
-            <div><small>2026–27 RECORD</small><strong>—</strong><span>AWAITING RESULTS</span></div>
-            <Link to="/nba/picks">VIEW PICKS →</Link>
+        <div className="hn-layout">
+          <div className="hn-entries">
+            <PicksEntry sport="nba" signedIn={signedIn} to="/nba/picks" standings={Date.now() < Date.parse(NBA_FUTURES_LOCK_AT) ? "/nba/picks" : "/nba/cup"}
+              card={!signedIn ? { label: "Basketball picks", headline: "View competition", detail: "Sign in to make picks", value: "Open" }
+                : card ?? { label: "Basketball picks", headline: "Loading picks", detail: "Checking results" }} />
+            <WeeklyRow sport="nba" profileId={profileId} title={dailyLabel} to={dailyLink}
+              publishedGame={game} projection={daily.projection} leaderboard={dailyOverview.leaderboard}
+              standings={dailyOverview.standings} loading={daily.loading} error={!!daily.error}
+              unavailable={!dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "Season complete" : "Starts Oct 29" : undefined} />
           </div>
-          <span className="nba-hq-owner__picks-note">{futures?.locked ? "FUTURES LOCKED" : "FUTURES OPEN"} · CUP PICKS OPEN · PLAYOFF PICKS IN APRIL</span>
-        </section>
-
-        <Link to={dailyLink} className="nba-hq-owner__daily" aria-label={"Open Basketball Weekly Challenge"}>
-          <div>
-            <span>{"NBA WEEKLY CHALLENGE"} <small>{dailyState}</small></span>
-            <strong>{dailyLabel}</strong>
-            <small>{!dailyEnabled ? day > NBA_REGULAR_SEASON_LAST_DAY ? "Regular-season challenges complete" : "Official NBA Challenge begins October 29"
-              : !signedIn ? "Sign in to track today's score and standing."
-              : hasCompleted ? "Your result is saved."
-              : hasSaved ? "Pick up where you left off."
-              : dailyState === "UNAVAILABLE" ? "Weekly Challenge is unavailable."
-              : "Ready when you are."}</small>
+          <div className="hn-features">
+            {weekly ? (
+              <CenterStage
+                key={weekly.player.profileUrl}
+                sport="nba"
+                label="NBA Player Spotlight"
+                name={weekly.player.name}
+                profile={{ href: weekly.player.profileUrl }}
+                portraitLabel={`Open ${weekly.player.name} player profile`}
+                portrait={<SpotlightPortrait key={weekly.player.headshotUrl} espn name={weekly.player.name} src={weekly.player.headshotUrl} />}
+                team={playerTeamId ?? ""}
+                colors={[nbaTeamColor(playerTeamId ?? ""), nbaTeamSecondaryColor(playerTeamId ?? "")]}
+                logo={nbaTeamLogoSrc(playerTeamId ?? "")}
+                identity={`${weekly.player.team} · ${weekly.player.position}`}
+                context={`${nbaSpotlightWeekLabel(weekly.weekStart, weekly.weekEnd)} · ${weekly.player.gamesPlayed} GAMES · WEEKLY AVG`}
+                stats={weekly.player.stats}
+                video={weekly.player.highlightUrl}
+                channel={weekly.player.channelUrl}
+              />
+            ) : (
+              <section className="hn-pending" aria-label="NBA Player Spotlight">Player Spotlight pending</section>
+            )}
+            {weekly ? (
+              <a className="hn-feature hn-basketball" href={weekly.team.profileUrl} target="_blank" rel="noreferrer"
+                aria-label={`Team of the Week · ${weekly.team.name} · ${weekly.team.record} · Team profile`}
+                style={{ "--team": nbaTeamColor(weekly.team.teamId) } as CSSProperties}>
+                <span className="hn-team">
+                  <img className="hn-watermark" src={weekly.team.logoUrl} alt="" loading="lazy" />
+                  <img src={weekly.team.logoUrl} alt="" loading="lazy" />
+                </span>
+                <span className="hn-middle"><span className="hn-label">Team of the week</span>
+                  <strong data-long={weekly.team.name.length > 17}>{weekly.team.name}</strong>
+                  <small>{weekly.team.ppg} PPG · {weekly.team.netMargin} margin</small>
+                </span>
+                <span className="hn-number"><b>{weekly.team.record}</b><small>This week</small></span>
+              </a>
+            ) : <section className="hn-feature hn-pending">Team of the Week pending</section>}
           </div>
-          <div className="nba-hq-owner__daily-result">
-            {hasCompleted && score != null ? <strong>{score}<small>/100</small></strong> : <strong>{dailyEnabled ? signedIn ? dailyState : "SIGN IN" : "PLAY"}</strong>}
-            <span>OPEN →</span>
-          </div>
-        </Link>
-
-        {weekly ? (
-          <CenterStage
-            key={weekly.player.profileUrl}
-            sport="nba"
-            label="NBA Player Spotlight"
-            name={weekly.player.name}
-            profile={{ href: weekly.player.profileUrl }}
-            portraitLabel={`Open ${weekly.player.name} player profile`}
-            portrait={<SpotlightPortrait key={weekly.player.headshotUrl} espn name={weekly.player.name} src={weekly.player.headshotUrl} />}
-            team={playerTeamId ?? ""}
-            colors={[nbaTeamColor(playerTeamId ?? ""), nbaTeamSecondaryColor(playerTeamId ?? "")]}
-            logo={nbaTeamLogoSrc(playerTeamId ?? "")}
-            identity={`${weekly.player.team} · ${weekly.player.position}`}
-            context={`${nbaSpotlightWeekLabel(weekly.weekStart, weekly.weekEnd)} · ${weekly.player.gamesPlayed} GAMES · WEEKLY AVG`}
-            stats={weekly.player.stats}
-            video={weekly.player.highlightUrl}
-            channel={weekly.player.channelUrl}
-          />
-        ) : (
-          <section className="nba-hq-owner__player" aria-label="NBA Player Spotlight">
-            <div className="nba-hq-owner__weekly-pending">
-              <span>PLAYER SPOTLIGHT</span><h3>First weekly selection in progress</h3>
-            </div>
-          </section>
-        )}
-
-        <section className="nba-hq-owner__team" aria-label="NBA Team of the Week" style={weekly ? { "--nba-week-team": nbaTeamColor(weekly.team.teamId) } as CSSProperties : undefined}>
-          <header><h3>TEAM OF THE WEEK</h3>{weekly ? <small>{nbaSpotlightWeekLabel(weekly.weekStart, weekly.weekEnd)}</small> : null}</header>
-          {weekly ? (
-            <a href={weekly.team.profileUrl} target="_blank" rel="noreferrer" className="nba-hq-owner__team-link" aria-label={`View ${weekly.team.name} 2026–27 season on Basketball Reference`}>
-              <img src={weekly.team.logoUrl} alt="" loading="lazy"/>
-              <div className="nba-hq-owner__team-copy">
-                <div className="nba-hq-owner__team-identity">
-                  <strong>{weekly.team.name}</strong>
-                  {weekly.team.seasonRecord && weekly.team.conferenceSeed && weekly.team.conference ? (
-                    <span className="nba-hq-owner__team-standing" aria-label={`Season ${weekly.team.seasonRecord}, #${weekly.team.conferenceSeed} ${weekly.team.conference === "WEST" ? "West" : "East"}`}>
-                      <b>{weekly.team.seasonRecord}</b>
-                      <b>#{weekly.team.conferenceSeed} {weekly.team.conference === "WEST" ? "WEST" : "EAST"}</b>
-                    </span>
-                  ) : null}
-                </div>
-                <small>{weekly.team.record} THIS WEEK</small>
-                <div className="nba-hq-owner__team-stats">
-                  <span><b>{weekly.team.ppg}</b><small>PPG</small></span>
-                  <span><b>{weekly.team.netMargin}</b><small>AVG MARGIN</small></span>
-                  <span><b>{weekly.team.fgPct ?? "—"}</b><small>FG%</small></span>
-                  <span><b>{weekly.team.threePct ?? "—"}</b><small>3P%</small></span>
-                </div>
-              </div>
-            </a>
-          ) : <p className="nba-hq-owner__team-pending">The week's best team will appear here after verified final games are collected.</p>}
-        </section>
+        </div>
       </section>
 
       {!hideChampionship ? (

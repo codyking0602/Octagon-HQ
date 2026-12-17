@@ -1,3 +1,4 @@
+import { SkcsHome, type HomeCard } from "./SkcsHome";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getSupabaseClient } from "../../lib/supabase";
@@ -7,11 +8,11 @@ import { ShaneContenderBadge, shaneContenderForSlug } from "../picks/ShaneConten
 import { FighterThumbnail } from "../picks/FighterThumbnail";
 import { WatchFighterPhoto } from "./ShanesWatchlistCard";
 
-export function SkcsFightWeek({ showCountdown = true }: { showCountdown?: boolean } = {}) {
+export function SkcsFightWeek({ showCountdown = true, home }: { showCountdown?: boolean; home?: HomeCard } = {}) {
   const [matches,setMatches] = useState<SkcsMatch[]>([]);
   useEffect(() => {
     const client=getSupabaseClient();
-    if (!client) return;
+    if (!client || home?.signedIn === false) return;
     const controller=new AbortController();
     const refresh=async () => {
       try {
@@ -25,7 +26,8 @@ export function SkcsFightWeek({ showCountdown = true }: { showCountdown?: boolea
     void refresh();
     const interval=setInterval(()=>void refresh(), 5*60_000);
     return () => { clearInterval(interval); controller.abort(); };
-  },[]);
+  },[home?.signedIn]);
+  if (home) return <><SkcsHome home={home} matches={home.signedIn ? matches : []} />{home.signedIn && matches.length > 0 && showCountdown ? <NextNumberedUfcEvent canControl={false} /> : null}</>;
   if (!matches.length) return null;
   return <>
     {matches.map(m => {

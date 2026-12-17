@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PicksRow } from "./HomeEntries";
 import { Link } from "react-router-dom";
 import { useOptionalPlayChallenges } from "../challenges/ChallengeProvider";
 import { challengeIsHidden, type PlayChallenge } from "../challenges/challengeModel";
@@ -18,9 +19,8 @@ import { footballSpotlightForDisplay } from "./footballSpotlightPresentation";
 import { footballTeamSportsReferenceUrl, sportsReferenceTeamIdentity } from "./footballTeamSportsReference";
 import { footballPlayerSportsReferenceUrl } from "./footballPlayerSportsReference";
 import type { PickBout, PickEvent, PickHistory, PickSummary } from "../picks/picksModel";
-import { eventPicksLocked, groupRankLabel, pickProgress, pickRecord } from "../picks/picksModel";
+import { eventPicksLocked, pickProgress, pickRecord } from "../picks/picksModel";
 import { picksSeasonStandings } from "../picks/picksSeasonStandings";
-import type { DailyChallengeChampionshipSnapshot } from "../play/dailyChallengeChampionship";
 import {
   FOOTBALL_BASE_SPOTLIGHT_PAIR_ID,
   FOOTBALL_PLAYER_SPOTLIGHT_PAIRS,
@@ -150,11 +150,6 @@ export function footballHqTeamPresentationFor(name: string) {
     logoTreatment: HOME_WHITE_LOGO_TEAMS.has(canonicalName) ? "white" as const : "full-color" as const,
     logoInset: canonicalName === "Tennessee",
   };
-}
-
-function standingLabel(rank: number, standings: readonly { rank: number }[]) {
-  const label = groupRankLabel(rank, standings);
-  return label.startsWith("T-") ? label : `#${label}`;
 }
 
 function isCollegeGame(weightClass: string) {
@@ -463,6 +458,32 @@ function FeaturedGameRow({
   const secondLabel = featuredGameTeamLabel(fullTeamNameForGame(game, secondTeam), secondTeam.name);
 
   const level = isCollegeGame(game.weightClass) ? "CFB" : "NFL";
+  if (compact) {
+    const sides = [firstTeam, secondTeam].map((team, i) => {
+      const url = footballTeamSportsReferenceUrl(team.name, level, event.season);
+      const brand = i ? secondPresentation : firstPresentation;
+      const logo = logoForTeam(game, team);
+      const mark = <>
+        {logo && <img className="hn-watermark" aria-hidden="true" alt="" src={logo} loading="lazy" />}
+        <TeamMark logoUrl={logo} name={team.name} logoTreatment={brand.logoTreatment} logoInset={brand.logoInset} />
+      </>;
+      return url ? <a className="hn-team" href={url} target="_blank" rel="noopener noreferrer"
+        aria-label={`Open ${event.season} ${team.name} Sports Reference page`}>{mark}</a> : <span className="hn-team">{mark}</span>;
+    });
+    const names = [firstLabel, secondLabel].map(team => level === "NFL" && team.nickname ? team.nickname : team.name);
+    return <article className="hn-feature hn-game" style={{
+      "--away": firstPresentation.color, "--home": secondPresentation.color,
+    } as CSSProperties}>
+      {sides[0]}
+      <Link className="hn-middle" to={`/football/picks?matchup=${encodeURIComponent(breakdown.id)}`}
+        aria-label={`Open matchup breakdown for ${breakdown.title}`}>
+        <span className="hn-label">{level} · Game of the week</span>
+        <strong data-long={names.join("").length > 16}>{names[0]} <i>{/ at /i.test(breakdown.title) ? "at" : "vs"}</i> {names[1]}</strong>
+        <small>{footballDateTimeLabel(breakdown.kickoffAt ?? game.locksAt ?? event.startsAt)}</small>
+      </Link>
+      {sides[1]}
+    </article>;
+  }
 
   return (
     <article className="football-hq-game-row">
@@ -472,18 +493,18 @@ function FeaturedGameRow({
         aria-label={`Open matchup breakdown for ${breakdown.title}`}
       />
       <div className="football-hq-game-row__main">
-        <span>{compact ? level : label}</span>
+        <span>{label}</span>
         <div className="football-hq-game-row__teams">
           <FeaturedGameTeamPill team={firstTeam} game={game} presentation={firstPresentation}
-            name={firstLabel.name} nickname={compact ? "" : firstLabel.nickname} level={level} season={event.season} />
-          {!compact ? <b aria-hidden="true">VS</b> : null}
+            name={firstLabel.name} nickname={firstLabel.nickname} level={level} season={event.season} />
+          <b aria-hidden="true">VS</b>
           <FeaturedGameTeamPill team={secondTeam} game={game} presentation={secondPresentation}
-            name={secondLabel.name} nickname={compact ? "" : secondLabel.nickname} level={level} season={event.season} />
+            name={secondLabel.name} nickname={secondLabel.nickname} level={level} season={event.season} />
         </div>
       </div>
       <div className="football-hq-game-row__meta">
         <strong><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18" /></svg>{footballDateTimeLabel(breakdown.kickoffAt ?? game.locksAt ?? event.startsAt)}</strong>
-        <b aria-hidden="true">{compact ? "›" : <>BREAKDOWN <span>→</span></>}</b>
+        <b aria-hidden="true">BREAKDOWN <span>→</span></b>
       </div>
     </article>
   );
@@ -518,12 +539,13 @@ export function FootballHq({
   history,
   summary,
   compactPreview = false,
+  chooser,
+  profileId,
+  videoUrl,
   loading,
   error,
   signedIn,
   dailyChallenge,
-  weeklyGames = null,
-  weeklyGamesLoading = false,
   playerPhotoSources = {},
   canManagePlayerPhoto = false,
   onManagePlayerPhoto,
@@ -533,12 +555,13 @@ export function FootballHq({
   history: PickHistory;
   summary: PickSummary;
   compactPreview?: boolean;
+  chooser?: ReactNode;
+  profileId?: string;
+  videoUrl?: string | null;
   loading: boolean;
   error: string;
   signedIn: boolean;
   dailyChallenge: ReactNode;
-  weeklyGames?: DailyChallengeChampionshipSnapshot | null;
-  weeklyGamesLoading?: boolean;
   playerPhotoSources?: FootballSpotlightPhotoSources | Readonly<Partial<Record<FootballSpotlightKind, string | null>>>;
   canManagePlayerPhoto?: boolean;
   onManagePlayerPhoto?: () => void;
@@ -574,18 +597,62 @@ export function FootballHq({
     : publishedSport ? publishedSport.spotlight.photo_asset_path
     : activePairPhotos[activeSpotlightKind] ?? null;
 
+  const featuredMatchups = featuredFootballGamesForEvent(event, published ?? null);
+  const season = event?.season ?? history?.season ?? new Date().getFullYear();
+  const playerSpotlight = (
+      <div style={{ opacity: published === undefined && !memorial ? 0 : 1 }}>
+        <PlayerSpotlight
+          spotlight={activeSpotlight}
+          spotlightKind={activeSpotlightKind}
+          photoSource={activeSpotlightPhoto}
+          memorial={memorial}
+          canManagePhoto={!memorial && canManagePlayerPhoto}
+          onManagePhoto={memorial ? undefined : onManagePlayerPhoto}
+        />
+      </div>
+  );
+  const postseason = spotlightNow.valueOf() >= Date.parse("2026-12-07T00:00:00Z")
+    && spotlightNow.valueOf() < Date.parse("2027-01-26T12:00:00Z") ? (
+    <section className="surface-card football-hq-postseason" aria-label="College football postseason">
+      <header><small>COLLEGE FOOTBALL · POSTSEASON</small><strong>THE ROAD TO THE TITLE</strong></header>
+      <div>
+        <Link to="/football/picks?competition=bowl"><b>Bowl Mania</b><small>36 games · Pick winners</small></Link>
+        <Link to="/football/picks?competition=cfp"><b>CFP Bracket</b><small>12 teams · 4 rounds</small></Link>
+      </div>
+    </section>
+  ) : null;
+  if (compactPreview) {
+    return <section className="hn-sport home-sport-hq football-hq--compact-preview" data-sport="football"
+      data-testid="home-section" data-home-section="football-hq" aria-label="Football HQ">
+      <header className="hn-heading">
+        <div className="hn-choice"><h2>FOOTBALL HQ</h2>{chooser}</div>
+        <span>{event?.name.match(/week \d+/i)?.[0] ?? "NFL · CFB"}</span>
+      </header>
+      <div className="hn-layout">
+        <div className="hn-entries">
+          <PicksRow sport="football" {...{ event, selections, history, summary, loading, error, signedIn, profileId }} />
+          {dailyChallenge}
+        </div>
+        <div className="hn-features">
+          {playerSpotlight}
+          {featuredMatchups.map(({breakdown, game}) =>
+            <FeaturedGameRow key={breakdown.id} event={event!} breakdown={breakdown} game={game} compact />)}
+        </div>
+      </div>
+      {incomingFootballChallenges > 0 && <Link className="hn-turn" to="/football#challenge-center">
+        Football matchups · {incomingFootballChallenges} pending ›</Link>}
+      {videoUrl && <a className="hn-turn" href={videoUrl} target="_blank" rel="noopener noreferrer">Watch event video ↗</a>}
+      {postseason}
+    </section>;
+  }
+
   const progress = pickProgress(event, selections);
   const progressPercent = progress.total ? Math.round(progress.completed / progress.total * 100) : 0;
-  const remaining = Math.max(0, progress.total - progress.completed);
-  const settledSeasonPicks = summary.correct + summary.incorrect;
-  const seasonWinPercentage = settledSeasonPicks > 0
-    ? Math.round(100 * summary.correct / settledSeasonPicks) : null;
+
   const locked = event ? eventPicksLocked(event) : false;
   const standings = picksSeasonStandings(history, "football");
   const standing = standings.find((item) => item.isCurrentUser) ?? null;
-  const rank = standing ? standingLabel(standing.rank, standings) : "";
-  const featuredMatchups = featuredFootballGamesForEvent(event, published ?? null);
-  const season = event?.season ?? history?.season ?? new Date().getFullYear();
+  const remaining = Math.max(0, progress.total - progress.completed);
   const status = !signedIn
     ? "SIGN IN TO PLAY"
     : loading && !event
@@ -602,58 +669,23 @@ export function FootballHq({
 
   return (
     <section
-      className={`home-section home-sport-hq home-sport-hq--football home-section--football-hq${compactPreview ? " football-hq--compact-preview" : ""}`}
+      className="home-section home-sport-hq home-sport-hq--football home-section--football-hq"
       data-testid="home-section"
       data-home-section="football-hq"
       aria-label="Football HQ"
     >
       <header className="home-sport-hq__heading">
-        {compactPreview ? (
-          <>
-            <h2 className="football-hq__center-title">FOOTBALL HQ</h2>
-            {incomingFootballChallenges > 0 ? (
-              <Link className="football-hq__challenge-alert" to="/football#challenge-center"
-                aria-label={`${incomingFootballChallenges} outstanding Football challenge${incomingFootballChallenges === 1 ? "" : "s"}; open Challenge Center`}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 5.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4 3v-3a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M8 10h8m-8 4h5"/>
-                </svg>
-                <b>{incomingFootballChallenges > 9 ? "9+" : incomingFootballChallenges}</b>
-              </Link>
-            ) : null}
-          </>
-        ) : (
-          <>
             <div>
               <p className="eyebrow">FOOTBALL HQ</p>
               <h2>This week</h2>
             </div>
             <small>PICKS · COLLEGE · NFL</small>
-          </>
-        )}
       </header>
-
       <section className="surface-card home-event-card home-event-card--compact" aria-label="Football Picks and standing">
         <div className="home-event-card__topline">
           <p className="eyebrow">FOOTBALL PICKS</p>
-          {!compactPreview ? <span>{event ? locked ? "LOCKED" : "ACTIVE" : loading ? "LOADING" : error ? "UNAVAILABLE" : "WAITING"}</span> : null}
+          <span>{event ? locked ? "LOCKED" : "ACTIVE" : loading ? "LOADING" : error ? "UNAVAILABLE" : "WAITING"}</span>
         </div>
-        {compactPreview ? (
-          <div className="football-hq-compact-picks" aria-label="Football picks summary">
-            <div className="football-hq-compact-picks__completion">
-              <small>YOUR PICKS</small>
-              <strong>{signedIn && event ? `${progress.completed} OF ${progress.total}` : "—"}</strong>
-              {status !== "PICKS LOCKED" ? <span>{status}</span> : null}
-            </div>
-            <Link className="football-hq-compact-picks__record" to="/championship/football?tab=picks"
-              aria-label="Open Football Championship Picks leaderboard">
-              <small>{season} PICKS RECORD</small>
-              <strong>{signedIn ? pickRecord(summary) : "—"}</strong>
-              <span>{!signedIn ? "SIGN IN TO TRACK" : seasonWinPercentage === null ? "NO RESULTS YET" : `${seasonWinPercentage}% WIN RATE`}</span>
-            </Link>
-            <Link className="football-hq-compact-picks__action" to="/football/picks">{locked ? "VIEW PICKS →" : "OPEN PICKS →"}</Link>
-          </div>
-        ) : (
-          <>
         <div className="home-event-card__picks-grid">
           <div className="picks-progress" aria-label={`${progress.completed} of ${progress.total} football picks completed`}>
             <div>
@@ -674,33 +706,18 @@ export function FootballHq({
           </Link>
         </div>
         <Link className="secondary-action" to="/football/picks">OPEN PICKS →</Link>
-          </>
-        )}
       </section>
 
-      {spotlightNow.valueOf()>=Date.parse("2026-12-07T00:00:00Z")&&spotlightNow.valueOf()<Date.parse("2027-01-26T12:00:00Z")?<section className="surface-card football-hq-postseason" aria-label="College football postseason">
-        <header><small>COLLEGE FOOTBALL · POSTSEASON</small><strong>THE ROAD TO THE TITLE</strong></header>
-        <div><Link to="/football/picks?competition=bowl"><b>Bowl Mania</b><small>36 games · Pick winners</small></Link><Link to="/football/picks?competition=cfp"><b>CFP Bracket</b><small>12 teams · 4 rounds</small></Link></div>
-      </section>:null}
+      {postseason}
       {dailyChallenge}
 
-      <div style={{ opacity: published === undefined && !memorial ? 0 : 1 }}>
-        <PlayerSpotlight
-          spotlight={activeSpotlight}
-          spotlightKind={activeSpotlightKind}
-          photoSource={activeSpotlightPhoto}
-          memorial={memorial}
-          canManagePhoto={!memorial && canManagePlayerPhoto}
-          onManagePhoto={memorial ? undefined : onManagePlayerPhoto}
-        />
-      </div>
+      {playerSpotlight}
 
       {featuredMatchups.length ? (
         <section className="football-hq-games" aria-label="Football Games of the Week">
           <header>
-            <span>{compactPreview ? "FEATURED GAMES" : "TOP GAMES THIS WEEK"}</span>
-            {compactPreview ? <Link className="football-hq-games__schedule-link" to="/football/picks">SCHEDULE →</Link>
-              : <small>{event ? weekLabel(event) : "THIS WEEK"}</small>}
+            <span>TOP GAMES THIS WEEK</span>
+            <small>{event ? weekLabel(event) : "THIS WEEK"}</small>
           </header>
           <div className="football-hq-games__list">
             {featuredMatchups.map(({ breakdown, game }) => (
@@ -709,11 +726,10 @@ export function FootballHq({
                 event={event!}
                 breakdown={breakdown}
                 game={game}
-                compact={compactPreview}
               />
             ))}
           </div>
-          {!compactPreview ? <Link className="football-hq-games__schedule" to="/football/picks">VIEW FULL SCHEDULE →</Link> : null}
+          <Link className="football-hq-games__schedule" to="/football/picks">VIEW FULL SCHEDULE →</Link>
         </section>
       ) : null}
     </section>

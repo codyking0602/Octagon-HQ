@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { readVerifiedNbaWeekly } from "./nbaWeeklySpotlight";
 import { nbaTeamColor, nbaTeamSecondaryColor } from "./nbaTeamBranding";
 const homepage = readFileSync("src/features/home/HomePage.tsx", "utf8");
+const shared = readFileSync("src/features/home/HomeEntries.tsx", "utf8");
 const owner = readFileSync("src/features/nba/NbaOwnerHomeHq.tsx", "utf8");
 const css = readFileSync("src/styles/nba-owner-home.css", "utf8");
 const router = readFileSync("src/app/router.tsx", "utf8");
@@ -10,7 +11,7 @@ const nav = readFileSync("src/components/BottomNavigation.tsx", "utf8");
 describe("NBA HQ released regular-season presentation", () => {
   it("shows the same public NBA Daily state to owners and visitors on Home", () => {
     expect(homepage).not.toContain('<NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} />');
-    expect(homepage).toContain('<NbaOwnerHomeHq profileId={profileId} signedIn={signedIn} hideChampionship />');
+    expect(homepage).toContain('<NbaOwnerHomeHq key={profileId} profileId={profileId} signedIn={signedIn}');
     expect(homepage).not.toContain("nbaHqOwnerPreview");
     expect(owner).not.toContain("allowOwnerDailyPreview");
     expect(owner).not.toContain("nba_preview");
@@ -20,13 +21,13 @@ describe("NBA HQ released regular-season presentation", () => {
     expect(owner).not.toContain('"/nba/play"');
     expect(owner).toContain('to="/nba/picks"');
     expect(owner).toContain('to="/championship/nba"');
-    expect(owner).toContain('"STARTS OCT 29"');
+    expect(owner).toContain('"Starts Oct 29"');
     expect(owner).toContain('nbaCanAccessReleasedGames(day)');
   });
   it("routes Home NBA Play and Picks to registered pages, including prelaunch", () => {
     expect(owner).toContain('const dailyLink = dailyEnabled ? "/nba/today" : "/nba";');
-    expect(owner).toContain('<Link to={dailyLink} className="nba-hq-owner__daily"');
-    expect(owner).toContain('<Link to="/nba/picks">VIEW PICKS');
+    expect(owner).toContain('title={dailyLabel} to={dailyLink}');
+    expect(owner).toContain('<PicksEntry sport="nba" signedIn={signedIn} to="/nba/picks"');
     expect(owner).toContain('to="/championship/nba"');
     expect(router).toContain('path: "nba", element: <NbaPreviewGate><NbaPlayPage /></NbaPreviewGate>');
     expect(router).toContain('path: "nba/today", element: <NbaPreviewGate><NbaOfficialDailyPage /></NbaPreviewGate>');
@@ -37,22 +38,22 @@ describe("NBA HQ released regular-season presentation", () => {
   });
   it("shows NBA's unlocked rank and canonical completed score like UFC, never a made-up rank", () => {
     expect(homepage).not.toContain('const rank = todayRank(leaderboard);');
-    expect(owner).toContain('dailyOverview.leaderboard?.unlocked');
-    expect(owner).toContain('entry.isCurrentUser');
+    expect(shared).toContain('completed && leaderboard?.unlocked');
+    expect(shared).toContain('e.isCurrentUser && e.profileId === profileId');
     expect(owner).not.toContain('ownLeaderboardEntry?.rank ?? null');
-    expect(owner).toContain('dailyOfficialDisplayScore(daily.projection, ownLeaderboardEntry?.normalizedScore)');
-    expect(owner).toContain('"Your result is saved."');
+    expect(shared).toContain('dailyOfficialDisplayScore(projection, own?.normalizedScore)');
+    expect(owner).toContain("leaderboard={dailyOverview.leaderboard}");
     expect(owner).toContain('enabled: signedIn && dailyEnabled, sport: "nba"');
     expect(owner).toContain('enabled: signedIn && dailyEnabled,');
-    expect(owner).toContain('FUTURES PICKS');
+    expect(owner).toContain("loadNbaHomePicks(profileId)");
   });
-  it("opens Cup picks while keeping rehearsal off the public Home and Playoff picks scheduled", () => {
+  it("routes Futures and Cup entries while keeping rehearsal off public Home", () => {
     expect(owner).not.toContain("NBA_OFFICIAL_GAMES_RELEASE_READY");
     expect(owner).not.toContain("nbaOwnerPreviewDaily");
     expect(owner).toContain('sport: "nba"');
     expect(owner).toContain('to="/nba/picks"');
     expect(owner).toContain('to="/championship/nba"');
-    expect(owner).toContain("CUP PICKS OPEN · PLAYOFF PICKS IN APRIL");
+    expect(owner).toContain('NBA_FUTURES_LOCK_AT) ? "/nba/picks" : "/nba/cup"');
     expect(owner).toContain("nbaCanAccessReleasedGames(day)");
   });
   it("uses verified weekly data rather than placeholder numbers or fake videos", () => {
@@ -126,9 +127,9 @@ describe("locked NBA / Football Spotlight presentation parity", () => {
     expect(owner).toContain("nbaSpotlightWeekLabel(weekly.weekStart, weekly.weekEnd)");
     expect(owner).toContain("weekly.player.gamesPlayed");
     expect(owner).toContain("WEEKLY AVG");
-    expect(owner).toContain("nba-hq-owner__team-identity");
-    expect(owner).toContain("nba-hq-owner__team-standing");
-    expect(owner).toContain("{weekly.team.record} THIS WEEK");
+    expect(owner).toContain("weekly.team.name");
+    expect(owner).toContain("weekly.team.netMargin");
+    expect(owner).toContain("{weekly.team.record}</b><small>This week");
     expect(owner).not.toContain("AS OF");
     expect(owner).not.toContain("{weekly.team.seasonRecord} SEASON");
     expect(css).toContain("flex-wrap: wrap;");

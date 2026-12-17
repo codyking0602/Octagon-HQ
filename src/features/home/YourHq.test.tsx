@@ -56,7 +56,6 @@ const mocks = vi.hoisted(() => {
     },
     runtime: vi.fn(),
     overview: vi.fn(),
-    hqStreak: vi.fn(),
   };
 });
 
@@ -74,7 +73,6 @@ vi.mock("../play/useTodayChallengeRuntime", () => ({
 
 vi.mock("../play/useTodayChallengeOverview", () => ({
   useTodayChallengeOverview: (...args: unknown[]) => mocks.overview(...args),
-  useHqDailyChallengeStreak: (...args: unknown[]) => mocks.hqStreak(...args),
 }));
 
 const cody: ChallengeProfile = {
@@ -125,13 +123,7 @@ function renderHome() {
   return render(<MemoryRouter><SportProvider><HomePage /></SportProvider></MemoryRouter>);
 }
 
-function yourHqSection() {
-  const section = document.querySelector<HTMLElement>('[data-home-section="your-hq"]');
-  if (!section) throw new Error("Your HQ Home section was not rendered.");
-  return section;
-}
-
-describe("Home Your HQ", () => {
+describe("Home sport identity", () => {
   beforeEach(() => {
     window.localStorage.clear(); // Home selections now persist between mounts; isolate each test.
     vi.clearAllMocks();
@@ -168,17 +160,12 @@ describe("Home Your HQ", () => {
       error: null,
       refresh: vi.fn(),
     });
-    mocks.hqStreak.mockReturnValue({
-      streak: { currentStreak: 0, bestStreak: 0 },
-      loading: false,
-      error: null,
-      refresh: vi.fn(),
-    });
+
   });
 
-  it("offers the compact public Your HQ header and sport selector", () => {
+  it("keeps the sport selector and removes standalone Your HQ", () => {
     renderHome();
-    expect(screen.getByRole("heading", { name: "Your HQ" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Your HQ" })).not.toBeInTheDocument();
     const selector = screen.getByRole("combobox", { name: "Home sport" });
     expect(selector).toHaveValue("football");
     expect(screen.getByRole("region", { name: "Football HQ" })).toHaveClass("football-hq--compact-preview");
@@ -250,12 +237,12 @@ describe("Home Your HQ", () => {
     const footballCard = screen.getByRole("link", { name: /Open Football Weekly Challenge/i });
     expect(ufcCard).toHaveAttribute("href", "/play/blind-resume?mode=daily");
     expect(within(ufcCard).getByRole("heading", { name: "Blind Resume" })).toBeInTheDocument();
-    expect(within(ufcCard).getAllByText("IN PROGRESS").length).toBeGreaterThan(0);
+    expect(within(ufcCard).getAllByText("In progress").length).toBeGreaterThan(0);
     expect(footballCard).toHaveAttribute("href", "/football/today");
     expect(within(footballCard).getByRole("heading", { name: "Wavelength" })).toBeInTheDocument();
-    expect(within(footballCard).getByText("COMPLETED")).toBeInTheDocument();
+    expect(within(footballCard).getByText(/Completed/)).toBeInTheDocument();
     expect(within(footballCard).getByText((_, element) => element?.tagName === "STRONG" && element.textContent === "91/100")).toBeInTheDocument();
-    expect(within(footballCard).getByText("Your result is saved.")).toBeInTheDocument();
+    expect(footballCard.closest(".hn-entries")?.firstElementChild).toHaveAttribute("data-home-part", "picks");
   });
 
   it("keeps the canonical Football Daily game active on Home while Weekly Auction bids are required", () => {
@@ -293,189 +280,23 @@ describe("Home Your HQ", () => {
     const footballCard = screen.getByRole("link", { name: /Open Football Weekly Challenge/i });
     expect(footballCard).toHaveAttribute("href", "/football/today");
     expect(within(footballCard).getByRole("heading", { name: "Find the Leader" })).toBeInTheDocument();
-    expect(within(footballCard).getByText("READY")).toBeInTheDocument();
-    expect(within(footballCard).getByText("PLAY NOW")).toBeInTheDocument();
-    expect(within(footballCard).getByText("Ready when you are.")).toBeInTheDocument();
+    expect(within(footballCard).getByText("Play")).toBeInTheDocument();
+    expect(within(footballCard).getByText("Ready when you are")).toBeInTheDocument();
     expect(within(footballCard).queryByText(/UNAVAILABLE/i)).not.toBeInTheDocument();
     expect(within(footballCard).queryByText(/Weekly Auction/i)).not.toBeInTheDocument();
   });
 
-  it("uses the cross-sport HQ streak while preserving independent Picks records", () => {
+  it("removes the cross-sport stats panel while preserving independent Picks records", () => {
     mocks.identity.profile = cody;
-    mocks.picks.selections = { "ankalaev-guskov": "magomed-ankalaev" };
-    mocks.picks.summary = {
-      correct: 12,
-      incorrect: 8,
-      pending: 1,
-      eventsEntered: 4,
-      basePoints: 48,
-      lockBonus: 0,
-      totalPoints: 48,
-    };
-    mocks.picks.footballSummary = {
-      correct: 9,
-      incorrect: 3,
-      pending: 2,
-      eventsEntered: 3,
-      basePoints: 36,
-      lockBonus: 4,
-      totalPoints: 40,
-    };
-    mocks.picks.history = {
-      ...mocks.emptyHistory,
-      seasonStandings: [
-        {
-          rank: 1,
-          profileId: cody.id,
-          displayName: cody.displayName,
-          isCurrentUser: true,
-          correct: 12,
-          incorrect: 8,
-          missing: 0,
-          excluded: 0,
-          basePoints: 48,
-          lockBonus: 0,
-          totalPoints: 48,
-          eventsEntered: 4,
-        },
-        {
-          rank: 2,
-          profileId: "22222222-2222-4222-8222-222222222222",
-          displayName: "SHANE",
-          isCurrentUser: false,
-          correct: 10,
-          incorrect: 10,
-          missing: 0,
-          excluded: 0,
-          basePoints: 40,
-          lockBonus: 0,
-          totalPoints: 40,
-          eventsEntered: 4,
-        },
-      ],
-    };
-    mocks.picks.footballHistory = {
-      ...mocks.emptyHistory,
-      seasonStandings: [
-        {
-          rank: 1,
-          profileId: "22222222-2222-4222-8222-222222222222",
-          displayName: "SHANE",
-          isCurrentUser: false,
-          correct: 10,
-          incorrect: 2,
-          missing: 0,
-          excluded: 0,
-          basePoints: 42,
-          lockBonus: 2,
-          totalPoints: 44,
-          eventsEntered: 3,
-        },
-        {
-          rank: 3,
-          profileId: cody.id,
-          displayName: cody.displayName,
-          isCurrentUser: true,
-          correct: 9,
-          incorrect: 3,
-          missing: 0,
-          excluded: 0,
-          basePoints: 46,
-          lockBonus: 4,
-          totalPoints: 50,
-          eventsEntered: 3,
-        },
-      ],
-    };
-    mocks.overview.mockImplementation((options: { sport?: string }) => {
-      const football = options.sport === "football";
-      return {
-        configured: true,
-        standings: {
-          playerCount: 2,
-          currentUserRank: football ? 2 : 1,
-          currentUserWins: football ? 9 : 12,
-          currentWeekStart: "2026-09-15",
-          currentWeekEnd: "2026-09-21",
-          entries: [
-            {
-              rank: 1,
-              profileId: cody.id,
-              displayName: cody.displayName,
-              initials: "CK",
-              avatarPhotoData: null,
-              wins: football ? 9 : 12,
-              played: 12,
-              averageScore: football ? 82 : 86,
-              currentStreak: football ? 5 : 2,
-              bestStreak: football ? 7 : 4,
-              gameAverages: {
-                findLeader: 84,
-                wavelength: 82,
-                blindResume: 86,
-                blindRank5: null,
-                keep4Cut4: null,
-                hitTheNumber: 80,
-                whoAmI: 88,
-              },
-              isCurrentUser: true,
-              weeklyRank: 1,
-              weeklyWins: 2,
-              weeklyPlayed: 3,
-              weeklyAverageScore: 88,
-              weeklyTitles: football ? 2 : 1,
-            },
-            {
-              rank: 2,
-              profileId: "22222222-2222-4222-8222-222222222222",
-              displayName: "SHANE",
-              initials: "SH",
-              avatarPhotoData: null,
-              wins: 8,
-              played: 12,
-              averageScore: 80,
-              currentStreak: 1,
-              bestStreak: 3,
-              gameAverages: {
-                findLeader: 78,
-                wavelength: 80,
-                blindResume: 82,
-                blindRank5: null,
-                keep4Cut4: null,
-                hitTheNumber: 77,
-                whoAmI: 84,
-              },
-              isCurrentUser: false,
-              weeklyRank: 2,
-              weeklyWins: 1,
-              weeklyPlayed: 3,
-              weeklyAverageScore: 80,
-              weeklyTitles: football ? 1 : 3,
-            },
-          ],
-        },
-        streak: football
-          ? { currentStreak: 5, bestStreak: 7 }
-          : { currentStreak: 2, bestStreak: 4 },
-        leaderboard: null,
-        standingsLoading: false,
-        leaderboardLoading: false,
-        loading: false,
-        error: null,
-        refresh: vi.fn(),
-      };
-    });
-    mocks.hqStreak.mockReturnValue({
-      streak: { currentStreak: 7, bestStreak: 11 },
-      loading: false,
-      error: null,
-      refresh: vi.fn(),
-    });
-
+    mocks.picks.event = null;
+    mocks.picks.summary = { ...mocks.emptySummary, correct: 12, incorrect: 8, pending: 1 };
+    mocks.picks.footballSummary = { ...mocks.emptySummary, correct: 9, incorrect: 3, pending: 2 };
     renderHome();
 
     fireEvent.change(screen.getByRole("combobox", { name: "Home sport" }), { target: { value: "all" } });
-    expect(screen.queryByText("7 DAY DAILY STREAK")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Your HQ" })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "UFC HQ" })).getByText("60% win rate")).toBeVisible();
+    expect(within(screen.getByRole("region", { name: "Football HQ" })).getByText("75% win rate")).toBeVisible();
     expect(screen.queryByRole("region", { name: "Championship standings" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Football HQ" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "UFC HQ" })).toBeInTheDocument();
@@ -512,15 +333,15 @@ describe("Home Your HQ", () => {
     expect(screen.queryByText("CHAMPIONSHIP · 2026 SEASON")).not.toBeInTheDocument();
     const sport = screen.getByRole("combobox", { name: "Home sport" });
     expect(sport).toHaveValue("football");
-    fireEvent.change(sport, { target: { value: "all" } });
+    fireEvent.change(screen.getByRole("combobox", {name: "Home sport"}), { target: { value: "all" } });
     expect(screen.getByRole("region", { name: "Football HQ" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "UFC HQ" })).toBeInTheDocument();
 
-    fireEvent.change(sport, { target: { value: "football" } });
+    fireEvent.change(screen.getByRole("combobox", {name: "Home sport"}), { target: { value: "football" } });
     expect(screen.getByRole("region", { name: "Football HQ" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "UFC HQ" })).not.toBeInTheDocument();
 
-    fireEvent.change(sport, { target: { value: "ufc" } });
+    fireEvent.change(screen.getByRole("combobox", {name: "Home sport"}), { target: { value: "ufc" } });
     expect(screen.getByRole("region", { name: "UFC HQ" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Football HQ" })).not.toBeInTheDocument();
   });
