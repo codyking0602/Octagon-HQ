@@ -1,5 +1,5 @@
 import {expect,it} from "vitest";
-import {buildApprovedFindLeaderWeeklySetup,type ApprovedFindLeaderRound} from "./findLeaderPremierWeeklySetup";
+import {buildApprovedFindLeaderWeeklySetup,buildUfcPremierFindLeaderSource,type ApprovedFindLeaderRound} from "./findLeaderPremierWeeklySetup";
 import {buildFootballDailyPersistenceSetup} from "./footballDailyPublicationFindLeader";
 import {buildNbaFindLeaderDailyPublication} from "../nba/nbaFindLeaderDailyPublication";
 import {buildOfficialDailySetup} from "./todaysChallengeRuntime";
@@ -51,4 +51,16 @@ it("accepts a distinct official UFC pair without altering the existing projectio
  }).find(Boolean)!;
  expect(good.out.publicSetup).toEqual(good.source.publicSetup);
  expect(good.out.privateGradingEvidence).toEqual(good.source.privateGradingEvidence);
+});
+
+it("rebuilds a seeded UFC source with a cutoff and publishes only its safe projection",()=>{
+  const cutoff="2026-12-01",definition="title-fights-all-time";
+  const seed=`ufc-premier-pilot-${definition}-0`;
+  const setup=buildUfcPremierFindLeaderSource(cutoff,definition,seed);
+  expect(setup.publicSetup.context).toContain("A fighter must have been eligible");
+  expect(setup.publicSetup.context).toContain(`Results through ${cutoff}`);
+  expect(setup.setupKey).not.toContain(seed);
+  expect(JSON.stringify(setup.publicSetup)).not.toMatch(/"leader_id"|"leader_value"|"value"/);
+  expect(()=>buildUfcPremierFindLeaderSource(cutoff,definition,"unregistered-seed")).toThrow(/descriptor/);
+  expect(()=>buildUfcPremierFindLeaderSource("2026-02-30",definition,seed)).toThrow(/descriptor/);
 });

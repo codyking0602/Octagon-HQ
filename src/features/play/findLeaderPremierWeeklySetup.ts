@@ -1,8 +1,10 @@
 import {buildNbaFindLeaderDailyPublication} from "../nba/nbaFindLeaderDailyPublication";
 import {buildFootballDailyPersistenceSetup} from "./footballDailyPublicationFindLeader";
-import {buildOfficialDailySetup, type OfficialDailySetupPublication} from "./todaysChallengeRuntime";
+import {buildOfficialDailySetup, serializeUfcFindLeaderBoard, type OfficialDailySetupPublication} from "./todaysChallengeRuntime";
 import {OFFICIAL_SCORE_CONTRACT_VERSION} from "./officialScoreContract";
 import {buildTwoGameDailyPublication} from "./dailyTwoGameRuntime";
+import {buildFindLeaderBoard,findLeaderQuestions} from "./findLeaderEngine";
+import {stableLineupHash} from "./lineupModel";
 
 type League = "NFL" | "CFB" | "NBA" | "UFC";
 type Row = Readonly<{id:string;name:string;displayName?:string;value:number}>;
@@ -15,6 +17,8 @@ type RawChild = {
 };
 export type ApprovedFindLeaderRound = Readonly<{
   league:League; sourceDay:string; sourceOrdinal?:number; sourceRound:0|1;
+  readonly sourceSeed?:string;
+  readonly sourceDefinitionId?:string;
   /** Immutable binding to the official builder output and certified scope. */
   sourceSetupKey:string; question:string; context:string; leaderId:string;
   candidates:readonly Readonly<{id:string;value:number}>[];
@@ -28,9 +32,41 @@ const isDate = (value:string) => /^\d{4}-\d\d-\d\d$/.test(value) &&
 const named = (row:Row) => (row.displayName ?? row.name).normalize("NFKD")
   .replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+\d{4}$/,"").replace(/[^a-z0-9]/g,"");
 
-const sourceFor = (entry: ApprovedFindLeaderRound) => {
+const seededScopes: Readonly<Record<string,string>> = {
+  "first-round-ufc-finishes-all-time":" Only official UFC wins by KO, TKO or submission in round one count.",
+  "title-fights-all-time":" Includes interim UFC divisional titles. A fighter must have been eligible to win or retain the title; BMF and non-UFC titles do not count.",
+};
+
+/** Rebuild a specifically reviewed lineup, not a Daily date or a fresh draw. */
+export function buildUfcPremierFindLeaderSource(sourceDay:string, definitionId:string, seed:string) {
+  const source = findLeaderQuestions.find(row=>row.id===definitionId);
+  if (!isDate(sourceDay) || !source || !Object.prototype.hasOwnProperty.call(seededScopes,definitionId)
+    || !seed.startsWith(`ufc-premier-pilot-${definitionId}-`)
+    || !/^\d{1,6}$/.test(seed.slice(`ufc-premier-pilot-${definitionId}-`.length))) {
+    throw new Error("Invalid UFC Premier Find the Leader source descriptor.");
+  }
+  const board = buildFindLeaderBoard({...source,through:sourceDay},seed,sourceDay);
+  if (!board) throw new Error("No exact lineup for this UFC Premier Find the Leader source.");
+  // Keep the selection seed out of the public projection, including the key.
+  const lineup = stableLineupHash(board.candidates.map(row=>row.id).join("|")).toString(16);
+  return serializeUfcFindLeaderBoard({...board, context:`${board.context}${seededScopes[definitionId]} Results through ${sourceDay}.`},
+    `${board.version}:${sourceDay}:${definitionId}:premier:${lineup}`);
+}
+
+const sourceFor = (entry: ApprovedFindLeaderRound, day:string) => {
   if (!isDate(entry.sourceDay) || (entry.sourceRound !== 0 && entry.sourceRound !== 1)) {
     throw new Error("Invalid Find the Leader source descriptor.");
+  }
+  if (entry.sourceSeed !== undefined || entry.sourceDefinitionId !== undefined) {
+    if (entry.league !== "UFC" || !entry.sourceSeed || !entry.sourceDefinitionId || entry.sourceDay >= day) {
+      throw new Error("UFC Premier Find the Leader source must have a complete, past cutoff.");
+    }
+    const child = buildUfcPremierFindLeaderSource(entry.sourceDay,entry.sourceDefinitionId,entry.sourceSeed);
+    return {
+      setup_key:child.setupKey,content_version:child.contentVersion,scoring_version:child.scoringVersion,
+      public_setup:child.publicSetup as RawChild["public_setup"],reveal_setup:child.revealSetup as RawChild["reveal_setup"],
+      private_setup_evidence:child.privateSetupEvidence,private_grading_evidence:child.privateGradingEvidence,
+    };
   }
   const from = entry.league === "NFL" || entry.league === "CFB"
     ? buildFootballDailyPersistenceSetup(entry.sourceDay,sourceVersions.football,"find_leader")
@@ -58,7 +94,7 @@ export function buildApprovedFindLeaderWeeklySetup(
   }
   const identities = new Set<string>(), metrics = new Set<string>();
   const bind = (entry:ApprovedFindLeaderRound):OfficialDailySetupPublication => {
-    const round = sourceFor(entry); const pub = round.public_setup; const reveal = round.reveal_setup;
+    const round = sourceFor(entry,day); const pub = round.public_setup; const reveal = round.reveal_setup;
     const rows = reveal.candidates;
     const ids = rows.map(row=>row.id);
     const leader = rows.find(row=>row.id===reveal.leader_id);
