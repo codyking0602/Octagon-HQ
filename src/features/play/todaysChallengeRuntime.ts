@@ -14,6 +14,7 @@ import {
 import { createUfcWhoAmIRound } from "../games/ufcWhoAmIAuthority";
 import {
   FIND_LEADER_DAILY_CONTENT_VERSION,
+  type FindLeaderBoard,
   findLeaderDailyContentVersionForDay,
   buildFindLeaderBoard,
   dailyFindLeaderBoard,
@@ -288,6 +289,14 @@ function secondFindLeaderBoard(day: string) {
 function buildFindLeaderSetup(day: string, gameIndex = 0): OfficialDailySetupPublication {
   const board = gameIndex === 0 ? dailyFindLeaderBoard(day) : secondFindLeaderBoard(day);
   if (!board) throw new Error(`Find the Leader could not build the official ${day} board.`);
+  return serializeUfcFindLeaderBoard(board);
+}
+
+/** Canonical projection shared by legacy Daily and certified Weekly snapshots. */
+export function serializeUfcFindLeaderBoard(
+  board: FindLeaderBoard,
+  setupKey = `${board.version}:${board.day}:${board.definitionId}`,
+): OfficialDailySetupPublication {
   const candidates = board.candidates.map((candidate) => ({
     id: candidate.id,
     name: candidate.name,
@@ -303,7 +312,7 @@ function buildFindLeaderSetup(day: string, gameIndex = 0): OfficialDailySetupPub
   }));
 
   return {
-    setupKey: `${board.version}:${day}:${board.definitionId}`,
+    setupKey,
     contentVersion: board.version,
     scoringVersion: OFFICIAL_DAILY_SCORING_VERSION,
     publicSetup: {

@@ -687,6 +687,28 @@ async function resolveInteractiveDaily(
   };
 }
 
+// Existing materializers hand off only the canonical Premier version. No
+// lookup of private setup JSON or fallback to a legacy game on a failed RPC.
+async function publishPremierWeekly(
+  admin: SupabaseClient, sport: "ufc" | "football" | "nba",
+  day: string, scheduleVersion: string, expectedGame: string,
+) {
+  const response = await admin.rpc("publish_certified_premier_weekly_board", {
+    p_sport: sport, p_day: day, p_version: scheduleVersion, p_game: expectedGame,
+  });
+  if (response.error) throw new Error("The certified Premier Weekly board could not be published.");
+  const result = requiredRecord(response.data, "Premier Weekly publication");
+  if (result.central_day !== day || result.schedule_version !== scheduleVersion
+    || result.game_type !== expectedGame || result.fallback_reason !== null) {
+    throw new Error("The certified Premier Weekly publication does not match its descriptor.");
+  }
+  return {
+    dailyChallengeId: requiredString(result.id, "Premier Weekly board id"),
+    centralDay: day, scheduleVersion, gameType: expectedGame as OfficialDailyGameType,
+    fallbackReason: null, created: true,
+  };
+}
+
 async function materializeToday(admin: SupabaseClient, at?: string) {
   const prepared = await admin.rpc("prepare_daily_two_game_cutover", { p_sport: "ufc" });
   if (prepared.error) {
@@ -727,6 +749,10 @@ async function materializeToday(admin: SupabaseClient, at?: string) {
       fallbackReason: typeof request.fallback_reason === "string" ? request.fallback_reason : null,
       created: false,
     };
+  }
+
+  if (scheduleVersion === "ufc-weekly-premier-v1") {
+    return publishPremierWeekly(admin, "ufc", day, scheduleVersion, expectedGame);
   }
 
   let gameType = expectedGame;
@@ -820,6 +846,10 @@ async function materializeFootballToday(admin: SupabaseClient, at?: string) {
     };
   }
 
+  if (scheduleVersion === "football-weekly-premier-v1") {
+    return publishPremierWeekly(admin, "football", day, scheduleVersion, expectedGame);
+  }
+
   const publicationHistory = expectedGame === "who_am_i"
     ? await whoAmIPublicationHistory(admin, "football", day)
     : expectedGame === "average_fan"
@@ -904,6 +934,9 @@ async function materializeNbaToday(admin: SupabaseClient, at?: string, preview =
       gameType: requiredString(request.published_game, "NBA published Daily game"),
       created: false,
     };
+  }
+  if (!preview && scheduleVersion === "nba-weekly-premier-v1") {
+    return publishPremierWeekly(admin, "nba", day, scheduleVersion, gameType);
   }
   // Daily publication is rare but must not exceed Edge CPU on a cold start.
   // Who Am I loads only its canonical round authorship, not all nine NBA banks.

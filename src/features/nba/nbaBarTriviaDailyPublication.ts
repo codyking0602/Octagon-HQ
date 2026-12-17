@@ -1,8 +1,9 @@
 import type { OfficialDailySetupPublication } from "../play/todaysChallengeRuntime";
-import { BAR_TRIVIA_MAX_SCORE, createBarTriviaState, type BarTriviaQuestion } from "../games/barTriviaEngine";
-import { BAR_TRIVIA_DAILY_SCORING_VERSION } from "../play/barTriviaDailyRuntime";
-import { stableLineupHash } from "../play/lineupModel";
+import { BAR_TRIVIA_MAX_SCORE, createBarTriviaState, pickBarTriviaDoubleRound, type BarTriviaDoubleRound, type BarTriviaQuestion } from "../games/barTriviaEngine";
+import { BAR_TRIVIA_DAILY_SCORING_VERSION, buildApprovedBarTriviaWeeklyRun } from "../play/barTriviaDailyRuntime";
+import { stableLineupHash, seededLineupRandom } from "../play/lineupModel";
 import { buildNbaBarTriviaDailyBoard } from "./nbaBarTriviaDailyRotation";
+import { NBA_BAR_TRIVIA_QUESTION_BANK } from "./nbaBarTriviaQuestionBank";
 
 export const NBA_BAR_TRIVIA_DAILY_CONTENT_VERSION = "nba-bar-trivia-server-v1";
 
@@ -16,9 +17,30 @@ function publicQuestion(question: BarTriviaQuestion) {
 
 export function barTriviaPublication(day: string, scheduleVersion: string, ordinal: number): OfficialDailySetupPublication {
   const { questions, doubleRound } = buildNbaBarTriviaDailyBoard(ordinal, day);
+  return publishBarTriviaBoard(day, scheduleVersion, ordinal, questions, doubleRound);
+}
+
+export function approvedNbaBarTriviaWeeklyPublication(
+  day: string, scheduleVersion: string, ordinal: number, approvedQuestionIds: readonly string[],
+): OfficialDailySetupPublication {
+  if (!Number.isSafeInteger(ordinal) || ordinal < 0) throw new Error("NBA Bar Trivia Premier Weekly ordinal is invalid.");
+  const run = buildApprovedBarTriviaWeeklyRun(NBA_BAR_TRIVIA_QUESTION_BANK, "nba", day, scheduleVersion, approvedQuestionIds);
+  const doubleRound = pickBarTriviaDoubleRound(seededLineupRandom(
+    "nba-bar-trivia-premier-weekly-v1", scheduleVersion, day, "double-round",
+  ));
+  const safeRun = run.map((question,index)=>({...question,id:`premier-bar-trivia-q${index+1}`}));
+  const publication = publishBarTriviaBoard(day, scheduleVersion, ordinal, safeRun, doubleRound, run.map(q=>q.id));
+  return {...publication,privateSetupEvidence:{...publication.privateSetupEvidence,source_question_ids:run.map(q=>q.id)}};
+}
+
+function publishBarTriviaBoard(
+  day: string, scheduleVersion: string, ordinal: number,
+  questions: readonly BarTriviaQuestion[], doubleRound: BarTriviaDoubleRound,
+  proofIds: readonly string[] = questions.map(q=>q.id),
+): OfficialDailySetupPublication {
   const initial = createBarTriviaState(doubleRound);
   const proof = `${NBA_BAR_TRIVIA_DAILY_CONTENT_VERSION}:${stableLineupHash(
-    [scheduleVersion, day, ordinal, doubleRound, ...questions.map(q => q.id)].join("|"),
+    [scheduleVersion, day, ordinal, doubleRound, ...proofIds].join("|"),
   )}`;
 
   return {

@@ -196,7 +196,60 @@ export function buildBarTriviaDailySetup(
   day: string,
   scheduleVersion: string,
 ): OfficialDailySetupPublication {
-  const run = dailyBarTriviaRun(league, day, scheduleVersion);
+  return publishBarTriviaSetup(league, day, scheduleVersion, dailyBarTriviaRun(league, day, scheduleVersion));
+}
+
+/** The candidate catalog is supplied only by the canonical server-side league builder. */
+export function buildApprovedBarTriviaWeeklyRun(
+  bank: readonly BarTriviaQuestion[],
+  league: Exclude<BarTriviaLeague, "mlb">,
+  day: string,
+  scheduleVersion: string,
+  approvedQuestionIds: readonly string[],
+): readonly BarTriviaQuestion[] {
+  const scope = league === "nfl" || league === "cfb" ? "football" : league;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : new Date(NaN);
+  if (scheduleVersion !== `${scope}-weekly-premier-v1` || !Number.isFinite(date.getTime())
+    || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1
+    || approvedQuestionIds.length !== 10 || new Set(approvedQuestionIds).size !== 10) {
+    throw new Error("Bar Trivia Premier Weekly descriptor or board size is invalid.");
+  }
+  const selected = new Set(approvedQuestionIds);
+  const questions = bank.filter(q => q.league === league && q.contentType === "evergreen" && selected.has(q.id));
+  if (questions.length !== selected.size) {
+    throw new Error("Bar Trivia Premier Weekly has unknown or ineligible content.");
+  }
+  const run = buildBarTriviaRun(questions, league, {
+    random: seededLineupRandom("bar-trivia-premier-weekly-v1", league, scheduleVersion, day, "questions"),
+    now: date,
+    currentEventTarget: 0,
+    strictRecentNoRepeat: true,
+  });
+  if (run.length !== 10 || new Set(run.map(q => q.id)).size !== selected.size || run.some(q => !selected.has(q.id))) {
+    throw new Error("Bar Trivia Premier Weekly did not bind the exact approved board.");
+  }
+  return run;
+}
+
+export function buildApprovedBarTriviaWeeklySetup(
+  league: "ufc" | "nfl" | "cfb",
+  day: string,
+  scheduleVersion: string,
+  approvedQuestionIds: readonly string[],
+): OfficialDailySetupPublication {
+  const run = buildApprovedBarTriviaWeeklyRun(BAR_TRIVIA_QUESTION_BANK, league, day, scheduleVersion, approvedQuestionIds);
+  const safeRun = run.map((question,index)=>({...question,id:`premier-bar-trivia-q${index+1}`}));
+  const publication = publishBarTriviaSetup(league, day, scheduleVersion, safeRun, run.map(q=>q.id));
+  return {...publication,privateSetupEvidence:{...publication.privateSetupEvidence,source_question_ids:run.map(q=>q.id)}};
+}
+
+function publishBarTriviaSetup(
+  league: BarTriviaLeague,
+  day: string,
+  scheduleVersion: string,
+  run: readonly BarTriviaQuestion[],
+  proofIds: readonly string[] = run.map(q=>q.id),
+): OfficialDailySetupPublication {
   const contentVersion = barTriviaContentVersion(league);
   const doubleRound = pickBarTriviaDoubleRound(seededLineupRandom(
     contentVersion,
@@ -207,7 +260,7 @@ export function buildBarTriviaDailySetup(
   ));
   const initial = createBarTriviaState(doubleRound);
   const proof = `${contentVersion}:${stableLineupHash(
-    `${league}|${scheduleVersion}|${day}|${run.map((question) => question.id).join("|")}|${doubleRound}`,
+    `${league}|${scheduleVersion}|${day}|${proofIds.join("|")}|${doubleRound}`,
   )}`;
 
   return {
