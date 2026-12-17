@@ -42,7 +42,7 @@ declare
   v_msg text;
 begin
   select jsonb_agg('fixture-a-'||i order by i),jsonb_agg('fixture-b-'||i order by i),
-    jsonb_agg('higher' order by i),
+    jsonb_agg('higher'::text order by i),
     jsonb_agg(jsonb_build_object('question_id','fixture-a-'||i,'choice',case when i<8 then 'higher' else 'lower' end) order by i),
     jsonb_agg(jsonb_build_object('question_id','fixture-b-'||i,'choice',case when i<6 then 'higher' else 'lower' end) order by i),
     jsonb_agg(jsonb_build_object('question_id','fixture-b-'||i,'choice','higher') order by i)
