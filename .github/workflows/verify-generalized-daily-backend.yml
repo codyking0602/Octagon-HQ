@@ -74,6 +74,7 @@ on:
       - "supabase/migrations/202612310164_sports_feud_daily_launch.sql"
       - "supabase/migrations/202612310207_bar_trivia_daily_rotation.sql"
       - "supabase/migrations/202612312101_premier_weekly_certified_storage.sql"
+      - "supabase/migrations/202612312102_premier_weekly_calendar.sql"
       - "supabase/tests/premier_weekly_certified_storage.sql"
       - "supabase/tests/generalized_todays_challenge_backend.sql"
       - "supabase/tests/daily_challenge_runtime_progress.sql"

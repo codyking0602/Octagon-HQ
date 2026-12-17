@@ -1,4 +1,14 @@
 begin;
+-- Hold Sunday for staging, then step the transaction to Monday and Sunday.
+-- Other timestamps retain the real Chicago conversion for the DST checks.
+create or replace function private.daily_challenge_central_day(
+  p_at timestamptz default now()
+) returns date language sql stable set search_path = '' as $clock$
+  select case when p_at = now() then coalesce(nullif(current_setting('premier.fixture_day',true),'')::date,
+    (p_at at time zone 'America/Chicago')::date) else (p_at at time zone 'America/Chicago')::date end;
+$clock$;
+select set_config('premier.fixture_day','2027-01-03',true);
+
 do $proof$
 declare
   v_payload constant jsonb := '{"fixture":true}';
@@ -6,6 +16,8 @@ declare
     'wavelength','average_fan','find_leader','sports_feud','higher_lower','bar_trivia'];
   v_idx int;
   v_msg text;
+  v_receipt jsonb;
+  v_second_receipt jsonb;
 begin
   if has_table_privilege('anon','private.premier_weekly_boards','SELECT')
      or has_table_privilege('authenticated','private.premier_weekly_boards','SELECT')
@@ -27,7 +39,7 @@ begin
   end;
   for v_idx in 0..11 loop
     insert into private.premier_weekly_boards values ('ufc-weekly-premier-v1',v_idx,'ufc',
-      v_cycle[v_idx+1],format('test-ufc-%s',v_idx),'test-content','test-score',v_payload,'{}','{}','{}');
+      v_cycle[v_idx+1],format('test-ufc-%s',v_idx),'test-content','play-official-score-v1',v_payload,'{}','{}','{}');
     insert into private.premier_weekly_boards values ('nba-weekly-premier-v1',v_idx,'nba',
       v_cycle[v_idx+1],format('test-nba-%s',v_idx),'test-content','test-score',v_payload,'{}','{}','{}');
   end loop;
@@ -51,12 +63,39 @@ begin
   end if;
   perform set_config('request.jwt.claim.role','service_role',true);
   begin
-    perform public.publish_certified_premier_weekly_board('ufc',current_date,'ufc-weekly-premier-v1','millionaire');
+    perform public.publish_certified_premier_weekly_board('ufc','2027-01-04','ufc-weekly-premier-v1','millionaire');
     raise exception 'A sealed release published without canonical activation';
   exception when raise_exception then
     get stacked diagnostics v_msg = message_text;
     if v_msg <> 'Premier Weekly descriptor is not the canonical active or next opening' then raise; end if;
   end;
+  perform private.install_sealed_premier_weekly_schedule('ufc-weekly-premier-v1',repeat('a',64));
+  if private.daily_challenge_active_day('2027-01-03','ufc') <> date '2026-12-28'
+     or private.daily_challenge_active_day('2027-01-10','ufc') <> date '2027-01-04'
+     or private.daily_challenge_expected_game('ufc-weekly-premier-v1','2027-01-11') <> 'average_fan'
+     or private.premier_weekly_write_allowed('2027-01-03','2027-01-04','ufc-weekly-premier-v1') is distinct from false
+     or private.premier_weekly_write_allowed('2027-01-10','2027-01-04','ufc-weekly-premier-v1') is distinct from true
+     or private.premier_weekly_write_allowed('2027-01-11','2027-01-04','ufc-weekly-premier-v1') is distinct from false
+     or private.premier_weekly_write_allowed('2027-01-10','2027-01-04','ufc-weekly-v1') is not null
+     or private.daily_challenge_central_day(timestamptz '2027-03-15 04:59:59+00') <> date '2027-03-14'
+     or private.daily_challenge_central_day(timestamptz '2027-03-15 05:00:00+00') <> date '2027-03-15' then
+    raise exception 'Premier Weekly changeover or real write boundary is incorrect';
+  end if;
+  begin
+    perform public.publish_daily_challenge_setup('2027-01-04','ufc-weekly-premier-v1','millionaire',
+      'test-ufc-0','test-content','play-official-score-v1',v_payload,'{}','{}','{"tampered":true}',null);
+    raise exception 'Tampered setup entered the official publisher';
+  exception when raise_exception then
+    get stacked diagnostics v_msg = message_text;
+    if v_msg <> 'Premier Weekly publication differs from the sealed board' then raise; end if;
+  end;
+  v_receipt := public.publish_certified_premier_weekly_board('ufc','2027-01-04','ufc-weekly-premier-v1','millionaire');
+  perform set_config('premier.fixture_day','2027-01-04',true);
+  v_second_receipt := public.publish_certified_premier_weekly_board('ufc','2027-01-04','ufc-weekly-premier-v1','millionaire');
+  if v_receipt->>'id' is null or v_receipt is distinct from v_second_receipt
+     or v_receipt->>'schedule_version' <> 'ufc-weekly-premier-v1' or v_receipt ? 'private_grading_evidence' then
+    raise exception 'Premier Weekly production identity or receipt projection is incorrect';
+  end if;
   begin
     insert into private.premier_weekly_boards values
       ('ufc-weekly-premier-v1',12,'ufc','millionaire','test-forbidden','test','test','{}','{}','{}','{}');
