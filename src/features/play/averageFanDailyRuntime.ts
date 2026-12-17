@@ -329,7 +329,11 @@ export function buildApprovedAverageFanWeeklySetup(
     || !averageFanQuestionEligibleForFinal(finalQuestion, date.toISOString())) {
     throw new Error("Average Fan Premier Weekly question grades or Final are invalid.");
   }
-  return publishAverageFanSetup(scope, sport, day, scheduleVersion, questions, finalQuestion);
+  const safeQuestions = questions.map((question,index)=>({...question,id:`premier-average-fan-q${index+1}`}));
+  const safeFinal = {...finalQuestion,id:"premier-average-fan-final"};
+  const publication = publishAverageFanSetup(scope, sport, day, scheduleVersion, safeQuestions, safeFinal, {questionIds:approved.questionIds,finalQuestionId:approved.finalQuestionId});
+  return {...publication,privateSetupEvidence:{...publication.privateSetupEvidence,source_question_ids:[...approved.questionIds],
+    source_final_question_id:approved.finalQuestionId}};
 }
 
 function publishAverageFanSetup(
@@ -339,6 +343,7 @@ function publishAverageFanSetup(
   scheduleVersion: string,
   questions: readonly AverageFanQuestion[],
   finalQuestion: AverageFanQuestion,
+  proofBinding?: {readonly questionIds:readonly string[];readonly finalQuestionId:string},
 ): OfficialDailySetupPublication {
   const questionIds = questions.map((question) => question.id);
   const proof = `${AVERAGE_FAN_DAILY_CONTENT_VERSION}:${stableLineupHash([
@@ -347,8 +352,8 @@ function publishAverageFanSetup(
     sport,
     scheduleVersion,
     day,
-    ...questionIds,
-    finalQuestion.id,
+    ...(proofBinding?.questionIds ?? questionIds),
+    proofBinding?.finalQuestionId ?? finalQuestion.id,
   ].join("|"))}`;
 
   return {

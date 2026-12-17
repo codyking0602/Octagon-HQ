@@ -20,7 +20,9 @@ describe("offline Premier Weekly board compiler", () => {
     const ids = Object.values(nbaWeek.groups).flat().map(row => row.id).sort();
     expect(built.setupKey).toContain("nba-weekly-premier-v1:2027-01-04");
     const questions = built.privateSetupEvidence.questions as { id: string }[];
-    expect(questions.map(q => q.id).sort()).toEqual(ids);
+    expect((built.privateSetupEvidence.source_question_ids as string[]).slice().sort()).toEqual(ids);
+    expect(questions.map(q => q.id)).toEqual(questions.map((_,i)=>`premier-bar-trivia-q${i+1}`));
+    expect(JSON.stringify(built.publicSetup)).not.toContain(ids[0]);
     expect(built.publicSetup.initial_state).toMatchObject({current_question: expect.not.objectContaining({answer: expect.anything()})});
   });
 

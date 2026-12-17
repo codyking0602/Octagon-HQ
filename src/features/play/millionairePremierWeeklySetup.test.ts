@@ -16,7 +16,7 @@ describe("the exact approved Millionaire run in a non-Daily date slot", () => {
     expect(publication.publicSetup.time_bank_ms).toBeGreaterThan(0);
     expect(publication.publicSetup.questions).toHaveLength(8);
     expect(publication.publicSetup.questions).not.toEqual(expect.arrayContaining([expect.objectContaining({correctChoiceId: expect.anything()})]));
-    expect(published.map(q => q.id)).toEqual(ids);
+    expect(published.map(q => q.id)).toEqual(ids.map((_,index)=>`premier-millionaire-q${index+1}`));
     for (const question of published) {
       expect(question.fiftyFifty.survivorChoiceIds).toContain(question.correctChoiceId);
       expect(question.fiftyFifty.removalChoiceIds).not.toContain(question.correctChoiceId);

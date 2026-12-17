@@ -26,6 +26,15 @@ describe("approved Who Am I Weekly publication", () => {
     ]));
     const children = board.privateSetupEvidence.rounds as Array<{private_setup_evidence: Record<string,unknown>}>;
     expect(children.map(r => r.private_setup_evidence.hidden_subject_id)).toEqual([id1,id2]);
+    expect(board.privateSetupEvidence.source_clue_ids).toEqual([first.clueIds,second.clueIds]);
+    const publicJson = JSON.stringify(board.publicSetup);
+    expect(publicJson).toContain("premier-wai-r1-c1");
+    expect(publicJson).not.toContain(first.clueIds[0]);
+    expect(publicJson).not.toContain(second.clueIds[0]);
+    expect(publicJson).not.toContain("premier-wai-r2-c1");
+    expect(board.publicSetup.rounds).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({initial_state: expect.anything()}),
+    ]));
     expect(() => buildApprovedWhoAmIWeeklySetup("2027-01-04",version,[
       {...first, clueIds:[...first.clueIds].reverse()},second,
     ])).toThrow();

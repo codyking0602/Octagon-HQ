@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import {
   FOOTBALL_WAVELENGTH_CALIBRATION_VERSION, FOOTBALL_WAVELENGTH_CATALOG_VERSION,
   footballWavelengthPlayableClues, footballWavelengthThemeFamilyForCategory,
@@ -26,6 +27,8 @@ interface PoolReceipt {
   readonly sport: PremierWavelengthSport;
   readonly catalog: string;
   readonly clueIds: readonly string[];
+  /** 32 random private bytes, hex encoded; persist with offline certification only. */
+  readonly releaseNonce: string;
 }
 
 export function premierWavelengthCanonicalCatalogVersion(sport: PremierWavelengthSport): string {
@@ -68,6 +71,7 @@ export function buildApprovedWavelengthWeeklySetup(
   if (scheduleVersion !== `${sport}-weekly-premier-v1` || !Number.isFinite(date.getTime())
       || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1
       || receipt.policy !== PREMIER_WAVELENGTH_POLICY || receipt.sport !== sport || receipt.catalog !== catalog
+      || !/^[a-f0-9]{64}$/.test(receipt.releaseNonce)
       || receipt.clueIds.length !== approved.length || receipt.clueIds.some((id, index) => id !== approved[index]?.id)) {
     throw new Error("Descriptor or approved Premier Wavelength calibration receipt does not match.");
   }
@@ -88,11 +92,15 @@ export function buildApprovedWavelengthWeeklySetup(
     throw new Error("Approved Premier Wavelength pool does not cover all ten rating bands.");
   }
 
+  // Use separate private draws for scoring targets and selector randomness.
+  // A public schedule/date is not enough to derive either target.
+  const draw = (attempt:number,label:string) => createHmac("sha256",Buffer.from(receipt.releaseNonce,"hex"))
+    .update([PREMIER_WAVELENGTH_POLICY,scheduleVersion,day,attempt,label].join("|")).digest();
   for (let attempt = 0; attempt < 32; attempt++) {
-    const seed = [PREMIER_WAVELENGTH_POLICY, scheduleVersion, day, attempt].join("|");
+    const seed = draw(attempt,"selector").toString("hex");
     const random = seededLineupRandom(seed, "open");
-    const firstTarget = Math.floor(random() * 100) + 1;
-    const secondDraw = Math.floor(random() * 99) + 1;
+    const firstTarget = draw(attempt,"target-1").readUInt32BE(0) % 100 + 1;
+    const secondDraw = draw(attempt,"target-2").readUInt32BE(0) % 99 + 1;
     const secondTarget = secondDraw >= firstTarget ? secondDraw + 1 : secondDraw;
     const first = selectPremierWavelengthClue(pool, firstTarget + (random() > 0.5 ? 3 : -3), firstTarget, random, [], null);
     let second: PremierWavelengthClue;

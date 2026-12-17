@@ -237,9 +237,10 @@ export function buildApprovedBarTriviaWeeklySetup(
   scheduleVersion: string,
   approvedQuestionIds: readonly string[],
 ): OfficialDailySetupPublication {
-  return publishBarTriviaSetup(
-    league, day, scheduleVersion, buildApprovedBarTriviaWeeklyRun(BAR_TRIVIA_QUESTION_BANK, league, day, scheduleVersion, approvedQuestionIds),
-  );
+  const run = buildApprovedBarTriviaWeeklyRun(BAR_TRIVIA_QUESTION_BANK, league, day, scheduleVersion, approvedQuestionIds);
+  const safeRun = run.map((question,index)=>({...question,id:`premier-bar-trivia-q${index+1}`}));
+  const publication = publishBarTriviaSetup(league, day, scheduleVersion, safeRun, run.map(q=>q.id));
+  return {...publication,privateSetupEvidence:{...publication.privateSetupEvidence,source_question_ids:run.map(q=>q.id)}};
 }
 
 function publishBarTriviaSetup(
@@ -247,6 +248,7 @@ function publishBarTriviaSetup(
   day: string,
   scheduleVersion: string,
   run: readonly BarTriviaQuestion[],
+  proofIds: readonly string[] = run.map(q=>q.id),
 ): OfficialDailySetupPublication {
   const contentVersion = barTriviaContentVersion(league);
   const doubleRound = pickBarTriviaDoubleRound(seededLineupRandom(
@@ -258,7 +260,7 @@ function publishBarTriviaSetup(
   ));
   const initial = createBarTriviaState(doubleRound);
   const proof = `${contentVersion}:${stableLineupHash(
-    `${league}|${scheduleVersion}|${day}|${run.map((question) => question.id).join("|")}|${doubleRound}`,
+    `${league}|${scheduleVersion}|${day}|${proofIds.join("|")}|${doubleRound}`,
   )}`;
 
   return {

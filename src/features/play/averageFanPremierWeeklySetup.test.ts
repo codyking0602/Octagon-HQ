@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { OfficialDailyRuntimeContext } from "./todaysChallengeRuntime";
 import { AVERAGE_FAN_CONTENT_BANKS } from "../games/averageFanContentBanks";
-import { buildApprovedAverageFanWeeklySetup } from "./averageFanDailyRuntime";
+import { advanceAverageFanDailyRuntime, buildApprovedAverageFanWeeklySetup } from "./averageFanDailyRuntime";
 
 function example(sport: keyof typeof AVERAGE_FAN_CONTENT_BANKS) {
   const bank = AVERAGE_FAN_CONTENT_BANKS[sport];
@@ -17,15 +18,39 @@ describe("binding approved Average Fan content to Weekly publication", () => {
   ] as const)("serializes exact %s content through the canonical public, private and reveal shapes", (sport, version) => {
     const selected = example(sport);
     const published = buildApprovedAverageFanWeeklySetup(sport, "2027-01-04", version, selected);
-    expect(published.privateSetupEvidence.question_ids).toEqual(selected.questionIds);
-    expect(published.privateSetupEvidence.final_question_id).toBe(selected.finalQuestionId);
+    expect(published.privateSetupEvidence.source_question_ids).toEqual(selected.questionIds);
+    expect(published.privateSetupEvidence.source_final_question_id).toBe(selected.finalQuestionId);
     expect(published.publicSetup.sport).toBe(sport);
     expect(published.publicSetup.board).toHaveLength(8);
+    expect(JSON.stringify(published.publicSetup)).not.toContain(selected.questionIds[0]);
+    expect(published.privateSetupEvidence.question_ids).toEqual(selected.questionIds.map((_,i)=>`premier-average-fan-q${i+1}`));
     expect(published.publicSetup.board).not.toEqual(expect.arrayContaining([
       expect.objectContaining({answer: expect.anything()}),
     ]));
-    expect(published.revealSetup.final_question).toMatchObject({id: selected.finalQuestionId, answer: expect.any(String)});
+    expect(published.revealSetup.final_question).toMatchObject({id: "premier-average-fan-final", answer: expect.any(String)});
     expect(published.scoringVersion).toBe("average-fan-score-v2");
+    let c:OfficialDailyRuntimeContext = {
+      gameType:"average_fan",...published,submissionState:{},
+      publicState:published.publicSetup.initial_state as Record<string,unknown>,
+    };
+    const step=(action:Record<string,unknown>)=>{
+      const r=advanceAverageFanDailyRuntime(c,action);
+      c={...c,publicState:r.publicState,submissionState:r.submissionState};
+      return r;
+    };
+    step({fan:"cody"});
+    expect(()=>step({question_id:selected.questionIds[0]})).toThrow();
+    for(const q of published.privateSetupEvidence.questions as {id:string;answer:string}[]){
+      step({question_id:q.id});
+      step({answer:q.answer});
+      step({continue:true});
+    }
+    step({final_decision:"go"});
+    const last=published.privateSetupEvidence.final_question as {answer:string};
+    const done=step({answer:last.answer});
+    expect(done.complete).toBe(true);
+    expect(done.finalSubmission).toMatchObject({final_question_id:"premier-average-fan-final",final_outcome:"correct"});
+
   });
   it("refuses missing, duplicate, wrong-league, ineligible, or mismatched board evidence", () => {
     const pick = example("cfb");

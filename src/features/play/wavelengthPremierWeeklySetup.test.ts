@@ -20,6 +20,7 @@ const fixtures = (sport: PremierWavelengthSport, ids: string[]) => ({
   receipt: {
     reference: "test-only-calibration-receipt", policy: PREMIER_WAVELENGTH_POLICY,
     sport, catalog: premierWavelengthCanonicalCatalogVersion(sport), clueIds: ids,
+    releaseNonce: "4a".repeat(32),
   },
 });
 
@@ -80,6 +81,20 @@ describe("frozen Premier Weekly Wavelength", () => {
     delete evidence.premier_wavelength_pool;
     expect(() => step(tampered as never, { guess: 50 })).toThrow(/Premier Wavelength/);
     expect(() => buildApprovedWavelengthWeeklySetup(sport, day, schedule, items.slice(1), receipt)).toThrow(/receipt/);
+  });
+
+  it("requires private entropy and does not return the nonce or targets in either initial projection", () => {
+    const ids = approvedWavelengthCatalog.map(x=>x.id);
+    const {items,receipt}=fixtures("ufc",ids);
+    const schedule="ufc-weekly-premier-v1";
+    const a=buildApprovedWavelengthWeeklySetup("ufc",day,schedule,items,receipt);
+    const b=buildApprovedWavelengthWeeklySetup("ufc",day,schedule,items,{...receipt,releaseNonce:"bc".repeat(32)});
+    expect(a.setupKey).toBe(b.setupKey);
+    expect(a.privateGradingEvidence).not.toEqual(b.privateGradingEvidence);
+    expect(JSON.stringify(a.publicSetup)).not.toContain(receipt.releaseNonce);
+    expect(JSON.stringify(a.privateSetupEvidence)).not.toContain(receipt.releaseNonce);
+    expect(JSON.stringify(a.publicSetup)).not.toMatch(/"target"|"seed"|releaseNonce/);
+    expect(()=>buildApprovedWavelengthWeeklySetup("ufc",day,schedule,items,{...receipt,releaseNonce:"too-short"})).toThrow(/receipt/);
   });
 
   it("rejects exact-list certification for retired UFC clues and conflicting fact keys", () => {

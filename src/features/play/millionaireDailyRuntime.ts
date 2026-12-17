@@ -529,8 +529,11 @@ export function buildApprovedMillionaireWeeklySetup(
   }
   const run = balanceRun(approvedRun, ordinal);
   assertMillionaireRun(run);
-  return millionairePublicationFromRun(league, day, scheduleVersion, ordinal, (ordinal % 3) + 1, run,
+  const safeRun = run.map((question,index)=>({...question,id:`premier-millionaire-q${index+1}`}));
+  assertMillionaireRun(safeRun);
+  const publication = millionairePublicationFromRun(league, day, scheduleVersion, ordinal, (ordinal % 3) + 1, safeRun,
     league === "nba" ? MILLIONAIRE_DAILY_CONTENT_VERSION : MILLIONAIRE_FUTURE_EDITORIAL_CONTENT_VERSION);
+  return {...publication,privateSetupEvidence:{...publication.privateSetupEvidence,source_question_ids:[...approvedQuestionIds]}};
 }
 
 export function buildMillionaireDailySetup(

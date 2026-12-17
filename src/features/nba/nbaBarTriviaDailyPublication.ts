@@ -28,16 +28,19 @@ export function approvedNbaBarTriviaWeeklyPublication(
   const doubleRound = pickBarTriviaDoubleRound(seededLineupRandom(
     "nba-bar-trivia-premier-weekly-v1", scheduleVersion, day, "double-round",
   ));
-  return publishBarTriviaBoard(day, scheduleVersion, ordinal, run, doubleRound);
+  const safeRun = run.map((question,index)=>({...question,id:`premier-bar-trivia-q${index+1}`}));
+  const publication = publishBarTriviaBoard(day, scheduleVersion, ordinal, safeRun, doubleRound, run.map(q=>q.id));
+  return {...publication,privateSetupEvidence:{...publication.privateSetupEvidence,source_question_ids:run.map(q=>q.id)}};
 }
 
 function publishBarTriviaBoard(
   day: string, scheduleVersion: string, ordinal: number,
   questions: readonly BarTriviaQuestion[], doubleRound: BarTriviaDoubleRound,
+  proofIds: readonly string[] = questions.map(q=>q.id),
 ): OfficialDailySetupPublication {
   const initial = createBarTriviaState(doubleRound);
   const proof = `${NBA_BAR_TRIVIA_DAILY_CONTENT_VERSION}:${stableLineupHash(
-    [scheduleVersion, day, ordinal, doubleRound, ...questions.map(q => q.id)].join("|"),
+    [scheduleVersion, day, ordinal, doubleRound, ...proofIds].join("|"),
   )}`;
 
   return {
