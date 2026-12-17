@@ -4,6 +4,7 @@ import {
   FAMILY_FEUD_FAST_MONEY_RAW_MAX,
   FAMILY_FEUD_FAST_MONEY_TIME_MS,
   FAMILY_FEUD_MAIN_ALSO_ACCEPTED_POINTS,
+  FAMILY_FEUD_MAIN_BOARD_COUNT,
   FAMILY_FEUD_MAIN_BOARD_MAX,
   FAMILY_FEUD_MAIN_RAW_MAX,
   FAMILY_FEUD_RAW_MAX,
@@ -277,6 +278,47 @@ function proofFor(
     pack.id,
     questionSignature,
   ].join("|");
+}
+
+/** Schedules a trusted, already-approved ordered pack using canonical scoring. */
+export function buildApprovedSportsFeudWeeklySetup(
+  league: "ufc" | "nfl" | "cfb" | "nba",
+  day: string,
+  scheduleVersion: string,
+  approved: { readonly main: readonly string[]; readonly fast: readonly string[]; readonly pack: FamilyFeudPack },
+): FamilyFeudDailyPublication {
+  const scope = league === "nfl" || league === "cfb" ? "football" : league;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : new Date(NaN);
+  if (scheduleVersion !== `${scope}-weekly-premier-v1` || !Number.isFinite(date.getTime())
+    || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1 || approved.pack.sport !== scope
+    || approved.main.length !== FAMILY_FEUD_MAIN_BOARD_COUNT
+    || approved.fast.length !== FAMILY_FEUD_FAST_MONEY_QUESTION_COUNT
+    || approved.pack.mainBoards.some((question, index) => approved.main[index] !== question.id)
+    || approved.pack.fastMoney.some((question, index) => approved.fast[index] !== question.id)
+    || [...approved.main, ...approved.fast].some((id) => !id.startsWith(`${league}-`))) {
+    throw new Error("Sports Feud Premier Weekly descriptor or content binding is invalid.");
+  }
+  const entities = new Map(approved.pack.entities.map((entity) => [entity.id, entity]));
+  for (const question of [...approved.pack.mainBoards, ...approved.pack.fastMoney]) {
+    const owners = new Map<string, string>();
+    const ids = [...question.answers.map((answer) => answer.entityId), ...(question.alsoAcceptedEntityIds ?? [])];
+    for (const id of ids) {
+      const entity = entities.get(id);
+      if (!entity) throw new Error("Sports Feud Premier Weekly accepted entity is missing.");
+      for (const value of [entity.displayName, ...(entity.aliases ?? [])]) {
+        const key = normalizeFamilyFeudInput(value);
+        const previous = owners.get(key);
+        if (!key || (previous && previous !== id)) {
+          throw new Error("Sports Feud Premier Weekly has an ambiguous accepted answer.");
+        }
+        owners.set(key, id);
+      }
+    }
+  }
+  return buildFamilyFeudDailySetup({
+    ...approved.pack,
+    id: `sports-feud-premier-${league}-${day}-${approved.pack.id}`,
+  }, day, scheduleVersion);
 }
 
 export function buildFamilyFeudDailySetup(
