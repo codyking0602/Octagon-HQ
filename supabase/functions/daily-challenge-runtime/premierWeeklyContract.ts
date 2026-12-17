@@ -1,3 +1,4 @@
+import { premierWeeklySportForVersion, type PremierWeeklyVersion } from "./premierWeeklyIdentity.ts";
 /**
  * Server-side release contract only. An approved manifest and a matching
  * server-owned schedule descriptor are required; importing this module does
@@ -11,8 +12,7 @@ export const PREMIER_WEEKLY_ROTATION = [
 
 export type PremierWeeklyGame = typeof PREMIER_WEEKLY_ROTATION[number];
 export type PremierWeeklyLeague = "ufc" | "nfl" | "cfb" | "nba";
-export type PremierWeeklySport = "ufc" | "football" | "nba";
-export type PremierWeeklyVersion = `${PremierWeeklySport}-weekly-premier-v1`;
+export type { PremierWeeklySport, PremierWeeklyVersion } from "./premierWeeklyIdentity.ts";
 
 export interface PremierWeeklyItem {
   /** Canonical immutable source content ID (a ladder or comparison where appropriate). */
@@ -65,12 +65,8 @@ function nonblank(value: unknown): value is string {
 }
 
 function leaguesForVersion(version: string): readonly PremierWeeklyLeague[] | undefined {
-  switch (version) {
-    case "ufc-weekly-premier-v1": return ["ufc"];
-    case "football-weekly-premier-v1": return ["nfl", "cfb"];
-    case "nba-weekly-premier-v1": return ["nba"];
-    default: return undefined;
-  }
+  const sport = premierWeeklySportForVersion(version);
+  return sport === "football" ? ["nfl", "cfb"] : sport ? [sport] : undefined;
 }
 
 /** Never use elapsed UTC hours to choose a Chicago calendar week. */
@@ -156,3 +152,4 @@ export function premierWeeklySlotForDescriptor(
   }
   return slot;
 }
+

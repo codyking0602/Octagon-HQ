@@ -1,3 +1,4 @@
+import { isPremierWeeklyVersionFor } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import { createHmac } from "node:crypto";
 import {
   FOOTBALL_WAVELENGTH_CALIBRATION_VERSION, FOOTBALL_WAVELENGTH_CATALOG_VERSION,
@@ -68,7 +69,7 @@ export function buildApprovedWavelengthWeeklySetup(
 ): OfficialDailySetupPublication {
   const date = new Date(day + "T00:00:00Z");
   const catalog = premierWavelengthCanonicalCatalogVersion(sport);
-  if (scheduleVersion !== `${sport}-weekly-premier-v1` || !Number.isFinite(date.getTime())
+  if (!isPremierWeeklyVersionFor(scheduleVersion, sport) || !Number.isFinite(date.getTime())
       || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1
       || receipt.policy !== PREMIER_WAVELENGTH_POLICY || receipt.sport !== sport || receipt.catalog !== catalog
       || !/^[a-f0-9]{64}$/.test(receipt.releaseNonce)
@@ -135,3 +136,4 @@ export function buildApprovedWavelengthWeeklySetup(
   }
   throw new Error("Exact approved Premier Wavelength pool could not build a distinct two-game setup.");
 }
+

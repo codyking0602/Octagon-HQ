@@ -26,6 +26,17 @@ describe("offline Premier Weekly board compiler", () => {
     expect(built.publicSetup.initial_state).toMatchObject({current_question: expect.not.objectContaining({answer: expect.anything()})});
   });
 
+  it("uses a distinct successor identity without changing the bound source set", () => {
+    const first = buildPremierWeeklyOfflineBoard(nbaWeek, "nba", "2027-01-04", "nba-weekly-premier-v1", 0);
+    const next = buildPremierWeeklyOfflineBoard(nbaWeek, "nba", "2027-03-29", "nba-weekly-premier-v2", 0);
+    expect(next.setupKey).toContain("nba-weekly-premier-v2:2027-03-29");
+    expect(next.setupKey).not.toBe(first.setupKey);
+    expect((next.privateSetupEvidence.source_question_ids as string[]).slice().sort())
+      .toEqual((first.privateSetupEvidence.source_question_ids as string[]).slice().sort());
+    expect(() => buildPremierWeeklyOfflineBoard(nbaWeek, "nba", "2027-03-29", "nba-weekly-premier-v02", 0))
+      .toThrow("wrong sport");
+  });
+
   it("fails closed for an incomplete release, missing binding, and mismatched league", async () => {
     await expect(compilePremierWeeklyRelease({
       version: "nba-weekly-premier-v1", anchorMonday: "2027-01-04", certificationRef: "fixture", slots: [nbaWeek],
@@ -44,3 +55,4 @@ describe("offline Premier Weekly board compiler", () => {
     await expect(premierWeeklyDigest({ z: Infinity })).rejects.toThrow("Nonfinite");
   });
 });
+

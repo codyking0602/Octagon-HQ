@@ -1,3 +1,4 @@
+import { isPremierWeeklyVersionFor } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import { millionaireDailyPublicState } from "./millionaireDailyAdvance";
 export { advanceMillionaireDailyRuntime } from "./millionaireDailyAdvance";
 import {
@@ -516,7 +517,7 @@ export function buildApprovedMillionaireWeeklySetup(
 ): OfficialDailySetupPublication {
   const scope = league === "nfl" || league === "cfb" ? "football" : league;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : new Date(NaN);
-  if (scheduleVersion !== `${scope}-weekly-premier-v1` || !Number.isFinite(date.getTime())
+  if (!isPremierWeeklyVersionFor(scheduleVersion, scope) || !Number.isFinite(date.getTime())
     || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1
     || !Number.isSafeInteger(ordinal) || ordinal < 0) {
     throw new Error("Millionaire Premier Weekly descriptor is invalid.");
@@ -588,3 +589,4 @@ export function buildMillionaireCasualRun(league: "ufc" | "nfl" | "cfb", seed: s
   assertMillionaireRun(run);
   return run;
 }
+

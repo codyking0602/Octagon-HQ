@@ -1,3 +1,4 @@
+import { isPremierWeeklyVersionFor } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import {
   FAMILY_FEUD_BOARD_ANSWER_COUNT,
   FAMILY_FEUD_FAST_MONEY_QUESTION_COUNT,
@@ -289,7 +290,7 @@ export function buildApprovedSportsFeudWeeklySetup(
 ): FamilyFeudDailyPublication {
   const scope = league === "nfl" || league === "cfb" ? "football" : league;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : new Date(NaN);
-  if (scheduleVersion !== `${scope}-weekly-premier-v1` || !Number.isFinite(date.getTime())
+  if (!isPremierWeeklyVersionFor(scheduleVersion, scope) || !Number.isFinite(date.getTime())
     || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1 || approved.pack.sport !== scope
     || approved.main.length !== FAMILY_FEUD_MAIN_BOARD_COUNT
     || approved.fast.length !== FAMILY_FEUD_FAST_MONEY_QUESTION_COUNT
@@ -861,3 +862,4 @@ export function advanceFamilyFeudDailyCore(
     finalSubmission: final,
   };
 }
+

@@ -1,12 +1,7 @@
-const PREMIER_WEEKLY_VERSIONS = new Set([
-  "ufc-weekly-premier-v1",
-  "football-weekly-premier-v1",
-  "nba-weekly-premier-v1",
-]);
-
+import { premierWeeklySportForVersion } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 function isMondayWeeklyVersion(version?: string | null): boolean {
   return typeof version === "string"
-    && (version.endsWith("-weekly-v1") || PREMIER_WEEKLY_VERSIONS.has(version));
+    && (version.endsWith("-weekly-v1") || premierWeeklySportForVersion(version) !== undefined);
 }
 
 /** The server-owned projection determines the actual challenge period.
@@ -38,3 +33,4 @@ export function challengePeriodLabel(centralDay: string, scheduleVersion?: strin
   }).format(new Date(centralDay + "T12:00:00Z"));
   return isMondayWeeklyVersion(scheduleVersion) ? "Week of " + label : isWeeklyChallengePeriod(centralDay, scheduleVersion) ? "Through Dec 6" : label;
 }
+

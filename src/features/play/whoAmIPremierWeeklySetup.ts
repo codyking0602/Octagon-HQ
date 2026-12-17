@@ -1,3 +1,4 @@
+import { isPremierWeeklyVersionFor } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import { buildFootballWhoAmIAuthoredRound } from "./footballWhoAmIAuthoredRound";
 import { buildNbaWhoAmIAuthoredRound } from "./nbaWhoAmIAuthoredRound";
 import { buildUfcWhoAmIAuthoredRound } from "./ufcWhoAmIAuthoredRound";
@@ -30,7 +31,7 @@ export function buildApprovedWhoAmIWeeklySetup(
   const football = (first === "NFL" && second === "CFB") || (first === "CFB" && second === "NFL");
   const sport = football ? "football" : first === "UFC" && second === "UFC" ? "ufc"
     : first === "NBA" && second === "NBA" ? "nba" : null;
-  if (!sport || scheduleVersion !== `${sport}-weekly-premier-v1` || !Number.isFinite(date.getTime())
+  if (!sport || !isPremierWeeklyVersionFor(scheduleVersion, sport) || !Number.isFinite(date.getTime())
     || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1
     || selected[0].subjectId === selected[1].subjectId) {
     throw new Error("Who Am I Premier Weekly descriptor or league pair is invalid.");
@@ -72,3 +73,4 @@ export function buildApprovedWhoAmIWeeklySetup(
   publication.privateSetupEvidence.source_clue_ids = selected.map(entry=>[...entry.clueIds]);
   return publication;
 }
+

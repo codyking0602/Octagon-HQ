@@ -235,4 +235,63 @@ begin
 end
 $football_periods$;
 
+-- Verify the real Football publisher and projections at the 24-slot handoff.
+do $successor$
+declare
+  v_profile constant uuid := '74000000-0000-4000-8000-000000000049';
+  v_first constant text := 'football-weekly-premier-v1';
+  v_next constant text := 'football-weekly-premier-v2';
+  v_last_board uuid; v_next_board uuid; v_receipt jsonb; v_entry jsonb;
+begin
+  insert into private.premier_weekly_releases values
+    (v_next,'football','2027-06-21',repeat('d',64));
+  insert into private.premier_weekly_boards
+  select v_next,slot,league,game_type,setup_key||'-successor-fixture',
+    content_version,scoring_version,public_setup,reveal_setup,private_setup_evidence,private_grading_evidence
+  from private.premier_weekly_boards where version=v_first;
+  insert into private.premier_weekly_seals(version) values (v_next);
+
+  perform set_config('request.jwt.claim.role','service_role',true);
+  perform set_config('premier.fixture_day','2027-06-20',true);
+  perform private.install_sealed_premier_weekly_schedule(v_next,repeat('d',64));
+  v_last_board := (public.publish_certified_premier_weekly_board('football','2027-06-14',v_first,'bar_trivia')->>'id')::uuid;
+  v_next_board := (public.publish_certified_premier_weekly_board('football','2027-06-21',v_next,'millionaire')->>'id')::uuid;
+  if v_last_board is null or v_next_board is null or v_last_board=v_next_board
+     or private.premier_weekly_write_allowed('2027-06-20','2027-06-14',v_first) is distinct from true
+     or private.premier_weekly_write_allowed('2027-06-20','2027-06-21',v_next) is distinct from false
+     or private.premier_weekly_write_allowed('2027-06-21','2027-06-14',v_first) is distinct from false
+     or private.premier_weekly_write_allowed('2027-06-21','2027-06-21',v_next) is distinct from true then
+    raise exception 'Canonical Weekly publisher handoff failed';
+  end if;
+
+  insert into private.daily_challenge_attempts(daily_challenge_id,profile_id,attempt_kind,native_score,
+    normalized_score,completed_at,content_version,scoring_version,public_result,submission_evidence,grading_evidence_snapshot)
+  select d.id,v_profile,'official_first',
+    case when d.id=v_last_board then 75 else 85 end,
+    case when d.id=v_last_board then 75 else 85 end,
+    d.central_day::timestamp at time zone 'America/Chicago',d.content_version,d.scoring_version,'{}','{}','{}'
+  from private.daily_challenges d where d.id in (v_last_board,v_next_board);
+
+  perform set_config('request.jwt.claim.role','authenticated',true);
+  perform set_config('request.jwt.claim.sub',v_profile::text,true);
+  perform set_config('premier.fixture_day','2027-06-21',true);
+  v_receipt := public.get_daily_challenge_standings('football');
+  select entry into strict v_entry from jsonb_array_elements(v_receipt->'entries') entry where entry->>'profile_id'=v_profile::text;
+  if v_receipt->>'current_week_start' is distinct from '2027-06-21'
+    or v_entry->>'weekly_played' is distinct from '1'
+    or (v_entry->>'weekly_average_score')::numeric is distinct from 85
+    or v_entry->>'all_time_played' is distinct from '4'
+    or public.get_my_daily_challenge_streak('football')->>'current_streak' is distinct from '2' then
+    raise exception 'Weekly successor altered prior standings or continuity: %',v_entry;
+  end if;
+  v_receipt := public.get_my_daily_challenge_weekly_recap('football');
+  if v_receipt->>'week_start' is distinct from '2027-06-14'
+    or not exists (select 1 from jsonb_array_elements(v_receipt->'entries') entry
+       where entry->>'profile_id'=v_profile::text and (entry->>'average_score')::numeric=75) then
+    raise exception 'Weekly successor did not preserve prior closed recap: %',v_receipt;
+  end if;
+end
+$successor$;
+
 rollback;
+

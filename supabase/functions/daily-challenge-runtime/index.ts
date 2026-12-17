@@ -1,3 +1,4 @@
+import { isPremierWeeklyVersionFor } from "./premierWeeklyIdentity.ts";
 import { applyOct30FootballFeudCorrection, OCT30_CFB_FEUD_CORRECTION, OCT30_CFB_FEUD_STATE_KEY } from "./footballFeudOct30Correction.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.110.7";
 import { DEPLOYED_SOURCE_SHA } from "./deployment.ts";
@@ -751,7 +752,7 @@ async function materializeToday(admin: SupabaseClient, at?: string) {
     };
   }
 
-  if (scheduleVersion === "ufc-weekly-premier-v1") {
+  if (isPremierWeeklyVersionFor(scheduleVersion, "ufc")) {
     return publishPremierWeekly(admin, "ufc", day, scheduleVersion, expectedGame);
   }
 
@@ -846,7 +847,7 @@ async function materializeFootballToday(admin: SupabaseClient, at?: string) {
     };
   }
 
-  if (scheduleVersion === "football-weekly-premier-v1") {
+  if (isPremierWeeklyVersionFor(scheduleVersion, "football")) {
     return publishPremierWeekly(admin, "football", day, scheduleVersion, expectedGame);
   }
 
@@ -935,7 +936,7 @@ async function materializeNbaToday(admin: SupabaseClient, at?: string, preview =
       created: false,
     };
   }
-  if (!preview && scheduleVersion === "nba-weekly-premier-v1") {
+  if (!preview && isPremierWeeklyVersionFor(scheduleVersion, "nba")) {
     return publishPremierWeekly(admin, "nba", day, scheduleVersion, gameType);
   }
   // Daily publication is rare but must not exceed Edge CPU on a cold start.
@@ -2011,3 +2012,4 @@ Deno.serve(async (request) => {
     return safeError(status, status === 400 ? "INVALID_DAILY_ACTION" : "DAILY_RUNTIME_FAILED", message);
   }
 });
+
