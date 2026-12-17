@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PicksRow } from "./HomeEntries";
+import { SeasonalFootballCompetitions } from "./SeasonalFootballCompetitions";
 import { Link } from "react-router-dom";
 import { useOptionalPlayChallenges } from "../challenges/ChallengeProvider";
 import { challengeIsHidden, type PlayChallenge } from "../challenges/challengeModel";
@@ -13,7 +14,6 @@ import { footballCfbSchoolAsset, footballTeamAssets } from "../back-room/footbal
 import type { FootballMatchupBreakdown } from "../picks/footballMatchupBreakdowns";
 import { footballMatchupBreakdownsForEvent } from "../picks/footballMatchupBreakdowns";
 import { footballPublishedSpotlight, mergeFootballWeeklyMatchupBreakdowns, publishedFootballMatchupsForEvent, usePublishedFootballWeek, type PublishedFootballWeek } from "./footballWeeklyPublication";
-import "../picks/cfbPostseason.css";
 import { footballDateTimeLabel } from "../picks/footballTime";
 import { footballSpotlightForDisplay } from "./footballSpotlightPresentation";
 import { footballTeamSportsReferenceUrl, sportsReferenceTeamIdentity } from "./footballTeamSportsReference";
@@ -611,16 +611,7 @@ export function FootballHq({
         />
       </div>
   );
-  const postseason = spotlightNow.valueOf() >= Date.parse("2026-12-07T00:00:00Z")
-    && spotlightNow.valueOf() < Date.parse("2027-01-26T12:00:00Z") ? (
-    <section className="surface-card football-hq-postseason" aria-label="College football postseason">
-      <header><small>COLLEGE FOOTBALL · POSTSEASON</small><strong>THE ROAD TO THE TITLE</strong></header>
-      <div>
-        <Link to="/football/picks?competition=bowl"><b>Bowl Mania</b><small>36 games · Pick winners</small></Link>
-        <Link to="/football/picks?competition=cfp"><b>CFP Bracket</b><small>12 teams · 4 rounds</small></Link>
-      </div>
-    </section>
-  ) : null;
+  const postseason = <SeasonalFootballCompetitions profileId={signedIn ? profileId : undefined} now={spotlightNow.valueOf()} />;
   if (compactPreview) {
     return <section className="hn-sport home-sport-hq football-hq--compact-preview" data-sport="football"
       data-testid="home-section" data-home-section="football-hq" aria-label="Football HQ">
@@ -632,6 +623,7 @@ export function FootballHq({
         <div className="hn-entries">
           <PicksRow sport="football" {...{ event, selections, history, summary, loading, error, signedIn, profileId }} />
           {dailyChallenge}
+          {postseason}
         </div>
         <div className="hn-features">
           {playerSpotlight}
@@ -642,7 +634,6 @@ export function FootballHq({
       {incomingFootballChallenges > 0 && <Link className="hn-turn" to="/football#challenge-center">
         Football matchups · {incomingFootballChallenges} pending ›</Link>}
       {videoUrl && <a className="hn-turn" href={videoUrl} target="_blank" rel="noopener noreferrer">Watch event video ↗</a>}
-      {postseason}
     </section>;
   }
 
@@ -708,8 +699,8 @@ export function FootballHq({
         <Link className="secondary-action" to="/football/picks">OPEN PICKS →</Link>
       </section>
 
-      {postseason}
       {dailyChallenge}
+      {postseason}
 
       {playerSpotlight}
 

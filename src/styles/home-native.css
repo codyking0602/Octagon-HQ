@@ -209,7 +209,7 @@
   position: absolute; right: 0; top: 0; min-height: var(--hn-heading); padding-inline: 5px;
 }
 .hn-turn { display: flex; min-height: 44px; align-items: center; font-size: 14px; color: var(--hn-accent); }
-.home-native .football-hq-postseason { margin-top: var(--hn-gap); }
+
 @media (max-width:380px) {
   .app-content:has(> .home-native) { padding-inline: 13px; }
   .page.home-native { --hn-row:94px; --hn-feature:104px; --hn-gap:12px; --hn-heading:55px; --hn-seal:52px; }
@@ -233,4 +233,26 @@
   .hn-layout { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 30px; align-items: start; }
   .hn-entry > :is(a,button) { padding-inline: 16px; }
   .hn-stats small { font-size: 14px; }
+}
+
+.hn-seasonal { --hn-seasonal-accent: #e5a868; }
+.hn-seasonal[data-contest="cfp"] { --hn-seasonal-accent: #e2ca85; }
+.hn-seasonal-mark {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid color-mix(in srgb, var(--hn-seasonal-accent) 52%, #223149);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #263447, #101821 68%);
+  color: var(--hn-seasonal-accent);
+}
+.hn-seasonal-mark svg { width: 34px; height: 34px; }
+.hn-seasonal .hn-label { color: var(--hn-seasonal-accent); }
+.hn-seasonal .hn-stats > strong { white-space: nowrap; }
+@media (max-width: 390px) {
+  .hn-seasonal-mark { width: 40px; height: 40px; }
+  .hn-seasonal-mark svg { width: 29px; height: 29px; }
+  .hn-seasonal .hn-copy strong { font-size: 16px; }
 }
