@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+<defs>
+  <linearGradient id="blue" x1="13" y1="47" x2="68" y2="65" gradientUnits="userSpaceOnUse"><stop stop-color="#164480"/><stop offset=".38" stop-color="#2789df"/><stop offset=".53" stop-color="#215fb7"/><stop offset="1" stop-color="#0b2c69"/></linearGradient>
+  <linearGradient id="silver" x1="13" y1="45" x2="69" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#5688bf"/><stop offset=".4" stop-color="#f3faff"/><stop offset=".69" stop-color="#83b7f2"/><stop offset="1" stop-color="#4370a8"/></linearGradient>
+  <linearGradient id="ball" x1="21" y1="22" x2="63" y2="47" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0b8"/><stop offset=".43" stop-color="#ffc865"/><stop offset=".76" stop-color="#e99026"/><stop offset="1" stop-color="#9b4f17"/></linearGradient>
+</defs>
+<path stroke="#79b9f5" stroke-width="3.4" stroke-linecap="round" d="m11 37-4-3m13-5-5-5m9-7-2-6m41 22 4-6"/><path stroke="#ffcb5b" stroke-width="3.4" stroke-linecap="round" d="m32 13 1-6m30 13 3-4m4 23 6-2"/>
+<path d="M20 44c.1-17 15.5-31 37-28l8 4c-1 9-6 20-16 27-8 6-20 8-29 5Z" fill="url(#ball)" stroke="#ffd787" stroke-width="1.8"/>
+<path d="M26 46c2-11 13-23 29-28" stroke="#fff0bd" stroke-width="1.4" opacity=".66"/><path d="M28 44c6-1 15-7 21-14m-15 5 5 7m1-11 5 7m0-12 5 7" stroke="#6b3b23" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M36 66h9c0 4 3 7 10 8v3H25v-3c7-1 11-4 11-8Z" fill="url(#blue)" stroke="url(#silver)" stroke-width="2"/>
+<path d="M8 46h64c-3 14-14 23-32 23S11 60 8 46Z" fill="url(#blue)" stroke="url(#silver)" stroke-width="2.3"/>
+<path d="M12 51h56M17 60c6 5 14 7 23 7 10 0 18-3 23-7" stroke="#76b5f1" stroke-width="1.5" opacity=".68"/>
+<path d="M6 45h68v5H6z" fill="url(#silver)"/>
+<path d="m40 51 2.1 5.2 5.6.5-4.3 3.6 1.4 5.5-4.8-3-4.8 3 1.4-5.5-4.3-3.6 5.6-.5Z" fill="#f7fbff"/>
+</svg>

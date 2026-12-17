@@ -21,10 +21,10 @@ afterEach(() => { cleanup(); vi.resetAllMocks(); });
 
 describe("Football seasonal Home cards", () => {
   it("uses the canonical deadlines and saved pick count", () => {
-    expect(footballSeasonalStatus(base, "bowl", "me", open)).toMatchObject({ detail: expect.stringMatching(/^Next lock /), value: "1/2" });
-    expect(footballSeasonalStatus(base, "cfp", "me", open)).toMatchObject({ detail: expect.stringMatching(/^Locks /), value: "1/1" });
+    expect(footballSeasonalStatus(base, "bowl", "me", open)).toMatchObject({ detail: expect.stringMatching(/^Next lock /), value: "1/2 saved", label: "Picks open" });
+    expect(footballSeasonalStatus(base, "cfp", "me", open)).toMatchObject({ detail: expect.stringMatching(/^Locks /), value: "1/1 saved", label: "Bracket open" });
     expect(footballSeasonalStatus(base, "cfp", "me", CFP_LOCK_AT - 1)?.detail).toMatch(/^Locks /);
-    expect(footballSeasonalStatus(base, "cfp", "me", CFP_LOCK_AT)?.detail).toBe("Awaiting final results");
+    expect(footballSeasonalStatus(base, "cfp", "me", CFP_LOCK_AT)).toMatchObject({ detail: "Awaiting final results", label: "Bracket locked" });
   });
 
   it("shows official points and ties without including unrevealed entries", () => {
@@ -33,7 +33,7 @@ describe("Football seasonal Home cards", () => {
       ...base, games: [{ ...bowl, winner: "A" }, laterBowl, cfp],
       standings: [row, { ...row, profile_id: "tie" }, { ...row, profile_id: "private", points: 9, revealed_picks: {} }],
     };
-    expect(footballSeasonalStatus(snapshot, "bowl", "me", CFP_LOCK_AT)).toMatchObject({ value: "1 pts", standing: "T-1ST" });
+    expect(footballSeasonalStatus(snapshot, "bowl", "me", CFP_LOCK_AT)).toMatchObject({ value: "1 pt", standing: "Rank T-1", label: "In progress" });
   });
 
   it("hides each completed slate independently and never invents missing data", () => {
@@ -48,14 +48,15 @@ describe("Football seasonal Home cards", () => {
     expect(screen.getAllByRole("link").map(link => link.getAttribute("href"))).toEqual([
       "/football/picks?competition=bowl", "/football/picks?competition=cfp",
     ]);
+    expect(screen.getByRole("link", { name: /CFP Championship/ }).querySelector("img")).toHaveAttribute("src", expect.stringContaining("cfp-championship.svg"));
     expect(loadPostseason).not.toHaveBeenCalled();
   });
 
   it("fetches once for both cards and hides the settled contest", async () => {
     vi.mocked(loadPostseason).mockResolvedValue({ ...base, games: [bowl, laterBowl, { ...cfp, winner: "B" }] });
     const { rerender } = render(<MemoryRouter><SeasonalFootballCompetitions profileId="me" now={open} /></MemoryRouter>);
-    expect(await screen.findByRole("link", { name: /1\/2.*Picks saved/ })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /CFP Championship Experience/ })).toBeNull();
+    expect(await screen.findByRole("link", { name: /1\/2 saved/ })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /CFP Championship/ })).toBeNull();
     expect(loadPostseason).toHaveBeenCalledTimes(1);
     rerender(<MemoryRouter><SeasonalFootballCompetitions profileId="me" now={Date.parse("2027-01-27T12:00:00Z")} /></MemoryRouter>);
     expect(screen.queryByRole("link")).toBeNull();

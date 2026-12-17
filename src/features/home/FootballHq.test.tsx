@@ -333,7 +333,7 @@ describe("Football HQ Home summary", () => {
     expect(Array.from(hq.querySelectorAll(".hn-entries [data-home-part]"), item =>
       item.getAttribute("data-contest") ?? item.getAttribute("data-home-part")))
       .toEqual(["picks", "weekly", "bowl", "cfp"]);
-    const cfpLink = within(hq).getByRole("link", { name: /CFP Championship Experience/ });
+    const cfpLink = within(hq).getByRole("link", { name: /CFP Championship/ });
     expect(cfpLink.compareDocumentPosition(hq.querySelector(".hn-features")!))
       .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(hq.querySelector(".football-hq-postseason")).toBeNull();
