@@ -23,6 +23,8 @@ it("prepares only the current side, shares actual image bytes and revokes downlo
  const button=screen.getByRole("button",{name:"Share image"});
  await waitFor(()=>expect(button).toBeEnabled());
  expect(screen.getByRole("link",{name:"Save image"})).toHaveAttribute("download","Card - front.png");
+ expect(screen.getByRole("img",{name:"Card — front original artwork"})).toHaveAttribute("src","blob:test-image");
+ expect(fetch).toHaveBeenCalledTimes(1);
  fireEvent.click(button);
  await waitFor(()=>expect(shareArtworkFiles).toHaveBeenCalledTimes(1));
  const file=vi.mocked(shareArtworkFiles).mock.calls[0]![0][0]!;
@@ -61,4 +63,22 @@ it("shares the unchanged current file together with the official name and catalo
  expect(request.files?.[0]?.size).toBe("back bytes".length);
  expect(JSON.stringify(request)).not.toContain("token=private");
  expect(screen.getByRole("button",{name:"Share image"})).toBeVisible();
+});
+
+it("does not start a separate remote image download while preparing the original",async()=>{
+ let resolve!: (value:{ok:boolean;blob:()=>Promise<Blob>})=>void;
+ vi.mocked(fetch).mockImplementationOnce(()=>new Promise(r=>{resolve=r;}) as Promise<Response>);
+ render(<Fixture/>);
+ expect(screen.queryByRole("img",{name:"Card — front original artwork"})).not.toBeInTheDocument();
+ expect(fetch).toHaveBeenCalledTimes(1);
+ resolve({ok:true,blob:async()=>new Blob(["front bytes"],{type:"image/png"})});
+ expect(await screen.findByRole("img",{name:"Card — front original artwork"})).toHaveAttribute("src","blob:test-image");
+ expect(fetch).toHaveBeenCalledTimes(1);
+});
+it("retains direct artwork access when preparing share bytes fails",async()=>{
+ vi.mocked(fetch).mockRejectedValueOnce(new Error("fetch failed"));
+ render(<Fixture/>);
+ expect(await screen.findByRole("img",{name:"Card — front original artwork"})).toHaveAttribute("src",front);
+ expect(screen.getByRole("button",{name:"Share image"})).toBeDisabled();
+ expect(screen.getByRole("button",{name:"Retry"})).toBeVisible();
 });
