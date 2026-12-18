@@ -48,7 +48,7 @@ export function useVisibleThumbnails(catalog: CrownsData | null, retry: number) 
     function scan(){
       const current=new Set(element!.querySelectorAll("[data-crowns-thumb]"));
       for(const node of tracked) if(!current.has(node)){observer?.unobserve(node);tracked.delete(node);visible.delete(node);}
-      for(const node of current) if(!tracked.has(node)){tracked.add(node);if(observer) observer.observe(node);else visible.add(node);}
+      for(const node of current) if(!tracked.has(node)){tracked.add(node);observer?.observe(node);}
       queue();
     }
     function handleError(event: Event) {
@@ -74,7 +74,10 @@ export function useVisibleThumbnails(catalog: CrownsData | null, retry: number) 
 export function useFaceLinks(front:string|undefined,back:string|undefined,kind:"viewer"|"original",enabled:boolean) {
   const [record,setRecord]=useState<{front?:string;back?:string;kind:string;links:Map<string,string>}>();
   useEffect(()=>{
-    if(!enabled || !useDerivatives || (!front&&!back)) return;
+    if(!enabled || !useDerivatives || (!front&&!back)) {
+      setRecord(undefined);
+      return;
+    }
     let live=true;
     const sources=[...new Set([front,back].filter((p):p is string=>!!p))];
     const keys=sources.map(p=>kind==="viewer"?derivativeKey(p,"viewer"):p);
@@ -84,8 +87,9 @@ export function useFaceLinks(front:string|undefined,back:string|undefined,kind:"
       if(live)setRecord({front,back,kind,links});
     }
     void load();
-    const timer=setInterval(()=>void load(),renewalMs);
-    return ()=>{live=false;clearInterval(timer);};
+    // An explicit original is retained as local bytes until the pane closes.
+    const timer = kind === "viewer" ? setInterval(() => void load(), renewalMs) : undefined;
+    return () => {live=false;clearInterval(timer);};
   },[front,back,kind,enabled]);
   const current=enabled && record?.front===front && record?.back===back && record?.kind===kind ? record:undefined;
   const link=(p?:string)=>p?current?.links.get(kind==="viewer"?derivativeKey(p,"viewer"):p):undefined;

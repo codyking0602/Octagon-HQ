@@ -282,8 +282,8 @@ export function CrownsViewer({
     return () => window.removeEventListener("deviceorientation", update);
   }, [motion, expanded, original, reduced, dragging, coasting]);
   useLayoutEffect(() => {
-    if (ready && available && !ready[face]) selectFace(ready.front ? "front" : "back");
-  }, [ready, available, face]);
+    if (!original && ready && available && !ready[face]) selectFace(ready.front ? "front" : "back");
+  }, [original, ready, available, face]);
   useEffect(() => {
     if (reduced) {
       if (raf.current) { stopSpin(); publish(home(lastFace.current)); }
