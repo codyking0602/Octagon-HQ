@@ -71,7 +71,7 @@ it("does not start a separate remote image download while preparing the original
  render(<Fixture/>);
  expect(screen.queryByRole("img",{name:"Card — front original artwork"})).not.toBeInTheDocument();
  expect(fetch).toHaveBeenCalledTimes(1);
- resolve(new Response(new Blob(["front bytes"],{type:"image/png"})));
+ resolve(new Response("front bytes",{headers:{"Content-Type":"image/png"}}));
  expect(await screen.findByRole("img",{name:"Card — front original artwork"})).toHaveAttribute("src","blob:test-image");
  expect(fetch).toHaveBeenCalledTimes(1);
 });
