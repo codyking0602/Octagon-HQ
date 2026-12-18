@@ -66,12 +66,12 @@ it("shares the unchanged current file together with the official name and catalo
 });
 
 it("does not start a separate remote image download while preparing the original",async()=>{
- let resolve!: (value:{ok:boolean;blob:()=>Promise<Blob>})=>void;
- vi.mocked(fetch).mockImplementationOnce(()=>new Promise(r=>{resolve=r;}) as Promise<Response>);
+ let resolve!: (value:Response)=>void;
+ vi.mocked(fetch).mockImplementationOnce(()=>new Promise<Response>(r=>{resolve=r;}));
  render(<Fixture/>);
  expect(screen.queryByRole("img",{name:"Card — front original artwork"})).not.toBeInTheDocument();
  expect(fetch).toHaveBeenCalledTimes(1);
- resolve({ok:true,blob:async()=>new Blob(["front bytes"],{type:"image/png"})});
+ resolve(new Response(new Blob(["front bytes"],{type:"image/png"})));
  expect(await screen.findByRole("img",{name:"Card — front original artwork"})).toHaveAttribute("src","blob:test-image");
  expect(fetch).toHaveBeenCalledTimes(1);
 });
