@@ -1,0 +1,35 @@
+{
+  "provenance": "provider-usage",
+  "periodStart": "2026-12-11T00:00:00Z",
+  "periodEnd": "2027-01-11T00:00:00Z",
+  "periodPrecision": "dashboard calendar dates",
+  "capturedAt": "2026-12-18T12:49:13.831Z",
+  "source": "Supabase organization Usage dashboard, all projects",
+  "precision": "Dashboard values rounded to 0.001 GB; decimal byte equivalents",
+  "counters": {
+    "uncached_egress": {
+      "used": 8365000000,
+      "limit": 5000000000
+    },
+    "cached_egress": {
+      "used": 2366000000,
+      "limit": 5000000000
+    },
+    "database_size": {
+      "used": 345000000,
+      "limit": 500000000
+    },
+    "storage_size": {
+      "used": 391000000,
+      "limit": 1000000000
+    },
+    "log_ingestion": {
+      "used": 208000000,
+      "limit": 1000000000
+    },
+    "edge_invocations": {
+      "used": 15364,
+      "limit": 500000
+    }
+  }
+}
