@@ -70,7 +70,12 @@ it("browses private previews, then uses one explicit original for display and sa
   expect(img).toHaveAttribute("src","/private/"+viewer);
   expect(fixture.sign.mock.calls.flatMap(([paths])=>paths)).toEqual([thumb,viewer]);
   expect(fetch).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button",{name:"Share / QR"}));
+  // jsdom does not decode image responses. Resolve the displayed preview before
+  // interacting with controls that stay hidden while the viewer is preparing.
+  Object.defineProperties(img, {complete:{value:true}, naturalWidth:{value:880}});
+  fireEvent.load(img);
+  await waitFor(() => expect(screen.getByRole("dialog")).toHaveAttribute("data-phase","ready"));
+  fireEvent.click(await screen.findByRole("button",{name:"Share / QR"}));
   const save = await screen.findByRole("link",{name:"Save image"});
   expect(screen.getByAltText(/front original artwork/).getAttribute("src")).toBe(save.getAttribute("href"));
   expect(save.getAttribute("href")).toMatch(/^blob:/);
