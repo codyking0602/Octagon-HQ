@@ -1,8 +1,8 @@
 {
   "version": 1,
   "task": "ufc-picks-prep",
-  "scheduled_date": null,
-  "observed_at": null,
-  "outcome": "not-started",
-  "evidence": ""
+  "scheduled_date": "2026-12-18",
+  "observed_at": "2026-12-18T11:03:13.06234Z",
+  "outcome": "blocked",
+  "evidence": "Fresh main ba2719b; guarded UFC 336 source-note update persisted and read back. Nine announced, five independently listed main bouts; official per-bout prelim scope not verified. Two saved previews, 18 previously approved thumbs, four Spotlight portraits. Inventory, ranking scanner, odds and poster PR reconciliation not completed; no live changes."
 }
