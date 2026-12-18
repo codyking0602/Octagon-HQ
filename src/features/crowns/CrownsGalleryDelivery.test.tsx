@@ -31,6 +31,7 @@ const catalog = {
 function page() {
   return <MemoryRouter initialEntries={["/crowns/gallery"]}><CrownsPage/></MemoryRouter>;
 }
+let restoreBrowserMethods: () => void;
 beforeEach(() => {
   fixture.allowed = true;
   fixture.blocked = false;
@@ -42,13 +43,24 @@ beforeEach(() => {
     observe(target:Element) { this.callback([{target,isIntersecting:true}]); }
     unobserve() {} disconnect() {}
   });
+  // Restore jsdom prototypes, including originally absent browser-only methods.
+  const saved = [
+    [HTMLDialogElement.prototype,"showModal"], [HTMLDialogElement.prototype,"close"],
+    [URL,"createObjectURL"], [URL,"revokeObjectURL"],
+  ] as const;
+  const descriptors = saved.map(([target,key])=>Object.getOwnPropertyDescriptor(target,key));
   Object.assign(HTMLDialogElement.prototype,{showModal(){},close(){}});
   Object.assign(URL,{createObjectURL:()=> "blob:fixture",revokeObjectURL:()=>{}});
+  restoreBrowserMethods = () => saved.forEach(([target,key],index)=>{
+    const descriptor=descriptors[index];
+    if (descriptor) Object.defineProperty(target,key,descriptor);
+    else Reflect.deleteProperty(target,key);
+  });
   vi.spyOn(HTMLDialogElement.prototype,"showModal").mockImplementation(function(this:HTMLDialogElement){this.open=true;});
   vi.spyOn(HTMLDialogElement.prototype,"close").mockImplementation(function(this:HTMLDialogElement){this.open=false;});
   vi.stubGlobal("fetch",vi.fn(async () => new Response(new Uint8Array([1,2,3]),{headers:{"Content-Type":"image/png"}})));
 });
-afterEach(() => {cleanup();vi.clearAllMocks();vi.restoreAllMocks();vi.unstubAllGlobals();});
+afterEach(() => {cleanup();vi.clearAllMocks();vi.restoreAllMocks();vi.unstubAllGlobals();restoreBrowserMethods();});
 it("browses private previews, then uses one explicit original for display and saving", async () => {
   const view = render(page());
   const row = await screen.findByRole("button",{name:/View Fixture/});
