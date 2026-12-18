@@ -257,7 +257,7 @@ export default function CrownsPage() {
           <Link key={key} className={page === key || ((page === "family" || page === "series") && key === "collections") ? "is-current" : ""} to={path!}>{name}</Link>)}
       </nav>
 
-      {loading ? <div className="crowns-message">Loading the collection…</div> : error
+      {access.loading || !access.can_view || loading ? <div className="crowns-message">Loading the collection…</div> : error
         ? <div className="crowns-message" role="alert">{error} <button onClick={() => void refresh()}>Retry</button></div>
         : data && (
           <>
@@ -352,7 +352,7 @@ export default function CrownsPage() {
           </>
         )}
 
-      {selectedCard && data && (edition === null || selectedVariant) && (
+      {!access.loading && access.can_view && selectedCard && data && (edition === null || selectedVariant) && (
         <CrownsViewer key={artworkKey} {...spotlightArtwork(selectedCard, selectedVariant, data, urls, ownedSerial)}
           history={history} signing={preparing} face={face} onFaceChange={setFace} onClose={closeCard}>
             <div className="crowns-modal__copy">
