@@ -134,7 +134,7 @@ it("opens an untransformed original back for QR actions and returns to the same 
   fireEvent.click(screen.getByRole("button",{name:"Back"}));
   fireEvent.click(screen.getByRole("button",{name:"Share / QR"}));
   expect(dialog).toHaveClass("crowns-viewer--original");
-  const image=screen.getByRole("img",{name:"Subject — back original artwork"});
+  const image=await screen.findByRole("img",{name:"Subject — back original artwork"});
   expect(image).toHaveAttribute("src","https://example.test/back.png");
   expect(image.closest(".crowns-full-artwork__stage")).toBeNull();
   expect(fireEvent.contextMenu(image)).toBe(true);
@@ -142,7 +142,7 @@ it("opens an untransformed original back for QR actions and returns to the same 
   await screen.findByText(/Image sharing unavailable/);
   const side=within(screen.getByRole("group",{name:"Original image side"}));
   fireEvent.click(side.getByRole("button",{name:"Front"}));
-  expect(screen.getByRole("img",{name:"Subject — front original artwork"})).toBeVisible();
+  expect(await screen.findByRole("img",{name:"Subject — front original artwork"})).toBeVisible();
   fireEvent.click(screen.getByRole("button",{name:"Return to card viewer"}));
   expect(dialog).not.toHaveClass("crowns-viewer--original");
   fireEvent.click(screen.getByRole("button",{name:"View front artwork full screen"}));
