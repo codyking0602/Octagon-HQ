@@ -1,3 +1,4 @@
+import {useDerivatives, useFaceLinks} from "./crownsDelivery";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type CSSProperties, type ReactNode } from "react";
 
 import { crownsExperience, type CrownsExperience } from "./crownsExperience";
@@ -18,12 +19,14 @@ const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) /
 const degreesPerPixel = 1.15 / 2;
 
 export function CrownsViewer({
-  title, face, frontSrc, backSrc, orientation = "portrait", experience = crownsExperience(),
+  title, face, frontSrc: legacyFront, backSrc: legacyBack, frontPath, backPath, orientation = "portrait", experience = crownsExperience(),
   collection, detail, parallel, history, signing, children, onFaceChange, onClose, shareCard,
 }: {
   title: string;
   shareCard?: CrownsCardShare;
   face: Face;
+  frontPath?: string;
+  backPath?: string;
   frontSrc?: string;
   backSrc?: string;
   signing?: boolean;
@@ -37,8 +40,11 @@ export function CrownsViewer({
   onFaceChange: (face: Face) => void;
   onClose: () => void;
 }) {
+  const viewerLinks = useFaceLinks(frontPath,backPath,"viewer",useDerivatives);
+  const frontSrc = useDerivatives ? viewerLinks.front : legacyFront;
+  const backSrc = useDerivatives ? viewerLinks.back : legacyBack;
   const reduced = useReducedMotion();
-  const { ready, frontRef, backRef: backImageRef } = useArtworkReady(frontSrc, backSrc, signing);
+  const { ready, frontRef, backRef: backImageRef } = useArtworkReady(frontSrc, backSrc, useDerivatives ? viewerLinks.pending : signing);
   const both = !!(ready?.front && ready.back);
   const available = !!(ready?.front || ready?.back);
   const close = () => { history?.dismissed(); onClose(); };
@@ -47,6 +53,7 @@ export function CrownsViewer({
 
   const [expanded, setExpanded] = useState(false);
   const [original, setOriginal] = useState(false);
+  const originalLinks = useFaceLinks(frontPath,backPath,"original",original && useDerivatives);
   const originalTrigger = useRef<HTMLButtonElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLButtonElement>(null);
@@ -499,7 +506,7 @@ export function CrownsViewer({
           </footer>}
         </div>
       </div>
-      {original && <CrownsOriginalArtwork title={title} shareCard={shareCard} face={face} frontSrc={ready?.front ? frontSrc : undefined} backSrc={ready?.back ? backSrc : undefined} onFaceChange={selectFace} onReturn={returnOriginal}/>}
+      {original && <CrownsOriginalArtwork title={title} shareCard={shareCard} face={face} frontSrc={useDerivatives ? originalLinks.front : ready?.front ? frontSrc : undefined} backSrc={useDerivatives ? originalLinks.back : ready?.back ? backSrc : undefined} onFaceChange={selectFace} onReturn={returnOriginal}/>}
     </dialog>
   );
 }

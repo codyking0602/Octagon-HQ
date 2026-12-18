@@ -1,3 +1,4 @@
+import {useDerivatives, useVisibleThumbnails} from "./crownsDelivery";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
@@ -118,19 +119,20 @@ export function CrownsProfileShowcase({displayName,isOwnProfile}:{displayName:st
        const catalog=await loadCrowns(false);
        const cardIds=new Set(rows.map(row=>row.card_id)),variantIds=new Set(rows.map(row=>row.variant_id));
        const data={...catalog,cards:catalog.cards.filter(c=>cardIds.has(c.id)),variants:catalog.variants.filter(v=>variantIds.has(v.id))};
-       const urls=await signedCrownsImages(data);
+       const urls=useDerivatives ? {} : await signedCrownsImages(data);
        if(live)setShowcase({collector,rows,data,urls});
      }catch{/* Optional profile section never blocks the rest of the HQ profile. */}
    })();
    return()=>{live=false;};
  },[profile,displayName,isOwnProfile,revision]);
+ const thumbnails=useVisibleThumbnails(showcase?.data??null,revision);
  if(!showcase&&!ownAvailable)return null;
  const art=selected&&showcase?resolve(selected,showcase.data):null;
  const open=(id:number,variant:number|null)=>{const row=showcase?.rows.find(c=>c.card_id===id&&c.variant_id===variant);if(row){setFace("front");setSelected(row);}};
- return <section className="crowns-profile-showcase surface-card" aria-label="Crowns collector profile">
+ return <section ref={thumbnails.root} className="crowns-profile-showcase surface-card" aria-label="Crowns collector profile">
    <span className="crowns-eyebrow">CROWNS CARD COMPANY</span>
    <div className="crowns-personal-heading"><h2>{isOwnProfile?"My Cards":"Collector Profile"}</h2>{showcase&&<span>{showcase.collector.card_count} owned</span>}</div>
-   {showcase?<><SharedRushmore rows={showcase.rows} data={showcase.data} urls={showcase.urls} onOpen={open} onOpenCopy={row=>{setFace("front");setSelected(row);}}/>
+   {showcase?<><SharedRushmore rows={showcase.rows} data={showcase.data} urls={useDerivatives?thumbnails.urls:showcase.urls} onOpen={open} onOpenCopy={row=>{setFace("front");setSelected(row);}}/>
      <Link className="crowns-action crowns-action--outline" to={collectorPath(showcase.collector.profile_id)}>View full collection ↗</Link></>:<p>Your confirmed released cards will appear here when the member catalog is available.</p>}
    {isOwnProfile&&<Link className="crowns-action crowns-action--outline" to="/crowns/my-cards">Open My Cards</Link>}
    {art&&selected&&showcase&&<CrownsViewer key={selected.copy_id}

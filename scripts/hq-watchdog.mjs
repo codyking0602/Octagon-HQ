@@ -1,4 +1,6 @@
 // Trusted main only. Read-only probes; recovery delegates to existing workflow owners.
+import {assessProviderQuota} from "./hq-watchdog-provider-quota.mjs";
+import { probeAuthEdge } from "./hq-watchdog-auth-edge.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -47,6 +49,21 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
   const runs=new Map();
   const dispatched=new Set();
   const report=(id,status,detail)=>results.set(id,{id,status,detail:safe(detail)});
+  const edge = await probeAuthEdge(process.env.SUPABASE_PROJECT_ID);
+  report("public-auth-edge",edge.status,edge.detail);
+  // The maintenance owner records observed org dashboard counters on the existing receipts branch.
+  // Raw gateway logs cannot establish billable egress. Missing/stale evidence is actionable.
+  try {
+    const response = await github.rest.repos.getContent({...repo,ref:"ops/hq-editorial-receipts",path:".hq-watchdog/provider-usage.json"});
+    const file=response.data;
+    if(file.type!=="file" || file.encoding!=="base64") throw Error("Missing provider receipt");
+    const snapshot=JSON.parse(Buffer.from(file.content,"base64").toString("utf8"));
+    const quota=assessProviderQuota(snapshot,{now});
+    const details=(quota.flags??[]).map(flag=>flag.key+" "+Math.round(flag.ratio*100)+"% ("+flag.level+")");
+    report("provider-quota",quota.status==="healthy"?"healthy":"incident",[quota.detail,...details].join(", "));
+  } catch {
+    report("provider-quota","incident","Provider billing snapshot unavailable");
+  }
   async function history(key) {
     if(!runs.has(key)){
       const {data}=await github.rest.actions.listWorkflowRuns({...repo,workflow_id:WORKFLOWS[key],branch:"main",per_page:100});
@@ -55,6 +72,10 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     return runs.get(key);
   }
   async function recover(id,key,detail) {
+    if(edge.restricted){
+      report(id,"incident",detail+"; repair dispatch held during confirmed HTTP 402 restriction");
+      return;
+    }
     if(!RECOVERY.has(key)) throw Error("Recovery target not allowed");
     try{
       if(dispatched.has(key)){report(id,"recovering",detail+"; shared recovery already requested");return;}
@@ -220,6 +241,7 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     const existing=issues.find(i=>!i.pull_request&&i.title===title);
     const body="<!-- hq-watchdog:"+result.id+" -->\n"+result.detail+"\n\nEvidence: "+url+"\n\nNo owner approval, content, picks, scores or code was changed by this check.";
     if(result.status==="incident"){
+      if(result.id==="public-auth-edge" && edge.restricted && issues.some(i=>i.number===2759 && !i.pull_request)) continue;
       if(!existing) await github.rest.issues.create({...repo,title,body,assignees:watchdogIncidentAssignees(result.id)});
     }else if(result.status==="healthy"&&existing) await github.rest.issues.update({...repo,issue_number:existing.number,state:"closed",state_reason:"completed"});
   }

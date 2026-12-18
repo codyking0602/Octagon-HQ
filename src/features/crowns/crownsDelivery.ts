@@ -1,0 +1,81 @@
+import {useEffect, useRef, useState} from "react";
+import {crownsClient, CROWNS_ASSETS_BUCKET, type CrownsData} from "./crownsData";
+
+import {useDerivatives, derivativeKey} from "./crownsImagePresets";
+export {useDerivatives} from "./crownsImagePresets";
+const renewalMs = 50 * 60 * 1000;
+async function sign(paths: string[]) {
+  const {data,error} = await crownsClient().storage.from(CROWNS_ASSETS_BUCKET).createSignedUrls(paths,3600);
+  if(error) throw error;
+  return new Map(data?.filter(item=>item.path && item.signedUrl).map(item=>[item.path!,item.signedUrl] as const));
+}
+
+export function useVisibleThumbnails(catalog: CrownsData | null, retry: number) {
+  const root = useRef<HTMLDivElement>(null);
+  const [record,setRecord] = useState<{catalog:CrownsData; urls:Record<string,string>}>();
+  useEffect(()=>{
+    const element=root.current;
+    if(!useDerivatives || !element || !catalog) return;
+    const allowed=new Set([...catalog.cards,...catalog.variants].flatMap(row=>[row.front_path,row.back_path]));
+    const visible=new Set<Element>();
+    const attempted=new Set<string>();
+    let live=true;
+    let scheduled=false;
+    async function flush() {
+      scheduled=false;
+      const paths=[...new Set([...visible].map(el=>el.getAttribute("data-crowns-thumb")))]
+        .filter((p):p is string=>!!p && allowed.has(p) && !attempted.has(p));
+      for(let i=0;i<paths.length && live;i+=48){
+        const batch=paths.slice(i,i+48).filter(p=>!attempted.has(p));
+        if(!batch.length) continue;
+        batch.forEach(p=>attempted.add(p));
+        let links=new Map<string,string>();
+        try { links=await sign(batch.map(p=>derivativeKey(p,"thumb"))); } catch { /* An unavailable derivative stays a placeholder. */ }
+        if(!live) return;
+        const next=Object.fromEntries(batch.map(p=>[p,links.get(derivativeKey(p,"thumb"))??""]));
+        setRecord(old=>({catalog,urls:{...(old?.catalog===catalog?old.urls:{}),...next}}));
+      }
+    }
+    function queue(){if(!scheduled && live){scheduled=true;queueMicrotask(()=>void flush());}}
+    const observer=typeof IntersectionObserver==="undefined"?null:new IntersectionObserver(entries=>{
+      for(const entry of entries){if(entry.isIntersecting)visible.add(entry.target);else visible.delete(entry.target);}
+      queue();
+    },{rootMargin:"150px"});
+    const tracked=new Set<Element>();
+    function scan(){
+      const current=new Set(element!.querySelectorAll("[data-crowns-thumb]"));
+      for(const node of tracked) if(!current.has(node)){observer?.unobserve(node);tracked.delete(node);visible.delete(node);}
+      for(const node of current) if(!tracked.has(node)){tracked.add(node);if(observer) observer.observe(node);else visible.add(node);}
+      queue();
+    }
+    scan();
+    const mutations=new MutationObserver(scan);
+    mutations.observe(element,{childList:true,subtree:true,attributes:true,attributeFilter:["data-crowns-thumb"]});
+    const renew=()=>{attempted.clear();queue();};
+    const timer=setInterval(renew,renewalMs);
+    window.addEventListener("online",renew);
+    return ()=>{live=false;clearInterval(timer);observer?.disconnect();mutations.disconnect();window.removeEventListener("online",renew);};
+  },[catalog,retry]);
+  return {root,urls:catalog && record?.catalog===catalog?record.urls:{}};
+}
+
+export function useFaceLinks(front:string|undefined,back:string|undefined,kind:"viewer"|"original",enabled:boolean) {
+  const [record,setRecord]=useState<{front?:string;back?:string;kind:string;links:Map<string,string>}>();
+  useEffect(()=>{
+    if(!enabled || !useDerivatives || (!front&&!back)) return;
+    let live=true;
+    const sources=[...new Set([front,back].filter((p):p is string=>!!p))];
+    const keys=sources.map(p=>kind==="viewer"?derivativeKey(p,"viewer"):p);
+    async function load(){
+      let links=new Map<string,string>();
+      try {links=await sign(keys);} catch { /* Retain the unavailable face state. */ }
+      if(live)setRecord({front,back,kind,links});
+    }
+    void load();
+    const timer=setInterval(()=>void load(),renewalMs);
+    return ()=>{live=false;clearInterval(timer);};
+  },[front,back,kind,enabled]);
+  const current=enabled && record?.front===front && record?.back===back && record?.kind===kind ? record:undefined;
+  const link=(p?:string)=>p?current?.links.get(kind==="viewer"?derivativeKey(p,"viewer"):p):undefined;
+  return {front:link(front),back:link(back),pending:enabled && !!(front||back) && !current};
+}

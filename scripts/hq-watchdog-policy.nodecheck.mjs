@@ -91,3 +91,47 @@ test("only absent maintenance agent is assigned to Cody; normal operational tick
   assert.deepEqual(watchdogIncidentAssignees("nba-weekly"),[]);
   assert.deepEqual(watchdogIncidentAssignees("editorial-football-completion"),[]);
 });
+
+import {probeAuthEdge} from "./hq-watchdog-auth-edge.mjs";
+test("public PIN edge distinguishes a handler response, restriction and unknown health", async () => {
+  const ref = "a".repeat(20);
+  const request = response => async (url, options) => {
+    assert.equal(url, "https://" + ref + ".supabase.co/functions/v1/pin-auth");
+    assert.equal(options.method, "GET");
+    assert.equal(options.redirect, "error");
+    assert.equal(options.headers, undefined);
+    return response;
+  };
+  const ok = await probeAuthEdge(ref, request(Response.json({message:"Method not allowed."},{status:405})));
+  assert.equal(ok.status, "healthy");
+  const restricted = await probeAuthEdge(ref, request(new Response(null,{status:402})));
+  assert.equal(restricted.restricted, true);
+  for (const response of [new Response(null,{status:200}),new Response("unexpected",{status:405})]) {
+    const result = await probeAuthEdge(ref,request(response));
+    assert.equal(result.status,"incident");
+    assert.equal(result.restricted,false);
+  }
+  const offline = await probeAuthEdge(ref,async()=>{ throw Error("network"); });
+  assert.equal(offline.status,"incident");
+  assert.equal(offline.restricted,false);
+  let calls = 0;
+  const invalid = await probeAuthEdge("",async()=>{ calls++; });
+  assert.equal(invalid.status,"incident");
+  assert.equal(calls,0);
+});
+
+import {assessProviderQuota,REQUIRED_COUNTERS} from "./hq-watchdog-provider-quota.mjs";
+test("provider quota distinguishes two egress meters, gauges, missing evidence, alerts and stale snapshots",()=>{
+ const now=new Date("2026-12-18T02:00:00Z");
+ const valid={provenance:"provider-usage",periodStart:"2026-12-11T02:00:00Z",periodEnd:"2027-01-11T02:00:00Z",capturedAt:now.toISOString(),counters:Object.fromEntries(REQUIRED_COUNTERS.map(k=>[k,{used:10,limit:100}]))};
+ const assess=s=>assessProviderQuota(s,{now});
+ assert.equal(assess(valid).status,"healthy");
+ for(const [key,used,level] of [["cached_egress",120,"exceeded"],["uncached_egress",22,"forecast"],["database_size",90,"critical"],["database_size",75,"high"],["storage_size",72,"warning"]]){
+  const r=assess({...valid,counters:{...valid.counters,[key]:{used,limit:100}}});
+  assert.equal(r.flags.find(x=>x.key===key)?.level,level);
+ }
+ assert.equal(assess({...valid,counters:{...valid.counters,storage_size:{used:22,limit:100}}}).status,"healthy");
+ assert.equal(assess({...valid,counters:{...valid.counters,uncached_egress:null}}).status,"unobservable");
+ for(const s of [null,{...valid,provenance:"api-log-approximation"},{...valid,capturedAt:"2026-12-12T02:00:00Z"},{...valid,periodEnd:now.toISOString()}])assert.equal(assess(s).status,"unobservable");
+ assert.equal(assess({...valid,counters:{...valid.counters,cached_egress:{used:130,limit:100},storage_size:null}}).status,"incident");
+});
