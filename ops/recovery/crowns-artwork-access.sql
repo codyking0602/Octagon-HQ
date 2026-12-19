@@ -22,7 +22,7 @@ using (
     union all select front_path,back_path from public.crowns_member_variants
   ) as visible cross join lateral (values(visible.front_path),(visible.back_path)) as face(path)
   where face.path is not null and storage.objects.name in (
-    face.path,'derived/v1/'||face.path||'/thumb.webp','derived/v1/'||face.path||'/viewer.webp'
+    face.path,'derived/v1-'||replace(face.path,'/','_')||'-thumb.webp','derived/v1-'||replace(face.path,'/','_')||'-viewer.webp'
   )
  )
 );

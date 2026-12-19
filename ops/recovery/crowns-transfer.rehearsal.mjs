@@ -24,7 +24,7 @@ const client={storage:{from(name){
   assert.equal(name,"crowns-card-assets");
   return {
     async upload(key,file,options){
-      assert.ok(key.startsWith("derived/v1/"));
+      assert.ok(key.startsWith("derived/v1-"));
       assert.equal(options.upsert,false);
       if (interrupt && objects.size===2) return {error:{statusCode:503}};
       if (objects.has(key)) return {error:{statusCode:409}};
@@ -57,7 +57,7 @@ assert.equal(initial,"VITE_CROWNS_DERIVATIVES=false\n");
 assert.equal(objects.size,3);
 assert.equal(digest(objects.get(source)),inventory.objects[0].sha256);
 assert.equal(digest(await readFile(join(originals,source))),inventory.objects[0].sha256);
-objects.set("derived/v1/"+source+"/thumb.webp",Buffer.from("conflict"));
+objects.set("derived/v1-"+source.replaceAll("/", "_")+"-thumb.webp",Buffer.from("conflict"));
 await assert.rejects(run(),/mismatch/);
 await writeFile(index,JSON.stringify({objects:[{...inventory.objects[0],sha256:"0".repeat(64)}]}));
 assert.throws(prepare);

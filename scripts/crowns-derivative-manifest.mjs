@@ -7,7 +7,7 @@ const originalPath=/^(cards|variants)\/([1-9][0-9]*)\/(front|back)-([0-9a-f]{8}(
 const sha=/^[0-9a-f]{64}$/;
 export function derivativePath(source,preset){
  if(typeof source!=="string"||!originalPath.test(source)||!Object.hasOwn(DERIVATIVE_LIMITS,preset))return null;
- return "derived/v1/"+source+"/"+preset+".webp";
+ return "derived/v1-"+source.replaceAll("/", "_")+"-"+preset+".webp";
 }
 export function checkDerivativePair(source,sourceHash,rows){
  if(!sha.test(sourceHash??"")||!Array.isArray(rows)||rows.length!==2)return null;

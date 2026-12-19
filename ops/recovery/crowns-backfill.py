@@ -39,6 +39,9 @@ def preview(image, edge, limit):
                 if check.format != "WEBP" or check.size != copy.size:
                     raise ValueError("Invalid preview")
             return data, copy.size
+    # For unusually dense art prefer a modest reduction in edge over lower quality.
+    if edge > (400 if limit == 75000 else 960):
+        return preview(image, edge - (16 if limit == 75000 else 48), limit)
     raise ValueError("Preview exceeds its byte budget")
 
 def verified(root, row):
@@ -73,7 +76,7 @@ def prepare(inventory, originals, output):
         pair = []
         for preset, edge, cap in [("thumb",480,75000),("viewer",1200,300000)]:
             data, (width,height) = preview(image,edge,cap)
-            key = f"derived/v1/{source}/{preset}.webp"
+            key = f"derived/v1-{source.replace('/', '_')}-{preset}.webp"
             target = output / key
             if target.resolve() != target:
                 raise ValueError("Unexpected output path")

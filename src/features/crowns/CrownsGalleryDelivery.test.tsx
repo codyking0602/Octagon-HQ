@@ -22,8 +22,8 @@ vi.mock("./crownsData", async original => ({
   crownsClient: () => ({storage: {from: () => ({createSignedUrls: fixture.sign})}}),
 }));
 const front = "cards/1/front-version.png";
-const thumb = "derived/v1/" + front + "/thumb.webp";
-const viewer = "derived/v1/" + front + "/viewer.webp";
+const thumb = "derived/v1-" + front.replaceAll("/", "_") + "-thumb.webp";
+const viewer = "derived/v1-" + front.replaceAll("/", "_") + "-viewer.webp";
 const catalog = {
   cards: [{id:1, title:"Fixture", status:"finished", release_year:2026, front_path:front, back_path:null}],
   subjects:[], series:[], copies:[], variants:[], templates:[],
