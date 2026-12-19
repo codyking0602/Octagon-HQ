@@ -89,5 +89,8 @@ describe("public Football editorial request efficiency", () => {
     view.rerender(<Media enabled={false} />);
     await act(async () => {});
     expect(loadFootballSpotlight).toHaveBeenCalledTimes(FOOTBALL_PLAYER_SPOTLIGHT_PAIRS.length * 2);
+    view.rerender(<Media enabled />);
+    await act(async () => {});
+    expect(loadFootballSpotlight).toHaveBeenCalledTimes(FOOTBALL_PLAYER_SPOTLIGHT_PAIRS.length * 2);
   });
 });

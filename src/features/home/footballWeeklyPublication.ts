@@ -248,7 +248,11 @@ type PublicationClient = NonNullable<ReturnType<typeof getSupabaseClient>>;
 type PublicationValue = PublishedFootballWeek | null | undefined;
 type PublicationListener = (value: PublicationValue) => void;
 
-function createPublicationFeed(client: PublicationClient) {
+interface PublicationFeed {
+  subscribe: (listener: PublicationListener) => () => void;
+}
+
+function createPublicationFeed(client: PublicationClient): PublicationFeed {
   let current: PublicationValue;
   let pending = false;
   let stopped = false;
@@ -278,7 +282,7 @@ function createPublicationFeed(client: PublicationClient) {
   const timer = window.setInterval(() => { void refresh(); }, 15_000);
   document.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("online", onVisibility);
-  const thisFeed = {
+  const thisFeed: PublicationFeed = {
     subscribe(listener: PublicationListener) {
       listeners.add(listener);
       listener(current);
@@ -299,7 +303,6 @@ function createPublicationFeed(client: PublicationClient) {
   return thisFeed;
 }
 
-type PublicationFeed = ReturnType<typeof createPublicationFeed>;
 const publicationFeeds = new WeakMap<PublicationClient, PublicationFeed>();
 
 export function usePublishedFootballWeek(): PublicationValue {
