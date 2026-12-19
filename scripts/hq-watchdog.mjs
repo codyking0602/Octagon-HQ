@@ -1,6 +1,6 @@
 // Trusted main only. Read-only probes; recovery delegates to existing workflow owners.
 import {assessProviderQuota} from "./hq-watchdog-provider-quota.mjs";
-import { probeAuthEdge } from "./hq-watchdog-auth-edge.mjs";
+import { probeAuthEdge, assessMemberPath } from "./hq-watchdog-auth-edge.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -59,10 +59,19 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     if(file.type!=="file" || file.encoding!=="base64") throw Error("Missing provider receipt");
     const snapshot=JSON.parse(Buffer.from(file.content,"base64").toString("utf8"));
     const quota=assessProviderQuota(snapshot,{now});
-    const details=(quota.flags??[]).map(flag=>flag.key+" "+Math.round(flag.ratio*100)+"% ("+flag.level+")");
+    const details=(quota.flags??[]).map(flag=>flag.key+" "+Math.round((flag.projected??flag.ratio)*100)+"% ("+flag.level+")");
+    if (quota.missing?.length) details.unshift("Missing "+quota.missing.join(", "));
     report("provider-quota",quota.status==="healthy"?"healthy":"incident",[quota.detail,...details].join(", "));
   } catch {
     report("provider-quota","incident","Provider billing snapshot unavailable");
+  }
+  let memberReceipt;
+  if (!edge.restricted) {
+    try {
+      const {data} = await github.rest.repos.getContent({...repo,ref:"ops/hq-editorial-receipts",path:".hq-watchdog/member-path.json"});
+      if (data.type==="file" && data.encoding==="base64")
+        memberReceipt=JSON.parse(Buffer.from(data.content,"base64").toString("utf8"));
+    } catch { /* Missing evidence is reported after resolving the live deployment. */ }
   }
   async function history(key) {
     if(!runs.has(key)){
@@ -72,7 +81,7 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     return runs.get(key);
   }
   async function recover(id,key,detail) {
-    if(edge.restricted){
+    if(edge.restricted || member.restricted){
       report(id,"incident",detail+"; repair dispatch held during confirmed HTTP 402 restriction");
       return;
     }
@@ -125,6 +134,8 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     else if(last.conclusion!=="success") report("backend-release","incident","Latest backend deployment not green: "+last.html_url);
     else report("backend-release","healthy","Latest backend release green");
   }catch(e){report("frontend","incident","Live deployment check unavailable: "+safe(e.message));}
+  const member=edge.restricted ? edge : assessMemberPath(memberReceipt,now,liveSha);
+  report("member-path",member.status,member.detail);
   try{
     const expected=nbaExpectation(now);
     if(!expected) report("nba-weekly","not-due","Outside guaranteed regular-season release window or Monday grace");
@@ -241,7 +252,12 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     const existing=issues.find(i=>!i.pull_request&&i.title===title);
     const body="<!-- hq-watchdog:"+result.id+" -->\n"+result.detail+"\n\nEvidence: "+url+"\n\nNo owner approval, content, picks, scores or code was changed by this check.";
     if(result.status==="incident"){
-      if(result.id==="public-auth-edge" && edge.restricted && issues.some(i=>i.number===2759 && !i.pull_request)) continue;
+      if(["member-path","provider-quota","public-auth-edge"].includes(result.id) && (edge.restricted || member.restricted) && issues.some(i=>i.number===2759 && !i.pull_request)) continue;
+      if(existing && ["provider-quota","member-path"].includes(result.id) &&
+         existing.body?.startsWith("<!-- hq-watchdog:"+result.id+" -->") &&
+         existing.body.split("\n")[1]!==result.detail) {
+        await github.rest.issues.update({...repo,issue_number:existing.number,body});
+      }
       if(!existing) await github.rest.issues.create({...repo,title,body,assignees:watchdogIncidentAssignees(result.id)});
     }else if(result.status==="healthy"&&existing) await github.rest.issues.update({...repo,issue_number:existing.number,state:"closed",state_reason:"completed"});
   }

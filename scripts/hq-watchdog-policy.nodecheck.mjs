@@ -135,3 +135,17 @@ test("provider quota distinguishes two egress meters, gauges, missing evidence, 
  for(const s of [null,{...valid,provenance:"api-log-approximation"},{...valid,capturedAt:"2026-12-12T02:00:00Z"},{...valid,periodEnd:now.toISOString()}])assert.equal(assess(s).status,"unobservable");
  assert.equal(assess({...valid,counters:{...valid.counters,cached_egress:{used:130,limit:100},storage_size:null}}).status,"incident");
 });
+
+import {assessMemberPath} from "./hq-watchdog-auth-edge.mjs";
+test("production member proof requires a current session and private image on this deployment",()=>{
+  const now=new Date("2026-12-19T00:00:00Z");
+  const deployment="a".repeat(40);
+  const proof={source:"production-member",observedAt:now.toISOString(),deployment,
+    loginStatus:200,sessionVerified:true,mediaStatus:200,privateImageDecoded:true,anonymousDenied:true};
+  const check=patch=>assessMemberPath({...proof,...patch},now,deployment);
+  assert.equal(check({}).status,"healthy");
+  for(const patch of [{sessionVerified:false},{mediaStatus:403},{anonymousDenied:false},{privateImageDecoded:false},
+    {deployment:"b".repeat(40)},{observedAt:"2026-12-18T12:00:00Z"},{source:"homepage"},{loginStatus:401}])
+    assert.equal(check(patch).status,"incident");
+  for(const patch of [{loginStatus:402},{mediaStatus:402}])assert.equal(check(patch).restricted,true);
+});

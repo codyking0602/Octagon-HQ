@@ -6,6 +6,7 @@ set local timezone='UTC';
 set local datestyle='ISO, YMD';
 set local lock_timeout='2s';
 set local statement_timeout='15s';
+create temp table if not exists pruned_runs(runid bigint primary key);
 with eligible as (
   select d.runid from cron.job_run_details d
   join pg_temp.restored_cron_receipt r using(runid)
@@ -15,6 +16,9 @@ with eligible as (
   order by d.runid limit 500 for update of d skip locked
 ), removed as (
   delete from cron.job_run_details d using eligible e where d.runid=e.runid returning d.runid
+),
+logged as (
+  insert into pg_temp.pruned_runs select runid from removed returning runid
 )
-select count(*) as archived_successes_removed from removed;
+select count(*) as archived_successes_removed, array_agg(runid order by runid) as rollback_ids from logged;
 commit;

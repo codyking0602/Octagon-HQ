@@ -1,6 +1,6 @@
 // Classifies provider usage bytes only, never inferred log/content lengths.
-export const REQUIRED_COUNTERS = ["uncached_egress","cached_egress","database_size","storage_size","log_ingestion"];
-const CUMULATIVE = new Set(["uncached_egress","cached_egress","log_ingestion"]);
+export const REQUIRED_COUNTERS = ["uncached_egress","cached_egress","database_size","storage_size","log_ingestion","edge_invocations"];
+const CUMULATIVE = new Set(["uncached_egress","cached_egress","log_ingestion","edge_invocations"]);
 const DAY = 86_400_000;
 const asTime = v => typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v) ? Date.parse(v) : NaN;
 function state(status,detail) { return {status,detail}; }
@@ -22,7 +22,11 @@ export function assessProviderQuota(snapshot,{now=new Date()}={}) {
     else if(ratio>=.90) flags.push({key,level:"critical",ratio});
     else if(ratio>=.75) flags.push({key,level:"high",ratio});
     else if(ratio>=.50) flags.push({key,level:"warning",ratio});
-    else if(CUMULATIVE.has(key) && elapsed>=3*DAY && ratio*(end-start)/elapsed>=.90) flags.push({key,level:"forecast",ratio});
+    if (CUMULATIVE.has(key) && elapsed>=3*DAY && ratio<1) {
+      const projected=ratio*(end-start)/elapsed;
+      if (projected>=.90 || (key==="uncached_egress" && projected*v.limit>3_000_000_000))
+        flags.push({key,level:"forecast",ratio,projected});
+    }
   }
   return {
     status:flags.some(f=>["exceeded","critical","high"].includes(f.level))?"incident":flags.length?"warning":missing.length?"unobservable":"healthy",
