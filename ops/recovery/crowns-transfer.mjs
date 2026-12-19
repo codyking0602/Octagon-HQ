@@ -5,7 +5,7 @@ import {createHash} from "node:crypto";
 import {checkDerivativePair} from "../../scripts/crowns-derivative-manifest.mjs";
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 
-export async function stagePreviews(client, directory, inventory, maxBytes) {
+export async function stagePreviews(client, directory, inventory, maxBytes, approveBatch) {
   const manifest = await readFile(join(directory,"approved-pairs.json"));
   const pairs = JSON.parse(manifest.toString("utf8"));
   const expected = new Map(inventory.objects.filter(x=>x.referenced===true).map(x=>[x.path,x.sha256]));
@@ -24,7 +24,15 @@ export async function stagePreviews(client, directory, inventory, maxBytes) {
   if (expected.size || bytes>maxBytes) throw Error("Incomplete coverage or insufficient headroom");
   const bucket=client.storage.from("crowns-card-assets");
   let created=0;
-  for (const row of pairs) {
+  const manifestSha256=hash(manifest);
+  for (const [index,row] of pairs.entries()) {
+    // One canary pair, then at most ten source faces between inventory checks.
+    if (index===0 || (index-1)%10===0) {
+      const next=index===0?1:Math.min(10,pairs.length-index);
+      if (typeof approveBatch!=="function" ||
+          await approveBatch({manifestSha256,verified:index*2,next,bytes,created})!==true)
+        throw Error("Batch approval missing");
+    }
     for (const item of row.previews) {
       const file=await readFile(join(directory,item.path));
       if (hash(file)!==item.sha256) throw Error("Preview changed");

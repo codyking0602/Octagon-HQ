@@ -33,7 +33,9 @@ const client={storage:{from(name){
     async download(key){return {data:new Blob([objects.get(key)])};}
   };
 }}};
-const run=()=>stagePreviews(client,directory,inventory,375000);
+await assert.rejects(stagePreviews(client,directory,inventory,375000),/approval/);
+assert.equal(objects.size,1);
+const run=()=>stagePreviews(client,directory,inventory,375000,({verified,next})=>verified===0 && next===1);
 await assert.rejects(stagePreviews(client,directory,inventory,1),/headroom/);
 await assert.rejects(run(),/interrupted/);
 assert.equal(objects.size,2);
