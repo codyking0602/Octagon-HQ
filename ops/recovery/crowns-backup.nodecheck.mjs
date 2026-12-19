@@ -1,5 +1,4 @@
-// @vitest-environment node
-import {test} from "vitest";
+import {test} from "node:test";
 import assert from "node:assert/strict";
 import {mkdtemp,writeFile,readFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
