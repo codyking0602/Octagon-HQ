@@ -120,6 +120,7 @@ function emptyFootballSpotlightPhotos(): Record<string, Record<FootballHomeSpotl
 
 export function useFootballHomeSpotlightPhotos(
   suppliedRepository?: HomeFeatureMediaRepository | null,
+  enabled = true,
 ): FootballSpotlightPhotoSources {
   const [repository] = useState<HomeFeatureMediaRepository | null>(() => (
     suppliedRepository === undefined ? createHomeFeatureMediaRepository() : suppliedRepository
@@ -128,8 +129,15 @@ export function useFootballHomeSpotlightPhotos(
     emptyFootballSpotlightPhotos,
   );
 
+  // Preserve the original one-load-per-Home-mount behavior after the first
+  // Football view. Re-selecting sports must not restart the entire photo fan-out.
+  const [requested, setRequested] = useState(enabled);
   useEffect(() => {
-    if (!repository) return undefined;
+    if (enabled) setRequested(true);
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!repository || !requested) return undefined;
     let active = true;
     const requests = FOOTBALL_PLAYER_SPOTLIGHT_PAIRS.flatMap((pair) => ([
       repository.loadFootballSpotlight(pair.id, "cfb").then((media) => [pair.id, "cfb", media?.photoSource ?? null] as const),
@@ -152,7 +160,7 @@ export function useFootballHomeSpotlightPhotos(
     return () => {
       active = false;
     };
-  }, [repository]);
+  }, [requested, repository]);
 
   return photoSources;
 }

@@ -241,29 +241,81 @@ export function parsePublishedFootballWeek(raw: unknown): PublishedFootballWeek 
   return publishedSchema.parse(raw);
 }
 
-// The database alone decides exactly when an armed week becomes visible.
-// A 15s refresh makes a page already open at midnight update without a reload.
-export function usePublishedFootballWeek(): PublishedFootballWeek | null | undefined {
+// This RPC contains only public, already-released editorial data. All mounted
+// consumers of the same client share one visible-page poll and one in-flight
+// request. The database still decides the exact release, including late packages.
+type PublicationClient = NonNullable<ReturnType<typeof getSupabaseClient>>;
+type PublicationValue = PublishedFootballWeek | null | undefined;
+type PublicationListener = (value: PublicationValue) => void;
+
+interface PublicationFeed {
+  subscribe: (listener: PublicationListener) => () => void;
+}
+
+function createPublicationFeed(client: PublicationClient): PublicationFeed {
+  let current: PublicationValue;
+  let pending = false;
+  let stopped = false;
+  const listeners = new Set<PublicationListener>();
+  function emit(value: PublicationValue) {
+    if (stopped) return;
+    current = value;
+    for (const listener of listeners) listener(value);
+  }
+  async function refresh() {
+    if (stopped || pending || document.visibilityState === "hidden") return;
+    pending = true;
+    try {
+      const { data, error } = await client.rpc("get_live_football_weekly_editorial");
+      if (error) throw error;
+      emit(parsePublishedFootballWeek(data));
+    } catch {
+      // Keep last valid published data; resolve initial loading on failure.
+      if (current === undefined) emit(null);
+    } finally {
+      pending = false;
+    }
+  }
+  const onVisibility = () => {
+    if (document.visibilityState !== "hidden") void refresh();
+  };
+  const timer = window.setInterval(() => { void refresh(); }, 15_000);
+  document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("online", onVisibility);
+  const thisFeed: PublicationFeed = {
+    subscribe(listener: PublicationListener) {
+      listeners.add(listener);
+      listener(current);
+      if (listeners.size === 1) void refresh();
+      return () => {
+        listeners.delete(listener);
+        if (listeners.size === 0) {
+          stopped = true;
+          window.clearInterval(timer);
+          document.removeEventListener("visibilitychange", onVisibility);
+          window.removeEventListener("online", onVisibility);
+          // No persistent cache or polling survives the final consumer.
+          if (publicationFeeds.get(client) === thisFeed) publicationFeeds.delete(client);
+        }
+      };
+    },
+  };
+  return thisFeed;
+}
+
+const publicationFeeds = new WeakMap<PublicationClient, PublicationFeed>();
+
+export function usePublishedFootballWeek(): PublicationValue {
   const [client] = useState(() => getSupabaseClient());
-  const [published, setPublished] = useState<PublishedFootballWeek | null | undefined>(() => client ? undefined : null);
+  const [published, setPublished] = useState<PublicationValue>(() => client ? undefined : null);
   useEffect(() => {
     if (!client) { setPublished(null); return undefined; }
-    let active = true;
-    async function refresh() {
-      const { data, error } = await client!.rpc("get_live_football_weekly_editorial");
-      if (!active) return;
-      if (error) { setPublished((previous) => previous ?? null); return; }
-      try {
-        const next = parsePublishedFootballWeek(data);
-        if (active) setPublished(next);
-      } catch {
-        // Retain valid published data; resolve initial loading without displaying stale content.
-        if (active) setPublished((previous) => previous ?? null);
-      }
+    let feed = publicationFeeds.get(client);
+    if (!feed) {
+      feed = createPublicationFeed(client);
+      publicationFeeds.set(client, feed);
     }
-    void refresh();
-    const timer = window.setInterval(() => { void refresh(); }, 15_000);
-    return () => { active = false; window.clearInterval(timer); };
+    return feed.subscribe(setPublished);
   }, [client]);
   return published;
 }
