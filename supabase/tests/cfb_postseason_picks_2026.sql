@@ -192,7 +192,7 @@ begin
   picks:=picks||jsonb_build_object(g.id,coalesce(g.team_a,picks->>g.from_a));
  end loop;
  if clock_timestamp()>='2026-12-19T01:00:00Z' and clock_timestamp()<'2026-12-19T20:30:00Z' then
-  update public.cfb_postseason_games_2026 set winner=null,winner_score=null,loser_score=null,kickoff_at=clock_timestamp()+interval '1 day' where contest='cfp';
+  update public.cfb_postseason_games_2026 set winner=null,source_event_id=null,winner_score=null,loser_score=null,kickoff_at=clock_timestamp()+interval '1 day' where contest='cfp';
   update public.cfb_postseason_games_2026 set winner=team_a,winner_score=28,loser_score=14,source_event_id='late-proof:r2',kickoff_at=clock_timestamp()-interval '2 hours' where id='r2';
   update public.cfb_postseason_games_2026 set kickoff_at=clock_timestamp()-interval '1 minute' where id='r3';
   snap:=public.save_cfb_postseason_2026('cfp',picks);
