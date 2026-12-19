@@ -46,7 +46,7 @@ export function CrownsWishlistButton({card,variant,onNavigate}:{card:CrownsCard;
 }
 function RequestArtwork({request,data,urls,onOpen}:Props&{request:CardRequest}){
  const r=resolve(request,data);
- return <button className="crowns-request-art" type="button" disabled={!r.available} onClick={()=>request.card_id!==null&&onOpen(request.card_id,request.variant_id)}>
+ return <button data-crowns-thumb={r.front} className="crowns-request-art" type="button" disabled={!r.available} onClick={()=>request.card_id!==null&&onOpen(request.card_id,request.variant_id)}>
    {r.front&&urls[r.front]?<span className={`crowns-personal-image crowns-personal-image--${r.card?cardOrientation(r.card,data.series):"portrait"}`}><img src={urls[r.front]} alt="" loading="lazy"/></span>:<span className="crowns-request-art-placeholder">♛</span>}
    <span><strong>{r.title}</strong><small>{[r.series,r.variant?.name??"Standard"].filter(Boolean).join(" · ")}</small></span>
  </button>;

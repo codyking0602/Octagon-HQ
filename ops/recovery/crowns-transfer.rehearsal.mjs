@@ -1,0 +1,62 @@
+import {prepareBuild} from "./crowns-release.mjs";
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {mkdtemp,readFile,writeFile,mkdir} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+import {createHash} from "node:crypto";
+import {stagePreviews} from "./crowns-transfer.mjs";
+const source="cards/1/front-6829b897-8ec5-4a6e-9e82-dc84769e2477.png";
+const root=await mkdtemp(join(tmpdir(),"hq-private-"));
+const originals=join(root,"source"),directory=join(root,"stage"),index=join(root,"inventory.json");
+const bytes=await readFile(process.argv[2]);
+const digest=b=>createHash("sha256").update(b).digest("hex");
+const inventory={objects:[{path:source,bytes:bytes.length,sha256:digest(bytes),referenced:true}]};
+await mkdir(join(originals,"cards/1"),{recursive:true});
+await writeFile(join(originals,source),bytes);
+await writeFile(index,JSON.stringify(inventory));
+const prepare=()=>execFileSync("python3",[fileURLToPath(new URL("crowns-backfill.py",import.meta.url)),index,originals,directory],{stdio:"pipe"});
+prepare();prepare();
+const objects=new Map([[source,bytes]]);
+let interrupt=true;
+const client={storage:{from(name){
+  assert.equal(name,"crowns-card-assets");
+  return {
+    async upload(key,file,options){
+      assert.ok(key.startsWith("derived/v1/"));
+      assert.equal(options.upsert,false);
+      if (interrupt && objects.size===2) return {error:{statusCode:503}};
+      if (objects.has(key)) return {error:{statusCode:409}};
+      objects.set(key,file);return {};
+    },
+    async download(key){return {data:new Blob([objects.get(key)])};}
+  };
+}}};
+const run=()=>stagePreviews(client,directory,inventory,375000);
+await assert.rejects(stagePreviews(client,directory,inventory,1),/headroom/);
+await assert.rejects(run(),/interrupted/);
+assert.equal(objects.size,2);
+interrupt=false;
+const resumed=await run();
+assert.equal(resumed.created,1);
+assert.equal((await run()).created,0);
+assert.equal(objects.size,3);
+const flag=()=>readFile(join(directory,"delivery.env"),"utf8");
+await prepareBuild(directory,inventory,null,true);
+const initial=await flag();
+await assert.rejects(prepareBuild(directory,inventory,null),/Unverified/);
+assert.equal(await flag(),initial);
+await prepareBuild(directory,inventory,resumed);
+assert.equal(await flag(),"VITE_CROWNS_DERIVATIVES=true\n");
+await prepareBuild(directory,inventory,null,true);
+assert.equal(await flag(),initial);
+assert.equal(initial,"VITE_CROWNS_DERIVATIVES=false\n");
+assert.equal(objects.size,3);
+assert.equal(digest(objects.get(source)),inventory.objects[0].sha256);
+assert.equal(digest(await readFile(join(originals,source))),inventory.objects[0].sha256);
+objects.set("derived/v1/"+source+"/thumb.webp",Buffer.from("conflict"));
+await assert.rejects(run(),/mismatch/);
+await writeFile(index,JSON.stringify({objects:[{...inventory.objects[0],sha256:"0".repeat(64)}]}));
+assert.throws(prepare);
+console.log({resumed,originalSha256:digest(bytes),unchanged:true});
