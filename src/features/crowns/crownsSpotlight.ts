@@ -17,6 +17,7 @@ export function spotlightArtwork(card: CrownsCard, variant: CrownsVariant | unde
     experience.tier === "one-of-one" ? "1/1" : limit ? `/${limit}` : null;
   return {
     title, shareCard: crownsCardShare(card,data,variant), experience, orientation: cardOrientation(card, data.series),
+    frontPath: artwork.front_path ?? undefined, backPath: artwork.back_path ?? undefined,
     frontSrc: artwork.front_path ? urls[artwork.front_path] : undefined,
     backSrc: artwork.back_path ? urls[artwork.back_path] : undefined,
     parallel: variant?.variant_kind === "parallel",

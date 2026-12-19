@@ -1,3 +1,4 @@
+import {useDerivatives} from "./crownsDelivery";
 import { useState } from "react";
 import { CrownsAvatarCycle, CrownsContextHelp } from "./CrownsCollectorHelp";
 import { Link } from "react-router-dom";
@@ -20,7 +21,7 @@ export function CrownsSeriesVisual({
   const card = crownsSeriesPreview(cards, series.slug, series.featured_card_ids, year, variants);
   const photo = card?.front_path ? urls[card.front_path] : null;
   return (
-    <div className={`crowns-series-visual crowns-series-visual--${series.slug}${photo ? " crowns-series-visual--artwork" : " crowns-series-visual--pending"}${compact ? " crowns-series-visual--compact" : ""}`}
+    <div data-crowns-thumb={card?.front_path} className={`crowns-series-visual crowns-series-visual--${series.slug}${photo ? " crowns-series-visual--artwork" : " crowns-series-visual--pending"}${compact ? " crowns-series-visual--compact" : ""}`}
       aria-label={photo ? `${series.name} card artwork` : `${series.name} series artwork preview pending`}>
       {photo ? <img src={photo} alt={`Finished ${series.name} card example`} loading="lazy" /> : (
         <>
@@ -164,9 +165,9 @@ export function CrownsSeriesDetail({
         <div className="crowns-section-head crowns-section-head--tight"><h2>Series gallery</h2></div>
         {completed.length > 0 ? (
           <div className="crowns-series-thumbnails">
-            {completed.map(c => c.front_path && urls[c.front_path] ? (
-              <button type="button" key={c.id} onClick={()=>onOpen(c.id)} aria-label={"Open Spotlight for "+cardLabel(c,data.subjects)}>
-                <img src={urls[c.front_path]} alt={data.subjects.find(s=>s.id===c.subject_id)?.name ?? "Finished CROWNS card"} loading="lazy" />
+            {completed.map(c => c.front_path && (useDerivatives || urls[c.front_path]) ? (
+              <button type="button" key={c.id} data-crowns-thumb={c.front_path} onClick={()=>onOpen(c.id)} aria-label={"Open Spotlight for "+cardLabel(c,data.subjects)}>
+                {urls[c.front_path] && <img src={urls[c.front_path]} alt={data.subjects.find(s=>s.id===c.subject_id)?.name ?? "Finished CROWNS card"} loading="lazy" />}
               </button>
             ) : null)}
           </div>

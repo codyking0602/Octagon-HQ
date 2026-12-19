@@ -5,8 +5,9 @@ import type { CrownsCardShare } from "./crownsCardShare";
 type Face = "front" | "back";
 type Prepared = { source: string; file: File; download: string };
 const extensions: Record<string,string> = {"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif","image/avif":"avif","image/heic":"heic"};
-export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,onReturn,shareCard}: {
+export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,onReturn,shareCard,availableFaces}: {
   title:string; shareCard?:CrownsCardShare; face:Face; frontSrc?:string; backSrc?:string;
+  availableFaces?: Partial<Record<Face, boolean>>;
   onFaceChange:(face:Face)=>void; onReturn:()=>void;
 }) {
   const source = face === "front" ? frontSrc : backSrc;
@@ -35,8 +36,8 @@ export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,
         setPrepared({source,file,download});
       } catch {
         if(!controller.signal.aborted) {
-          setFallbackSource(source);
-          setProblem("Image sharing unavailable. Touch and hold the image to save or share it.");
+          if (!availableFaces) setFallbackSource(source);
+          setProblem(availableFaces ? "Original unavailable. Retry to request this image again." : "Image sharing unavailable. Touch and hold the image to save or share it.");
         }
       }
     })();
@@ -68,11 +69,11 @@ export function CrownsOriginalArtwork({title,face,frontSrc,backSrc,onFaceChange,
     <div className="crowns-original-body">
       {/* Reuse the exact file bytes already fetched for sharing. Only use the
           direct image URL if the fetch or local image presentation fails. */}
-      {source ? (current || fallbackSource === source ? <img className="crowns-original-image" src={fallbackSource === source ? source : current!.download} alt={title+" — "+face+" original artwork"} onError={() => setFallbackSource(source)}/> : null) : <p>Artwork unavailable</p>}
+      {source ? (current || fallbackSource === source ? <img className="crowns-original-image" src={fallbackSource === source ? source : current!.download} alt={title+" — "+face+" original artwork"} onError={() => availableFaces ? setProblem("Original preview unavailable. Use Save image or Retry.") : setFallbackSource(source)}/> : null) : <p>Artwork unavailable</p>}
       <p className="crowns-original-hint">{face==="back"?"Touch and hold the QR code to open its link.":"Touch and hold the image to use your device’s image actions."}</p>
       <div className="crowns-full-artwork__sides" role="group" aria-label="Original image side">
         {(["front","back"] as const).map(side=><button key={side} type="button" aria-pressed={face===side}
-          disabled={!(side==="front"?frontSrc:backSrc)||busy} onClick={()=>onFaceChange(side)}>{side==="front"?"Front":"Back"}</button>)}
+          disabled={!(availableFaces ? availableFaces[side] : side==="front"?frontSrc:backSrc)||busy} onClick={()=>onFaceChange(side)}>{side==="front"?"Front":"Back"}</button>)}
       </div>
       <div className="crowns-original-actions">
         {shareCard&&<button type="button" className="crowns-action" disabled={!current||busy} onClick={()=>void shareWithDetails()}>Share card</button>}

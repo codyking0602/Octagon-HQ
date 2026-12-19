@@ -1,3 +1,4 @@
+import {useDerivatives, derivativeKey, encodeCardFace} from "./crownsImagePresets";
 import { getSupabaseClient } from "../../lib/supabase";
 import { artworkProgress, artworkDraftYear } from "./crownsArtwork";
 
@@ -109,6 +110,14 @@ export async function uploadCardFace(
   const { data: existing, error: lookupError } = await client.from(table)
     .select("id,front_path,back_path,status").eq("id",id).single();
   if (lookupError || !existing) throw new Error("The selected card or edition is unavailable.");
+  if (useDerivatives) {
+    const previews = await encodeCardFace(file);
+    for (const {preset,blob} of previews) {
+      const uploaded = await client.storage.from(CROWNS_ASSETS_BUCKET)
+        .upload(derivativeKey(path,preset),blob,{contentType:"image/webp",upsert:false});
+      if (uploaded.error) throw new Error(uploaded.error.message);
+    }
+  }
   const { error } = await client.storage.from(CROWNS_ASSETS_BUCKET)
     .upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw new Error(error.message);

@@ -23,7 +23,7 @@ export function CrownsChecklist({
         const number = crownsSubjectNumber(card);
         const variants = data.variants.filter(v => v.card_id === card.id);
         return (
-          <article className="crowns-checklist-row" key={card.id}>
+          <article data-crowns-thumb={face.front_path} className="crowns-checklist-row" key={card.id}>
             <button type="button" className="crowns-checklist-row__main" onClick={() => onOpen(card.id)}
               aria-label={`View ${cardLabel(card,data.subjects)}, ${series?.name ?? "unassigned"}`}>
               {image
