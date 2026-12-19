@@ -177,4 +177,42 @@ begin
 end;
 $notification_proof$;
 
+
+-- Exercise the emergency late-entry RPC while the real recovery window is active.
+-- Outside that one-time window, verify the old deadline still prevents entry.
+do $late_proof$
+declare a uuid:=extensions.gen_random_uuid(); g record; picks jsonb:='{}'; snap jsonb;
+begin
+ insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,created_at,updated_at,raw_user_meta_data)
+ values(a,'00000000-0000-0000-0000-000000000000','authenticated','authenticated','cfb-late-proof@octagon-hq.app','',now(),now(),now(),'{}');
+ perform public.register_unclaimed_pin_profile(a,'CFB Late Proof','LP');
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ for g in select * from public.cfb_postseason_games_2026 where contest='cfp' order by position loop
+  picks:=picks||jsonb_build_object(g.id,coalesce(g.team_a,picks->>g.from_a));
+ end loop;
+ if clock_timestamp()>='2026-12-19T01:00:00Z' and clock_timestamp()<'2026-12-19T20:30:00Z' then
+  update public.cfb_postseason_games_2026 set winner=null,winner_score=null,loser_score=null,kickoff_at=clock_timestamp()+interval '1 day' where contest='cfp';
+  update public.cfb_postseason_games_2026 set winner=team_a,winner_score=28,loser_score=14,source_event_id='late-proof:r2',kickoff_at=clock_timestamp()-interval '2 hours' where id='r2';
+  update public.cfb_postseason_games_2026 set kickoff_at=clock_timestamp()-interval '1 minute' where id='r3';
+  snap:=public.save_cfb_postseason_2026('cfp',picks);
+  if snap->'picks' ? 'r2' or snap->'picks' ? 'r3' or (select count(*) from jsonb_object_keys(snap->'picks'))<>9 then raise exception 'Late entry stored a started game or omitted eligible picks'; end if;
+  if not exists(select 1 from jsonb_array_elements(snap->'standings') x where x->>'profile_id'=a::text and x->>'contest'='cfp' and x->>'points'='0' and x->>'completed'='9') then raise exception 'Late entry incorrectly received points'; end if;
+  begin
+   perform public.save_cfb_postseason_2026('cfp',picks);
+   raise exception 'Existing late entry unexpectedly reopened';
+  exception when others then
+   if sqlerrm<>'bracket_locked' then raise; end if;
+  end;
+ elsif clock_timestamp()>='2026-12-19T20:30:00Z' then
+  begin
+   perform public.save_cfb_postseason_2026('cfp',picks);
+   raise exception 'Expired recovery window accepted a new entry';
+  exception when others then
+   if sqlerrm<>'bracket_locked' then raise; end if;
+  end;
+ end if;
+end;
+$late_proof$;
+
 rollback;
