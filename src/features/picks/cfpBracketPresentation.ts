@@ -29,7 +29,7 @@ export function cfpSourceLabel(game:PostseasonGame){
 export function cfpSlots(game:PostseasonGame,games:readonly PostseasonGame[],picks:PostseasonPicks){
  return [{team:game.team_a,source:game.from_a},{team:game.team_b,source:game.from_b}].map(slot=>{
   const previous=games.find(g=>g.id===slot.source);
-  return {team:slot.team??(previous?picks[previous.id]??null:null),from:previous?cfpSourceLabel(previous):null,actualTeam:slot.team??previous?.winner??null};
+  return {team:slot.team??(previous?picks[previous.id]??previous.winner??null:null),from:previous?cfpSourceLabel(previous):null,actualTeam:slot.team??previous?.winner??null};
  });
 }
 export function cfpAdvanceLabel(game:PostseasonGame,games:readonly PostseasonGame[]){

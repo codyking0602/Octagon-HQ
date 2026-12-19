@@ -7,11 +7,11 @@ import "./cfpBracket.css";
 import {PostseasonMarket} from "./PostseasonMarket";
 import type {PublishedFootballSport} from "../home/footballWeeklyPublication";
 
-type Props={games:PostseasonGame[];picks:PostseasonPicks;saved:PostseasonPicks;logos?:Record<string,string>;now?:number;published?:PublishedFootballSport|null;locked:boolean;saving:boolean;visible:boolean;onPick:(id:string,team:string)=>void;onSave:()=>void};
+type Props={games:PostseasonGame[];picks:PostseasonPicks;saved:PostseasonPicks;logos?:Record<string,string>;now?:number;published?:PublishedFootballSport|null;locked:boolean;lateEntry?:boolean;saving:boolean;visible:boolean;onPick:(id:string,team:string)=>void;onSave:()=>void};
 const formatTime=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 const name=(team:string)=>postseasonTeamBrand(team).school;
 
-export function CfpBracket({games,picks,saved,logos,now=Date.now(),published,locked,saving,visible,onPick,onSave}:Props){
+export function CfpBracket({games,picks,saved,logos,now=Date.now(),published,locked,lateEntry=false,saving,visible,onPick,onSave}:Props){
  const [round,setRound]=useState<CfpRoundId>(()=>cfpInitialRound(games,picks,locked));
  const panelId=useId();
  const navRef=useRef<HTMLDivElement>(null);
@@ -45,16 +45,16 @@ export function CfpBracket({games,picks,saved,logos,now=Date.now(),published,loc
     const hasActualMatchup=slots.every(slot=>!!slot.actualTeam);
     const actualDiffers=hasActualMatchup&&slots.some(slot=>slot.actualTeam!==slot.team);
     return <article className="cfp-bracket__game" key={game.id} aria-label={cfpSourceLabel(game)}>
-     <header><strong>{cfpSourceLabel(game)}</strong><small>{formatTime.format(new Date(game.kickoff_at))} CT{game.winner?" · FINAL":""}</small></header>
+     <header><strong>{cfpSourceLabel(game)}</strong><small>{formatTime.format(new Date(game.kickoff_at))} CT{game.winner?" · FINAL":lateEntry&&now>=Date.parse(game.kickoff_at)?" · STARTED":""}{lateEntry&&(game.winner||now>=Date.parse(game.kickoff_at))?" · NO POINTS":""}</small></header>
      <div className="cfp-bracket__slots">
       {slots.map((slot,i)=><div key={i} className="cfp-bracket__slot">
        {slot.from?<small className="cfp-bracket__source">FROM {slot.from}</small>:game.points===2?<small className="cfp-bracket__source">FIRST-ROUND BYE</small>:null}
-       {slot.team?<PostseasonTeamButton team={slot.team} seed={CFP_SEEDS[slot.team]} selected={selected===slot.team} disabled={locked||saving||!ready} cachedLogo={logos?.[slot.team]} label={`${slot.team} — ${cfpSourceLabel(game)}`} onClick={()=>onPick(game.id,slot.team!)} result={locked&&selected===slot.team&&game.winner?game.winner===slot.team?"correct":"incorrect":undefined}/>:<div className="cfp-bracket__placeholder" aria-label={`Winner of ${slot.from??"previous matchup"} pending`}><span className="cfp-bracket__empty-mark" aria-hidden="true">?</span><span>{locked?"No predicted team":"Awaiting your pick"}</span></div>}
+       {slot.team?<PostseasonTeamButton team={slot.team} seed={CFP_SEEDS[slot.team]} selected={selected===slot.team} disabled={locked||saving||!ready||(lateEntry&&!!game.winner&&game.winner!==slot.team)} cachedLogo={logos?.[slot.team]} label={`${slot.team} — ${cfpSourceLabel(game)}`} onClick={()=>onPick(game.id,slot.team!)} result={locked&&selected===slot.team&&game.winner?game.winner===slot.team?"correct":"incorrect":undefined}/>:<div className="cfp-bracket__placeholder" aria-label={`Winner of ${slot.from??"previous matchup"} pending`}><span className="cfp-bracket__empty-mark" aria-hidden="true">?</span><span>{locked?"No predicted team":"Awaiting your pick"}</span></div>}
       </div>)}
      </div>
      {locked&&actualDiffers?<div className="cfp-bracket__actual">Actual matchup: {slots.map(s=>name(s.actualTeam!)).join(" vs ")}</div>:null}
      <PostseasonMarket game={game} teams={slots.map(s=>s.actualTeam)} now={now}/>
-     {game.winner?<div className="cfp-bracket__result"><span>WINNER · {name(game.winner)}</span>{selected?<b className={game.winner===selected?"is-correct":"is-incorrect"}>{game.winner===selected?`+${game.points} PTS`:"MISSED"}</b>:null}</div>:<div className="cfp-bracket__advance"><span>WINNER ADVANCES TO</span><b>{cfpAdvanceLabel(game,games)}</b></div>}
+     {game.winner?<div className="cfp-bracket__result"><span>WINNER · {name(game.winner)}</span>{lateEntry?<b>NO POINTS · ALREADY STARTED</b>:selected?<b className={game.winner===selected?"is-correct":"is-incorrect"}>{game.winner===selected?`+${game.points} PTS`:"MISSED"}</b>:null}</div>:<div className="cfp-bracket__advance"><span>WINNER ADVANCES TO</span><b>{cfpAdvanceLabel(game,games)}</b></div>}
     </article>;
    })}
    <div className="cfp-bracket__navigation">
