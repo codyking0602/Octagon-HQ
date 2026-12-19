@@ -36,6 +36,9 @@ describe("public Football editorial request budget", () => {
     hook.rerender({ enabled: false });
     await flush();
     expect(repository.loadFootballSpotlight).toHaveBeenCalledTimes(FOOTBALL_PLAYER_SPOTLIGHT_PAIRS.length * 2);
+    hook.rerender({ enabled: true });
+    await flush();
+    expect(repository.loadFootballSpotlight).toHaveBeenCalledTimes(FOOTBALL_PLAYER_SPOTLIGHT_PAIRS.length * 2);
   });
 
   it("shares concurrent public reads without retaining a completed response", async () => {
