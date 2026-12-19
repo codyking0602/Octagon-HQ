@@ -120,6 +120,7 @@ function emptyFootballSpotlightPhotos(): Record<string, Record<FootballHomeSpotl
 
 export function useFootballHomeSpotlightPhotos(
   suppliedRepository?: HomeFeatureMediaRepository | null,
+  enabled = true,
 ): FootballSpotlightPhotoSources {
   const [repository] = useState<HomeFeatureMediaRepository | null>(() => (
     suppliedRepository === undefined ? createHomeFeatureMediaRepository() : suppliedRepository
@@ -129,7 +130,7 @@ export function useFootballHomeSpotlightPhotos(
   );
 
   useEffect(() => {
-    if (!repository) return undefined;
+    if (!repository || !enabled) return undefined;
     let active = true;
     const requests = FOOTBALL_PLAYER_SPOTLIGHT_PAIRS.flatMap((pair) => ([
       repository.loadFootballSpotlight(pair.id, "cfb").then((media) => [pair.id, "cfb", media?.photoSource ?? null] as const),
@@ -152,7 +153,7 @@ export function useFootballHomeSpotlightPhotos(
     return () => {
       active = false;
     };
-  }, [repository]);
+  }, [enabled, repository]);
 
   return photoSources;
 }
