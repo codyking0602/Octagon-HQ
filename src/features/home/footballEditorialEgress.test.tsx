@@ -54,6 +54,16 @@ describe("public Football editorial request budget", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
     expect(rpc).toHaveBeenCalledTimes(2);
     expect(rpc).toHaveBeenLastCalledWith("get_live_football_weekly_editorial");
+    a.unmount();
+    await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+    expect(rpc).toHaveBeenCalledTimes(3);
+    b.unmount();
+    await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+    expect(rpc).toHaveBeenCalledTimes(3);
+    const c = renderHook(() => usePublishedFootballWeek());
+    await flush();
+    expect(rpc).toHaveBeenCalledTimes(4);
+    expect(c.result.current).toEqual(empty);
   });
 
   it("skips hidden polling and refreshes on foreground without changing visible cadence", async () => {
