@@ -25,7 +25,7 @@ function DisplayArtwork({card, data, urls, onOpen, seen, slot, index, signing, p
   const label = cardLabel(card,data.subjects);
   const waiting = !!path && signing && urls[path] === undefined;
   const orientation = cardOrientation(card,data.series);
-  const well = <span className="crowns-home-well">
+  const well = <span data-crowns-thumb={path} className="crowns-home-well">
       {src && failed !== src ? <img src={src} alt={label} loading="eager" decoding="async"
         fetchPriority={index < 3 || passive ? "high" : "auto"} draggable={false} ref={entrance.imageRef}
         data-crowns-pending={!entrance.ready}

@@ -1,3 +1,4 @@
+import {useDerivatives, useFaceLinks} from "./crownsDelivery";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type CSSProperties, type ReactNode } from "react";
 
 import { crownsExperience, type CrownsExperience } from "./crownsExperience";
@@ -18,12 +19,14 @@ const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) /
 const degreesPerPixel = 1.15 / 2;
 
 export function CrownsViewer({
-  title, face, frontSrc, backSrc, orientation = "portrait", experience = crownsExperience(),
+  title, face, frontSrc: legacyFront, backSrc: legacyBack, frontPath, backPath, orientation = "portrait", experience = crownsExperience(),
   collection, detail, parallel, history, signing, children, onFaceChange, onClose, shareCard,
 }: {
   title: string;
   shareCard?: CrownsCardShare;
   face: Face;
+  frontPath?: string;
+  backPath?: string;
   frontSrc?: string;
   backSrc?: string;
   signing?: boolean;
@@ -37,8 +40,11 @@ export function CrownsViewer({
   onFaceChange: (face: Face) => void;
   onClose: () => void;
 }) {
+  const viewerLinks = useFaceLinks(frontPath,backPath,"viewer",useDerivatives);
+  const frontSrc = useDerivatives ? viewerLinks.front : legacyFront;
+  const backSrc = useDerivatives ? viewerLinks.back : legacyBack;
   const reduced = useReducedMotion();
-  const { ready, frontRef, backRef: backImageRef } = useArtworkReady(frontSrc, backSrc, signing);
+  const { ready, frontRef, backRef: backImageRef } = useArtworkReady(frontSrc, backSrc, useDerivatives ? viewerLinks.pending : signing);
   const both = !!(ready?.front && ready.back);
   const available = !!(ready?.front || ready?.back);
   const close = () => { history?.dismissed(); onClose(); };
@@ -47,6 +53,7 @@ export function CrownsViewer({
 
   const [expanded, setExpanded] = useState(false);
   const [original, setOriginal] = useState(false);
+  const originalLinks = useFaceLinks(face === "front" ? frontPath : undefined, face === "back" ? backPath : undefined, "original", original && useDerivatives);
   const originalTrigger = useRef<HTMLButtonElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLButtonElement>(null);
@@ -275,8 +282,8 @@ export function CrownsViewer({
     return () => window.removeEventListener("deviceorientation", update);
   }, [motion, expanded, original, reduced, dragging, coasting]);
   useLayoutEffect(() => {
-    if (ready && available && !ready[face]) selectFace(ready.front ? "front" : "back");
-  }, [ready, available, face]);
+    if (!original && ready && available && !ready[face]) selectFace(ready.front ? "front" : "back");
+  }, [original, ready, available, face]);
   useEffect(() => {
     if (reduced) {
       if (raf.current) { stopSpin(); publish(home(lastFace.current)); }
@@ -454,7 +461,7 @@ export function CrownsViewer({
               <button type="button" onClick={activate} disabled={!available}>Inspect in 3D
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg>
               </button>
-              <button ref={originalTrigger} type="button" className="crowns-original-trigger" onClick={openOriginal} disabled={!available}>Share / QR</button>
+              <button ref={originalTrigger} type="button" className="crowns-original-trigger" onClick={openOriginal} disabled={useDerivatives ? !(frontPath || backPath) : !available}>Share / QR</button>
             </div>
             <section className="crowns-spotlight-info" inert={opening}>
               <h2>{title}</h2>
@@ -472,7 +479,7 @@ export function CrownsViewer({
           {expanded && <footer className="crowns-full-artwork__controls crowns-signature-controls" hidden={immersive}>
             <div className="crowns-signature-toolbar">
             {sides}
-            <button ref={originalTrigger} type="button" className="crowns-signature-icon crowns-original-trigger" aria-label="Share or scan QR" title="Share / QR" disabled={!available} onClick={openOriginal}>
+            <button ref={originalTrigger} type="button" className="crowns-signature-icon crowns-original-trigger" aria-label="Share or scan QR" title="Share / QR" disabled={useDerivatives ? !(frontPath || backPath) : !available} onClick={openOriginal}>
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>
             </button>
             <button ref={settingsRef} type="button" className="crowns-signature-icon" aria-label="Artwork settings" aria-expanded={settingsOpen} aria-controls="crowns-artwork-settings" onClick={()=>setSettingsOpen(value=>!value)}>
@@ -499,7 +506,7 @@ export function CrownsViewer({
           </footer>}
         </div>
       </div>
-      {original && <CrownsOriginalArtwork title={title} shareCard={shareCard} face={face} frontSrc={ready?.front ? frontSrc : undefined} backSrc={ready?.back ? backSrc : undefined} onFaceChange={selectFace} onReturn={returnOriginal}/>}
+      {original && <CrownsOriginalArtwork title={title} shareCard={shareCard} face={face} frontSrc={useDerivatives ? originalLinks.front : ready?.front ? frontSrc : undefined} backSrc={useDerivatives ? originalLinks.back : ready?.back ? backSrc : undefined} availableFaces={useDerivatives ? {front:!!frontPath,back:!!backPath} : undefined} onFaceChange={useDerivatives ? onFaceChange : selectFace} onReturn={returnOriginal}/>}
     </dialog>
   );
 }

@@ -1,3 +1,4 @@
+import {useDerivatives, useVisibleThumbnails} from "./crownsDelivery";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCrownsAccess } from "./CrownsAccess";
@@ -42,7 +43,7 @@ function CardArtwork({
   const path = face === "front" ? card.front_path : card.back_path;
   const src = path ? urls[path] : null;
   return (
-    <div className={`crowns-artwork crowns-artwork--${cardOrientation(card, series)}`}>
+    <div data-crowns-thumb={path} className={`crowns-artwork crowns-artwork--${cardOrientation(card, series)}`}>
       {src ? <img src={src} alt={`${face} of ${card.title || "CROWNS card"}`} loading="lazy" /> : (
         <div className="crowns-placeholder">
           <CrownSymbol size={49} />
@@ -111,7 +112,9 @@ export default function CrownsPage() {
   const [attempt, setAttempt] = useState(0);
   const [visible] = useState(() => new Set<string>());
   const priority = useRef<string[]>([]);
-  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [legacyUrls, setUrls] = useState<Record<string, string>>({});
+  const thumbnails = useVisibleThumbnails(access.can_view && !access.loading ? allData : null, attempt);
+  const urls = useDerivatives ? thumbnails.urls : legacyUrls;
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -142,7 +145,7 @@ export default function CrownsPage() {
 
   useEffect(() => { if (!access.loading && access.can_view) void refresh(); }, [refresh, access.loading, access.can_view]);
   useEffect(() => {
-    if (!allData || access.loading || !access.can_view) return;
+    if (useDerivatives || !allData || access.loading || !access.can_view) return;
     const controller = new AbortController();
     const catalog = access.is_owner ? crownsStudioCatalog(allData, officialCrownsCatalog(allData), "all") : crownsReleaseCatalog(allData,"2026");
     setSigning(true);
@@ -219,7 +222,7 @@ export default function CrownsPage() {
   }, [location.pathname]);
 
   return (
-    <div className={"crowns-page"+(page === "home" ? " crowns-page--home" : page === "my-cards" ? " crowns-page--personal" : "")}>
+    <div ref={thumbnails.root} className={"crowns-page"+(page === "home" ? " crowns-page--home" : page === "my-cards" ? " crowns-page--personal" : "")}>
       <header className="crowns-masthead">
         <Link to="/crowns" className="crowns-masthead__brand">
           <span><CrownsWordmark /><small>CARD COMPANY</small></span>
@@ -254,7 +257,7 @@ export default function CrownsPage() {
           <Link key={key} className={page === key || ((page === "family" || page === "series") && key === "collections") ? "is-current" : ""} to={path!}>{name}</Link>)}
       </nav>
 
-      {loading ? <div className="crowns-message">Loading the collection…</div> : error
+      {access.loading || !access.can_view || loading ? <div className="crowns-message">Loading the collection…</div> : error
         ? <div className="crowns-message" role="alert">{error} <button onClick={() => void refresh()}>Retry</button></div>
         : data && (
           <>
@@ -349,7 +352,7 @@ export default function CrownsPage() {
           </>
         )}
 
-      {selectedCard && data && (edition === null || selectedVariant) && (
+      {!access.loading && access.can_view && selectedCard && data && (edition === null || selectedVariant) && (
         <CrownsViewer key={artworkKey} {...spotlightArtwork(selectedCard, selectedVariant, data, urls, ownedSerial)}
           history={history} signing={preparing} face={face} onFaceChange={setFace} onClose={closeCard}>
             <div className="crowns-modal__copy">

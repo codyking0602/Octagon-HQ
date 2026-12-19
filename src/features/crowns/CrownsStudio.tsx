@@ -86,7 +86,7 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
   };
   const face=(side:"front"|"back")=>{
     const path=active?.[side==="front"?"front_path":"back_path"];
-    return <label className="crowns-upload crowns-simple-face">
+    return <label data-crowns-thumb={path} className="crowns-upload crowns-simple-face">
       <strong>{side==="front"?"FRONT":"BACK"} · {path?"UPLOADED":"MISSING"}</strong>
       {path && urls[path] ? <img src={urls[path]} alt={`Current ${side} of ${card ? cardLabel(card,data.subjects) : "card"}`}/> : <span className="crowns-simple-face__empty">{path?"Preview loading":"Add artwork"}</span>}
       <input type="file" aria-label={`Upload ${side}`} accept="image/png,image/jpeg,image/webp,image/avif" disabled={busy||!resolved||!!pair}
