@@ -5,8 +5,8 @@ export type Contest = "bowl" | "cfp";
 export type PostseasonPicks = Record<string,string>;
 export type PostseasonGame = {id:string;contest:Contest;position:number;label:string;kickoff_at:string;team_a:string|null;team_b:string|null;from_a:string|null;from_b:string|null;points:number;winner:string|null;winner_score?:number|null;loser_score?:number|null;odds_snapshot?:PostseasonOdds|null;preview_snapshot?:PostseasonPreview|null};
 export const CFP_LOCK_AT = Date.parse("2026-12-19T01:00:00Z");
-// One-time outage recovery: new entrants only, before the next afternoon kickoff.
-export const CFP_LATE_ENTRY_END = Date.parse("2026-12-19T20:30:00Z");
+// One-time outage recovery: new entrants only, closed at the owner's direction.
+export const CFP_LATE_ENTRY_END = Date.parse("2026-12-19T18:50:00Z");
 export function cfpLateEntryAllowed(now:number,games:PostseasonGame[],saved:PostseasonPicks){return now>=CFP_LOCK_AT&&now<CFP_LATE_ENTRY_END&&games.some(g=>g.contest==="cfp")&&!games.some(g=>g.contest==="cfp"&&!!saved[g.id]);}
 export function cfpLateEntryStarted(game:PostseasonGame,now:number){return !!game.winner||now>=Date.parse(game.kickoff_at);}
 
