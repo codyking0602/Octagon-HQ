@@ -66,7 +66,6 @@ export default function HomePage() {
   const navigate = useNavigate();
   const picks = usePicks();
   const playChallenges = useOptionalPlayChallenges();
-  const footballPlayerPhotos = useFootballHomeSpotlightPhotos();
   const profileId = identity.profile?.id ?? "signed-out";
   const signedIn = Boolean(identity.profile?.id);
   const incomingUfcChallenges = playChallenges?.activeProfile
@@ -100,6 +99,7 @@ export default function HomePage() {
   </select>;
   const chooser = ownerSport === "all" ? null : selector;
   const showFootball = ownerSport === "all" || ownerSport === "football";
+  const footballPlayerPhotos = useFootballHomeSpotlightPhotos(undefined, showFootball);
   const showUfc = ownerSport === "all" || ownerSport === "ufc";
   const ufcDailyRuntime = useTodayChallengeRuntime({ profileId, enabled: signedIn && showUfc, sport: "ufc" });
   const ufcDailyOverview = useTodayChallengeOverview({
