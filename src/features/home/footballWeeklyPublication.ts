@@ -241,29 +241,61 @@ export function parsePublishedFootballWeek(raw: unknown): PublishedFootballWeek 
   return publishedSchema.parse(raw);
 }
 
+// This RPC is a public editorial projection (identical for anonymous and
+// authenticated callers). Share only pending requests, never a stored result,
+// across simultaneous consumers using the same client.
+type EditorialClient = NonNullable<ReturnType<typeof getSupabaseClient>>;
+const pendingEditorial = new WeakMap<EditorialClient, Promise<PublishedFootballWeek>>();
+
+function fetchPublishedFootballWeek(client: EditorialClient): Promise<PublishedFootballWeek> {
+  const pending = pendingEditorial.get(client);
+  if (pending) return pending;
+  const request = (async () => {
+    const { data, error } = await client.rpc("get_live_football_weekly_editorial");
+    if (error) throw new Error(error.message);
+    return parsePublishedFootballWeek(data);
+  })();
+  pendingEditorial.set(client, request);
+  const clear = () => {
+    if (pendingEditorial.get(client) === request) pendingEditorial.delete(client);
+  };
+  void request.then(clear, clear);
+  return request;
+}
+
 // The database alone decides exactly when an armed week becomes visible.
-// A 15s refresh makes a page already open at midnight update without a reload.
+// Keep the existing 15s freshness while visible; a background tab makes no
+// editorial requests and immediately checks for a release when foregrounded.
 export function usePublishedFootballWeek(): PublishedFootballWeek | null | undefined {
   const [client] = useState(() => getSupabaseClient());
   const [published, setPublished] = useState<PublishedFootballWeek | null | undefined>(() => client ? undefined : null);
   useEffect(() => {
     if (!client) { setPublished(null); return undefined; }
+    const activeClient = client;
     let active = true;
+    let loading = false;
     async function refresh() {
-      const { data, error } = await client!.rpc("get_live_football_weekly_editorial");
-      if (!active) return;
-      if (error) { setPublished((previous) => previous ?? null); return; }
+      if (!active || loading || document.visibilityState === "hidden") return;
+      loading = true;
       try {
-        const next = parsePublishedFootballWeek(data);
+        const next = await fetchPublishedFootballWeek(activeClient);
         if (active) setPublished(next);
       } catch {
-        // Retain valid published data; resolve initial loading without displaying stale content.
+        // Retain valid published data; resolve initial loading without stale fallback data.
         if (active) setPublished((previous) => previous ?? null);
+      } finally {
+        loading = false;
       }
     }
+    const onVisibility = () => { if (document.visibilityState === "visible") void refresh(); };
     void refresh();
     const timer = window.setInterval(() => { void refresh(); }, 15_000);
-    return () => { active = false; window.clearInterval(timer); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [client]);
   return published;
 }
