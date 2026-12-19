@@ -87,7 +87,7 @@ export function CfbPostseason({tab,visible=true,published}:{tab:Contest;visible?
   <header className={`cfb-postseason__hero cfb-postseason__hero--owner is-${tab}`}>
     <img key={tab} className="cfb-postseason__owner-art" src={tab==="bowl"?"/assets/football/postseason/2026/bowl-mania-owner.jpeg":"/assets/football/postseason/2026/cfp-owner.webp"} alt={tab==="bowl"?"Bowl Mania — Pop-Tarts Bowl mascot atop the giant toaster":"CFP Bracket — 2026 championship trophy"} />
   </header>
-  <p className="cfb-postseason__rules">{tab==="bowl"?"Pick outright winners. 1 point per win · Each game locks at kickoff.":lateEntry?"Outage recovery: new brackets only until Dec 19, 2:30 PM CT. Games already started earn no points; select their advancing teams to complete the bracket. Existing brackets stay locked.":"Pick all 11 winners by Dec 18, 7 PM CT · Round points 1 / 2 / 4 / 8."}</p>
+  <p className="cfb-postseason__rules">{tab==="bowl"?"Pick outright winners. 1 point per win · Each game locks at kickoff.":lateEntry?"Outage recovery: new brackets only until Dec 19, 12:50 PM CT. Games already started earn no points; select their advancing teams to complete the bracket. Existing brackets stay locked.":"Pick all 11 winners by Dec 18, 7 PM CT · Round points 1 / 2 / 4 / 8."}</p>
   {!profileId?<button className="primary-action" type="button" onClick={identity.openDialog}>SIGN IN TO PICK</button>:null}
   {loadError?<div className="cfb-postseason__retry" role="status"><span>{snapshot?"Showing last saved data.":"Could not load postseason."}</span><button type="button" onClick={()=>refreshRef.current()}>RETRY</button></div>:null}
   {saveError?<p role="alert">{saveError}</p>:null}

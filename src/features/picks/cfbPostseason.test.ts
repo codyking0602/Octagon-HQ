@@ -16,7 +16,9 @@ describe("CFB postseason bracket",()=>{
   expect(cfpLateEntryAllowed(CFP_LOCK_AT-1,games,{})).toBe(false);
   expect(cfpLateEntryAllowed(CFP_LOCK_AT,games,{b:"C"})).toBe(true);
   expect(cfpLateEntryAllowed(CFP_LOCK_AT,games,{r:"A"})).toBe(false);
-  expect(cfpLateEntryAllowed(CFP_LATE_ENTRY_END,games,{})).toBe(false);
+  expect(new Date(CFP_LATE_ENTRY_END).toISOString()).toBe("2026-12-19T18:50:00.000Z");
+   expect(cfpLateEntryAllowed(CFP_LATE_ENTRY_END-1,games,{})).toBe(true);
+   expect(cfpLateEntryAllowed(CFP_LATE_ENTRY_END,games,{})).toBe(false);
   expect(cfpLateEntryStarted(games[0],CFP_LOCK_AT)).toBe(true);
   expect(cfpLateEntryStarted(games[0],CFP_LOCK_AT-1)).toBe(false);
   expect(cfpLateEntryStarted({...games[0],winner:"A"},CFP_LOCK_AT-1)).toBe(true);
