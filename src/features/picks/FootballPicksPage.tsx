@@ -7,7 +7,7 @@ import { FootballFuturesCard } from "./FootballFuturesCard";
 import { FootballMatchupBreakdowns } from "./FootballMatchupBreakdowns";
 import { footballLockAllowance, gradeFootballAts, type AtsOutcome } from "./footballPicksScoring";
 import { footballMatchupBreakdownsForEvent } from "./footballMatchupBreakdowns";
-import { footballGotwNotificationMatchupId, mergeFootballWeeklyMatchupBreakdowns, publishedFootballMatchupsForEvent, usePublishedFootballWeek } from "../home/footballWeeklyPublication";
+import { footballGotwNotificationMatchupId, publishedFootballMatchup, mergeFootballWeeklyMatchupBreakdowns, publishedFootballMatchupsForEvent, usePublishedFootballWeek } from "../home/footballWeeklyPublication";
 import { footballDateTimeLabel } from "./footballTime";
 import { GroupPickProgress } from "./GroupPickProgress";
 import { footballLiveStandingsForMembers, footballStandingRankLabel } from "./footballGroupLiveStandings";
@@ -138,6 +138,18 @@ export default function FootballPicksPage() {
   const requestedGotwBreakdownId = gotwSport === "nfl" || gotwSport === "cfb"
     ? footballGotwNotificationMatchupId(gotwSport, publishedMatchups, matchupBreakdowns)
     : null;
+  // A Home editorial link may refer to a playoff/bowl game or to the last
+  // published matchup after the weekly slate advances. Open the existing
+  // read-only preview without inserting the game into the weekly Picks slate.
+  const requestedMatchup = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("matchup");
+  const standaloneEditorial = (["cfb", "nfl"] as const).flatMap(sport => {
+    const item = published?.[sport];
+    if (!item?.game || !item.breakdown) return [];
+    const breakdown = publishedFootballMatchup(sport, item);
+    return (requestedMatchup === breakdown.id || gotwSport === sport) &&
+      (competition !== "nfl" || !matchupBreakdowns.some(existing => existing.id === breakdown.id) && !requestedGotwBreakdownId)
+      ? [breakdown] : [];
+  });
   // Owner-uploaded Picks gallery images already live in pick-event-headers.
   // They always take priority over the published weekly SeatGeek fallback,
   // even when both the NFL and CFB weekly breakdowns are present.
@@ -274,6 +286,7 @@ export default function FootballPicksPage() {
         ))}
       </nav>
       {postseasonTab ? <div hidden={competition==="nfl"} className="football-postseason-panel"><CfbPostseason key={identity.profile?.id ?? "guest"} tab={postseasonTab} visible={competition!=="nfl"} published={published?.cfb} /></div> : null}
+      {standaloneEditorial.length > 0 && <FootballMatchupBreakdowns breakdowns={standaloneEditorial} requestedBreakdownId={standaloneEditorial[0].id} allowOwnerControls={false} />}
       {competition === "nfl" ? <>
       {picks.loading && !event ? <section className="surface-card football-picks-state">Loading this week’s slate…</section> : null}
       {!picks.loading && !event ? (

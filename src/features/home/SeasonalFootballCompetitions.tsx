@@ -45,7 +45,7 @@ export function footballSeasonalStatus(snapshot: PostseasonSnapshot, contest: Co
   };
 }
 
-export function SeasonalFootballCompetitions({ profileId, now }: { profileId?: string; now: number }) {
+export function useSeasonalFootballSnapshot(profileId: string | undefined, now: number) {
   const inSeason = now >= POSTSEASON_OPENS && now < POSTSEASON_EXPIRES;
   const [data, setData] = useState<{ profileId: string; snapshot: PostseasonSnapshot }>();
   useEffect(() => {
@@ -53,7 +53,7 @@ export function SeasonalFootballCompetitions({ profileId, now }: { profileId?: s
     let active = true;
     let inFlight = false;
     const refresh = () => {
-      if (inFlight) return;
+      if (inFlight || document.visibilityState === "hidden") return;
       inFlight = true;
       void loadPostseason().then(snapshot => {
         if (active) setData({ profileId, snapshot });
@@ -62,10 +62,14 @@ export function SeasonalFootballCompetitions({ profileId, now }: { profileId?: s
     };
     refresh();
     const timer = window.setInterval(refresh, 60_000);
-    return () => { active = false; window.clearInterval(timer); };
+    document.addEventListener("visibilitychange", refresh);
+    return () => { active = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, [inSeason, profileId]);
-  if (!inSeason) return null;
-  const snapshot = profileId && data?.profileId === profileId ? data.snapshot : undefined;
+  return inSeason && profileId && data?.profileId === profileId ? data.snapshot : undefined;
+}
+
+export function SeasonalFootballCompetitions({ profileId, now, snapshot }: { profileId?: string; now: number; snapshot?: PostseasonSnapshot }) {
+  if (now < POSTSEASON_OPENS || now >= POSTSEASON_EXPIRES) return null;
   return <>{metadata.map(({ id, name, fallback, emblem }) => {
     const status = snapshot && profileId ? footballSeasonalStatus(snapshot, id, profileId, now) : undefined;
     if (status === null) return null;

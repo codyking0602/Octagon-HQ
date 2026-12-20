@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PicksRow } from "./HomeEntries";
-import { SeasonalFootballCompetitions } from "./SeasonalFootballCompetitions";
+import { SeasonalFootballCompetitions, useSeasonalFootballSnapshot } from "./SeasonalFootballCompetitions";
+import { footballEditorialFinal, historicalEditorialFinal, matchEditorialPostseason, postseasonEditorialFinal, type EditorialFinal } from "./homeFootballEditorial";
+import type { Contest, PostseasonGame } from "../picks/cfbPostseason";
 import { Link } from "react-router-dom";
 import { useOptionalPlayChallenges } from "../challenges/ChallengeProvider";
 import { challengeIsHidden, type PlayChallenge } from "../challenges/challengeModel";
@@ -13,7 +15,7 @@ import { footballTeamSchoolMetadataFor } from "../back-room/footballTeamSchoolMe
 import { footballCfbSchoolAsset, footballTeamAssets } from "../back-room/footballSubjectAssets";
 import type { FootballMatchupBreakdown } from "../picks/footballMatchupBreakdowns";
 import { footballMatchupBreakdownsForEvent } from "../picks/footballMatchupBreakdowns";
-import { footballPublishedSpotlight, mergeFootballWeeklyMatchupBreakdowns, publishedFootballMatchupsForEvent, usePublishedFootballWeek, type PublishedFootballWeek } from "./footballWeeklyPublication";
+import { footballPublishedSpotlight, publishedFootballMatchup, mergeFootballWeeklyMatchupBreakdowns, publishedFootballMatchupsForEvent, usePublishedFootballWeek, type PublishedFootballWeek } from "./footballWeeklyPublication";
 import { footballDateTimeLabel } from "../picks/footballTime";
 import { footballSpotlightForDisplay } from "./footballSpotlightPresentation";
 import { footballTeamSportsReferenceUrl, sportsReferenceTeamIdentity } from "./footballTeamSportsReference";
@@ -171,7 +173,7 @@ function normalizeTeamIdentity(value: string) {
   return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-function logoForTeam(game: PickBout, team: FootballMatchupBreakdown["teams"][number]) {
+function logoForTeam(game: PickBout | null, team: FootballMatchupBreakdown["teams"][number]) {
   const metadata = footballTeamSchoolMetadataFor(team.name);
   const canonicalName = metadata?.name ?? team.name;
   const logoOverride = FOOTBALL_HQ_LOGO_OVERRIDES[canonicalName];
@@ -181,6 +183,7 @@ function logoForTeam(game: PickBout, team: FootballMatchupBreakdown["teams"][num
   const canonicalLogo = metadata?.level === "CFB"
     ? footballTeamAssets[footballCfbTeamMediaId(canonicalName)]?.src ?? null
     : null;
+  if (!game) return canonicalLogo;
   const aliases = new Set(team.aliases.map(normalizeTeamIdentity));
   const homeSlug = normalizeTeamIdentity(game.homeTeamSlug ?? game.redFighterSlug);
   const awaySlug = normalizeTeamIdentity(game.awayTeamSlug ?? game.blueFighterSlug);
@@ -189,7 +192,8 @@ function logoForTeam(game: PickBout, team: FootballMatchupBreakdown["teams"][num
   return canonicalLogo;
 }
 
-function fullTeamNameForGame(game: PickBout, team: FootballMatchupBreakdown["teams"][number]) {
+function fullTeamNameForGame(game: PickBout | null, team: FootballMatchupBreakdown["teams"][number]) {
+  if (!game) return team.name;
   const aliases = new Set(team.aliases.map(normalizeTeamIdentity));
   const homeSlug = normalizeTeamIdentity(game.homeTeamSlug ?? game.redFighterSlug);
   const awaySlug = normalizeTeamIdentity(game.awayTeamSlug ?? game.blueFighterSlug);
@@ -401,7 +405,7 @@ function FeaturedGameTeamPill({
   season,
 }: {
   team: FootballMatchupBreakdown["teams"][number];
-  game: PickBout;
+  game: PickBout | null;
   presentation: ReturnType<typeof footballHqTeamPresentationFor>;
   name: string;
   nickname: string;
@@ -442,14 +446,25 @@ function FeaturedGameRow({
   event,
   breakdown,
   game,
+  season,
+  finalScore,
+  contest,
   compact = false,
 }: {
-  event: PickEvent;
+  event: PickEvent | null;
   breakdown: FootballMatchupBreakdown;
-  game: PickBout;
+  game: PickBout | null;
+  season: number;
+  finalScore: EditorialFinal | null;
+  contest?: Contest;
   compact?: boolean;
 }) {
-  const label = isCollegeGame(game.weightClass) ? "COLLEGE GAME OF THE WEEK" : "NFL GAME OF THE WEEK";
+  const level = (game ? isCollegeGame(game.weightClass) : breakdown.compact?.leagueLabel === "CFB") ? "CFB" : "NFL";
+  const label = level === "CFB" ? "COLLEGE GAME OF THE WEEK" : "NFL GAME OF THE WEEK";
+  const kickoff = breakdown.kickoffAt ?? game?.locksAt ?? event?.startsAt;
+  const kickoffLabel = kickoff && Number.isFinite(Date.parse(kickoff)) ? footballDateTimeLabel(kickoff) : "Kickoff pending";
+  const statusLabel = finalScore ? `FINAL · ${finalScore[0]}–${finalScore[1]}` : kickoffLabel;
+  const href = `/football/picks?${contest ? `competition=${contest}&` : ""}matchup=${encodeURIComponent(breakdown.id)}`;
   const firstTeam = breakdown.teams[0];
   const secondTeam = breakdown.teams[1];
   const firstPresentation = footballHqTeamPresentationFor(firstTeam.name);
@@ -457,10 +472,9 @@ function FeaturedGameRow({
   const firstLabel = featuredGameTeamLabel(fullTeamNameForGame(game, firstTeam), firstTeam.name);
   const secondLabel = featuredGameTeamLabel(fullTeamNameForGame(game, secondTeam), secondTeam.name);
 
-  const level = isCollegeGame(game.weightClass) ? "CFB" : "NFL";
   if (compact) {
     const sides = [firstTeam, secondTeam].map((team, i) => {
-      const url = footballTeamSportsReferenceUrl(team.name, level, event.season);
+      const url = footballTeamSportsReferenceUrl(team.name, level, season);
       const brand = i ? secondPresentation : firstPresentation;
       const logo = logoForTeam(game, team);
       const mark = <>
@@ -468,18 +482,18 @@ function FeaturedGameRow({
         <TeamMark logoUrl={logo} name={team.name} logoTreatment={brand.logoTreatment} logoInset={brand.logoInset} />
       </>;
       return url ? <a className="hn-team" href={url} target="_blank" rel="noopener noreferrer"
-        aria-label={`Open ${event.season} ${team.name} Sports Reference page`}>{mark}</a> : <span className="hn-team">{mark}</span>;
+        aria-label={`Open ${season} ${team.name} Sports Reference page`}>{mark}</a> : <span className="hn-team">{mark}</span>;
     });
     const names = [firstLabel, secondLabel].map(team => level === "NFL" && team.nickname ? team.nickname : team.name);
     return <article className="hn-feature hn-game" style={{
       "--away": firstPresentation.color, "--home": secondPresentation.color,
     } as CSSProperties}>
       {sides[0]}
-      <Link className="hn-middle" to={`/football/picks?matchup=${encodeURIComponent(breakdown.id)}`}
+      <Link className="hn-middle" to={href}
         aria-label={`Open matchup breakdown for ${breakdown.title}`}>
         <span className="hn-label">{level} · Game of the week</span>
-        <strong data-long={names.join("").length > 16}>{names[0]} <i>{/ at /i.test(breakdown.title) ? "at" : "vs"}</i> {names[1]}</strong>
-        <small>{footballDateTimeLabel(breakdown.kickoffAt ?? game.locksAt ?? event.startsAt)}</small>
+        <strong data-long={names.join("").length > 16}>{finalScore ? <span className="hn-team-name" data-winner={finalScore[0] >= finalScore[1]}>{names[0]}</span> : names[0]} <i>{/ at /i.test(breakdown.title) ? "at" : "vs"}</i> {finalScore ? <span className="hn-team-name" data-winner={finalScore[1] >= finalScore[0]}>{names[1]}</span> : names[1]}</strong>
+        <small className={finalScore ? "hn-final-score" : undefined}>{finalScore ? <>FINAL · {finalScore[0] >= finalScore[1] ? <b>{finalScore[0]}</b> : finalScore[0]}–{finalScore[1] >= finalScore[0] ? <b>{finalScore[1]}</b> : finalScore[1]}</> : statusLabel}</small>
       </Link>
       {sides[1]}
     </article>;
@@ -489,21 +503,21 @@ function FeaturedGameRow({
     <article className="football-hq-game-row">
       <Link
         className="football-hq-game-row__breakdown-hit"
-        to={`/football/picks?matchup=${encodeURIComponent(breakdown.id)}`}
+        to={href}
         aria-label={`Open matchup breakdown for ${breakdown.title}`}
       />
       <div className="football-hq-game-row__main">
         <span>{label}</span>
         <div className="football-hq-game-row__teams">
           <FeaturedGameTeamPill team={firstTeam} game={game} presentation={firstPresentation}
-            name={firstLabel.name} nickname={firstLabel.nickname} level={level} season={event.season} />
+            name={firstLabel.name} nickname={firstLabel.nickname} level={level} season={season} />
           <b aria-hidden="true">VS</b>
           <FeaturedGameTeamPill team={secondTeam} game={game} presentation={secondPresentation}
-            name={secondLabel.name} nickname={secondLabel.nickname} level={level} season={event.season} />
+            name={secondLabel.name} nickname={secondLabel.nickname} level={level} season={season} />
         </div>
       </div>
       <div className="football-hq-game-row__meta">
-        <strong><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18" /></svg>{footballDateTimeLabel(breakdown.kickoffAt ?? game.locksAt ?? event.startsAt)}</strong>
+        <strong><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18" /></svg>{statusLabel}</strong>
         <b aria-hidden="true">BREAKDOWN <span>→</span></b>
       </div>
     </article>
@@ -597,7 +611,21 @@ export function FootballHq({
     : publishedSport ? publishedSport.spotlight.photo_asset_path
     : activePairPhotos[activeSpotlightKind] ?? null;
 
-  const featuredMatchups = featuredFootballGamesForEvent(event, published ?? null);
+  const postseasonSnapshot = useSeasonalFootballSnapshot(signedIn ? profileId : undefined, spotlightNow.valueOf());
+  const postseasonGames = postseasonSnapshot?.games ?? [];
+  const featuredMatchups: { breakdown: FootballMatchupBreakdown; game: PickBout | null; postseason?: PostseasonGame; finalScore: EditorialFinal | null }[] =
+    featuredFootballGamesForEvent(event, published ?? null).map(({ breakdown, game }) => ({ breakdown, game, finalScore: footballEditorialFinal(breakdown, game) }));
+  // Editorial slots are independent of the weekly ATS slate. Keep the approved
+  // publication visible until replaced; postseason results come from the same
+  // snapshot as the two existing competition rows, with no extra polling.
+  for (const sport of ["cfb", "nfl"] as const) {
+    const item = published?.[sport];
+    if (!item?.game || !item.breakdown || featuredMatchups.some(({ game }) => game && (isCollegeGame(game.weightClass) ? "cfb" : "nfl") === sport)) continue;
+    const breakdown = publishedFootballMatchup(sport, item);
+    const postseason = sport === "cfb" ? matchEditorialPostseason(breakdown, postseasonGames) : undefined;
+    featuredMatchups.push({ breakdown, game: null, postseason, finalScore: postseason
+      ? postseasonEditorialFinal(breakdown, postseason, postseasonGames) : historicalEditorialFinal(breakdown, history) });
+  }
   const season = event?.season ?? history?.season ?? new Date().getFullYear();
   const playerSpotlight = (
       <div style={{ opacity: published === undefined && !memorial ? 0 : 1 }}>
@@ -611,7 +639,7 @@ export function FootballHq({
         />
       </div>
   );
-  const postseason = <SeasonalFootballCompetitions profileId={signedIn ? profileId : undefined} now={spotlightNow.valueOf()} />;
+  const postseason = <SeasonalFootballCompetitions profileId={signedIn ? profileId : undefined} now={spotlightNow.valueOf()} snapshot={postseasonSnapshot} />;
   if (compactPreview) {
     return <section className="hn-sport home-sport-hq football-hq--compact-preview" data-sport="football"
       data-testid="home-section" data-home-section="football-hq" aria-label="Football HQ">
@@ -627,8 +655,8 @@ export function FootballHq({
         </div>
         <div className="hn-features">
           {playerSpotlight}
-          {featuredMatchups.map(({breakdown, game}) =>
-            <FeaturedGameRow key={breakdown.id} event={event!} breakdown={breakdown} game={game} compact />)}
+          {featuredMatchups.map(({breakdown, game, postseason, finalScore}) =>
+            <FeaturedGameRow key={breakdown.id} event={event} season={season} breakdown={breakdown} game={game} finalScore={finalScore} contest={postseason?.contest} compact />)}
         </div>
       </div>
       {incomingFootballChallenges > 0 && <Link className="hn-turn" to="/football#challenge-center">
@@ -711,12 +739,15 @@ export function FootballHq({
             <small>{event ? weekLabel(event) : "THIS WEEK"}</small>
           </header>
           <div className="football-hq-games__list">
-            {featuredMatchups.map(({ breakdown, game }) => (
+            {featuredMatchups.map(({ breakdown, game, postseason, finalScore }) => (
               <FeaturedGameRow
                 key={breakdown.id}
-                event={event!}
+                event={event}
+                season={season}
                 breakdown={breakdown}
                 game={game}
+                finalScore={finalScore}
+                contest={postseason?.contest}
               />
             ))}
           </div>

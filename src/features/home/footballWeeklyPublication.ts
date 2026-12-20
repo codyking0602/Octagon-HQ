@@ -143,7 +143,7 @@ export function publishedFootballMatchup(
   };
 }
 
-function normTeam(name: string): string {
+export function normTeam(name: string): string {
   const token = name.toLowerCase().replace(/[^a-z0-9]/g, "");
   const exact = footballTeamSchoolMetadataFor(name);
   if (exact) return exact.name.toLowerCase().replace(/[^a-z0-9]/g, "");
