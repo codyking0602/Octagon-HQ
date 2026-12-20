@@ -28,6 +28,7 @@ describe("rich preview ownership", () => {
     expect(wrangler).toContain('"binding": "BROWSER"');
     for (const route of [
       '"/fighters/*"',
+      '"/fighters-to-watch/review/2026"',
       '"/rankings"',
       '"/picks"',
       '"/play"',
@@ -38,6 +39,14 @@ describe("rich preview ownership", () => {
     }
     expect(wrangler).not.toContain('"run_worker_first": true');
     expect(assetsIgnore).toContain("_worker.js");
+  });
+
+  it("uses the approved SKCS JPEG directly, with its real dimensions and no generated card", () => {
+    expect(worker).toContain('url.pathname === "/fighters-to-watch/review/2026"');
+    expect(worker).toContain('preview.kind === "skcs-review" ? "image/jpeg" : "image/png"');
+    expect(worker).toContain('preview.kind === "skcs-review" ? 1405 : 1200');
+    expect(worker).toContain('preview.kind === "skcs-review" ? 736 : 630');
+    expect(previewCard).toContain('return "/assets/skcs/2026-year-in-review.jpeg"');
   });
 
   it("embeds compact preview catalogs from canonical app owners", () => {

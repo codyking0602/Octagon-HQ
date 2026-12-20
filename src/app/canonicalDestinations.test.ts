@@ -7,6 +7,7 @@ import {
 
 describe("canonicalDestinationPath", () => {
   it.each<[CanonicalDestination, string]>([
+    [{ kind: "skcs-2026-review" }, "/fighters-to-watch/review/2026"],
     [{ kind: "fighter", fighterSlug: "jon-jones" }, "/fighters/jon-jones"],
     [{ kind: "ranking", fighterSlug: "georges-st-pierre" }, "/rankings?fighter=georges-st-pierre"],
     [

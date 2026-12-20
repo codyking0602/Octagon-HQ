@@ -13,6 +13,8 @@
     "run_worker_first": [
       "/crowns",
       "/crowns/",
+      "/fighters-to-watch/review/2026",
+      "/fighters-to-watch/review/2026/",
       "/fighters/*",
       "/rankings",
       "/rankings/",

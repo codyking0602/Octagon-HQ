@@ -1,6 +1,7 @@
 export type RichPreviewKind =
   | "default"
   | "crowns"
+  | "skcs-review"
   | "fighter"
   | "ranking"
   | "comparison"
@@ -380,6 +381,9 @@ export function resolveRichPreview(
   catalog: RichPreviewCatalog,
   dynamicData?: unknown,
 ): RichPreviewMetadata {
+  if (requestUrl.pathname === "/fighters-to-watch/review/2026" || requestUrl.pathname === "/fighters-to-watch/review/2026/") {
+    return { kind: "skcs-review", title: "Shane King’s Contender Series · 2026 Year in Review", description: "11 prospects. 24 wins. 3 losses. Spot the talent. Follow the rise.", canonicalPath: "/fighters-to-watch/review/2026", images: [{ path: "/assets/skcs/2026-year-in-review.jpeg", alt: "Shane King’s Contender Series 2026 year in review" }] };
+  }
   if (requestUrl.pathname === "/crowns" || requestUrl.pathname === "/crowns/") {
     return {kind:"crowns",title:"CROWNS has arrived to The HQ.",description:"",canonicalPath:"/crowns",images:[{path:"/assets/share/crowns-launch-preview-v1.png",alt:"CROWNS logo above Tom Brady, Jon Jones and Anderson Silva trading cards"}]};
   }
