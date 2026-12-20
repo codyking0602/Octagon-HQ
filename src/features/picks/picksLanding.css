@@ -146,7 +146,6 @@
   line-height:1.3;
   text-wrap:balance;
 }
-.p2 :is(.ufc-group-hub,.football-group-hub):not([open]) > :not(summary) {display:none}
 .p2 .p2-stats {display:flex;justify-content:space-between;gap:12px}
 .p2 .p2-result span {overflow-wrap:anywhere}
 .p2 .p2-result b {flex:none}
