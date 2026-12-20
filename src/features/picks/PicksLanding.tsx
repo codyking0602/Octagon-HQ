@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
-import { groupRankLabel, pickWinPercentage, type PickHistory } from "./picksModel";
+import { pickWinPercentage, type PickHistory, type PickHistoryEvent } from "./picksModel";
 import { picksSeasonStandings } from "./picksSeasonStandings";
 import { useEffect, useState, type ReactNode } from "react";
-import type { PickHistoryEvent } from "./picksModel";
 import gold from "../play/artwork/gold.webp";
 import cup from "../play/artwork/cup.webp";
 import "./picksLanding.css";
@@ -87,16 +86,17 @@ export function SeasonFinal({ history }: {history: PickHistory}) {
   const standings = picksSeasonStandings(history, "football");
   const me = standings.find(row => row.isCurrentUser);
   const record = me ?? history.summary;
+  const tied = me && standings.some(row => !row.isCurrentUser && row.rank === me.rank);
   const wins = history.events.filter(event => event.groupResults.some(row => row.isCurrentUser && row.rank === 1)).length;
   return <section className="p2-final">
     <img src={cup} alt="" />
     <b>{history.season} · Season final</b>
-    <strong>{me ? groupRankLabel(me.rank, standings) + " in group" : "Season complete"}</strong>
+    <strong>{me ? (tied ? "Tied #" : "#") + me.rank + " in group" : "Season complete"}</strong>
     <span>{record.correct}–{record.incorrect}–{me?.pushes ?? 0} against the spread</span>
     <div className="p2-stats">
       <span>{pickWinPercentage(record.correct, record.incorrect).toFixed(1)}%<small>ATS wins</small></span>
-      <span>{record.eventsEntered}<small>Weeks</small></span>
-      <span>{wins}<small>Week wins</small></span>
+      <span>{record.eventsEntered}<small>{record.eventsEntered === 1 ? "Week" : "Weeks"}</small></span>
+      <span>{wins}<small>{wins === 1 ? "Week win" : "Week wins"}</small></span>
     </div>
   </section>;
 }

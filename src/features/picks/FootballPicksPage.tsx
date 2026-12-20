@@ -159,7 +159,8 @@ export default function FootballPicksPage() {
     ...currentGames.filter(game => event && pickBoutLocked(event, game)),
   ];
   const final = !event || (finished && event.eventId === latest?.eventId) ? latest : null;
-  const offseason = !event && footballCalendar().offseason && latest?.season === footballCalendar().season;
+  const calendar = footballCalendar();
+  const offseason = !event && calendar.offseason && latest?.season === calendar.season;
   const finalBreakdowns = !event && final && !offseason ? (["nfl", "cfb"] as const).flatMap(sport => {
     const item = published?.[sport];
     return item?.game && item.breakdown && final.eventId.endsWith(item.week_of)
@@ -455,6 +456,10 @@ export default function FootballPicksPage() {
             </div>
           ) : null}
 
+          {picks.error ? <p className="picks-error" role="status">{picks.error}</p> : null}
+        </>
+      ) : null}
+      {event || final ? (
           <details className="surface-card football-picks-grading hq-picks-disclosure" data-football-section="grading">
             <summary><span className="hq-picks-disclosure__title">SCORING &amp; GRADING</span><span className="hq-picks-disclosure__chevron" aria-hidden="true">⌄</span></summary>
             <div className="football-picks-grading__body">
@@ -474,9 +479,6 @@ export default function FootballPicksPage() {
               </section>
             </div>
           </details>
-
-          {picks.error ? <p className="picks-error" role="status">{picks.error}</p> : null}
-        </>
       ) : null}
       </> : null}
     </div>

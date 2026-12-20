@@ -299,6 +299,7 @@ describe("FootballPicksPage", () => {
 
     const { container } = render(<MemoryRouter initialEntries={["/football/picks"]}><FootballPicksPage /></MemoryRouter>);
 
+    expect(screen.getByText("SCORING & GRADING")).toBeInTheDocument();
     expect(screen.getByText("#1 in group")).toBeInTheDocument();
     expect(screen.queryByText("This week’s slate is being set.")).not.toBeInTheDocument();
     expect(screen.getByText("2026 FOOTBALL SEASON")).toBeInTheDocument();

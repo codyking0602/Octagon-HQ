@@ -430,7 +430,7 @@ export default function PicksPage() {
       {identity.profile && latest && !showFinal && <LastResult event={latest} />}
       {identity.profile ? <UfcPicksArchive key={identity.profile.id} history={picks.history} loading={picks.loading} loadArchive={picks.loadArchive} /> : null}
 
-      {activeEvent && activeLifecycle ? (
+      {activeEvent || latest ? (
           <details className="surface-card picks-scoring-guide hq-picks-disclosure">
             <summary><span className="hq-picks-disclosure__title">SCORING &amp; UNDERDOG LOCK RULES</span><span className="hq-picks-disclosure__chevron" aria-hidden="true">⌄</span></summary>
             <p><strong>Correct pick +4</strong><span>Incorrect and missing picks score 0. Draws, no contests, cancellations, and fights removed from Picks are excluded.</span></p>
