@@ -1,0 +1,542 @@
+{
+  "season": 2026,
+  "asOf": "2026-12-19",
+  "status": "owner_approved_awards_pending_year_end_check",
+  "baseCommit": "94c6c7983c1e29b49882dab47362b6cbc13f74b3",
+  "scope": "Calendar-year completed UFC bouts for current and historically ranked SKCS fighters, including pre-entry bouts; excludes DWCS, TUF exhibitions and regional bouts. Event local dates per official UFC fight-history prose; rankings are first published ranked board to last published board, not January 1 to December 31.",
+  "rankSnapshots": [
+    {
+      "date": "2026-07-30",
+      "commit": "de9a5c1573662cc2fb1cabdcfadb7d932f814ced",
+      "order": [
+        "gable-steveson",
+        "fatima-kline",
+        "abdul-rakhman-yakhyaev",
+        "daniil-donchenko"
+      ]
+    },
+    {
+      "date": "2026-08-12",
+      "commit": "40489b50f3c1ba5617e202734dde393ff862f186",
+      "order": [
+        "gable-steveson",
+        "quillan-salkilld",
+        "fatima-kline",
+        "abdul-rakhman-yakhyaev",
+        "daniil-donchenko"
+      ]
+    },
+    {
+      "date": "2026-08-21",
+      "commit": "e7acdfc0c9f841432506b15646abac697b058ce5",
+      "order": [
+        "gable-steveson",
+        "quillan-salkilld",
+        "fatima-kline",
+        "abdul-rakhman-yakhyaev",
+        "bilal-hasan",
+        "daniil-donchenko"
+      ]
+    },
+    {
+      "date": "2026-08-29",
+      "commit": "2cd0cfa9bb8c9ec5b6fe05288b23068b7b720fb6",
+      "order": [
+        "gable-steveson",
+        "quillan-salkilld",
+        "abdul-rakhman-yakhyaev",
+        "bilal-hasan",
+        "fatima-kline",
+        "daniil-donchenko"
+      ]
+    },
+    {
+      "date": "2026-09-14",
+      "commit": "80594e41a8eeaef22556fbd5366ee66f51e36133",
+      "order": [
+        "gable-steveson",
+        "quillan-salkilld",
+        "abdul-rakhman-yakhyaev",
+        "bilal-hasan",
+        "fatima-kline",
+        "daniil-donchenko",
+        "ty-miller"
+      ]
+    },
+    {
+      "date": "2026-09-21",
+      "commit": "0e6229eb1e20aac4a91d989bc3a029052c4dd8b7",
+      "order": [
+        "quillan-salkilld",
+        "abdul-rakhman-yakhyaev",
+        "bilal-hasan",
+        "raul-rosas-jr",
+        "fatima-kline",
+        "daniil-donchenko",
+        "ty-miller",
+        "gable-steveson"
+      ]
+    },
+    {
+      "date": "2026-09-29",
+      "commit": "6c30215a40f3d9ca01d4c4b02c6959a4378cf590",
+      "order": [
+        "quillan-salkilld",
+        "raul-rosas-jr",
+        "abdul-rakhman-yakhyaev",
+        "bilal-hasan",
+        "fatima-kline",
+        "daniil-donchenko",
+        "ty-miller",
+        "gable-steveson"
+      ]
+    },
+    {
+      "date": "2026-10-02",
+      "commit": "e7e5fc1b4c838e2f68c16e42a8f02878657cabca",
+      "order": [
+        "quillan-salkilld",
+        "raul-rosas-jr",
+        "abdul-rakhman-yakhyaev",
+        "bilal-hasan",
+        "ateba-gautier",
+        "fatima-kline",
+        "daniil-donchenko",
+        "ty-miller",
+        "gable-steveson"
+      ]
+    },
+    {
+      "date": "2026-10-04",
+      "commit": "12ce55acc47eee6fa1b0849ed2035cff57a53a4e",
+      "order": [
+        "quillan-salkilld",
+        "raul-rosas-jr",
+        "abdul-rakhman-yakhyaev",
+        "bilal-hasan",
+        "fatima-kline",
+        "daniil-donchenko",
+        "damian-pinas",
+        "ty-miller",
+        "ateba-gautier",
+        "gable-steveson"
+      ]
+    },
+    {
+      "date": "2026-10-11",
+      "commit": "4af189db6595056a042216ff70c69879caf22edd",
+      "order": [
+        "quillan-salkilld",
+        "raul-rosas-jr",
+        "abdul-rakhman-yakhyaev",
+        "bilal-hasan",
+        "fatima-kline",
+        "daniil-donchenko",
+        "damian-pinas",
+        "ty-miller",
+        "ateba-gautier",
+        "gable-steveson",
+        "alice-pereira"
+      ]
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "aa4dba26a04e31fd49904444c1bae0f8413f202f",
+      "order": [
+        "quillan-salkilld",
+        "abdul-rakhman-yakhyaev",
+        "raul-rosas-jr",
+        "bilal-hasan",
+        "fatima-kline",
+        "daniil-donchenko",
+        "damian-pinas",
+        "ty-miller",
+        "ateba-gautier",
+        "gable-steveson",
+        "alice-pereira"
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "commit": "4975654c17d32083f7edac0a106a8043382a8c7d",
+      "order": [
+        "quillan-salkilld",
+        "abdul-rakhman-yakhyaev",
+        "raul-rosas-jr",
+        "damian-pinas",
+        "fatima-kline",
+        "daniil-donchenko",
+        "bilal-hasan",
+        "ty-miller",
+        "ateba-gautier",
+        "gable-steveson",
+        "alice-pereira"
+      ]
+    }
+  ],
+  "fighters": [
+    {
+      "id": "quillan-salkilld",
+      "name": "Quillan Salkilld",
+      "source": "https://www.ufc.com/athlete/quillan-salkilld",
+      "officialRankObserved": 8,
+      "fights": [
+        {
+          "date": "2026-01-31",
+          "opponent": "Jamie Mullarkey",
+          "result": "W",
+          "method": "SUB",
+          "round": 1,
+          "time": "3:02"
+        },
+        {
+          "date": "2026-05-02",
+          "opponent": "Beneil Dariush",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "3:29"
+        },
+        {
+          "date": "2026-08-08",
+          "opponent": "Mateusz Gamrot",
+          "result": "W",
+          "method": "SUB",
+          "round": 1,
+          "time": "4:25"
+        }
+      ]
+    },
+    {
+      "id": "abdul-rakhman-yakhyaev",
+      "name": "Abdul Rakhman Yakhyaev",
+      "source": "https://www.ufc.com/athlete/abdulrakhman-yakhyaev",
+      "officialRankObserved": 12,
+      "fights": [
+        {
+          "date": "2026-04-04",
+          "opponent": "Brendson Ribeiro",
+          "result": "W",
+          "method": "SUB",
+          "round": 1,
+          "time": "2:52"
+        },
+        {
+          "date": "2026-06-27",
+          "opponent": "Julius Walker",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "0:08"
+        },
+        {
+          "date": "2026-10-24",
+          "opponent": "Nikita Krylov",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "2:38"
+        }
+      ]
+    },
+    {
+      "id": "raul-rosas-jr",
+      "name": "Raul Rosas Jr.",
+      "source": "https://www.ufc.com/athlete/raul-rosas-jr",
+      "officialRankObserved": 10,
+      "fights": [
+        {
+          "date": "2026-03-07",
+          "opponent": "Rob Font",
+          "result": "W",
+          "method": "DEC",
+          "round": 3,
+          "time": "5:00"
+        },
+        {
+          "date": "2026-09-26",
+          "opponent": "Raoni Barcelos",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 5,
+          "time": "1:38"
+        }
+      ]
+    },
+    {
+      "id": "damian-pinas",
+      "name": "Damian Pinas",
+      "source": "https://www.ufc.com/athlete/damian-pinas",
+      "officialRankObserved": null,
+      "fights": [
+        {
+          "date": "2026-02-28",
+          "opponent": "Wes Schultz",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "2:30"
+        },
+        {
+          "date": "2026-07-11",
+          "opponent": "Cesar Almeida",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "4:44"
+        },
+        {
+          "date": "2026-10-03",
+          "opponent": "Andrey Pulyaev",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "1:15"
+        },
+        {
+          "date": "2026-12-12",
+          "opponent": "Chris Ewert",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "2:31"
+        }
+      ]
+    },
+    {
+      "id": "fatima-kline",
+      "name": "Fatima Kline",
+      "source": "https://www.ufc.com/athlete/fatima-kline",
+      "officialRankObserved": 5,
+      "fights": [
+        {
+          "date": "2026-07-18",
+          "opponent": "Tabatha Ricci",
+          "result": "W",
+          "method": "DEC",
+          "round": 3,
+          "time": "5:00"
+        }
+      ]
+    },
+    {
+      "id": "daniil-donchenko",
+      "name": "Daniil Donchenko",
+      "source": "https://www.ufc.com/athlete/daniil-donchenko",
+      "officialRankObserved": null,
+      "fights": [
+        {
+          "date": "2026-02-07",
+          "opponent": "Alex Morono",
+          "result": "W",
+          "method": "DEC",
+          "round": 3,
+          "time": "5:00"
+        },
+        {
+          "date": "2026-06-27",
+          "opponent": "Theodor Berggren",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 2,
+          "time": "1:35"
+        },
+        {
+          "date": "2026-09-05",
+          "opponent": "Punahele Soriano",
+          "result": "W",
+          "method": "DEC",
+          "round": 3,
+          "time": "5:00"
+        }
+      ]
+    },
+    {
+      "id": "bilal-hasan",
+      "name": "Bilal Hasan",
+      "source": "https://www.ufc.com/athlete/bilal-hasan",
+      "officialRankObserved": null,
+      "fights": [
+        {
+          "date": "2026-08-29",
+          "opponent": "Nilson Rojas",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 2,
+          "time": "2:28"
+        },
+        {
+          "date": "2026-11-14",
+          "opponent": "Luis Gurule",
+          "result": "L",
+          "method": "DEC",
+          "round": 3,
+          "time": "5:00"
+        }
+      ]
+    },
+    {
+      "id": "ty-miller",
+      "name": "Ty Miller",
+      "source": "https://www.ufc.com/athlete/ty-miller",
+      "officialRankObserved": null,
+      "fights": [
+        {
+          "date": "2026-01-24",
+          "opponent": "Adam Fugitt",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "4:59"
+        },
+        {
+          "date": "2026-08-08",
+          "opponent": "Billy Ray Goff",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 3,
+          "time": "0:15"
+        }
+      ]
+    },
+    {
+      "id": "ateba-gautier",
+      "name": "Ateba Gautier",
+      "source": "https://www.ufc.com/athlete/ateba-gautier",
+      "officialRankObserved": null,
+      "fights": [
+        {
+          "date": "2026-01-24",
+          "opponent": "Andrey Pulyaev",
+          "result": "W",
+          "method": "DEC",
+          "round": 3,
+          "time": "5:00"
+        },
+        {
+          "date": "2026-05-09",
+          "opponent": "Ozzy Diaz",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 2,
+          "time": "1:10"
+        },
+        {
+          "date": "2026-10-03",
+          "opponent": "Roman Kopylov",
+          "result": "L",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "3:12"
+        }
+      ]
+    },
+    {
+      "id": "gable-steveson",
+      "name": "Gable Steveson",
+      "source": "https://www.ufc.com/athlete/gable-steveson",
+      "officialRankObserved": null,
+      "fights": [
+        {
+          "date": "2026-07-11",
+          "opponent": "Elisha Ellison",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": null
+        },
+        {
+          "date": "2026-09-19",
+          "opponent": "Sean Sharaf",
+          "result": "L",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "0:12"
+        }
+      ]
+    },
+    {
+      "id": "alice-pereira",
+      "name": "Alice Pereira",
+      "source": "https://www.ufc.com/athlete/alice-pereira",
+      "officialRankObserved": 13,
+      "fights": [
+        {
+          "date": "2026-04-04",
+          "opponent": "Hailey Cowan",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 2,
+          "time": "4:24"
+        },
+        {
+          "date": "2026-10-10",
+          "opponent": "Daria Zheleznyakova",
+          "result": "W",
+          "method": "KO/TKO",
+          "round": 1,
+          "time": "5:00"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "appearances": 27,
+    "wins": 24,
+    "losses": 3,
+    "koTkoWins": 16,
+    "submissionWins": 3,
+    "firstRoundWins": 13,
+    "undefeatedFighters": 8,
+    "officialRankedFighters": 5
+  },
+  "approvedAwards": {
+    "approvedBy": "Cody",
+    "approvedOn": "2026-12-19",
+    "awards": [
+      {
+        "title": "Prospect of the Year",
+        "fighterId": "quillan-salkilld"
+      },
+      {
+        "title": "Breakout Prospect of the Year",
+        "fighterId": "damian-pinas",
+        "combines": [
+          "Biggest Riser",
+          "Breakout Prospect"
+        ]
+      },
+      {
+        "title": "Biggest Setback",
+        "fighterId": "gable-steveson",
+        "combines": [
+          "Biggest Faller",
+          "Biggest Disappointment"
+        ]
+      },
+      {
+        "title": "Scouting Call of the Year",
+        "fighterId": "abdul-rakhman-yakhyaev",
+        "editorialEmphasis": "Shane ranked him #3 on the inaugural ranked board July 30, before the October victory over Nikita Krylov; #2 SKCS by December. Highlight the early high ranking and subsequent validation.",
+        "highlight": "Eight-second knockout of Julius Walker; not a separate award."
+      },
+      {
+        "title": "Fight of the Year",
+        "fighterId": "raul-rosas-jr",
+        "opponent": "Raoni Barcelos",
+        "date": "2026-09-26"
+      }
+    ],
+    "closingFeature": {
+      "title": "2027 Prospect to Watch",
+      "fighterId": "alice-pereira",
+      "isAward": false
+    }
+  },
+  "notes": [
+    "No former fighters found in reviewed ranked-board history.",
+    "Gable Steveson vs Elisha Ellison has conflicting official athlete display time (2:31) and prose (2:32); time intentionally null pending event result reconciliation.",
+    "Official UFC ranking snapshot is current observed ranking, not verified year-end rank or proof of first entry into UFC rankings.",
+    "December 19 cutoff; confirm remaining calendar-year events before release."
+  ]
+}
