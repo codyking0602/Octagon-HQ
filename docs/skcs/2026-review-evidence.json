@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "asOf": "2026-12-19",
-  "status": "draft_pending_owner_approval_and_year_end_check",
+  "status": "owner_approved_awards_pending_year_end_check",
   "baseCommit": "94c6c7983c1e29b49882dab47362b6cbc13f74b3",
   "scope": "Calendar-year completed UFC bouts for current and historically ranked SKCS fighters, including pre-entry bouts; excludes DWCS, TUF exhibitions and regional bouts. Event local dates per official UFC fight-history prose; rankings are first published ranked board to last published board, not January 1 to December 31.",
   "rankSnapshots": [
@@ -490,7 +490,49 @@
     "undefeatedFighters": 8,
     "officialRankedFighters": 5
   },
-  "approvedAwards": null,
+  "approvedAwards": {
+    "approvedBy": "Cody",
+    "approvedOn": "2026-12-19",
+    "awards": [
+      {
+        "title": "Prospect of the Year",
+        "fighterId": "quillan-salkilld"
+      },
+      {
+        "title": "Breakout Prospect of the Year",
+        "fighterId": "damian-pinas",
+        "combines": [
+          "Biggest Riser",
+          "Breakout Prospect"
+        ]
+      },
+      {
+        "title": "Biggest Setback",
+        "fighterId": "gable-steveson",
+        "combines": [
+          "Biggest Faller",
+          "Biggest Disappointment"
+        ]
+      },
+      {
+        "title": "Scouting Call of the Year",
+        "fighterId": "abdul-rakhman-yakhyaev",
+        "editorialEmphasis": "Shane ranked him #3 on the inaugural ranked board July 30, before the October victory over Nikita Krylov; #2 SKCS by December. Highlight the early high ranking and subsequent validation.",
+        "highlight": "Eight-second knockout of Julius Walker; not a separate award."
+      },
+      {
+        "title": "Fight of the Year",
+        "fighterId": "raul-rosas-jr",
+        "opponent": "Raoni Barcelos",
+        "date": "2026-09-26"
+      }
+    ],
+    "closingFeature": {
+      "title": "2027 Prospect to Watch",
+      "fighterId": "alice-pereira",
+      "isAward": false
+    }
+  },
   "notes": [
     "No former fighters found in reviewed ranked-board history.",
     "Gable Steveson vs Elisha Ellison has conflicting official athlete display time (2:31) and prose (2:32); time intentionally null pending event result reconciliation.",
