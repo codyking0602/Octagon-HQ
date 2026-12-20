@@ -58,6 +58,17 @@ describe("SKCS 2026 annual review", () => {
     fireEvent.click(screen.getByRole("button", { name: "Replay" }));
     expect(screen.getByRole("heading", { name: "2026 Year in Review" })).toBeInTheDocument();
   });
+  it("shares a permanent annual review link through native sharing and pauses the film", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { share });
+    const view = render(<MemoryRouter><Skcs2026Reveal /></MemoryRouter>);
+    try {
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Share review" })); });
+      expect(share).toHaveBeenCalledOnce();
+      expect(share.mock.calls[0][0].url).toContain("/fighters-to-watch/review/2026?share=");
+      expect(screen.getByRole("button", { name: "Resume" })).toBeEnabled();
+    } finally { view.unmount(); vi.unstubAllGlobals(); }
+  });
   it("automatically advances and lets the viewer pause or go back", () => {
     vi.useFakeTimers();
     try {

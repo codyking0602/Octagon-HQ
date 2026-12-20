@@ -10,6 +10,7 @@ const crawlerHeaders = {
 const renderSpacingMs = 11_000;
 
 const cases = [
+  { kind:"skcs-review",path:"/fighters-to-watch/review/2026",requiredText:["2026 Year in Review","/assets/skcs/2026-year-in-review.jpeg",'content="image/jpeg"','content="1405"','content="736"'],staticImage:"/assets/skcs/2026-year-in-review.jpeg",imageType:"image/jpeg",sha256:"207abf195577a7be4d09571e54db1d2112d31f629aa97c263b0a36b8e80012c9" },
   { kind:"crowns",path:"/crowns",requiredText:["CROWNS has arrived to The HQ.","/assets/share/crowns-launch-preview-v1.png"],staticImage:"/assets/share/crowns-launch-preview-v1.png",sha256:"0cefa599c260eddee46a9bbd72f18be641d9ccd9474c4e2494972438e2941cba" },
   {
     kind: "fighter",
@@ -89,16 +90,18 @@ async function verifyCase(testCase, attempt) {
   const buffer = Buffer.from(await imageResponse.arrayBuffer());
 
   if (!imageResponse.ok) throw new Error(`${testCase.kind} card returned HTTP ${imageResponse.status}.`);
-  if (!contentType.startsWith("image/png")) {
+  if (!contentType.startsWith(testCase.imageType ?? "image/png")) {
     throw new Error(`${testCase.kind} card returned ${contentType || "no content type"}.`);
   }
   if (!testCase.staticImage && imageKind !== testCase.kind) {
     throw new Error(`${testCase.kind} card returned image kind ${imageKind || "missing"}.`);
   }
-  assertPng(buffer, testCase.kind);
-  if (testCase.sha256 && createHash("sha256").update(buffer).digest("hex") !== testCase.sha256) throw new Error("CROWNS approved composite bytes changed.");
+  if (testCase.imageType === "image/jpeg") {
+    if (buffer[0] !== 0xff || buffer[1] !== 0xd8) throw new Error("SKCS cover is not JPEG.");
+  } else assertPng(buffer, testCase.kind);
+  if (testCase.sha256 && createHash("sha256").update(buffer).digest("hex") !== testCase.sha256) throw new Error(`${testCase.kind} approved artwork bytes changed.`);
   console.log(`Verified ${testCase.kind} rich preview.`);
-  await writeFile(`${process.env.RUNNER_TEMP ?? "/tmp"}/octagon-${testCase.kind}-preview.png`, buffer);
+  await writeFile(`${process.env.RUNNER_TEMP ?? "/tmp"}/octagon-${testCase.kind}-preview.${testCase.imageType === "image/jpeg" ? "jpeg" : "png"}`, buffer);
 }
 
 let lastError;
@@ -108,7 +111,7 @@ for (let attempt = 1; attempt <= 12; attempt += 1) {
       await verifyCase(cases[index], attempt);
       if (index < cases.length - 1) await wait(renderSpacingMs);
     }
-    console.log("Verified live CROWNS, fighter, comparison, and challenge rich-preview cards at 1200x630.");
+    console.log("Verified live SKCS original JPEG, CROWNS, fighter, comparison, and challenge rich previews.");
     process.exit(0);
   } catch (error) {
     lastError = error;
