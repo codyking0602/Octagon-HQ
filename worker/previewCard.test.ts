@@ -31,6 +31,9 @@ const comparisonPreview: RichPreviewMetadata = {
 };
 
 describe("rendered rich preview cards", () => {
+  it("uses the original approved SKCS artwork rather than a generated preview card", () => {
+    expect(previewCardImagePath({ ...fighterPreview, kind: "skcs-review", canonicalPath: "/fighters-to-watch/review/2026" })).toBe("/assets/skcs/2026-year-in-review.jpeg");
+  });
   it("renders one destination-specific 1200 by 630 fighter card", () => {
     const html = renderPreviewCardHtml(fighterPreview, "https://octagon.hq-app.workers.dev");
 

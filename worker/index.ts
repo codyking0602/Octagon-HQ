@@ -95,6 +95,9 @@ function metadataMarkup(
   description: string,
   canonicalUrl: string,
   cardImageUrl: string,
+  imageType = "image/png",
+  imageWidth = 1200,
+  imageHeight = 630,
 ) {
   return [
     `<link rel="canonical" href="${escapeAttribute(canonicalUrl)}" />`,
@@ -105,9 +108,9 @@ function metadataMarkup(
     `<meta property="og:url" content="${escapeAttribute(canonicalUrl)}" />`,
     `<meta property="og:image" content="${escapeAttribute(cardImageUrl)}" />`,
     `<meta property="og:image:secure_url" content="${escapeAttribute(cardImageUrl)}" />`,
-    `<meta property="og:image:type" content="image/png" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:type" content="${imageType}" />`,
+    `<meta property="og:image:width" content="${imageWidth}" />`,
+    `<meta property="og:image:height" content="${imageHeight}" />`,
     `<meta property="og:image:alt" content="${escapeAttribute(title)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escapeAttribute(title)}" />`,
@@ -255,7 +258,8 @@ async function serveCfbRoster(requestUrl: URL) {
 }
 
 function isPreviewRoute(url: URL) {
-  return url.pathname === "/crowns" || url.pathname === "/crowns/"
+  return url.pathname === "/fighters-to-watch/review/2026" || url.pathname === "/fighters-to-watch/review/2026/"
+    || url.pathname === "/crowns" || url.pathname === "/crowns/"
     || url.pathname.startsWith("/fighters/")
     || url.pathname === "/rankings"
     || url.pathname === "/rankings/"
@@ -362,6 +366,9 @@ async function servePreviewPage(request: Request, env: Env) {
     preview.description,
     canonicalUrl,
     cardImageUrl,
+    preview.kind === "skcs-review" ? "image/jpeg" : "image/png",
+    preview.kind === "skcs-review" ? 1405 : 1200,
+    preview.kind === "skcs-review" ? 736 : 630,
   );
 
   const transformed = new HTMLRewriter()

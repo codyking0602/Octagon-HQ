@@ -10,6 +10,7 @@ export type DirectCanonicalDestination =
   | { kind: "challenge"; challengeId: string }
   | { kind: "auction"; auctionId: string }
   | { kind: "picks-event"; eventId: string; sport?: "ufc" | "football" }
+  | { kind: "skcs-2026-review" }
   | { kind: "ufc-season"; season: number; member?: number }
   | { kind: "picks-recap"; eventId: string; sport?: "ufc" | "football" }
   | { kind: "daily-challenge"; sport: "ufc" | "football" };
@@ -73,6 +74,8 @@ export function canonicalDestinationPath(destination: CanonicalDestination): str
       return withSearch("/play/auction", [["auction", destination.auctionId]]);
     case "picks-event":
       return withSearch(picksRoot(destination.sport), [["event", destination.eventId]]);
+    case "skcs-2026-review":
+      return "/fighters-to-watch/review/2026";
     case "ufc-season":
       return withSearch("/championship/ufc", [["season", String(destination.season)], ["reveal", "1"],
         ...(destination.member ? [["member", String(destination.member)] as const] : [])]);

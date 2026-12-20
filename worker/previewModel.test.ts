@@ -57,6 +57,10 @@ const catalog: RichPreviewCatalog = {
 };
 
 describe("resolveRichPreview", () => {
+  it("uses the permanent SKCS cover for shared annual review links", () => {
+    const p = resolveRichPreview(new URL("https://the.hq-app.workers.dev/fighters-to-watch/review/2026?share=abc"), catalog);
+    expect(p).toMatchObject({ kind: "skcs-review", canonicalPath: "/fighters-to-watch/review/2026", images: [{ path: "/assets/skcs/2026-year-in-review.jpeg" }] });
+  });
   it("builds fighter, ranking, and oriented comparison previews", () => {
     const fighter = resolveRichPreview(
       new URL("https://octagon.hq-app.workers.dev/fighters/jon-jones"),

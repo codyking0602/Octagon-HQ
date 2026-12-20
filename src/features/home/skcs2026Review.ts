@@ -6,17 +6,17 @@ const { fighters, rankSnapshots, approvedAwards } = evidence;
 // Deliberately freeze identity artwork with the annual snapshot. Never read
 // annual ranks or statistics from the mutable live watchlist.
 const portraits: Record<string, string> = {
-  "quillan-salkilld": "quillan-salkilld-thumb.webp",
-  "abdul-rakhman-yakhyaev": "abdul-rakhman-yakhyaev-20261026-thumb.webp",
-  "raul-rosas-jr": "raul-rosas-jr-thumb.webp",
-  "damian-pinas": "damian-pinas-thumb.webp",
-  "fatima-kline": "fatima-kline-thumb.webp",
-  "daniil-donchenko": "daniil-donchenko-thumb.webp",
-  "bilal-hasan": "bilal-hasan-thumb.webp",
-  "ty-miller": "ty-miller-thumb.webp",
-  "ateba-gautier": "ateba-gautier-thumb.webp",
-  "gable-steveson": "gable-steveson-thumb.webp",
-  "alice-pereira": "alice-pereira-thumb.webp",
+  "quillan-salkilld": "quillan-salkilld-spotlight.webp",
+  "abdul-rakhman-yakhyaev": "abdul-rakhman-yakhyaev-spotlight.webp",
+  "raul-rosas-jr": "raul-rosas-jr-spotlight.webp",
+  "damian-pinas": "damian-pinas-spotlight.webp",
+  "fatima-kline": "fatima-kline-spotlight.webp",
+  "daniil-donchenko": "daniil-donchenko-spotlight.webp",
+  "bilal-hasan": "bilal-hasan-spotlight.webp",
+  "ty-miller": "ty-miller-spotlight.webp",
+  "ateba-gautier": "ateba-gautier-spotlight.webp",
+  "gable-steveson": "gable-steveson-spotlight.webp",
+  "alice-pereira": "alice-pereira-spotlight.webp",
 };
 
 export function reviewFighter(id: string) {

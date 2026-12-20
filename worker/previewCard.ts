@@ -3,6 +3,7 @@ import type { RichPreviewKind, RichPreviewMetadata } from "./previewModel";
 const CARD_LABELS: Record<RichPreviewKind, string> = {
   default: "OCTAGON HQ",
   crowns: "CROWNS",
+  "skcs-review": "SKCS YEAR IN REVIEW",
   fighter: "FIGHTER PROFILE",
   ranking: "UFC ALL-TIME RANKINGS",
   comparison: "FIGHTER COMPARISON",
@@ -177,6 +178,7 @@ export function previewCardFingerprint(preview: RichPreviewMetadata) {
 }
 
 export function previewCardImagePath(preview: RichPreviewMetadata) {
+  if (preview.kind === "skcs-review") return "/assets/skcs/2026-year-in-review.jpeg";
   if (preview.kind === "crowns") return "/assets/share/crowns-launch-preview-v1.png";
   const fingerprint = previewCardFingerprint(preview);
   const path = encodeURIComponent(preview.canonicalPath);
