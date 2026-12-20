@@ -26,7 +26,7 @@ import { picksSeasonStandings } from "../picks/picksSeasonStandings";
 import {
   FOOTBALL_BASE_SPOTLIGHT_PAIR_ID,
   FOOTBALL_PLAYER_SPOTLIGHT_PAIRS,
-  footballSpotlightKindAt,
+  footballSpotlightScheduleAt,
   footballSpotlightPairAt,
   footballDitkaMemorialIsActive,
   FOOTBALL_DITKA_MEMORIAL_PHOTO,
@@ -597,9 +597,10 @@ export function FootballHq({
   const normalizedPhotoSources = normalizedSpotlightPhotoSources(playerPhotoSources);
   const activePair = footballSpotlightPairAt(spotlightNow, normalizedPhotoSources);
   const activePairPhotos = normalizedPhotoSources[activePair.id] ?? {};
-  const scheduledSpotlightKind = footballSpotlightKindAt(spotlightNow);
+  const spotlightSchedule = footballSpotlightScheduleAt(spotlightNow);
+  const scheduledSpotlightKind = spotlightSchedule.kind ?? "nfl";
   const alternateSpotlightKind: FootballSpotlightKind = scheduledSpotlightKind === "cfb" ? "nfl" : "cfb";
-  const activeSpotlightKind = activePairPhotos[scheduledSpotlightKind]
+  const activeSpotlightKind = !spotlightSchedule.allowAlternate || activePairPhotos[scheduledSpotlightKind]
     ? scheduledSpotlightKind
     : activePairPhotos[alternateSpotlightKind]
       ? alternateSpotlightKind
@@ -629,7 +630,8 @@ export function FootballHq({
       ? postseasonEditorialFinal(breakdown, postseason, postseasonGames) : historicalEditorialFinal(breakdown, history) });
   }
   const season = event?.season ?? history?.season ?? new Date().getFullYear();
-  const playerSpotlight = (
+  // The dated historical memorial remains a distinct editorial exception.
+  const playerSpotlight = (memorial || spotlightSchedule.kind !== null) ? (
       <div style={{ opacity: published === undefined && !memorial ? 0 : 1 }}>
         <PlayerSpotlight
           spotlight={activeSpotlight}
@@ -640,7 +642,7 @@ export function FootballHq({
           onManagePhoto={memorial ? undefined : onManagePlayerPhoto}
         />
       </div>
-  );
+  ) : null;
   const postseason = <SeasonalFootballCompetitions profileId={signedIn ? profileId : undefined} now={spotlightNow.valueOf()} snapshot={postseasonSnapshot} />;
   if (compactPreview) {
     return <section className="hn-sport home-sport-hq football-hq--compact-preview" data-sport="football"
@@ -655,11 +657,11 @@ export function FootballHq({
           {dailyChallenge}
           {postseason}
         </div>
-        <div className="hn-features">
+        {(playerSpotlight || featuredMatchups.length > 0) && <div className="hn-features">
           {playerSpotlight}
           {featuredMatchups.map(({breakdown, game, postseason, finalScore}) =>
             <FeaturedGameRow key={breakdown.id} event={event} season={season} breakdown={breakdown} game={game} finalScore={finalScore} contest={postseason?.contest} compact />)}
-        </div>
+        </div>}
       </div>
       {incomingFootballChallenges > 0 && <Link className="hn-turn" to="/football#challenge-center">
         Football matchups · {incomingFootballChallenges} pending ›</Link>}
