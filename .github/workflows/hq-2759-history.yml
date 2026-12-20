@@ -1,0 +1,277 @@
+name: HQ 2759 one-time history maintenance
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  history:
+    if: >-
+      github.repository == 'codyking0602/Octagon-HQ' &&
+      github.repository_id == '1309429296' &&
+      github.event.repository.visibility == 'public' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.issue.number == 2759 && !github.event.issue.pull_request &&
+      github.actor_id == '284170760' && github.event.comment.user.id == 284170760 &&
+      github.run_attempt == '1' &&
+      (github.event.comment.body == format('HQ 2759 preflight {0}', github.sha) ||
+       github.event.comment.body == format('HQ 2759 compact once {0} | physical backup and disk verified', github.sha))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: octagon-hq-supabase-v2
+      cancel-in-progress: false
+    steps:
+      - name: Verify PostgreSQL client and obtain the official Supabase CA
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql --version
+          curl -fsS --max-time 12 --proto '=https' https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o "$RUNNER_TEMP/ca.crt"
+          openssl x509 -in "$RUNNER_TEMP/ca.crt" -noout -checkend 3600
+      - name: Verify receipts, prove session safety and guard one standalone command
+        shell: bash
+        env:
+          PROJECT: ${{ secrets.SUPABASE_PROJECT_ID }}
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          python3 -I -u - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          import subprocess as sp
+          import sys
+          import threading
+          import time
+
+
+          def require(ok, reason):
+              if not ok:
+                  sys.exit("Stopped: " + reason)
+
+
+          with open(os.environ["GITHUB_EVENT_PATH"]) as f:
+              event = json.load(f)
+          note = event["comment"]
+          sha = os.environ["GITHUB_SHA"]
+          dry = note["body"] == f"HQ 2759 preflight {sha}"
+          approved = f"HQ 2759 compact once {sha} | physical backup and disk verified"
+          require(dry or note["body"] == approved, "wrong command or revision")
+          require(note["user"]["id"] == 284170760 and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "owner or retry")
+          created = dt.datetime.fromisoformat(note["created_at"].replace("Z", "+00:00")).timestamp()
+          project = os.environ.pop("PROJECT")
+          password = os.environ.pop("PGPASSWORD")
+          require(project == "rvbspcjvebgwqzssayts" and password, "project identity")
+          env = dict(PATH=os.environ["PATH"], PGHOST="aws-0-us-east-2.pooler.supabase.com",
+                     PGPORT="5432", PGUSER="postgres." + project, PGDATABASE="postgres",
+                     PGPASSWORD=password, PGSSLMODE="verify-full", PGCONNECT_TIMEOUT="8",
+                     PGSSLROOTCERT=os.environ["RUNNER_TEMP"] + "/ca.crt",
+                     PGAPPNAME="hq2759-" + os.environ["GITHUB_RUN_ID"])
+          proof_sql = """with proof as (select encode(sha256(convert_to(to_jsonb(s)::text,'UTF8') ||
+           (select string_agg(sha256(int4send(part)||array_send(ids)||hashes||digest),''::bytea order by part)
+           from hq_cron_2759.chunks)),'hex') root from hq_cron_2759.snapshot s), a as materialized (select c.part,c.ids[i] id,substring(c.hashes from 32*(i-1)+1 for 32) h,
+           jsonb_populate_record(null::cron.job_run_details,c.payload->(i-1)) as original
+          from hq_cron_2759.chunks c cross join lateral generate_subscripts(c.ids,1) g(i)),
+          stored as (
+           select count(*) chunks, count(distinct j.tx) batches,
+           count(*) filter(where c.ids is distinct from j.committed_ids or c.digest is distinct from sha256(convert_to(c.payload::text,'UTF8'))) bad_parts
+           from hq_cron_2759.chunks c full join hq_cron_2759.journal j using(part)
+          ), records as (
+           select count(*) n,count(distinct a.id) uniq,count(*) filter(where d.runid is not null or (a.original).runid is distinct from a.id
+           or (a.original).status is distinct from 'succeeded' or ((a.original).start_time<=(a.original).end_time and (a.original).end_time<s.cutoff
+           and a.id<=s.high_id and not(a.id=any(s.latest))) is not true or a.h is distinct from sha256(convert_to(to_jsonb(a.original)::text,'UTF8'))) bad_records
+           from a cross join hq_cron_2759.snapshot s left join cron.job_run_details d on d.runid=a.id
+          ), live as (
+           select count(*) kept_rows, count(*) filter(where d.status='failed') failures_live,count(*) filter(where d.runid=any(s.latest)) protected_latest,
+           encode(sha256(string_agg(sha256(convert_to(to_jsonb(d)::text,'UTF8')),''::bytea order by runid)),'hex') protected_hash
+           from cron.job_run_details d cross join hq_cron_2759.snapshot s where d.runid<=s.high_id
+          )
+          select json_build_array(root='858aabc263b20245439471b4f87b6cc8d762700e68c19b2554b3885d390b0820',chunks,batches,bad_parts,n,uniq,bad_records,
+           kept_rows,failures_live,protected_latest,protected_hash='84b7321aa417a726a204c49f233e12c1a5c8bc828180f51e8bb7e7c3a1ab36b0',s.high_id)
+          from proof,stored,records,live,hq_cron_2759.snapshot s"""
+          quick_sql = """with recent as materialized (select jobid,runid,status,end_time from cron.job_run_details order by runid desc limit 15), latest as (
+           select j.jobid,j.active,j.schedule,d.runid,d.status,d.end_time from cron.job j
+           left join lateral (select runid,status,end_time from recent where jobid=j.jobid order by runid desc limit 1) d on true
+          )
+          select json_build_object(
+           'pid',pg_backend_pid(),'lt',current_setting('lock_timeout'),'st',current_setting('statement_timeout'),
+           'db',pg_database_size(current_database()),'bytes',pg_total_relation_size('cron.job_run_details'),
+           'node',pg_relation_filenode('cron.job_run_details'),
+           'busy',(select count(*) from pg_stat_activity where pid<>pg_backend_pid() and datname=current_database() and
+             ((backend_type='client backend' and state is distinct from 'idle') or xact_start<now()-interval '10 seconds')),
+           'locks',(select count(*) from pg_locks where pid<>pg_backend_pid() and (not granted or relation in ('cron.job_run_details'::regclass,'cron.job'::regclass))),
+           'work',(select count(*) from pg_stat_progress_cluster)+(select count(*) from pg_stat_progress_basebackup)+(select count(*) from pg_stat_progress_vacuum where relid='cron.job_run_details'::regclass),
+           'lag',(select coalesce(max(pg_wal_lsn_diff(pg_current_wal_lsn(),restart_lsn)),0) from pg_replication_slots),
+           'risk',(select count(*) from public.pick_events where locks_at between now()-interval '5 minutes' and now()+interval '5 minutes')
+           + (select count(*) from public.cfb_postseason_games_2026 where kickoff_at::timestamptz between now()-interval '5 minutes' and now()+interval '5 minutes')
+           + (select count(*) from public.profile_event_picks where updated_at>now()-interval '60 seconds'),
+           'bad', (select count(*) from (select status,end_time from cron.job_run_details order by runid desc limit 12) d where end_time is null or status='failed'),
+           'jobs',(select json_agg(json_build_array(jobid,active,schedule,status,runid,extract(epoch from end_time)) order by jobid) from latest),
+           'now',extract(epoch from clock_timestamp()))"""
+          table = "cron.job_run_details"
+          command = "VACUUM (FULL) cron.job_run_details"
+          probe = "select pg_sleep(6) /* hq2759 cancellation probe */"
+          expected = [True,1564,157,0,78156,78156,0,73349,12845,3,True,151505]
+
+
+          class Session:
+              def __init__(self):
+                  self.p = sp.Popen(["psql", "-XAtqw", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=sqlstate"],
+                                    stdin=sp.PIPE, stdout=sp.PIPE, text=True, env=env)
+
+              def send(self, sql):
+                  self.p.stdin.write(sql + ";\n\\echo HQ2759_END\n")
+                  self.p.stdin.flush()
+
+              def read(self):
+                  results = []
+                  for line in self.p.stdout:
+                      if line.strip() == "HQ2759_END":
+                          return results
+                      results.append(line.strip())
+                  sys.exit("PostgreSQL session ended. Inspect state, do not replay.")
+
+              def value(self, sql):
+                  self.send(sql)
+                  result = self.read()
+                  require(len(result) == 1, "unexpected result count")
+                  return json.loads(result[0])
+
+              def prepare(self):
+                  for sql in ["SET lock_timeout='2s'", "SET statement_timeout='25s'",
+                              "SET timezone='UTC'", "SET datestyle='ISO, YMD'", "SET search_path=pg_catalog"]:
+                      self.send(sql)
+                      require(not self.read(), "session configuration")
+                  info = self.value("""select json_build_array(pg_backend_pid(),current_setting('lock_timeout'),
+                      current_setting('statement_timeout'),current_database(),current_user,
+                      has_table_privilege(current_user,'cron.job_run_details','MAINTAIN'),pg_is_in_recovery())""")
+                  require(info[1:] == ["2s","25s","postgres","postgres",True,False], "session check")
+                  return int(info[0])
+
+
+          def authorize(stamp):
+              require(0 <= stamp-created < 390 and
+                      dt.datetime.fromtimestamp(stamp,dt.timezone.utc).date().isoformat() == "2026-12-20",
+                      "expired maintenance request")
+
+
+          def cancel(observer, pid, statement):
+              # Only a known active statement on this session may be signaled.
+              return observer.value(f"""select coalesce((select pg_cancel_backend(pid)
+                  from pg_stat_activity where pid={pid} and datname=current_database()
+                  and usename=current_user and state='active' and btrim(query)=$q${statement};$q$),false)::text""")
+
+
+          def check(db, pid):
+              data = db.value(quick_sql)
+              require((data['pid'], data['lt'], data['st']) == (pid,"2s","25s"), "session drift")
+              require([j[:4] for j in data["jobs"]] ==
+                      [[2,True,"*/5 * * * *","succeeded"],[4,True,"* * * * *","succeeded"],
+                       [5,True,"*/5 * * * *","succeeded"]], "unexpected scheduler state")
+              require(not data["bad"] and all(0 <= data["now"] - j[5] < (70 if j[0]==4 else 310)
+                                               for j in data["jobs"]), "failed or stale tick")
+              return data
+
+
+          def verify(db):
+              result = db.value(proof_sql)
+              print("Archive, journal, protected records", result)
+              require(result == expected, "receipt mismatch")
+
+
+          def history(db, high):
+              return db.value(f"""select json_build_array(count(*),
+                encode(sha256(string_agg(sha256(convert_to(to_jsonb(d)::text,'UTF8')),''::bytea order by runid)),'hex'))
+                from cron.job_run_details d where d.runid>151505 and d.runid<={int(high)}""")
+
+
+          def quiet(data):
+              require(all(data[k]==0 for k in ("busy","locks","work","risk","bad")), "contention or activity")
+              require(data["lag"] < 16777216 and 250000000 <= data["db"] < 400000000 and
+                      str(data["node"])=="18064" and 239951872 <= data["bytes"] < 255000000, "storage drift")
+
+
+          authorize(time.time())
+          db = Session()
+          pid = db.prepare()
+          require(db.value("select pg_try_advisory_lock(2759,3)::text"), "maintenance already running")
+          print("Primary backend", pid, "lock 2s, statement 25s, session advisory lock held")
+          test = Session()
+          test_pid = test.prepare()
+          test.send(probe)
+          time.sleep(0.6)
+          require(test_pid != pid and cancel(db,test_pid,probe) and test.p.wait(timeout=4)==3, "cancel proof")
+          print("Targeted cancellation succeeded on the test sleep")
+          observer = Session()
+          other = observer.prepare()
+          require(other != pid, "separate cancellation session required")
+          initial = check(db,pid)
+          print("Initial",initial)
+          quiet(initial)
+          tick = (int(initial["now"])//300 + 1)*300
+          if not dry:
+              authorize(tick+4)
+              require(tick-initial["now"] > 45, "insufficient time before tick")
+              time.sleep(max(0,tick-time.time()-65))
+          verify(db)
+          require(db.value("""select count(*) from cron.job_run_details where end_time is null or
+                  (status='failed' and start_time>now()-interval '24 hours')""")==0, "24h failures or unfinished runs")
+          high = db.value("select max(runid) from cron.job_run_details")
+          kept = history(db, high)
+          require(kept[0] > 0, "missing recent history")
+          print("Recent rows covered", high, kept)
+          if dry:
+              print("Read-only checks passed")
+              sys.exit(0)
+
+          require(time.time() < tick-2, "preflight too late")
+          time.sleep(max(0,tick-time.time()+0.5))
+          while True:
+              require(time.time() < tick+4, "missed five-minute gate")
+              before = db.value(quick_sql)
+              if all(j[5] and j[5]>=tick and j[3]=="succeeded" for j in before["jobs"]):
+                  break
+              time.sleep(0.2)
+
+          # Confirm the observer sees this idle session, then re-read the timeouts
+          # and live traffic on the same connection used by the standalone command.
+          require(observer.value(f"""select count(*) from pg_stat_activity where pid={pid}
+                  and datname=current_database() and usename=current_user and state='idle' and xact_start is null""")==1,
+                  "primary session not idle outside transaction")
+          before = check(db,pid)
+          quiet(before)
+          authorize(before["now"])
+          require(all(j[5]>=tick for j in before["jobs"]) and tick<=before["now"]<tick+4, "tick gate")
+          print("Ready",before)
+          finished = threading.Event()
+
+
+          def watch():
+              # An independent connection can stop only this exact command.
+              if not finished.wait(24.5):
+                  print("Cancellation requested",cancel(observer,pid,command))
+
+
+          thread = threading.Thread(target=watch)
+          thread.start()
+          try:
+              start = time.monotonic()
+              require(tick<=time.time()<tick+4.5, "window closed")
+              print("Submitting single standalone VACUUM FULL")
+              db.send(command)
+              db.read()
+              print("Command completed in seconds",round(time.monotonic()-start,3))
+          finally:
+              finished.set()
+              thread.join()
+              print("Independent size and activity check",observer.value(quick_sql))
+          after = check(db,pid)
+          require(str(after["node"]) != "18064" and after["bytes"]<before["bytes"] and
+                  after["db"]<250000000, "physical target not met")
+          verify(db)
+          require(history(db,high) == kept, "recent history mismatch")
+          require(db.value(f"""select count(*) from cron.job_run_details where runid in
+                  ({','.join(str(int(j[4])) for j in before['jobs'])}) and status='succeeded'""")==3, "trigger ticks lost")
+          print("Verified archive, retained history and physical target",after)
+          PY
