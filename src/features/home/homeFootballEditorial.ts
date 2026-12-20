@@ -60,8 +60,10 @@ export function postseasonEditorialFinal(breakdown: FootballMatchupBreakdown, ga
 // Require a unique matchup from a completed slate spanning this kickoff.
 export function historicalEditorialFinal(breakdown: FootballMatchupBreakdown, history: PickHistory): EditorialFinal | null {
   const kickoff = Date.parse(breakdown.kickoffAt ?? "");
-  if (!Number.isFinite(kickoff)) return null;
-  const matches = history.events.filter(event => Date.parse(event.startsAt) <= kickoff + 6 * 3600_000
+  const week = /^weekly-(\d{4}-\d{2}-\d{2})-(?:cfb|nfl)$/.exec(breakdown.id)?.[1];
+  if (!Number.isFinite(kickoff) || !week) return null;
+  const matches = history.events.filter(event => event.eventId === `football-picks-${week}`
+    && Date.parse(event.startsAt) <= kickoff + 6 * 3600_000
     && Date.parse(event.startsAt) >= kickoff - 7 * 86400_000 && Date.parse(event.completedAt) >= kickoff)
     .flatMap(event => event.bouts.map(game => footballEditorialFinal(breakdown, game)).filter((score): score is EditorialFinal => score !== null));
   return matches.length === 1 ? matches[0] : null;

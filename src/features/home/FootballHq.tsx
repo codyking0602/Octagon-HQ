@@ -463,7 +463,9 @@ function FeaturedGameRow({
   const label = level === "CFB" ? "COLLEGE GAME OF THE WEEK" : "NFL GAME OF THE WEEK";
   const kickoff = breakdown.kickoffAt ?? game?.locksAt ?? event?.startsAt;
   const kickoffLabel = kickoff && Number.isFinite(Date.parse(kickoff)) ? footballDateTimeLabel(kickoff) : "Kickoff pending";
-  const statusLabel = finalScore ? `FINAL · ${finalScore[0]}–${finalScore[1]}` : kickoffLabel;
+  const statusLabel = finalScore ? `FINAL · ${finalScore[0]}–${finalScore[1]}`
+    : game?.resultStatus === "cancelled" ? "CANCELLED"
+      : kickoff && Date.parse(kickoff) <= Date.now() ? "RESULT PENDING" : kickoffLabel;
   const href = `/football/picks?${contest ? `competition=${contest}&` : ""}matchup=${encodeURIComponent(breakdown.id)}`;
   const firstTeam = breakdown.teams[0];
   const secondTeam = breakdown.teams[1];
@@ -490,7 +492,7 @@ function FeaturedGameRow({
     } as CSSProperties}>
       {sides[0]}
       <Link className="hn-middle" to={href}
-        aria-label={`Open matchup breakdown for ${breakdown.title}`}>
+        aria-label={`Open matchup breakdown for ${breakdown.title}${finalScore ? ` · ${statusLabel}` : ""}`}>
         <span className="hn-label">{level} · Game of the week</span>
         <strong data-long={names.join("").length > 16}>{finalScore ? <span className="hn-team-name" data-winner={finalScore[0] >= finalScore[1]}>{names[0]}</span> : names[0]} <i>{/ at /i.test(breakdown.title) ? "at" : "vs"}</i> {finalScore ? <span className="hn-team-name" data-winner={finalScore[1] >= finalScore[0]}>{names[1]}</span> : names[1]}</strong>
         <small className={finalScore ? "hn-final-score" : undefined}>{finalScore ? <>FINAL · {finalScore[0] >= finalScore[1] ? <b>{finalScore[0]}</b> : finalScore[0]}–{finalScore[1] >= finalScore[0] ? <b>{finalScore[1]}</b> : finalScore[1]}</> : statusLabel}</small>
@@ -504,7 +506,7 @@ function FeaturedGameRow({
       <Link
         className="football-hq-game-row__breakdown-hit"
         to={href}
-        aria-label={`Open matchup breakdown for ${breakdown.title}`}
+        aria-label={`Open matchup breakdown for ${breakdown.title}${finalScore ? ` · ${statusLabel}` : ""}`}
       />
       <div className="football-hq-game-row__main">
         <span>{label}</span>
