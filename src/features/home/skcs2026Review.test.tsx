@@ -21,11 +21,13 @@ describe("SKCS 2026 annual review", () => {
     expect(new Set(awards.map(a => a.fighterId)).size).toBe(5);
     expect(outlook).toMatchObject({ fighterId: "alice-pereira", isAward: false });
     expect(skcs2026ReviewPath).toBe("/fighters-to-watch/review/2026");
-    expect(skcs2026Released).toBe(false);
+    expect(skcs2026Released).toBe(true);
+    expect(existsSync("public/assets/skcs/2026-year-in-review.jpeg")).toBe(true);
   });
   it("reveals chapters sequentially, retains Shane’s early #3 scouting call, and replays", () => {
     render(<MemoryRouter><Skcs2026Reveal released={false} /></MemoryRouter>);
     expect(screen.getByText(/Preview · data through/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /11 prospects, 24 wins, 3 losses/i })).toHaveAttribute("src", "/assets/skcs/2026-year-in-review.jpeg");
     expect(screen.getByRole("button", { name: "Go to Scouting Call of the Year" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /Begin reveal/ }));
     expect(screen.getByText("24–3")).toBeInTheDocument();

@@ -46,7 +46,7 @@ export function Skcs2026Reveal({ released = skcs2026Released }: { released?: boo
         <Link className="watchlist-back" to="/fighters-to-watch">← SKCS board</Link>
         <span>SKCS ARCHIVE / 2026</span>
       </header>
-      {!released && <p className="skcs-review__notice">Preview · data through {dateLabel(review.asOf)}, 2026 · not published</p>}
+      <p className="skcs-review__notice">{released ? "2026 review · data through " : "Preview · data through "}{dateLabel(review.asOf)}, 2026{released ? "" : " · not published"}</p>
       <div className="skcs-review__progress" aria-label={`Chapter ${step + 1} of ${chapters.length}`}>
         {chapters.map((chapter, index) => <button type="button" key={chapter}
           className={index <= step ? "is-seen" : ""} aria-label={`Go to ${chapter}`}
@@ -57,9 +57,7 @@ export function Skcs2026Reveal({ released = skcs2026Released }: { released?: boo
         <p className="skcs-review__eyebrow">SHANE KING’S CONTENDER SERIES <span>· 2026</span></p>
         <h1 ref={heading} tabIndex={-1}>{title}</h1>
         {step === 0 && <>
-          <div className="skcs-review__cover-art" aria-hidden="true">
-            {[finalBoard[1]!, finalBoard[0]!, finalBoard[3]!].map(f => <FighterPhoto key={f.id} name={f.name} src={f.photo} />)}
-          </div>
+          <img className="skcs-review__opening-art" src="/assets/skcs/2026-year-in-review.jpeg" width={1405} height={736} alt="Shane King’s Contender Series — 2026 Year in Review: 11 prospects, 24 wins, 3 losses." decoding="async" />
           <p className="skcs-review__lead">The board. The breakthroughs. The calls that paid off.</p>
           <p>Eleven prospects and a year of scouting, setbacks and statement performances.</p>
         </>}
@@ -102,7 +100,7 @@ export function Skcs2026Reveal({ released = skcs2026Released }: { released?: boo
           <a className="skcs-review__source" href={award.fighter.source} target="_blank" rel="noreferrer">Official UFC fight history ↗</a>
         </>}
         {step === boardStep && <>
-          <p className="skcs-review__lead">{released ? "Final" : "Latest"} 2026 board · movement since each prospect’s first published rank.</p>
+          <p className="skcs-review__lead">2026 board at the review cutoff · movement since each prospect’s first published rank.</p>
           <ol className="skcs-review__board">{finalBoard.map(f => <li key={f.id}>
             <b>#{f.rank}</b><FighterPhoto name={f.name} src={f.photo} />
             <div><strong>{f.name}</strong><small>{f.wins}–{f.losses} UFC in 2026 · {f.finishes} finishes</small></div>

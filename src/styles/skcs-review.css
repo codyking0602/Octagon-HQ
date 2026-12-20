@@ -80,3 +80,6 @@
 .skcs-review__signature > strong { font-size: clamp(14px, 4vw, 20px); font-weight: 950; line-height: 1.2; letter-spacing: .1em; color: #f5f0e6; }
 .skcs-review__signature-kicker, .skcs-review__signature-edition { font-size: 10px; font-weight: 850; letter-spacing: .12em; }
 .skcs-review__signature-edition { border-top: 1px solid rgba(232,197,129,.3); padding-top: 10px; }
+
+/* Approved owner-supplied artwork: keep its original framing on every viewport. */
+.skcs-review__opening-art { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); }
