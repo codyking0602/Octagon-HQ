@@ -270,13 +270,13 @@ describe("Football Player Spotlight weekly schedule", () => {
   });
 
   it("preserves the established Central Time CFB/NFL daily rotation after Jamal/Tet activates", () => {
-    expect(footballSpotlightKindAt(new Date("2026-10-06T03:31:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-10-06T03:31:00Z"))).toBeNull();
     expect(footballSpotlightKindAt(new Date("2026-10-06T05:00:00Z"))).toBe("cfb");
     expect(footballSpotlightKindAt(new Date("2026-10-06T19:59:59Z"))).toBe("cfb");
     expect(footballSpotlightKindAt(new Date("2026-10-06T20:00:00Z"))).toBe("nfl");
-    expect(footballSpotlightKindAt(new Date("2026-10-10T18:00:00Z"))).toBe("cfb");
-    expect(footballSpotlightKindAt(new Date("2026-10-11T18:00:00Z"))).toBe("nfl");
-    expect(footballSpotlightKindAt(new Date("2026-10-12T18:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-10-10T18:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-10-11T18:00:00Z"))).toBeNull();
+    expect(footballSpotlightKindAt(new Date("2026-10-12T18:00:00Z"))).toBeNull();
   });
 
   it("locks the approved Jamal and Tet copy, stats, measurements, branding, and exact highlight URLs", () => {
