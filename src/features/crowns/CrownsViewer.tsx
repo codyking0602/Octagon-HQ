@@ -21,7 +21,7 @@ const degreesPerPixel = 1.15 / 2;
 
 export function CrownsViewer({
   title, face, frontSrc: legacyFront, backSrc: legacyBack, frontPath, backPath, orientation = "portrait", experience = crownsExperience(),
-  collection, detail, parallel, history, signing, children, onFaceChange, onClose, shareCard,
+  collection, detail, parallel, history, editionChanged, signing, children, onFaceChange, onClose, shareCard,
 }: {
   title: string;
   shareCard?: CrownsCardShare;
@@ -31,6 +31,7 @@ export function CrownsViewer({
   frontSrc?: string;
   backSrc?: string;
   signing?: boolean;
+  editionChanged?: boolean;
   orientation?: "portrait" | "landscape";
   experience?: CrownsExperience;
   collection?: string;
@@ -82,6 +83,18 @@ export function CrownsViewer({
     catch { return true; }
   });
   const [reveal, setReveal] = useState(() => effects && !reduced && (history?.reveal ?? true));
+  // The sweep belongs to the opening, independent of idle, pose and the
+  // history cooldown for the 3D entrance. Pin it to the first decoded face.
+  const [sweep, setSweep] = useState<"pending" | Face | null>(
+    () => effects && !reduced && !editionChanged ? "pending" : null,
+  );
+  useLayoutEffect(() => {
+    if (!sweep) return;
+    if (!effects || reduced || original || pose.zoom > 1) setSweep(null);
+    else if (sweep === "pending") {
+      if (ready?.front || ready?.back) setSweep(ready.front ? "front" : "back");
+    } else if (!ready?.[sweep]) setSweep(null);
+  }, [sweep, ready, effects, reduced, original, pose.zoom]);
   const entering = reveal && both && !reduced;
   const stopEntrance = () => setReveal(false);
   useEffect(() => {
@@ -389,6 +402,7 @@ export function CrownsViewer({
     else { stopEntrance(); setExpanded(true); }
   };
   const skip = () => {
+    setSweep(null);
     stopEntrance();
     backRef.current?.focus({preventScroll:true});
   };
@@ -447,7 +461,7 @@ export function CrownsViewer({
                   {image && <CrownsPreview sourcePath={side === "front" ? frontPath : backPath} key={image} ref={side === "front" ? frontRef : backImageRef}
                     src={image} fetchPriority="high" alt={`${title} — ${side}`} draggable={false} hidden={!!ready && !ready[side]} />}
                   {ready?.[side] ? <>
-                    <span className="crowns-foil-card__sheen" aria-hidden="true" />
+                    {sweep === side && <span className="crowns-foil-card__sheen" aria-hidden="true" onAnimationEnd={() => setSweep(null)} />}
                     <span className="crowns-foil-card__hologram" aria-hidden="true" />
                     <span className="crowns-foil-card__reflection" aria-hidden="true" />
                     <span className="crowns-foil-card__glint" aria-hidden="true" />

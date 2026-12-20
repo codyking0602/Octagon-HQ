@@ -559,10 +559,10 @@
   min-width:0; overflow:hidden; box-sizing:border-box; color:var(--c-white);
   background:radial-gradient(ellipse at 40% 0%,#1a1917,transparent 60%),#090a0c;
   -webkit-text-size-adjust:100%; text-size-adjust:100%;
-  --finish-strength:.69;--foil-time:5.8s;--foil-light:.56;
+  --finish-strength:.69;
 }
-.crowns-viewer[data-finish="parallel"] {--finish-strength:.9;--foil-time:4.9s;--foil-light:.8;--rim:185 210 230;}
-.crowns-viewer[data-finish="unique"] {--finish-strength:1;--foil-time:4.4s;--foil-light:1;--rim:244 202 129;}
+.crowns-viewer[data-finish="parallel"] {--finish-strength:.9;--rim:185 210 230;}
+.crowns-viewer[data-finish="unique"] {--finish-strength:1;--rim:244 202 129;}
 .crowns-viewer::backdrop {background:#050506e6;}
 .crowns-viewer__frame {
   display:flex; flex-direction:column; width:100%; height:100%; overflow:hidden;
@@ -935,14 +935,13 @@
   .crowns-foil-card--entering .crowns-foil-card__face--back {animation:crowns-hide-back 1.95s steps(1,end) both;}
   [data-phase=ready][data-single=false] .crowns-foil-card:not(.crowns-foil-card--dragging) .crowns-foil-card__face {transition:visibility 0s .23s;}
   .crowns-foil-card--entering {animation:crowns-card-entrance 1.95s linear both;}
-  .crowns-foil-card--entering .crowns-foil-card__face--front .crowns-foil-card__sheen {animation:crowns-metal-pass .98s 1.02s cubic-bezier(.3,.1,.28,1) both;}
+  .crowns-foil-card__sheen {animation:crowns-metal-pass .98s 1.02s cubic-bezier(.3,.1,.28,1) both;}
   [data-phase=revealing] .crowns-spotlight-controls,
   [data-phase=revealing] .crowns-spotlight-info>* {animation:crowns-detail-arrival .5s 1.65s cubic-bezier(.2,.65,.22,1) both;}
   [data-phase=revealing] .crowns-spotlight-info .crowns-spotlight-meta {animation-delay:1.83s;}
   [data-phase=revealing] .crowns-spotlight-info .crowns-spotlight-actions {animation-delay:2s;}
   .crowns-viewer:is([data-finish=parallel],[data-finish=unique]) .crowns-stage--entering .crowns-stage__ambient {animation:crowns-halo 2.25s ease-in-out both;}
   .crowns-viewer[data-finish=unique] .crowns-foil-card--entering .crowns-foil-card__face--front .crowns-foil-card__glint {animation:crowns-return-pass .85s 1.61s ease-in-out both;}
-  .crowns-foil-card--idle .crowns-foil-card__sheen {animation:crowns-foil-rest var(--foil-time) ease-in-out infinite;}
   .crowns-foil-card--idle .crowns-foil-card__glint {animation:crowns-soft-glint 5.8s ease-in-out infinite;}
   .crowns-foil-card--idle {animation:crowns-card-float 5.8s ease-in-out infinite;}
 }
@@ -978,11 +977,6 @@
   0%,50%,100% {opacity:0;transform:translateX(0);}
   25% {opacity:.4;transform:translateX(23%);}
   75% {opacity:.32;transform:translateX(-23%);}
-}
-@keyframes crowns-foil-rest {
-  0%,12% {opacity:0;transform:translate3d(-95%,0,0);}
-  28%,44% {opacity:var(--foil-light);}
-  62%,100% {opacity:0;transform:translate3d(95%,0,0);}
 }
 @keyframes crowns-card-float {
   0%,50%,100% {translate:0 0 0;rotate:1 1 0 0deg;}
