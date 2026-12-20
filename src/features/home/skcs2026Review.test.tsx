@@ -32,6 +32,11 @@ describe("SKCS 2026 annual review", () => {
     const next = () => fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
     next();
     expect(screen.getByRole("heading", { name: "The year in motion" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Four names. One vision." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "An early call pays off." })).toBeInTheDocument();
+    const history = screen.getByText("View all 12 ranking updates").closest("details");
+    expect(history).not.toHaveAttribute("open");
+    expect(history?.querySelectorAll("li")).toHaveLength(12);
     for (let i = 0; i < 4; i++) next();
     expect(screen.getByRole("heading", { name: "Scouting Call of the Year" })).toBeInTheDocument();
     expect(screen.getByText(/ranked Yakhyaev #3 on his inaugural ranked board on July 30/)).toBeInTheDocument();
@@ -41,6 +46,8 @@ describe("SKCS 2026 annual review", () => {
     next();
     expect(screen.getByRole("heading", { name: "Alice Pereira" })).toBeInTheDocument();
     next();
+    expect(screen.getByText("Spot the talent. Follow the rise.")).toBeInTheDocument();
+    expect(screen.getByText("THE ANNUAL ARCHIVE · VOL. 01")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Return to the board" })).toHaveAttribute("href", "/fighters-to-watch");
     fireEvent.click(screen.getByRole("button", { name: "Replay" }));
     expect(screen.getByRole("heading", { name: "2026 Year in Review" })).toBeInTheDocument();

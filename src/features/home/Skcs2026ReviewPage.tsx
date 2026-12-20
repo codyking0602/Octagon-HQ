@@ -9,6 +9,15 @@ const chapters = ["Opening", "By the numbers", "The year in motion", ...awards.m
 const stats = reviewStats();
 const dateLabel = (date: string) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date + "T00:00:00Z"));
 
+const storyBeats = [
+  { date: "2026-07-30", label: "The beginning", title: "Four names. One vision.", copy: "Shane’s inaugural ranked board featured Gable Steveson at #1, Fatima Kline at #2, Abdul Rakhman Yakhyaev at #3 and Daniil Donchenko at #4." },
+  { date: "2026-08-12", label: "The arrival", title: "Salkilld enters at #2.", copy: "After submitting Mateusz Gamrot in August, Quillan Salkilld joined the board just behind its original leader." },
+  { date: "2026-09-21", label: "The turning point", title: "A new name at the top.", copy: "Steveson’s loss to Sean Sharaf reshaped the rankings. Salkilld took #1, while Raul Rosas Jr. joined at #4 before rising to #2 later that month." },
+  { date: "2026-10-04", label: "The next wave", title: "The board gets deeper.", copy: "Damian Pinas joined at #7 as Ateba Gautier fell to #9. Alice Pereira arrived at #11 a week later, bringing the board to eleven prospects." },
+  { date: "2026-10-26", label: "The validation", title: "An early call pays off.", copy: "Yakhyaev’s statement win over Nikita Krylov moved him to #2, reinforcing the high ranking Shane gave him in July." },
+  { date: "2026-12-13", label: "The closing stretch", title: "Pinas makes his move.", copy: "A fourth first-round UFC stoppage propelled Pinas from #7 to #4. Salkilld remained on top of an eleven-fighter board." },
+] as const;
+
 export function Skcs2026Reveal({ released = skcs2026Released }: { released?: boolean }) {
   const [step, setStep] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -61,14 +70,23 @@ export function Skcs2026Reveal({ released = skcs2026Released }: { released?: boo
           <p className="skcs-review__footnote">Calendar-year UFC fights, including before SKCS entry. Finish rate is finishing wins divided by wins. Official UFC ranks observed {dateLabel(review.asOf)}.</p>
         </>}
         {step === 2 && <>
-          <p className="skcs-review__lead">From four names to eleven. Every published ranking change.</p>
-          <ol className="skcs-review__timeline">{timeline.map(snapshot => <li key={snapshot.commit}>
-            <time dateTime={snapshot.date}>{dateLabel(snapshot.date)}</time>
-            <div><strong>{snapshot.leader} · #1</strong>
-              {snapshot.additions.length > 0 && <p>Added: {snapshot.additions.join(", ")}</p>}
-              {snapshot.moves.length > 0 && <p>{snapshot.moves.map(move => `${move.name} #${move.from} → #${move.to}`).join(" · ")}</p>}
-            </div>
-          </li>)}</ol>
+          <p className="skcs-review__lead">From four names to eleven. Six moments that shaped the inaugural season.</p>
+          <ol className="skcs-review__story" aria-label="Six turning points">
+            {storyBeats.map(beat => <li key={beat.date}>
+              <div className="skcs-review__story-date"><time dateTime={beat.date}>{dateLabel(beat.date)}</time><span>{beat.label}</span></div>
+              <h2>{beat.title}</h2><p>{beat.copy}</p>
+            </li>)}
+          </ol>
+          <details className="skcs-review__history">
+            <summary>View all {timeline.length} ranking updates</summary>
+            <ol className="skcs-review__timeline">{timeline.map(snapshot => <li key={snapshot.commit}>
+              <time dateTime={snapshot.date}>{dateLabel(snapshot.date)}</time>
+              <div><strong>{snapshot.leader} · #1</strong>
+                {snapshot.additions.length > 0 && <p>Added: {snapshot.additions.join(", ")}</p>}
+                {snapshot.moves.length > 0 && <p>{snapshot.moves.map(move => `${move.name} #${move.from} → #${move.to}`).join(" · ")}</p>}
+              </div>
+            </li>)}</ol>
+          </details>
         </>}
         {award && <>
           <div className="skcs-review__award-hero"><FighterPhoto name={award.fighter.name} src={award.fighter.photo} /></div>
@@ -100,9 +118,14 @@ export function Skcs2026Reveal({ released = skcs2026Released }: { released?: boo
           <a className="skcs-review__source" href={outlook.fighter.source} target="_blank" rel="noreferrer">Official UFC fight history ↗</a>
         </>}
         {step === last && <>
-          <div className="skcs-review__closing-mark" aria-hidden="true">SKCS<span>2026</span></div>
-          <p className="skcs-review__lead">The first chapter of an annual tradition.</p>
-          <p>Follow the next generation as the scouting board evolves. This season stays in the archive.</p>
+          <div className="skcs-review__signature">
+            <span className="skcs-review__signature-kicker">INAUGURAL SEASON · 2026</span>
+            <div className="skcs-review__closing-mark" aria-hidden="true">SKCS<span>2026</span></div>
+            <strong>SHANE KING’S<br />CONTENDER SERIES</strong>
+            <span className="skcs-review__signature-edition">THE ANNUAL ARCHIVE · VOL. 01</span>
+          </div>
+          <p className="skcs-review__lead">Spot the talent. Follow the rise.</p>
+          <p>The first chapter of an annual tradition. The board evolves, but the 2026 story stays in the archive.</p>
           <Link className="primary-action" to="/fighters-to-watch">Return to the board</Link>
         </>}
       </article>

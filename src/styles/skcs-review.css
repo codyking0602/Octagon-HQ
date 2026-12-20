@@ -64,3 +64,19 @@
 .skcs-review__archive-link small { font-size: 10px; color: #e8c581; font-weight: 850; letter-spacing: .1em; }
 .skcs-review__archive-link strong { font-size: 17px; }
 .skcs-review__archive-link > span { color: #e8c581; }
+
+/* Editorial beats and the annual archive's reusable closing signature. */
+.skcs-review__story { display: grid; gap: 9px; padding: 0; margin: 0; list-style: none; }
+.skcs-review__story li { display: grid; gap: 6px; padding: 12px; min-width: 0; border: 1px solid var(--border); border-left: 2px solid var(--skcs-gold); border-radius: 10px; background: var(--surface-raised); }
+.skcs-review__story-date { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; }
+.skcs-review__story-date time { color: var(--skcs-gold); font-size: 11px; font-weight: 900; text-transform: uppercase; }
+.skcs-review__story-date span { color: var(--text-secondary); font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+.skcs-review__story li h2 { font-size: clamp(17px, 4.8vw, 22px); letter-spacing: -.025em; }
+.skcs-review__story li p { font-size: 13px; }
+.skcs-review__history { border-top: 1px solid var(--border); padding-top: 8px; }
+.skcs-review__history summary { cursor: pointer; min-height: 44px; padding: 12px 0; color: var(--skcs-gold); font-weight: 800; font-size: 13px; }
+.skcs-review__signature { display: grid; justify-items: center; gap: 10px; padding: clamp(18px, 5vw, 34px) 12px; border: 1px solid rgba(232,197,129,.4); border-radius: 14px; background: radial-gradient(ellipse at 50% 45%, rgba(232,197,129,.11), transparent 70%), #101010; color: #e8c581; }
+.skcs-review__signature .skcs-review__closing-mark { padding: 5px 0; }
+.skcs-review__signature > strong { font-size: clamp(14px, 4vw, 20px); font-weight: 950; line-height: 1.2; letter-spacing: .1em; color: #f5f0e6; }
+.skcs-review__signature-kicker, .skcs-review__signature-edition { font-size: 10px; font-weight: 850; letter-spacing: .12em; }
+.skcs-review__signature-edition { border-top: 1px solid rgba(232,197,129,.3); padding-top: 10px; }
