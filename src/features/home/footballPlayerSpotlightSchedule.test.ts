@@ -139,9 +139,25 @@ describe("Football Player Spotlight weekly schedule", () => {
     expect(footballSpotlightKindAt(new Date("2026-09-22T05:00:00Z"))).toBe("cfb");
     expect(footballSpotlightKindAt(new Date("2026-09-22T19:59:59Z"))).toBe("cfb");
     expect(footballSpotlightKindAt(new Date("2026-09-22T20:00:00Z"))).toBe("nfl");
-    expect(footballSpotlightKindAt(new Date("2026-09-26T18:00:00Z"))).toBe("cfb");
-    expect(footballSpotlightKindAt(new Date("2026-09-27T18:00:00Z"))).toBe("nfl");
-    expect(footballSpotlightKindAt(new Date("2026-09-28T18:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-09-26T18:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-09-27T18:00:00Z"))).toBeNull();
+    expect(footballSpotlightKindAt(new Date("2026-09-28T18:00:00Z"))).toBeNull();
+  });
+
+  it.each([
+    ["2026-12-19T05:59:59Z", "nfl"], // Friday 23:59 CST
+    ["2026-12-19T06:00:00Z", "nfl"], // Saturday 00:00 CST
+    ["2026-12-19T18:00:00Z", "nfl"], // Saturday morning
+    ["2026-12-20T05:59:59Z", "nfl"],
+    ["2026-12-20T06:00:00Z", null], // Sunday 00:00 CST
+    ["2026-12-22T05:59:59Z", null],
+    ["2026-12-22T06:00:00Z", "cfb"], // Tuesday 00:00 CST
+    ["2026-12-22T20:59:59Z", "cfb"],
+    ["2026-12-22T21:00:00Z", "nfl"], // Tuesday 15:00 CST
+    ["2026-09-13T04:59:59Z", "nfl"],
+    ["2026-09-13T05:00:00Z", null], // Sunday 00:00 CDT
+  ] as const)("uses Central Time boundaries for %s", (date, expected) => {
+    expect(footballSpotlightKindAt(new Date(date))).toBe(expected);
   });
 
   it("locks the approved Trinidad and Dak copy, stats, branding, and highlight URLs", () => {
@@ -254,13 +270,13 @@ describe("Football Player Spotlight weekly schedule", () => {
   });
 
   it("preserves the established Central Time CFB/NFL daily rotation after Jamal/Tet activates", () => {
-    expect(footballSpotlightKindAt(new Date("2026-10-06T03:31:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-10-06T03:31:00Z"))).toBeNull();
     expect(footballSpotlightKindAt(new Date("2026-10-06T05:00:00Z"))).toBe("cfb");
     expect(footballSpotlightKindAt(new Date("2026-10-06T19:59:59Z"))).toBe("cfb");
     expect(footballSpotlightKindAt(new Date("2026-10-06T20:00:00Z"))).toBe("nfl");
-    expect(footballSpotlightKindAt(new Date("2026-10-10T18:00:00Z"))).toBe("cfb");
-    expect(footballSpotlightKindAt(new Date("2026-10-11T18:00:00Z"))).toBe("nfl");
-    expect(footballSpotlightKindAt(new Date("2026-10-12T18:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-10-10T18:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-10-11T18:00:00Z"))).toBeNull();
+    expect(footballSpotlightKindAt(new Date("2026-10-12T18:00:00Z"))).toBeNull();
   });
 
   it("locks the approved Jamal and Tet copy, stats, measurements, branding, and exact highlight URLs", () => {

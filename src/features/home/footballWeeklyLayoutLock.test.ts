@@ -49,7 +49,8 @@ describe("Football weekly editorial must not reshape approved UI next Tuesday", 
     expect(home).toContain('className="football-hq-game-row__team-pill"');
     expect(home).toContain('className="football-hq-game-row__breakdown-hit"');
     expect(home).toContain("footballTeamSportsReferenceUrl(team.name, level, season)");
-    expect(home).toContain("season={event.season}");
+    expect(home).toContain("season={season}");
+    expect(home).toContain("const season = event?.season ?? history?.season");
     expect(home).toContain('rel="noopener noreferrer"');
     expect(css).toContain(".football-hq-game-row__team-pill[href]");
     expect(css).toContain("z-index: 2;");

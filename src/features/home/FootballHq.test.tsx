@@ -8,14 +8,25 @@ import { footballTeamSchoolMetadata } from "../back-room/footballTeamSchoolMetad
 import { FootballHq, featuredGameForBreakdown, featuredFootballGamesForEvent, footballHqTeamPresentationFor, playerSpotlightSecondaryColor, footballSpotlightKindAt, footballOutstandingChallengeCount } from "./FootballHq";
 import type { FootballPlayerSpotlight } from "./footballPlayerSpotlightSchedule";
 
+const homeEditorialFixture = vi.hoisted(() => ({
+  published: null as import("./footballWeeklyPublication").PublishedFootballWeek | null,
+  snapshot: undefined as import("../picks/cfbPostseasonRepository").PostseasonSnapshot | undefined,
+}));
+vi.mock("./SeasonalFootballCompetitions", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./SeasonalFootballCompetitions")>();
+  return { ...actual, useSeasonalFootballSnapshot: () => homeEditorialFixture.snapshot };
+});
+
 // These legacy presentation tests intentionally exercise the static fallback
 // when no published weekly editorial is available.
 vi.mock("./footballWeeklyPublication", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./footballWeeklyPublication")>();
-  return { ...actual, usePublishedFootballWeek: () => null };
+  return { ...actual, usePublishedFootballWeek: () => homeEditorialFixture.published };
 });
 
 afterEach(() => {
+  homeEditorialFixture.published = null;
+  homeEditorialFixture.snapshot = undefined;
   cleanup();
   vi.useRealTimers();
 });
@@ -231,6 +242,41 @@ describe("weekly owner-selected Games of the Week", () => {
     expect(featuredFootballGamesForEvent(slate, nov).map(({ game }) => game.boutId))
       .toEqual(["texas-am", "chiefs-bills"]);
     expect(featuredGameForBreakdown(slate, "2026-49ers-seahawks", nov)).toBeNull();
+
+    // Production-shaped Dec 15 editorial: CFB is only in the CFP feed, not
+    // the NFL weekly slate. Both cards must appear and show the canonical finals.
+    homeEditorialFixture.published = parsePublishedFootballWeek({
+      cfb: { ...makeSport("cfb"), week_of: "2026-12-15", release_at: "2026-12-15T12:00:00Z",
+        game: { away_team: "Indiana", home_team: "BYU", kickoff_at: "2026-12-19T01:00:00Z" },
+        spotlight: { ...makeSport("cfb").spotlight, photo_asset_path: "/assets/football/weekly/2026-12-15/cfb/spotlight.webp" } },
+      nfl: { ...makeSport("nfl"), week_of: "2026-12-15", release_at: "2026-12-15T12:00:00Z",
+        game: { away_team: "Chicago Bears", home_team: "Buffalo Bills", kickoff_at: "2026-12-20T01:20:00Z" },
+        spotlight: { ...makeSport("nfl").spotlight, photo_asset_path: "/assets/football/weekly/2026-12-15/nfl/spotlight.webp" } },
+    });
+    homeEditorialFixture.snapshot = { server_now: "2026-12-20T14:00:00Z", picks: {}, standings: [], games: [
+      { id: "r2", contest: "cfp", position: 2, label: "First round", kickoff_at: "2026-12-19T01:00:00Z",
+        team_a: "BYU Cougars", team_b: "Indiana Hoosiers", from_a: null, from_b: null,
+        points: 1, winner: "BYU Cougars", winner_score: 31, loser_score: 21 },
+    ] };
+    const decSlate: PickEvent = { ...event, eventId: "football-picks-2026-12-15", startsAt: "2026-12-18T01:15:00Z", bouts: [
+      { ...actual.bouts[0], boutId: "football-nfl-401873126", redFighterSlug: "buffalo-bills", redFighterName: "Buffalo Bills",
+        blueFighterSlug: "chicago-bears", blueFighterName: "Chicago Bears", homeTeamSlug: "buffalo-bills", awayTeamSlug: "chicago-bears",
+        locksAt: "2026-12-20T01:20:00Z", homeFinalScore: 34, awayFinalScore: 28, resultStatus: "red_win", winnerFighterSlug: "buffalo-bills" },
+    ] };
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-20T14:00:00Z"));
+    render(<MemoryRouter><FootballHq event={decSlate} selections={{}} history={history} summary={summary}
+      compactPreview signedIn profileId="me" loading={false} error="" dailyChallenge={null} /></MemoryRouter>);
+    const hq = screen.getByRole("region", {name: "Football HQ"});
+    expect(hq.querySelector("[data-spotlight]")).toBeNull();
+    expect(hq.querySelector(".hn-features")?.children).toHaveLength(2);
+    expect(hq.querySelectorAll(".hn-game")).toHaveLength(2);
+    const college = within(hq).getByRole("link", {name: /Open matchup breakdown for Indiana at BYU · FINAL · 21–31/});
+    expect(college).toHaveAttribute("href", "/football/picks?competition=cfp&matchup=weekly-2026-12-15-cfb");
+    expect(college.querySelector("[data-winner=true]")).toHaveTextContent("BYU");
+    const nfl = within(hq).getByRole("link", {name: /Open matchup breakdown for Chicago Bears at Buffalo Bills · FINAL · 28–34/});
+    expect(nfl).toHaveAttribute("href", "/football/picks?matchup=weekly-2026-12-15-nfl");
+    expect(nfl.querySelector("[data-winner=true]")).toHaveTextContent("Bills");
   });
 });
 
@@ -589,11 +635,29 @@ describe("Football HQ Home summary", () => {
   });
 
   it("uses the locked Central Time spotlight schedule", () => {
-    expect(footballSpotlightKindAt(new Date("2026-09-12T23:00:00Z"))).toBe("cfb");
-    expect(footballSpotlightKindAt(new Date("2026-09-13T14:00:00Z"))).toBe("nfl");
-    expect(footballSpotlightKindAt(new Date("2026-09-14T14:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-09-12T23:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-09-13T14:00:00Z"))).toBeNull();
+    expect(footballSpotlightKindAt(new Date("2026-09-14T14:00:00Z"))).toBeNull();
     expect(footballSpotlightKindAt(new Date("2026-09-15T19:59:00Z"))).toBe("cfb");
     expect(footballSpotlightKindAt(new Date("2026-09-15T20:00:00Z"))).toBe("nfl");
+  });
+
+  it("switches to NFL-only Saturday, even if only CFB artwork is available, and collapses the card at Sunday midnight", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-09-12T04:59:59Z"));
+    render(<MemoryRouter><FootballHq event={event} selections={{}} history={history} summary={summary}
+      compactPreview signedIn loading={false} error="" dailyChallenge={null}
+      playerPhotoSources={{ cfb: "https://example.com/drew.webp" }} /></MemoryRouter>);
+    const hq = screen.getByRole("region", { name: "Football HQ" });
+    expect(hq.querySelector("[data-spotlight=cfb]")).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1_000); });
+    expect(hq.querySelector("[data-spotlight=nfl]")).toBeInTheDocument();
+    expect(hq.querySelector("[data-spotlight=cfb]")).toBeNull();
+    const games = hq.querySelectorAll(".hn-game").length;
+    expect(games).toBeGreaterThan(0);
+    act(() => { vi.setSystemTime(new Date("2026-09-13T04:59:59Z")); vi.advanceTimersByTime(1_000); });
+    expect(hq.querySelector("[data-spotlight]")).toBeNull();
+    expect(hq.querySelector(".hn-features")?.children).toHaveLength(games);
   });
 
   it("switches the live card from Drew to Josh Allen after the 3 PM CT weekday handoff", () => {
@@ -692,7 +756,7 @@ describe("Football HQ Home summary", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("link", { name: "Josh Allen" })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Football Player Spotlight" })).not.toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(1_000);

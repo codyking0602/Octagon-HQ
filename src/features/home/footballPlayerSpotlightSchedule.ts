@@ -226,7 +226,7 @@ export const FOOTBALL_DEFAULT_SPOTLIGHT_PHOTO_SOURCES: FootballSpotlightPhotoSou
   },
 };
 
-export function footballSpotlightKindAt(now = new Date()): FootballSpotlightKind {
+export function footballSpotlightScheduleAt(now = new Date()): { kind: FootballSpotlightKind | null; allowAlternate: boolean } {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Chicago",
     weekday: "short",
@@ -236,9 +236,15 @@ export function footballSpotlightKindAt(now = new Date()): FootballSpotlightKind
   const weekday = parts.find((part) => part.type === "weekday")?.value ?? "";
   const hour = Number(parts.find((part) => part.type === "hour")?.value ?? 0);
 
-  if (weekday === "Sat") return "cfb";
-  if (weekday === "Sun" || weekday === "Mon") return "nfl";
-  return hour < 15 ? "cfb" : "nfl";
+  // Hide prior-week recognition during the current weekend slate. Saturday
+  // must never fall back to a college player, even when NFL art is missing.
+  if (weekday === "Sat") return { kind: "nfl", allowAlternate: false };
+  if (weekday === "Sun" || weekday === "Mon") return { kind: null, allowAlternate: false };
+  return { kind: hour < 15 ? "cfb" : "nfl", allowAlternate: true };
+}
+
+export function footballSpotlightKindAt(now = new Date()): FootballSpotlightKind | null {
+  return footballSpotlightScheduleAt(now).kind;
 }
 
 // Weekly rollover is atomic: a future pair cannot activate until both photos are preloaded.

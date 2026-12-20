@@ -125,13 +125,15 @@ function CompactMatchupHeader({
 export function FootballMatchupBreakdowns({
   breakdowns,
   requestedBreakdownId = null,
+  allowOwnerControls = true,
 }: {
   breakdowns: FootballMatchupBreakdown[];
   requestedBreakdownId?: string | null;
+  allowOwnerControls?: boolean;
 }) {
   const picks = usePicks();
   const footballEvent = picks.event?.sport === "football" ? picks.event : null;
-  const canControl = footballEvent?.canControl === true;
+  const canControl = allowOwnerControls && footballEvent?.canControl === true;
   const controlRepository = useMemo(() => (
     canControl ? createPickControlRepository() : null
   ), [canControl]);
