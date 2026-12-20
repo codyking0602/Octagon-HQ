@@ -1029,7 +1029,9 @@ export const footballWhoAmIAuthoredIdentities: readonly FootballWhoAmIAuthoredId
     "earlyRotation": "deprioritized",
     "sources": {
       "heisman": "https://www.heisman.com/heisman-winners/tim-tebow/",
-      "florida": "https://floridagators.com/sports/football/roster/tim-tebow/1522"
+      "florida": "https://floridagators.com/sports/football/roster/tim-tebow/1522",
+      "nff": "https://footballfoundation.org/hof_scholars.aspx?hof=24",
+      "bcs": "https://soonersports.com/news/2009/1/23/208394345"
     },
     "scripts": {
       "A": {
@@ -1081,13 +1083,13 @@ export const footballWhoAmIAuthoredIdentities: readonly FootballWhoAmIAuthoredId
             "band": "helpful",
             "verification": "verified",
             "sourceIds": [
-              "heisman",
-              "florida"
+              "florida",
+              "nff"
             ]
           },
           {
             "id": "cfb-tim-tebow-a-6",
-            "text": "I was named my conference's Offensive Player of the Year three different times.",
+            "text": "I earned SEC Offensive Player of the Year honors in three consecutive seasons from either the AP or league coaches.",
             "band": "strong",
             "verification": "verified",
             "sourceIds": [
@@ -1212,12 +1214,13 @@ export const footballWhoAmIAuthoredIdentities: readonly FootballWhoAmIAuthoredId
           },
           {
             "id": "cfb-tim-tebow-b-8",
-            "text": "I then helped defeat No. 1 Oklahoma for a national championship.",
+            "text": "I then helped defeat BCS No. 1 Oklahoma for a national championship.",
             "band": "strong",
             "verification": "verified",
             "sourceIds": [
               "heisman",
-              "florida"
+              "florida",
+              "bcs"
             ]
           },
           {
