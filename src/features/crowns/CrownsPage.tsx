@@ -1,3 +1,4 @@
+import { CrownsPreview, CrownsDisplay } from "./CrownsDisplay";
 import {useDerivatives, useVisibleThumbnails} from "./crownsDelivery";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
@@ -44,7 +45,7 @@ function CardArtwork({
   const src = path ? urls[path] : null;
   return (
     <div data-crowns-thumb={path} className={`crowns-artwork crowns-artwork--${cardOrientation(card, series)}`}>
-      {src ? <img src={src} alt={`${face} of ${card.title || "CROWNS card"}`} loading="lazy" /> : (
+      {src ? <CrownsPreview sourcePath={path} src={src} alt={`${face} of ${card.title || "CROWNS card"}`} loading="lazy" /> : (
         <div className="crowns-placeholder">
           <CrownSymbol size={49} />
           <span>{face === "back" ? "BACK NOT UPLOADED" : "DESIGN IN PROGRESS"}</span>
@@ -222,6 +223,7 @@ export default function CrownsPage() {
   }, [location.pathname]);
 
   return (
+    <CrownsDisplay catalog={useDerivatives && access.can_view && !access.loading ? allData : null}>
     <div ref={thumbnails.root} className={"crowns-page"+(page === "home" ? " crowns-page--home" : page === "my-cards" ? " crowns-page--personal" : "")}>
       <header className="crowns-masthead">
         <Link to="/crowns" className="crowns-masthead__brand">
@@ -372,5 +374,6 @@ export default function CrownsPage() {
         </CrownsViewer>
       )}
     </div>
+    </CrownsDisplay>
   );
 }

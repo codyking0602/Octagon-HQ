@@ -1,3 +1,4 @@
+import { CrownsPreview } from "./CrownsDisplay";
 import { Link } from "react-router-dom";
 import type { CrownsCard, CrownsData } from "./crownsData";
 import { cardLabel, humanize, crownsSubjectNumber, crownsCardFaces } from "./crownsData";
@@ -27,7 +28,7 @@ export function CrownsChecklist({
             <button type="button" className="crowns-checklist-row__main" onClick={() => onOpen(card.id)}
               aria-label={`View ${cardLabel(card,data.subjects)}, ${series?.name ?? "unassigned"}`}>
               {image
-                ? <span className="crowns-checklist-row__art"><img src={image} alt="" loading="lazy" /></span>
+                ? <span className="crowns-checklist-row__art"><CrownsPreview sourcePath={face.front_path} src={image} alt="" loading="lazy" /></span>
                 : <span className="crowns-checklist-row__number">{card.subject_number == null ? "—" : String(card.subject_number).padStart(3,"0")}</span>}
               <span className="crowns-checklist-row__content">
                 <strong>{cardLabel(card,data.subjects)}</strong>

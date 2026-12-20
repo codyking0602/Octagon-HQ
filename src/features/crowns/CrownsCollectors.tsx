@@ -1,3 +1,4 @@
+import { CrownsDisplay } from "./CrownsDisplay";
 import {useDerivatives, useVisibleThumbnails} from "./crownsDelivery";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -129,7 +130,8 @@ export function CrownsProfileShowcase({displayName,isOwnProfile}:{displayName:st
  if(!showcase&&!ownAvailable)return null;
  const art=selected&&showcase?resolve(selected,showcase.data):null;
  const open=(id:number,variant:number|null)=>{const row=showcase?.rows.find(c=>c.card_id===id&&c.variant_id===variant);if(row){setFace("front");setSelected(row);}};
- return <section ref={thumbnails.root} className="crowns-profile-showcase surface-card" aria-label="Crowns collector profile">
+ return <CrownsDisplay catalog={useDerivatives ? showcase?.data ?? null : null}>
+ <section ref={thumbnails.root} className="crowns-profile-showcase surface-card" aria-label="Crowns collector profile">
    <span className="crowns-eyebrow">CROWNS CARD COMPANY</span>
    <div className="crowns-personal-heading"><h2>{isOwnProfile?"My Cards":"Collector Profile"}</h2>{showcase&&<span>{showcase.collector.card_count} owned</span>}</div>
    {showcase?<><SharedRushmore rows={showcase.rows} data={showcase.data} urls={useDerivatives?thumbnails.urls:showcase.urls} onOpen={open} onOpenCopy={row=>{setFace("front");setSelected(row);}}/>
@@ -140,5 +142,6 @@ export function CrownsProfileShowcase({displayName,isOwnProfile}:{displayName:st
       history={history} face={face} onFaceChange={setFace} onClose={()=>setSelected(null)}>
       <div className="crowns-modal__copy"><p>From {showcase.collector.display_name}'s confirmed collection.</p></div>
    </CrownsViewer>}
- </section>;
+ </section>
+ </CrownsDisplay>;
 }

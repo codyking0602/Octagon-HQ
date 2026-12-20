@@ -1,3 +1,4 @@
+import { CrownsPreview } from "./CrownsDisplay";
 import {useDerivatives, useFaceLinks} from "./crownsDelivery";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type CSSProperties, type ReactNode } from "react";
 
@@ -443,7 +444,7 @@ export function CrownsViewer({
               {(["front", "back"] as const).map(side => {
                 const image = side === "front" ? frontSrc : backSrc;
                 return <div key={side} className={`crowns-foil-card__face crowns-foil-card__face--${side}`} aria-hidden={side !== face}>
-                  {image && <img key={image} ref={side === "front" ? frontRef : backImageRef}
+                  {image && <CrownsPreview sourcePath={side === "front" ? frontPath : backPath} key={image} ref={side === "front" ? frontRef : backImageRef}
                     src={image} fetchPriority="high" alt={`${title} — ${side}`} draggable={false} hidden={!!ready && !ready[side]} />}
                   {ready?.[side] ? <>
                     <span className="crowns-foil-card__sheen" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { CrownsPreview } from "./CrownsDisplay";
 import { useEffect, useRef, useState } from "react";
 import {
   type CrownsCard, type CrownsData, type CrownsVariant,
@@ -88,7 +89,7 @@ export default function CrownsStudio({ data, refresh, urls, initialCardId = 0 }:
     const path=active?.[side==="front"?"front_path":"back_path"];
     return <label data-crowns-thumb={path} className="crowns-upload crowns-simple-face">
       <strong>{side==="front"?"FRONT":"BACK"} · {path?"UPLOADED":"MISSING"}</strong>
-      {path && urls[path] ? <img src={urls[path]} alt={`Current ${side} of ${card ? cardLabel(card,data.subjects) : "card"}`}/> : <span className="crowns-simple-face__empty">{path?"Preview loading":"Add artwork"}</span>}
+      {path && urls[path] ? <CrownsPreview sourcePath={path} src={urls[path]} alt={`Current ${side} of ${card ? cardLabel(card,data.subjects) : "card"}`}/> : <span className="crowns-simple-face__empty">{path?"Preview loading":"Add artwork"}</span>}
       <input type="file" aria-label={`Upload ${side}`} accept="image/png,image/jpeg,image/webp,image/avif" disabled={busy||!resolved||!!pair}
         onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value="";void upload(side,file);}}/>
       <small>{path?"Replace image":"Choose image"}</small>
