@@ -1029,7 +1029,7 @@ export const footballWhoAmIAuthoredIdentities: readonly FootballWhoAmIAuthoredId
     "earlyRotation": "deprioritized",
     "sources": {
       "heisman": "https://www.heisman.com/heisman-winners/tim-tebow/",
-      "florida": "https://floridagators.com/sports/football/roster/tim-tebow/1528"
+      "florida": "https://floridagators.com/sports/football/roster/tim-tebow/1522"
     },
     "scripts": {
       "A": {
@@ -1077,7 +1077,7 @@ export const footballWhoAmIAuthoredIdentities: readonly FootballWhoAmIAuthoredId
           },
           {
             "id": "cfb-tim-tebow-a-5",
-            "text": "I eventually finished college with 88 passing touchdowns and 55 rushing touchdowns.",
+            "text": "I finished my college career with 88 passing touchdowns and 57 rushing touchdowns.",
             "band": "helpful",
             "verification": "verified",
             "sourceIds": [
