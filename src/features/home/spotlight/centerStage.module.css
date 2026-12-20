@@ -253,3 +253,10 @@
   .enter .number { animation: settle .48s .12s var(--ease) backwards; }
 }
 @media (forced-colors: active) { .number { color: CanvasText; } }
+
+/* Home 2.1 only: retain the original artwork and typography elsewhere. */
+:global(.home-native) .card { height: 167px; }
+:global(.home-native) .scene { height: 119px; }
+:global(.home-native) .score { height: 48px; }
+:global(.home-native) :is(.left,.right) { height: 100px; }
+:global(.home-native) .scene:not(:has(.context)) :is(.left,.right) { height: 112px; }

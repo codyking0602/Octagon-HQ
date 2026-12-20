@@ -15,10 +15,11 @@ describe("Basketball HQ locked Football mobile sizing", () => {
     expect(component).toContain("<CenterStage");
     expect(component).toContain("<PicksEntry");
     expect(component).toContain("<WeeklyRow");
-    expect(css).toContain("--hn-row:94px");
-    expect(css).toContain("--hn-row: 103px");
-    expect(css).toContain("--hn-row:112px");
+    expect(css).toContain("--hn-row:86px");
+    expect(css).toContain("--hn-row: 94px");
+    expect(css).toContain("--hn-row:102px");
     expect(shared).toContain("height: 176px;");
+    expect(shared).toContain(":global(.home-native) .card { height: 167px; }");
     expect(shared).toContain("height: 35px;");
   });
   it("never renders player or team summaries and retains Football-sized cards", () => {

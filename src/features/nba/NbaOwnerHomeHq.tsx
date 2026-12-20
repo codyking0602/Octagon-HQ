@@ -5,6 +5,7 @@ import { NBA_REGULAR_SEASON_LAST_DAY, nbaCanAccessReleasedGames, nbaCentralDay,
 import { PicksEntry, WeeklyRow } from "../home/HomeEntries";
 import type { Scorecard } from "../home/homePicks";
 import { loadNbaHomePicks } from "./nbaHomePicks";
+import { NBA_CUP_HOME_END, nbaCupHomeVisible } from "./nbaHomeSeason";
 import { CUP_BRACKET_LOCK_AT, CUP_GROUP_FINAL_AT } from "./nbaCup2026";
 import { useTodayChallengeRuntime } from "../play/useTodayChallengeRuntime";
 import { useTodayChallengeOverview } from "../play/useTodayChallengeOverview";
@@ -19,6 +20,7 @@ import "../../styles/nba-owner-home.css";
 
 export function NbaOwnerHomeHq({ profileId, signedIn, chooser, hideChampionship = false }: { profileId: string; signedIn: boolean; chooser?: React.ReactNode; hideChampionship?: boolean }) {
   const [card, setCard] = useState<Scorecard | null>(null);
+  const [picksVisible, setPicksVisible] = useState(() => nbaCupHomeVisible());
   const [weekly, setWeekly] = useState<NbaWeeklySpotlight | null>(null);
   const playerTeamId = weekly?.player.teamId ?? NBA_TEAMS.find(team=>team.name===weekly?.player.team)?.id;
   const day = nbaCentralDay();
@@ -37,7 +39,19 @@ export function NbaOwnerHomeHq({ profileId, signedIn, chooser, hideChampionship 
   });
 
   useEffect(() => {
-    if (!signedIn) return;
+    let timer: number | undefined;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      const now = Date.now();
+      setPicksVisible(nbaCupHomeVisible(now));
+      if (now < NBA_CUP_HOME_END) timer = window.setTimeout(refresh, Math.min(NBA_CUP_HOME_END - now, 2 ** 31 - 1));
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.clearTimeout(timer); document.removeEventListener("visibilitychange", refresh); };
+  }, []);
+  useEffect(() => {
+    if (!signedIn || !picksVisible) return;
     let revision = 0;
     let timer: number | undefined;
     let lastRead = 0;
@@ -66,7 +80,7 @@ export function NbaOwnerHomeHq({ profileId, signedIn, chooser, hideChampionship 
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [profileId, signedIn]);
+  }, [profileId, signedIn, picksVisible]);
   useEffect(() => {
     let live = true;
     void fetch("/nba-weekly/active.json", { cache: "no-store" })
@@ -89,9 +103,9 @@ export function NbaOwnerHomeHq({ profileId, signedIn, chooser, hideChampionship 
         </header>
         <div className="hn-layout">
           <div className="hn-entries">
-            <PicksEntry sport="nba" signedIn={signedIn} to="/nba/picks" standings={Date.now() < Date.parse(NBA_FUTURES_LOCK_AT) ? "/nba/picks" : "/nba/cup"}
+            {picksVisible && <PicksEntry sport="nba" signedIn={signedIn} to="/nba/picks" standings={Date.now() < Date.parse(NBA_FUTURES_LOCK_AT) ? "/nba/picks" : "/nba/cup"}
               card={!signedIn ? { label: "Basketball picks", headline: "View competition", detail: "Sign in to make picks", value: "Open" }
-                : card ?? { label: "Basketball picks", headline: "Loading picks", detail: "Checking results" }} />
+                : card ?? { label: "Basketball picks", headline: "Loading picks", detail: "Checking results" }} /> }
             <WeeklyRow sport="nba" profileId={profileId} title={dailyLabel} to={dailyLink}
               publishedGame={game} projection={daily.projection} leaderboard={dailyOverview.leaderboard}
               standings={dailyOverview.standings} loading={daily.loading} error={!!daily.error}
