@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { SportProvider } from "../../app/SportProvider";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChallengeProfile } from "../challenges/challengeModel";
 import type { PickEvent } from "../picks/picksModel";
 import HomePage from "./HomePage";
@@ -151,6 +151,7 @@ function ufcHq() {
 }
 
 describe("Home UFC HQ", () => {
+  afterEach(() => vi.useRealTimers());
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.identity.profile = cody;
@@ -257,6 +258,9 @@ describe("Home UFC HQ", () => {
   });
 
   it("keeps UFC features when no card is published without adding a generic Open UFC action", () => {
+    // Pin the weekday: Football editorial visibility now varies by Central day.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-16T18:00:00Z"));
     mocks.picks.event = null;
     mocks.picks.error = "event service unavailable";
 

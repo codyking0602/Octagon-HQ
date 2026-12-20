@@ -268,6 +268,8 @@ describe("weekly owner-selected Games of the Week", () => {
     render(<MemoryRouter><FootballHq event={decSlate} selections={{}} history={history} summary={summary}
       compactPreview signedIn profileId="me" loading={false} error="" dailyChallenge={null} /></MemoryRouter>);
     const hq = screen.getByRole("region", {name: "Football HQ"});
+    expect(hq.querySelector("[data-spotlight]")).toBeNull();
+    expect(hq.querySelector(".hn-features")?.children).toHaveLength(2);
     expect(hq.querySelectorAll(".hn-game")).toHaveLength(2);
     const college = within(hq).getByRole("link", {name: /Open matchup breakdown for Indiana at BYU · FINAL · 21–31/});
     expect(college).toHaveAttribute("href", "/football/picks?competition=cfp&matchup=weekly-2026-12-15-cfb");
@@ -633,11 +635,29 @@ describe("Football HQ Home summary", () => {
   });
 
   it("uses the locked Central Time spotlight schedule", () => {
-    expect(footballSpotlightKindAt(new Date("2026-09-12T23:00:00Z"))).toBe("cfb");
-    expect(footballSpotlightKindAt(new Date("2026-09-13T14:00:00Z"))).toBe("nfl");
-    expect(footballSpotlightKindAt(new Date("2026-09-14T14:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-09-12T23:00:00Z"))).toBe("nfl");
+    expect(footballSpotlightKindAt(new Date("2026-09-13T14:00:00Z"))).toBeNull();
+    expect(footballSpotlightKindAt(new Date("2026-09-14T14:00:00Z"))).toBeNull();
     expect(footballSpotlightKindAt(new Date("2026-09-15T19:59:00Z"))).toBe("cfb");
     expect(footballSpotlightKindAt(new Date("2026-09-15T20:00:00Z"))).toBe("nfl");
+  });
+
+  it("switches to NFL-only Saturday, even if only CFB artwork is available, and collapses the card at Sunday midnight", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-09-12T04:59:59Z"));
+    render(<MemoryRouter><FootballHq event={event} selections={{}} history={history} summary={summary}
+      compactPreview signedIn loading={false} error="" dailyChallenge={null}
+      playerPhotoSources={{ cfb: "https://example.com/drew.webp" }} /></MemoryRouter>);
+    const hq = screen.getByRole("region", { name: "Football HQ" });
+    expect(hq.querySelector("[data-spotlight=cfb]")).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1_000); });
+    expect(hq.querySelector("[data-spotlight=nfl]")).toBeInTheDocument();
+    expect(hq.querySelector("[data-spotlight=cfb]")).toBeNull();
+    const games = hq.querySelectorAll(".hn-game").length;
+    expect(games).toBeGreaterThan(0);
+    act(() => { vi.setSystemTime(new Date("2026-09-13T04:59:59Z")); vi.advanceTimersByTime(1_000); });
+    expect(hq.querySelector("[data-spotlight]")).toBeNull();
+    expect(hq.querySelector(".hn-features")?.children).toHaveLength(games);
   });
 
   it("switches the live card from Drew to Josh Allen after the 3 PM CT weekday handoff", () => {
@@ -736,7 +756,7 @@ describe("Football HQ Home summary", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("link", { name: "Josh Allen" })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Football Player Spotlight" })).not.toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(1_000);
