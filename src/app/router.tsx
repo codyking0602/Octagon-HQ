@@ -12,6 +12,7 @@ const CrownsPage = lazy(() => import("../features/crowns/CrownsPage"));
 const HomePage = lazy(() => import("../features/home/HomePage"));
 const ChampionshipLeaderboardPage = lazy(() => import("../features/home/ChampionshipLeaderboardPage"));
 const ShanesWatchlistPage = lazy(() => import("../features/home/ShanesWatchlistPage"));
+const Skcs2026ReviewPage = lazy(() => import("../features/home/Skcs2026ReviewPage"));
 const RankingsPage = lazy(() => import("../features/rankings/RankingsPage"));
 const FighterProfilePage = lazy(() => import("../features/rankings/FighterProfilePage"));
 const IntelligencePage = lazy(() => import("../features/intelligence/IntelligencePage"));
@@ -97,6 +98,7 @@ export const appRoutes: RouteObject[] = [
       { path: "championship/mlb", element: <MlbPostseasonRecapPage /> },
       { path: "championship/:sport", element: <ChampionshipLeaderboardPage /> },
       { path: "fighters-to-watch", element: <ShanesWatchlistPage /> },
+      { path: "fighters-to-watch/review/2026", element: <Skcs2026ReviewPage /> },
       { path: "rankings", element: <RankingsPage /> },
       { path: "fighters/:slug", element: <FighterProfilePage /> },
       { path: "intelligence", element: <IntelligencePage /> },
