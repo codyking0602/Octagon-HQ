@@ -13,3 +13,14 @@ export function footballDateTimeLabel(value: string, includeWeekday = true) {
 
   return `${label} ${FOOTBALL_TIME_ZONE_LABEL}`;
 }
+
+// With no published slate, January and the spring still belong to the
+// previous fall. A real event's season always takes precedence.
+export function footballCalendar(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: FOOTBALL_TIME_ZONE, month: "numeric", year: "numeric",
+  }).formatToParts(now);
+  const year = Number(parts.find(p => p.type === "year")?.value);
+  const month = Number(parts.find(p => p.type === "month")?.value);
+  return { season: month < 8 ? year - 1 : year, offseason: month >= 3 && month < 8 };
+}

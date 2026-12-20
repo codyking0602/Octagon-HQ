@@ -6,9 +6,10 @@ import type { Contest } from "./cfbPostseason";
 import { FootballFuturesCard } from "./FootballFuturesCard";
 import { FootballMatchupBreakdowns } from "./FootballMatchupBreakdowns";
 import { footballLockAllowance, gradeFootballAts, type AtsOutcome } from "./footballPicksScoring";
-import { footballMatchupBreakdownsForEvent } from "./footballMatchupBreakdowns";
+import { Entrance, Progress, FinalResults, LastResult, SeasonFinal } from "./PicksLanding";
+import { boutIncludesTeam, footballMatchupBreakdownsForEvent } from "./footballMatchupBreakdowns";
 import { footballGotwNotificationMatchupId, publishedFootballMatchup, mergeFootballWeeklyMatchupBreakdowns, publishedFootballMatchupsForEvent, usePublishedFootballWeek } from "../home/footballWeeklyPublication";
-import { footballDateTimeLabel } from "./footballTime";
+import { footballCalendar, footballDateTimeLabel } from "./footballTime";
 import { GroupPickProgress } from "./GroupPickProgress";
 import { footballLiveStandingsForMembers, footballStandingRankLabel } from "./footballGroupLiveStandings";
 import { GroupPickReveal } from "./GroupPickReveal";
@@ -133,10 +134,43 @@ export default function FootballPicksPage() {
     publishedMatchups,
     footballMatchupBreakdownsForEvent(event),
   ), [event, publishedMatchups]);
+  // A published bowl can share the editorial week without belonging to the ATS slate.
+  const latest = picks.history.events[0];
+  const college = published?.cfb;
+  const links = college?.game && college.breakdown && event?.eventId.endsWith(college.week_of)
+    && !matchupBreakdowns.some(game => game.compact?.leagueLabel === "CFB" || game.id.endsWith("-cfb"))
+    ? [...matchupBreakdowns, publishedFootballMatchup("cfb", college)] : matchupBreakdowns;
+  const featured = links.find(game => game.compact?.leagueLabel === "NFL" || game.id.endsWith("-nfl")) ?? links[0];
+  const finished = Boolean(event && games.length && !currentGames.length);
+  const retire = finished || Boolean(featured && completedGames.some(game =>
+    featured.teams.every(team => boutIncludesTeam(game, team)) ||
+    (featured.kickoffAt && Date.parse(featured.kickoffAt) === Date.parse(game.locksAt ?? "")
+      && featured.teams.every(team => [game.redFighterName, game.blueFighterName].some(name => name.startsWith(team.name))))));
+  const editable = currentGames.filter(game=> event && !pickBoutLocked(event, game));
+  const unanswered = editable.filter(game=> !picks.selections[game.boutId]);
+  const next = unanswered[0] ?? editable[0];
+  // A just-picked game must stay under the user's thumb to let them add a Lock.
+  const [entryOrder, setEntryOrder] = useState<{ eventId: string; selected: Set<string> }>();
+  const savedOnArrival = (game: PickBout) => entryOrder && entryOrder.eventId === event?.eventId
+    ? entryOrder.selected.has(game.boutId) : Boolean(picks.selections[game.boutId]);
+  const orderedGames = [
+    ...editable.filter(game => !savedOnArrival(game)),
+    ...editable.filter(savedOnArrival),
+    ...currentGames.filter(game => event && pickBoutLocked(event, game)),
+  ];
+  const final = !event || (finished && event.eventId === latest?.eventId) ? latest : null;
+  const offseason = !event && footballCalendar().offseason && latest?.season === footballCalendar().season;
+  const finalBreakdowns = !event && final && !offseason ? (["nfl", "cfb"] as const).flatMap(sport => {
+    const item = published?.[sport];
+    return item?.game && item.breakdown && final.eventId.endsWith(item.week_of)
+      ? [publishedFootballMatchup(sport, item)] : [];
+  }) : [];
+  const gap = currentStanding ? Math.max(0, ...Array.from(weeklyStandings.values(), row => row.points)) - currentStanding.points : null;
   const gotwSport = typeof window === "undefined"
     ? null : new URLSearchParams(window.location.search).get("gotw");
   const requestedGotwBreakdownId = gotwSport === "nfl" || gotwSport === "cfb"
     ? footballGotwNotificationMatchupId(gotwSport, publishedMatchups, matchupBreakdowns)
+      ?? (gotwSport === "cfb" && links.length > matchupBreakdowns.length ? links.at(-1)?.id : null)
     : null;
   // A Home editorial link may refer to a playoff/bowl game or to the last
   // published matchup after the weekly slate advances. Open the existing
@@ -147,7 +181,7 @@ export default function FootballPicksPage() {
     if (!item?.game || !item.breakdown) return [];
     const breakdown = publishedFootballMatchup(sport, item);
     return (requestedMatchup === breakdown.id || gotwSport === sport) &&
-      (competition !== "nfl" || !matchupBreakdowns.some(existing => existing.id === breakdown.id) && !requestedGotwBreakdownId)
+      (competition !== "nfl" || !links.some(existing => existing.id === breakdown.id) && !requestedGotwBreakdownId)
       ? [breakdown] : [];
   });
   // Owner-uploaded Picks gallery images already live in pick-event-headers.
@@ -169,7 +203,7 @@ export default function FootballPicksPage() {
   const showOwnerGallery = usablePosters.length > 0;
   // Use the quiet existing background until owner-supplied custom artwork arrives.
   const visibleWeeklyHeroes = showOwnerGallery ? [] : weeklyHeroes;
-  const slideCount = showOwnerGallery ? usablePosters.length : visibleWeeklyHeroes.length;
+  const slideCount = retire ? 0 : showOwnerGallery ? usablePosters.length : visibleWeeklyHeroes.length;
   const hasHero = slideCount > 0;
   const [activePosterIndex, setActivePosterIndex] = useState(0);
   const spreadSources = Array.from(new Set(games
@@ -198,7 +232,7 @@ export default function FootballPicksPage() {
     return () => window.clearInterval(intervalId);
   }, [slideCount]);
 
-  const visualStyle = poster ? ({
+  const visualStyle = poster && !retire ? ({
     "--picks-event-poster": `url("${poster.src}")`,
     "--picks-event-poster-aspect": poster.aspectRatio,
   } as CSSProperties) : undefined;
@@ -212,7 +246,7 @@ export default function FootballPicksPage() {
     const isLock = picks.footballLocks[game.boutId] === true;
     const locked = pickBoutLocked(event, game);
     const cancelled = game.resultStatus === "cancelled";
-    const readOnly = locked || cancelled;
+    const readOnly = locked || (game.resultStatus ?? "pending") !== "pending";
     const lockLimitReached = usedLocks >= lockAllowance && !isLock;
     const kickoff = game.locksAt ?? event.startsAt;
     const away = { slug: game.blueFighterSlug, name: game.blueFighterName, side: "AWAY", logoUrl: game.awayTeamLogoUrl };
@@ -228,6 +262,7 @@ export default function FootballPicksPage() {
       <article className={`football-pick-game${locked ? " is-locked" : ""}${isLock ? " is-lock" : ""}`}>
         <header>
           <strong>{leagueLabel(game.weightClass)}</strong>
+          {!locked && !hasFinalScore && <span>{footballDateTimeLabel(kickoff)}</span>}
           <b className={`football-pick-game__status ${statusClass}`}>{statusLabel}</b>
         </header>
         <div className="football-pick-game__matchup">
@@ -241,7 +276,12 @@ export default function FootballPicksPage() {
                 aria-label={`${team.name} ${team.side}`}
                 className={`football-pick-team is-${team.side.toLowerCase()}${isSelected ? " is-selected" : ""}`}
                 disabled={readOnly || Boolean(picks.savingBoutId)}
-                onClick={() => void picks.setPick(game.boutId, team.slug)}
+                onClick={() => {
+                  if (entryOrder?.eventId !== event.eventId) {
+                    setEntryOrder({ eventId: event.eventId, selected: new Set(editable.filter(savedOnArrival).map(g => g.boutId)) });
+                  }
+                  void picks.setPick(game.boutId, team.slug);
+                }}
               >
                 <TeamLogo logoUrl={team.logoUrl} />
                 <span className="football-pick-team-copy"><strong>{team.name}</strong><small>{isSelected ? "✓ YOUR PICK" : team.side}</small></span>
@@ -250,10 +290,6 @@ export default function FootballPicksPage() {
           })}
           <div className="football-pick-game__line" aria-label={`Frozen ATS line ${gameLineLabel(game)}`}>
             <small>FROZEN LINE</small><strong>{gameLineLabel(game)}</strong>
-          </div>
-        </div>
-        <footer>
-          <span>{hasFinalScore ? `FINAL · ${away.name} ${game.awayFinalScore}, ${home.name} ${game.homeFinalScore}` : locked ? "KICKED OFF · PICK LOCKED" : footballDateTimeLabel(kickoff)}</span>
           {lockAllowance > 0 && !cancelled && (game.resultStatus ?? "pending") === "pending" ? (
             <button
               type="button"
@@ -264,6 +300,10 @@ export default function FootballPicksPage() {
               onClick={() => void picks.setFootballLock(game.boutId, !isLock)}
             >{isLock ? "★ LOCK" : "☆ LOCK"}</button>
           ) : null}
+          </div>
+        </div>
+        <footer hidden={!locked && !hasFinalScore && picks.savingBoutId !== game.boutId}>
+          <span>{hasFinalScore ? `FINAL · ${away.name} ${game.awayFinalScore}, ${home.name} ${game.homeFinalScore}` : locked ? "KICKED OFF · PICK LOCKED" : null}</span>
           {picks.savingBoutId === game.boutId ? <strong role="status">SAVING…</strong> : null}
         </footer>
         {locked && (game.groupPicks?.length ?? 0) > 0 ? (
@@ -279,7 +319,7 @@ export default function FootballPicksPage() {
   };
 
   return (
-    <div className={`page football-picks-page${competition === "nfl" && poster ? " has-event-atmosphere" : ""}`} style={competition === "nfl" ? visualStyle : undefined}>
+    <div className={`page football-picks-page${competition === "nfl" ? " p2" : ""}${competition === "nfl" && poster && !retire ? " has-event-atmosphere" : ""}`} style={competition === "nfl" ? visualStyle : undefined}>
       <nav className="football-competition-tabs" aria-label="Football Picks competitions">
         {([["nfl","NFL Weekly"],["bowl","Bowl Mania"],["cfp","CFP Bracket"]] as const).map(([id,label])=>(
           <button key={id} type="button" aria-pressed={competition===id} onClick={()=>selectCompetition(id)}>{label}</button>
@@ -289,7 +329,7 @@ export default function FootballPicksPage() {
       {standaloneEditorial.length > 0 && <FootballMatchupBreakdowns breakdowns={standaloneEditorial} requestedBreakdownId={standaloneEditorial[0].id} allowOwnerControls={false} />}
       {competition === "nfl" ? <>
       {picks.loading && !event ? <section className="surface-card football-picks-state">Loading this week’s slate…</section> : null}
-      {!picks.loading && !event ? (
+      {!picks.loading && !event && !final ? (
         <section className="surface-card football-picks-state">
           <p className="eyebrow">FOOTBALL PICKS</p>
           <h1>This week’s slate is being set.</h1>
@@ -301,11 +341,15 @@ export default function FootballPicksPage() {
           ) : null}
         </section>
       ) : null}
+      {final && identity.profile && !picks.loading && (offseason ? <SeasonFinal history={picks.history} /> : <FinalResults event={final} football />)}
+      {finalBreakdowns.length > 0 && !standaloneEditorial.length && <FootballMatchupBreakdowns splitEntries breakdowns={finalBreakdowns} allowOwnerControls={false} />}
+      {final && !event && identity.profile?.canControlPicks && <Link to="/picks/control?sport=football#setup">Manage event / setup</Link>}
       {!event ? seasonHub : null}
       {!event && identity.profile ? <FootballFuturesCard /> : null}
 
       {event ? (
         <>
+          {!retire && <Entrance key={event.eventId} id={event.eventId}>
           <section className={`football-picks-hero${hasHero ? " has-poster" : ""}${visibleWeeklyHeroes.length ? " has-weekly-art" : ""}`}
             aria-label={`${event.name} featured game artwork`}>
             {showOwnerGallery && usablePosters.map((image, index) => (
@@ -330,17 +374,17 @@ export default function FootballPicksPage() {
             {!hasHero ? <div className="football-picks-hero__empty"><strong>THIS WEEK’S FOOTBALL</strong><span>Featured matchup artwork is being prepared.</span></div> : null}
           </section>
 
-          {matchupBreakdowns.length || event.canControl ? (
-            <div className="football-picks-owner-tools">
-              <FootballMatchupBreakdowns breakdowns={matchupBreakdowns} requestedBreakdownId={requestedGotwBreakdownId} />
-            </div>
-          ) : null}
+          </Entrance>}
+          {identity.profile && editable.length > 0 && !completedGames.length && <Progress name={event.name.replace(/^Football Picks · /i, "")}
+            {...progress} left={unanswered.length} locks={usedLocks+" / "+lockAllowance+" Locks placed"}
+            deadline={next ? (unanswered.length ? "Next pick · " : "First kickoff · ")+footballDateTimeLabel(next.locksAt ?? event.startsAt) : ""} />}
           {identity.profile ? (
-            <details className="surface-card football-group-hub" data-football-section="group">
+            <details className={`surface-card football-group-hub${!completedGames.length && editable.length ? " p2-early" : ""}`} data-football-section="group">
               <summary className="football-group-hub__summary">
                 <div className="football-group-hub__heading">
                   <span>PICKS &amp; STANDINGS</span><small>{completedGames.length} FINAL · {currentGames.length} REMAINING</small>
                 </div>
+                {gap != null && currentStanding?.settled ? <strong className="p2-race">{finished ? "Final results" : gap > 0 ? gap + (gap === 1 ? " point back" : " points back") : currentStanding.tied ? "Tied for first" : "In first place"}</strong> : null}
                 <div className="football-group-hub__scorecard">
                   <div><strong>{liveAts.wins}-{liveAts.losses}-{liveAts.pushes}</strong><small>ATS RECORD</small></div>
                   <div><strong>{weeklyRank}</strong><small>GROUP RANK</small></div>
@@ -354,19 +398,20 @@ export default function FootballPicksPage() {
                 <section className="football-group-hub__week" aria-label="Weekly group picks">
                   <GroupPickProgress event={event} locked={event.status !== "upcoming"} mySelections={picks.selections} embedded />
                 </section>
-                {seasonHub ? (
-                  <section className="football-group-hub__season" aria-label="Football season standings">
-                    {seasonHub}
-                  </section>
-                ) : null}
               </div>
             </details>
           ) : null}
 
+          {links.length || event.canControl ? (
+            <div className="football-picks-owner-tools">
+              <FootballMatchupBreakdowns splitEntries breakdowns={links} requestedBreakdownId={requestedGotwBreakdownId} />
+            </div>
+          ) : null}
+          {completedGames.length > 0 && unanswered.length > 0 && <div className="p2-alert">{unanswered.length} {unanswered.length===1?"pick":"picks"} left · {footballDateTimeLabel(unanswered[0].locksAt ?? event.startsAt)}</div>}
           <section className="football-picks-slate football-picks-slate--current" data-football-section="current" aria-label="This week’s football games">
             <header className="football-picks-section-header">
               <p className="eyebrow">THIS WEEK’S GAMES</p>
-              <strong>{currentGames.length} OPEN</strong>
+              <strong>{editable.length} EDITABLE</strong>
             </header>
 
             {!identity.profile ? (
@@ -380,7 +425,7 @@ export default function FootballPicksPage() {
               ATS ODDS · {spreadProvider}{spreadFrozenAt ? ` · FROZEN ${footballDateTimeLabel(spreadFrozenAt, false)}` : ""}
             </p>
 
-            {identity.profile ? currentGames.map((game) => (
+            {identity.profile ? orderedGames.map((game) => (
               <div key={game.boutId}>{renderGameCard(game)}</div>
             )) : null}
             {identity.profile && !currentGames.length ? (
@@ -388,7 +433,7 @@ export default function FootballPicksPage() {
             ) : null}
 
             {identity.profile && completedGames.length ? (
-              <details className="football-picks-completed-drawer" data-football-subsection="completed">
+              <details open={finished || undefined} className="football-picks-completed-drawer" data-football-subsection="completed">
                 <summary>
                   <span>COMPLETED GAMES</span>
                   <strong>{completedGames.length} FINAL</strong>
@@ -402,6 +447,8 @@ export default function FootballPicksPage() {
             ) : null}
           </section>
 
+          {identity.profile && latest && !final && <LastResult event={latest} football />}
+          {identity.profile && seasonHub}
           {identity.profile ? (
             <div data-football-section="futures">
               <FootballFuturesCard />

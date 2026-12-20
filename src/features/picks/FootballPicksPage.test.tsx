@@ -45,6 +45,24 @@ describe("FootballPicksPage", () => {
     vi.mocked(usePicks).mockReturnValue(runtime() as never);
   });
 
+  it("prioritizes unanswered games, counts only editable games and keeps one spread per game", () => {
+    const game = event.bouts[0];
+    const bouts = [
+      { ...game, boutId: "started", isLocked: true, redFighterName: "Started" },
+      { ...game, boutId: "saved", redFighterName: "Saved" },
+      { ...game, boutId: "left", redFighterName: "Unanswered" },
+    ];
+    vi.mocked(usePicks).mockReturnValue(runtime({ event: { ...event, bouts }, selections: { saved: "texas" } }) as never);
+    const { container } = render(<FootballPicksPage />);
+    const games = Array.from(container.querySelectorAll(".football-pick-game"));
+    expect(games.map(node => node.querySelector(".is-home strong")?.textContent)).toEqual(["Unanswered", "Saved", "Started"]);
+    expect(screen.getByText("2 EDITABLE")).toBeInTheDocument();
+    expect(screen.getByText("1 pick left")).toBeInTheDocument();
+    for (const node of games) {
+      expect(node.textContent?.match(/-3\.5/g)).toHaveLength(1);
+    }
+  });
+
   it("keeps event artwork clean and makes every Football Picks time explicitly Central", () => {
     const { container } = render(<FootballPicksPage />);
     const hero = screen.getByLabelText("Football Week 1 featured game artwork");
@@ -281,7 +299,8 @@ describe("FootballPicksPage", () => {
 
     const { container } = render(<MemoryRouter initialEntries={["/football/picks"]}><FootballPicksPage /></MemoryRouter>);
 
-    expect(screen.getByText("This week’s slate is being set.")).toBeInTheDocument();
+    expect(screen.getByText("#1 in group")).toBeInTheDocument();
+    expect(screen.queryByText("This week’s slate is being set.")).not.toBeInTheDocument();
     expect(screen.getByText("2026 FOOTBALL SEASON")).toBeInTheDocument();
     expect(screen.getByText("SEASON TOTAL · 4-2 ATS · 66.7% WIN · 6 PTS")).toBeInTheDocument();
     expect(screen.getByText("FINISHED WEEKS")).toBeInTheDocument();

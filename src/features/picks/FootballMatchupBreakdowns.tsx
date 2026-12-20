@@ -124,10 +124,12 @@ function CompactMatchupHeader({
 
 export function FootballMatchupBreakdowns({
   breakdowns,
+  splitEntries = false,
   requestedBreakdownId = null,
   allowOwnerControls = true,
 }: {
   breakdowns: FootballMatchupBreakdown[];
+  splitEntries?: boolean;
   requestedBreakdownId?: string | null;
   allowOwnerControls?: boolean;
 }) {
@@ -341,7 +343,20 @@ export function FootballMatchupBreakdowns({
 
   return (
     <>
-      {breakdowns.length ? (
+      {splitEntries && breakdowns.length ? (
+        <div className="p2-breakdowns">
+          {breakdowns.map(game => {
+            const league = game.compact?.leagueLabel ?? (game.id.endsWith("-nfl") ? "NFL" : "CFB");
+            return <button type="button" key={game.id} onClick={()=>setActiveId(game.id)} aria-label={league+" matchup breakdown · "+game.title}>
+              <span>{game.teams.map(team=>{
+                const logo = team.logoUrl ?? (league==="NFL" ? footballNflMatchupTeamLogoUrl(team.name) : footballWeeklySuperteamIdentity(team.name).logoSrc);
+                return logo ? <img key={team.name} src={logo} alt="" /> : null;
+              })}</span>
+              <b>{league}<small>Breakdown ›</small></b>
+            </button>;
+          })}
+        </div>
+      ) : breakdowns.length ? (
         <button
           type="button"
           className="football-matchup-breakdown-entry"

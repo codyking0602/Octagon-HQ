@@ -1,3 +1,4 @@
+import { portraitFor } from "./picksPortraits";
 import { useMemo, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
@@ -25,6 +26,7 @@ import { pickEventPoster } from "./picksEventAssets";
 import { reviewedMmaManiaPoster, reviewedOfficialUfcEventBanner } from "./ufcMmaManiaPoster";
 import { UfcFighterIdentityBadges } from "./UfcFighterIdentityBadges";
 import { UfcPicksArchive } from "./PicksSeasonHub";
+import { Entrance, FinalResults, Progress, LastResult, useFinalWindow } from "./PicksLanding";
 import { NextNumberedUfcEvent } from "./NextNumberedUfcEvent";
 import { SkcsFightWeek } from "../home/SkcsFightWeek";
 
@@ -112,6 +114,9 @@ export default function PicksPage() {
   const event = picks.event;
   const lifecycle = event ? pickEventPresentation(event) : null;
   const activeEvent = lifecycle?.state === "complete" ? null : event;
+  const latest = picks.history?.events[0];
+  const inWindow = useFinalWindow(latest);
+  const showFinal = !activeEvent && inWindow && !picks.loading && Boolean(identity.profile);
   const activeLifecycle = activeEvent ? lifecycle : null;
   const progress = pickProgress(activeEvent, picks.selections);
   const liveBoard = activeEvent
@@ -119,6 +124,8 @@ export default function PicksPage() {
     : null;
   const livePlacement = liveBoard?.current && liveBoard.resolved > 0
     ? footballStandingRankLabel(liveBoard.current.rank, liveBoard.current.tied) : "—";
+  const liveGap = liveBoard?.current
+    ? Math.max(...Array.from(liveBoard.standings.values(), row => row.estimatedPoints)) - liveBoard.current.estimatedPoints : null;
   const locked = activeLifecycle ? activeLifecycle.state !== "upcoming" : false;
   const orderedBouts = useMemo(
     () => activeEvent?.bouts
@@ -127,6 +134,8 @@ export default function PicksPage() {
       .sort((left, right) => left.position - right.position) ?? [],
     [activeEvent],
   );
+  const remaining = orderedBouts.filter(b => activeEvent && !pickBoutLocked(activeEvent, b)
+    && !picks.selections[b.boutId] && (b.resultStatus ?? "pending") === "pending").length;
   const spotlightsByBout = useMemo(
     () => new Map((activeEvent?.spotlights ?? []).map((spotlight) => [spotlight.boutId, spotlight])),
     [activeEvent?.spotlights],
@@ -149,7 +158,7 @@ export default function PicksPage() {
 
   return (
     <div
-      className={`page picks-page${eventPoster ? " has-event-atmosphere" : ""}`}
+      className={`page picks-page p2${eventPoster ? " has-event-atmosphere" : ""}`}
       style={eventVisualStyle}
     >
       <section className="page-heading picks-page-heading">
@@ -162,7 +171,9 @@ export default function PicksPage() {
         </section>
       ) : null}
 
-      {!picks.loading && !activeEvent ? (
+      {showFinal && latest && <FinalResults event={latest} />}
+      {showFinal && identity.profile?.canControlPicks && <Link to="/picks/control#setup">Manage Picks event setup</Link>}
+      {!picks.loading && !activeEvent && !showFinal ? (
         <NextNumberedUfcEvent canControl={identity.profile?.canControlPicks === true} />
       ) : null}
 
@@ -175,6 +186,7 @@ export default function PicksPage() {
             className={`surface-card picks-event-hero${eventPoster ? " has-poster" : ""}${artOnlyPoster ? " is-art-only" : ""}${numberedUfcEvent ? " is-numbered-event" : ""}`}
             aria-labelledby="picks-event-title"
           >
+            <Entrance key={activeEvent.eventId} id={activeEvent.eventId} ufc>
             <div className="picks-event-hero__poster" aria-hidden="true">
               {activeLifecycle.state !== "upcoming" ? (
                 <div className="picks-event-hero__topline">
@@ -186,6 +198,10 @@ export default function PicksPage() {
               ) : null}
             </div>
 
+            </Entrance>
+            {identity.profile && !locked && <Progress name={activeEvent.name} {...progress} left={remaining}
+              locks={(picks.underdogLock ? "1" : "0")+" / 1 Underdog Lock"}
+              deadline={[activeEvent.location, "Card locks " + eventDate(activeEvent.locksAt)].filter(Boolean).join(" · ")} />}
             <div className="picks-event-hero__content">
               <div className="picks-event-hero__copy">
                 <h2 id="picks-event-title">{activeEvent.name}</h2>
@@ -224,12 +240,13 @@ export default function PicksPage() {
           </section>
 
           {identity.profile ? (
-            <details className="surface-card ufc-group-hub" aria-label="UFC Picks and Standings">
+            <details className="surface-card ufc-group-hub" data-early={!locked || undefined} aria-label="UFC Picks and Standings">
               <summary className="ufc-group-hub__summary">
                 <div className="ufc-group-hub__heading">
                   <strong>PICKS &amp; STANDINGS</strong>
                   <small>{liveBoard?.finalCount ?? 0} FINAL · {liveBoard?.remainingCount ?? progress.total} REMAINING</small>
                 </div>
+                {liveGap !== null && liveBoard?.resolved ? <strong className="p2-race">{liveGap > 0 ? liveGap + (liveGap === 1 ? " point back" : " points back") : liveBoard.current?.tied ? "Tied for first" : "In first place"}</strong> : null}
                 <div className="ufc-group-hub__scorecard">
                   <div>
                     <strong>{liveBoard?.current && liveBoard.resolved > 0 ? `${liveBoard.current.correct}-${liveBoard.current.incorrect}` : "0-0"}</strong>
@@ -299,11 +316,12 @@ export default function PicksPage() {
                   return (
                     <article
                       className={`surface-card pick-bout-card${isMainEvent ? " is-main-event" : ""}${cancelled || removed ? " is-cancelled" : ""}${removed ? " is-removed" : ""}`}
+                      data-featured={index < 2 && bout.cardSegment !== "prelim" ? "yes" : undefined}
                       key={bout.boutId}
                     >
                       <header className="pick-bout-card__meta">
                         <div className="pick-bout-card__heading">
-                          <span>{fightCardLabel(bout, index, segmentIndex)}</span>
+                          <span>{index === 1 && bout.cardSegment !== "prelim" ? "CO-MAIN EVENT" : fightCardLabel(bout, index, segmentIndex)}</span>
                           <small>{bout.weightClass}</small>
                         </div>
                         {!removed && !cancelled ? (
@@ -324,7 +342,7 @@ export default function PicksPage() {
                           disabled={readOnly || Boolean(picks.savingBoutId)}
                           onClick={() => void picks.setPick(bout.boutId, bout.redFighterSlug)}
                         >
-                          <FighterThumbnail name={bout.redFighterName} slug={bout.redFighterSlug} officialHeadshot={approvedUfcPicksHeadshot(activeEvent.eventId, bout.redFighterSlug)} suppressContenderBadge />
+                          <FighterThumbnail name={bout.redFighterName} slug={bout.redFighterSlug} fallbackPortrait={portraitFor(bout.redFighterSlug)} officialHeadshot={approvedUfcPicksHeadshot(activeEvent.eventId, bout.redFighterSlug)} suppressContenderBadge />
                           <span style={fighterNameStyle(bout.redFighterName, isMainEvent)}>{bout.redFighterName}</span>
                           <small>{removed ? "NOT ACTIVE" : `${redOdds ?? "ODDS TBD"}${favorite === "red" ? " · FAVORITE" : ""}`}</small>
                           {selection === bout.redFighterSlug ? <i className="pick-choice__check" aria-label="Your pick">✓</i> : null}
@@ -341,7 +359,7 @@ export default function PicksPage() {
                           disabled={readOnly || Boolean(picks.savingBoutId)}
                           onClick={() => void picks.setPick(bout.boutId, bout.blueFighterSlug)}
                         >
-                          <FighterThumbnail name={bout.blueFighterName} slug={bout.blueFighterSlug} officialHeadshot={approvedUfcPicksHeadshot(activeEvent.eventId, bout.blueFighterSlug)} suppressContenderBadge />
+                          <FighterThumbnail name={bout.blueFighterName} slug={bout.blueFighterSlug} fallbackPortrait={portraitFor(bout.blueFighterSlug)} officialHeadshot={approvedUfcPicksHeadshot(activeEvent.eventId, bout.blueFighterSlug)} suppressContenderBadge />
                           <span style={fighterNameStyle(bout.blueFighterName, isMainEvent)}>{bout.blueFighterName}</span>
                           <small>{removed ? "NOT ACTIVE" : `${blueOdds ?? "ODDS TBD"}${favorite === "blue" ? " · FAVORITE" : ""}`}</small>
                           {selection === bout.blueFighterSlug ? <i className="pick-choice__check" aria-label="Your pick">✓</i> : null}
@@ -366,6 +384,7 @@ export default function PicksPage() {
                           <strong>{officialResult(bout)}</strong>
                         </div>
                       ) : null}
+                      <MainEventSpotlight bout={bout} spotlight={spotlightsByBout.get(bout.boutId) ?? null} />
                       {!removed && !cancelled && boutLocked && lockSelected ? (
                         <div className={`pick-lock-row is-${selectedCorner ?? "red"}`}>
                           <div className="pick-lock-readonly" aria-label="Selected Underdog Lock">
@@ -389,7 +408,6 @@ export default function PicksPage() {
                           </button>
                         </div>
                       ) : null}
-                      <MainEventSpotlight bout={bout} spotlight={spotlightsByBout.get(bout.boutId) ?? null} />
                       {saving ? <p className="pick-bout-card__saving" role="status">SAVING PICK…</p> : null}
                       <GroupPickReveal
                         redFighterSlug={bout.redFighterSlug}
@@ -409,6 +427,7 @@ export default function PicksPage() {
         </>
       ) : null}
 
+      {identity.profile && latest && !showFinal && <LastResult event={latest} />}
       {identity.profile ? <UfcPicksArchive key={identity.profile.id} history={picks.history} loading={picks.loading} loadArchive={picks.loadArchive} /> : null}
 
       {activeEvent && activeLifecycle ? (

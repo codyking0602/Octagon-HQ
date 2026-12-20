@@ -1,0 +1,142 @@
+@font-face {
+  font-family: PicksAnton;
+  src: url("@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+/* Shared Picks landing surfaces. Competition panels retain their own styles. */
+.p2 { --p2-accent:#9bcfff; --p2-wash:#1b3043; --p2-line:#ffffff19; }
+.picks-page.p2 { --p2-accent:#ff7976; --p2-wash:#361d22; }
+.p2-motion { position:relative; transform-style:preserve-3d; isolation:auto; width:100%; }
+.p2-face,.p2-back { backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:14px; overflow:hidden; }
+.p2-back { position:absolute; inset:0; display:grid; align-content:center; justify-items:center; gap:10px; transform:rotateY(180deg); color:#fff; font-weight:900; letter-spacing:.12em; border:1px solid #a5bfd7; background:repeating-radial-gradient(ellipse at 50%,#fff1 0 1px,transparent 1px 9px),linear-gradient(118deg,#060b11,#374f68,#090e15); }
+.p2-back img { width:16%;border-radius:20% }
+.p2-face { position:relative; }
+.p2 .p2-face :is(.football-picks-hero,.picks-event-hero__poster,.football-picks-hero__image) { animation:none; transform:none; margin:0; }
+.p2 .p2-face :is(.football-picks-hero,.picks-event-hero__poster)::after,.p2 .p2-face .picks-event-hero__poster::before { animation:none; display:none }
+@media(prefers-reduced-motion:no-preference) {
+  .p2-motion.turn { animation:p2-turn 1.5s both }
+  .p2-motion.broadcast .p2-face { animation:p2-enter 1s both }
+  .p2-face::after { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#bae3ff55 47%,#ffffffaa 50%,transparent 64%);animation:p2-light .72s .21s both }
+  .turn .p2-face::after {animation-duration:.45s;animation-delay:1s}
+  .returning .p2-face::after {animation-duration:.32s;animation-delay:0s;opacity:.48}
+}
+@keyframes p2-enter {
+  from {clip-path:polygon(0 0,4% 0,0 100%,0 100%);transform:scale(1.12)}
+  43% {clip-path:polygon(0 0,125% 0,100% 100%,0 100%);transform:scale(1.01);box-shadow:inset 0 0 15px #bde2ff}
+  to {transform:scale(1)}
+}
+@keyframes p2-turn {
+  from {transform:perspective(850px) rotateY(0) scale(.93)}
+  44% {transform:perspective(850px) translateY(-5%) rotateX(-8deg) rotateY(180deg) scale(.78)}
+  86% {transform:perspective(850px) translateY(1.5%) rotateY(364deg)}
+  to {transform:perspective(850px) rotateY(360deg)}
+}
+@keyframes p2-light {from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+.p2-progress,.p2-final,.p2-alert,.p2-next {background:linear-gradient(125deg,var(--p2-wash),#101418 82%);color:#fff;padding:13px 14px;border-radius:14px;border:1px solid #ffffff21}
+.p2-progress>div,.p2-result,.p2-stats {display:flex;justify-content:space-between;align-items:center;gap:6px}
+.p2-progress span,.p2-progress small,.p2-stats small {color:#c3cdd8;font-size:11px;font-weight:650}
+.p2-progress b,.p2-final>b,.p2-next>b {color:var(--p2-accent);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.p2-progress>div span {flex-shrink:0}
+.p2-progress strong,.p2-race,.p2-final>strong,.p2-next>strong {display:block;font:400 clamp(20px,6vw,28px)/1.15 PicksAnton,Impact,sans-serif;color:#fff;text-transform:uppercase;margin:6px 0}
+.p2-progress .p2-meter {gap:3px;transform:skew(-14deg);margin:11px 0 1px}
+.p2-meter i {flex:1;height:5px;border-radius:1px;background:#ffffff23}
+.p2-meter .filled {background:var(--p2-accent)}
+.p2 :is(.p2-early,[data-early]):not([open]) :is(.football-group-hub__scorecard,.ufc-group-hub__scorecard,.football-group-hub__heading,.ufc-group-hub__heading) {display:none}
+.p2 :is(.p2-early,[data-early]):not([open]) > summary {padding:0 12px}
+.p2 :is(.p2-early,[data-early]):not([open]) > summary>div:last-child {border:0;padding:0;min-height:42px}
+.p2 :is(.p2-early,[data-early]):not([open]) > summary>div:last-child small {font-size:0}
+.p2 :is(.p2-early,[data-early]):not([open]) > summary>div:last-child small:after {content:"Group progress";font-size:12px;color:#fff;letter-spacing:0}
+.p2-alert {font-weight:750;font-size:13px}
+.p2-final {background:radial-gradient(ellipse at 90% 12%,#58472a,transparent 50%),linear-gradient(120deg,#25231e,#101215)}
+.p2-final img {width:24%;max-width:100px;float:right}
+.p2-final>b {color:#f4cf8e}
+.p2-stats {clear:both;font-weight:850;font-size:19px;margin:16px 0}
+.p2-stats small {display:block;text-transform:uppercase;font-size:10px;letter-spacing:.08em}
+.p2-result {padding:10px 0;border-top:1px solid var(--p2-line);font-size:13px}
+.p2-result.mine {color:var(--p2-accent)}
+.p2 .football-picks-owner-tools {display:flex;flex-wrap:wrap;gap:6px}
+.p2-breakdowns {display:flex;flex:1 0 100%;border:1px solid #ffffff20;overflow:hidden;background:linear-gradient(120deg,#1c2c3a,#10151c);border-radius:12px}
+.p2-breakdowns button {flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:4px;min-height:50px;background:transparent;color:#fff;text-align:left;border:0;font-size:12px}
+.p2-breakdowns button+button {border-left:1px solid var(--p2-line)}
+.p2-breakdowns span {display:flex}
+.p2-breakdowns img {width:25px;height:25px;object-fit:contain;background:#f3f4f5;border-radius:50%;padding:2px}
+.p2-breakdowns img+img {margin-left:-4px}
+.p2-breakdowns small {display:block;color:var(--p2-accent);font-size:11px}
+.p2 .football-pick-game {border-radius:12px}
+.p2 .football-pick-game header {display:flex;align-items:center;gap:6px;min-height:26px;padding:3px 9px;font-size:10px;color:#c9d2dc}
+.p2 .football-pick-game header b {margin-left:auto}
+.p2 .football-pick-game .football-pick-team {padding:5px 8px;min-height:49px;gap:7px}
+.p2 .football-pick-game .football-pick-team-mark {width:30px;height:30px;flex:0 0 30px}
+.p2 .football-pick-team-copy strong {font-size:12px;line-height:1.13}
+.p2 .football-pick-team-copy small {font-size:9px}
+.p2 .football-pick-game .football-pick-game__line {min-height:36px;padding:3px 9px;justify-content:flex-start;gap:7px}
+.p2 .football-pick-game__line strong {font-size:12px;text-align:left;line-height:1.2}
+.p2 .football-pick-game__line small {font-size:9px;flex:none}
+.p2 .football-pick-game__line button {margin-left:auto;flex:none;min-height:28px;padding:4px 7px;font-size:10px}
+.p2 .football-pick-game__line button[aria-pressed=true] {background:#342810;color:#ffda90;border-color:#977131}
+.p2 .football-pick-game footer[hidden] {display:none}
+.p2 .picks-page-heading {display:none}
+.p2 .picks-event-hero {background:#111417}
+.p2 .picks-event-hero .picks-event-hero__content {padding:0}
+.p2 .picks-event-hero:has(.p2-progress) :is(.picks-event-hero__facts,.picks-save-state),.p2 .picks-event-hero__actions:not(:has(a,button)) {display:none}
+.p2 .picks-event-hero__actions:has(a) {padding:8px}
+.p2 .picks-event-hero__facts {padding:8px}
+.p2 .picks-event-hero .p2-progress {border:0}
+.p2 .pick-bout-card {padding:0;overflow:hidden;border-radius:14px;--tile-size:clamp(36px,10.4vw,44px)}
+.p2 .pick-bout-card[data-featured] {--tile-size:clamp(41px,12vw,51px)}
+.p2 .pick-bout-card .pick-bout-card__meta {padding:7px 10px;margin:0}
+.p2 .pick-bout-card .pick-bout-card__choices {display:grid;grid-template-columns:1fr 1fr;position:relative;gap:0;margin:0}
+.p2 .pick-bout-card .pick-bout-card__versus {position:absolute;top:39px;left:50%;transform:translate(-50%,-50%);height:25px;width:25px;z-index:3;pointer-events:none;font-size:10px}
+.p2 .pick-choice-shell {display:flex;flex-direction:column;min-width:0;--corner:#ed494e}
+.p2 .pick-choice-shell--blue {--corner:#428df4}
+.p2 .pick-bout-card .pick-choice-shell .pick-choice {display:grid;grid-template-columns:var(--tile-size) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;justify-items:start;align-items:center;min-height:78px;height:auto;gap:2px 7px;padding:7px 14px 7px 8px;text-align:left;border:0;border-radius:0;background:linear-gradient(110deg,#34191e,#17161a);flex:1}
+.p2 .pick-bout-card .pick-choice-shell--blue .pick-choice {grid-template-columns:minmax(0,1fr) var(--tile-size);padding:7px 8px 7px 14px;text-align:right;justify-items:end;background:linear-gradient(250deg,#172b4d,#13151c)}
+.p2 .pick-bout-card .pick-choice-shell .pick-choice.is-selected {background:color-mix(in srgb,var(--corner) 44%,#15191e);box-shadow:inset 0 -3px var(--corner)}
+.p2 .pick-choice-shell .pick-choice:before {display:none}
+.p2 .pick-bout-card .pick-choice-shell .pick-choice>span:not(.pick-fighter-photo-frame,.pick-fighter-thumbnail) {font:780 14px/1.12 Inter,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere;min-height:auto;display:block;text-transform:none;color:white}
+.p2 .pick-bout-card .pick-choice-shell .pick-choice :is(small,em) {font-size:10px;white-space:normal;line-height:1.2}
+.p2 .pick-bout-card .pick-choice-shell .pick-choice>:is(.pick-fighter-photo-frame,.pick-fighter-thumbnail) {
+  grid-column:1;grid-row:1/4;position:relative;inset:auto;width:var(--tile-size);height:var(--tile-size);margin:0;min-width:var(--tile-size);min-height:var(--tile-size);
+  clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);border-radius:0;outline:0;border:2px solid var(--corner)
+}
+.p2 .pick-bout-card .pick-choice-shell--blue .pick-choice>:is(.pick-fighter-photo-frame,.pick-fighter-thumbnail) {grid-column:2}
+.p2 .pick-bout-card .pick-choice-shell .pick-fighter-identity {position:static;display:flex;flex-wrap:wrap;flex-direction:row;justify-content:flex-start;gap:0;transform:none;padding:0 4px;background:#12151a;width:100%;max-width:none}
+.p2 .pick-bout-card .pick-choice-shell--blue .pick-fighter-identity {justify-content:flex-end}
+.p2 .pick-fighter-identity a {background:none;border:none;padding:10px 5px;font-size:11px}
+.p2 .pick-fighter-identity__hq {color:#ffa4a4}
+.p2 .pick-choice-shell--blue .pick-fighter-identity__hq {color:#a9ceff}
+.p2 .pick-bout-card .main-event-spotlight-trigger {margin:0;border:0;border-top:1px solid #ffffff18;min-height:40px;width:100%;border-radius:0;background:#191c20}
+.p2 .pick-bout-card .pick-lock-row {padding:7px 10px;margin:0}
+.p2-next {position:relative;isolation:isolate;overflow:hidden;padding:18px 44% 18px 14px;min-height:152px;display:grid;align-content:center;background:radial-gradient(ellipse at 83% 44%,#6f2425,transparent 58%),linear-gradient(105deg,#14161b,#270d11)}
+.p2-next img {position:absolute;height:98%;right:-7%;bottom:0;z-index:-1;mask-image:linear-gradient(black 75%,transparent)}
+.p2-next img:first-child {right:13%;height:87%}
+.p2-next small {line-height:1.45;color:#c8d0d9}
+.p2-next+.ufc-next-event .ufc-next-event__art {display:none}
+
+.p2 .pick-bout-card .pick-choice-shell .pick-choice small {max-width:100%;padding:0;background:none;border:0;overflow-wrap:anywhere}
+.p2 .pick-bout-card .pick-choice-shell .pick-choice>span:not(.pick-fighter-photo-frame,.pick-fighter-thumbnail) {width:100%;overflow:visible}
+.p2 .pick-bout-card .pick-choice-shell .pick-choice .pick-choice__check {display:flex;position:static;font-size:10px;width:auto;height:auto;border:none;border-radius:0;background:none}
+.p2 .pick-bout-card .pick-choice-shell .pick-choice em {font-weight:850;color:white}
+.p2 .pick-bout-card .pick-choice-shell .pick-choice.is-selected .pick-choice__check::after {content:"YOUR PICK";font-size:9px;margin-left:4px}
+.p2 .pick-bout-card .pick-choice-shell .pick-fighter-identity a {font-size:11px;line-height:1.2;padding:10px 5px;position:static}
+.p2 :is(.p2-early,[data-early]):not([open]) > summary {min-height:44px;display:flex;align-items:center}
+.p2 :is(.p2-early,[data-early]):not([open]) > summary>div:last-child {width:100%}
+.p2 :is(.p2-early,[data-early]):not([open]) {min-height:0;padding-block:0}
+.p2 :is(.p2-early,[data-early]):not([open]) .p2-race {display:none}
+.p2 .p2-next+.ufc-next-event .ufc-next-event__eyebrow {display:none}
+@media (max-width:369px) {
+  .p2 .pick-bout-card .pick-choice-shell .pick-choice {column-gap:4px}
+  .p2 .pick-bout-card .pick-choice-shell .pick-choice>span:not(.pick-fighter-photo-frame,.pick-fighter-thumbnail) {font-size:12px}
+}
+.p2-recap {display:flex;justify-content:space-between;gap:8px;align-items:center;border-radius:12px;background:#161a1e;color:white;border:1px solid var(--p2-line);padding:15px 12px;font-size:13px;font-weight:700;text-decoration:none}
+.p2-recap b {color:var(--p2-accent);white-space:nowrap}
+/* The new entrance is confined to the artwork. Retire the looping page sheen. */
+.football-picks-page.p2.has-event-atmosphere::after,
+.picks-page.p2 .picks-event-hero.has-poster .p2-face .picks-event-hero__poster::after,
+.picks-page.p2 .picks-event-hero.has-poster .p2-face .picks-event-hero__poster::before {
+  content:none;
+  animation:none;
+  will-change:auto;
+}
+.p2 .p2-early:not([open]) > summary,.p2 [data-early]:not([open]) > summary {padding-block:0;gap:0}
+.p2 .p2-early:not([open]) > summary > div:last-child,.p2 [data-early]:not([open]) > summary > div:last-child {min-height:44px}

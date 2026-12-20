@@ -887,7 +887,7 @@ function normalizeTeamToken(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-function boutIncludesTeam(bout: PickBout, team: FootballMatchupTeam) {
+export function boutIncludesTeam(bout: PickBout, team: FootballMatchupTeam) {
   const boutTokens = [
     bout.redFighterSlug,
     bout.redFighterName,
