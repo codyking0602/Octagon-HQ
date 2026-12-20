@@ -1,3 +1,4 @@
+import { PREMIER_BAR_TRIVIA_RETIRED_IDS } from "./premierEditorialRetirements";
 import { isPremierWeeklyVersionFor } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import {
   BAR_TRIVIA_MAX_SCORE,
@@ -212,7 +213,7 @@ export function buildApprovedBarTriviaWeeklyRun(
   const date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : new Date(NaN);
   if (!isPremierWeeklyVersionFor(scheduleVersion, scope) || !Number.isFinite(date.getTime())
     || date.toISOString().slice(0, 10) !== day || date.getUTCDay() !== 1
-    || approvedQuestionIds.length !== 10 || new Set(approvedQuestionIds).size !== 10) {
+    || approvedQuestionIds.length !== 10 || new Set(approvedQuestionIds).size !== 10 || approvedQuestionIds.some(id=>PREMIER_BAR_TRIVIA_RETIRED_IDS.has(id))) {
     throw new Error("Bar Trivia Premier Weekly descriptor or board size is invalid.");
   }
   const selected = new Set(approvedQuestionIds);

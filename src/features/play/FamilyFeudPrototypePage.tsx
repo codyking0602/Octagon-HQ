@@ -30,7 +30,7 @@ import {
 import { isFamilyFeudPrototypeOwner } from "./familyFeudPrototypeAccess";
 import { familyFeudPrototypePack } from "./familyFeudPrototypePacks";
 import { createReplaySeed } from "./lineupModel";
-import { buildNbaSportsFeudPack } from "../nba/nbaSportsFeudBank";
+import { buildNbaSportsFeudCasualPack } from "../nba/nbaSportsFeudBank";
 import { buildSportsFeudCasualPack, buildSportsFeudPack } from "./sportsFeudDailyBanks";
 import { buildNbaSportsFeudDailyPack } from "../nba/nbaSportsFeudDailyRotation";
 import {
@@ -155,7 +155,7 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague }: Fam
   const [nbaHostIndex, setNbaHostIndex] = useState(0);
   const [casualSeed, setCasualSeed] = useState(() => createReplaySeed("sports-feud"));
   const pack = useMemo(() => {
-    if (casualLeague === "nba") return buildNbaSportsFeudPack(casualSeed);
+    if (casualLeague === "nba") return buildNbaSportsFeudCasualPack(casualSeed);
     if (casualLeague) return buildSportsFeudCasualPack(casualLeague, casualSeed);
     if (scope === "nba") return buildNbaSportsFeudDailyPack(nbaDailyAppearance);
     if (!qaReplayDay) return familyFeudPrototypePack(scope);
