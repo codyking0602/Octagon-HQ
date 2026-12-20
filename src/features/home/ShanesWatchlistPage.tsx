@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
+import { skcs2026ReviewPath, skcs2026ReviewVisible, skcs2026Released } from "./skcsReviewRelease";
+import "../../styles/skcs-review.css";
 import { WatchFighterPhoto, WatchMovementBadge } from "./ShanesWatchlistCard";
 import { shanesWatchlist, watchMovement, type ShaneWatchFighter } from "./shanesWatchlist";
 
@@ -219,6 +221,10 @@ export default function ShanesWatchlistPage() {
           <small>UPDATED {shanesWatchlist.lastUpdated.toUpperCase()}</small>
         </p>
       </section>
+
+      {skcs2026ReviewVisible && <Link className="skcs-review__archive-link" to={skcs2026ReviewPath}>
+        <div><small>{skcs2026Released ? "ANNUAL ARCHIVE" : "ANNUAL ARCHIVE · PREVIEW"}</small><strong>2026 Year in Review</strong></div><span aria-hidden="true">→</span>
+      </Link>}
 
       <FeaturedFighter fighter={featured} onOpen={openScoutingReport} />
 
