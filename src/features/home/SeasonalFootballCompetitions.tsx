@@ -68,7 +68,13 @@ export function useSeasonalFootballSnapshot(profileId: string | undefined, now: 
   return inSeason && profileId && data?.profileId === profileId ? data.snapshot : undefined;
 }
 
-export function SeasonalFootballCompetitions({ profileId, now, snapshot }: { profileId?: string; now: number; snapshot?: PostseasonSnapshot }) {
+export function SeasonalFootballCompetitions(props: { profileId?: string; now: number; snapshot?: PostseasonSnapshot }) {
+  const { profileId, now } = props;
+  // Standalone callers keep their original loader. FootballHq supplies the
+  // snapshot (even while undefined) and is the sole request owner on Home.
+  const managed = "snapshot" in props;
+  const ownSnapshot = useSeasonalFootballSnapshot(managed ? undefined : profileId, now);
+  const snapshot = managed ? props.snapshot : ownSnapshot;
   if (now < POSTSEASON_OPENS || now >= POSTSEASON_EXPIRES) return null;
   return <>{metadata.map(({ id, name, fallback, emblem }) => {
     const status = snapshot && profileId ? footballSeasonalStatus(snapshot, id, profileId, now) : undefined;

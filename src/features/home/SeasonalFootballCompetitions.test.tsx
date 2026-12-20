@@ -52,6 +52,14 @@ describe("Football seasonal Home cards", () => {
     expect(loadPostseason).not.toHaveBeenCalled();
   });
 
+  it("does not start a second loader when Home supplies its shared snapshot", () => {
+    const { rerender } = render(<MemoryRouter><SeasonalFootballCompetitions profileId="me" now={open} snapshot={undefined} /></MemoryRouter>);
+    expect(loadPostseason).not.toHaveBeenCalled();
+    rerender(<MemoryRouter><SeasonalFootballCompetitions profileId="me" now={open} snapshot={base} /></MemoryRouter>);
+    expect(screen.getByRole("link", {name: /1\/2 saved/})).toBeTruthy();
+    expect(loadPostseason).not.toHaveBeenCalled();
+  });
+
   it("fetches once for both cards and hides the settled contest", async () => {
     vi.mocked(loadPostseason).mockResolvedValue({ ...base, games: [bowl, laterBowl, { ...cfp, winner: "B" }] });
     const { rerender } = render(<MemoryRouter><SeasonalFootballCompetitions profileId="me" now={open} /></MemoryRouter>);
