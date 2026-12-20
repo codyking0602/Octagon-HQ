@@ -1,3 +1,4 @@
+import { CrownsPreview } from "./CrownsDisplay";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ARTWORK_STAGGER_MS, useCaseOpening, useDecodedEntrance } from "./crownsMotion";
 import { CROWNS_FAMILIES } from "./CrownsCollections";
@@ -80,7 +81,7 @@ export function OwnedArtwork({ item, urls, onOpen, hero = false, slot, seen }: D
     <span data-crowns-thumb={front} ref={well} className="crowns-well crowns-magnetic-case" data-orientation={orientation}>
       <span className="crowns-magnetic-case__recess" aria-hidden="true"/>
       {src && failed !== src
-        ? <img src={src} alt={title} fetchPriority={hero ? "high" : "auto"} loading={hero ? "eager" : "lazy"} decoding="async" ref={entrance.imageRef} data-crowns-pending={!entrance.ready} className={entrance.animate ? "crowns-rushmore-arrival" : undefined}
+        ? <CrownsPreview sourcePath={front} src={src} alt={title} fetchPriority={hero ? "high" : "auto"} loading={hero ? "eager" : "lazy"} decoding="async" ref={entrance.imageRef} data-crowns-pending={!entrance.ready} className={entrance.animate ? "crowns-rushmore-arrival" : undefined}
           style={hero ? {animationDelay: `${((slot ?? 1)-1)*ARTWORK_STAGGER_MS}ms`} : undefined}
           onLoad={entrance.onLoad}
           onError={() => {entrance.reset();setFailed(src);}} />

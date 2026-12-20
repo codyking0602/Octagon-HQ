@@ -1,3 +1,4 @@
+import { CrownsPreview, CrownsDisplay } from "./CrownsDisplay";
 import {useDerivatives, useVisibleThumbnails} from "./crownsDelivery";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
@@ -44,7 +45,7 @@ function CardArtwork({
   const src = path ? urls[path] : null;
   return (
     <div data-crowns-thumb={path} className={`crowns-artwork crowns-artwork--${cardOrientation(card, series)}`}>
-      {src ? <img src={src} alt={`${face} of ${card.title || "CROWNS card"}`} loading="lazy" /> : (
+      {src ? <CrownsPreview sourcePath={path} src={src} alt={`${face} of ${card.title || "CROWNS card"}`} loading="lazy" /> : (
         <div className="crowns-placeholder">
           <CrownSymbol size={49} />
           <span>{face === "back" ? "BACK NOT UPLOADED" : "DESIGN IN PROGRESS"}</span>
@@ -126,6 +127,9 @@ export default function CrownsPage() {
   const [sport, setSport] = useState("all");
   const [edition, setEdition] = useState<number | null>(null);
   const [ownedSerial, setOwnedSerial] = useState<number | null>(null);
+  // Edition buttons remount the decoder within the same open card.
+  const [editionChanged, setEditionChanged] = useState(false);
+  useEffect(() => { setEditionChanged(false); }, [selectedId]);
   const artworkKey = selectedId + ":" + edition;
   const history = useSpotlightHistory(artworkKey);
   const [moreFilters,setMoreFilters] = useState(false);
@@ -222,6 +226,7 @@ export default function CrownsPage() {
   }, [location.pathname]);
 
   return (
+    <CrownsDisplay catalog={useDerivatives && access.can_view && !access.loading ? allData : null}>
     <div ref={thumbnails.root} className={"crowns-page"+(page === "home" ? " crowns-page--home" : page === "my-cards" ? " crowns-page--personal" : "")}>
       <header className="crowns-masthead">
         <Link to="/crowns" className="crowns-masthead__brand">
@@ -354,16 +359,16 @@ export default function CrownsPage() {
 
       {!access.loading && access.can_view && selectedCard && data && (edition === null || selectedVariant) && (
         <CrownsViewer key={artworkKey} {...spotlightArtwork(selectedCard, selectedVariant, data, urls, ownedSerial)}
-          history={history} signing={preparing} face={face} onFaceChange={setFace} onClose={closeCard}>
+          editionChanged={editionChanged} history={history} signing={preparing} face={face} onFaceChange={setFace} onClose={closeCard}>
             <div className="crowns-modal__copy">
               <div className="crowns-official-name"><span className="crowns-eyebrow">OFFICIAL CARD NAME</span><strong>{crownsOfficialName(selectedCard,data,selectedVariant)}</strong><button type="button" className="crowns-action crowns-action--outline" onClick={async()=>{try { await navigator.clipboard.writeText(crownsOfficialName(selectedCard,data,selectedVariant)); setCopyFeedback("Copied"); } catch { setCopyFeedback("Copy unavailable — select the name above."); }}}>COPY CARD NAME</button><small role="status">{copyFeedback}</small></div>
               {selectedCard.subject_match && <div className="crowns-special-pill">SUBJECT MATCH — permanent checklist number matches the jersey.</div>}
               {(selectedVariant?.legacy ?? selectedCard.legacy) && <div className="crowns-special-pill">LEGACY {!selectedVariant && selectedCard.legacy_reason ? `— ${selectedCard.legacy_reason}` : ""}</div>}
               {access.is_owner && <details className="crowns-spotlight-admin"><summary>Admin</summary><Link className="crowns-action crowns-action--outline" to={`/crowns/studio?card=${selectedCard.id}`} onClick={()=>setSelectedId(null)}>UPLOAD ARTWORK</Link></details>}
               {data.variants.some(v=>v.card_id===selectedCard.id) && <h3>PARALLELS & EDITIONS</h3>}
-              {data.variants.some(v=>v.card_id===selectedCard.id) && <button type="button" className="crowns-action crowns-action--outline" onClick={()=>{setEdition(null);setOwnedSerial(null);setFace("front");setCopyFeedback("");}}>VIEW STANDARD ARTWORK</button>}
+              {data.variants.some(v=>v.card_id===selectedCard.id) && <button type="button" className="crowns-action crowns-action--outline" onClick={()=>{setEditionChanged(true);setEdition(null);setOwnedSerial(null);setFace("front");setCopyFeedback("");}}>VIEW STANDARD ARTWORK</button>}
               {data.variants.filter(v=>v.card_id===selectedCard.id).map(v=>(
-                <div key={v.id}><button type="button" className="crowns-edition-row" aria-pressed={edition===v.id} onClick={()=>{setEdition(v.id);setOwnedSerial(null);setFace("front");setCopyFeedback("");}}><strong>{v.name}</strong>
+                <div key={v.id}><button type="button" className="crowns-edition-row" aria-pressed={edition===v.id} onClick={()=>{setEditionChanged(true);setEdition(v.id);setOwnedSerial(null);setFace("front");setCopyFeedback("");}}><strong>{v.name}</strong>
                   <span>{v.signature_one_of_one?(v.status==="finished"||v.status==="printed"?"1/1":"Planned 1/1"):v.serial_limit?`/${v.serial_limit}`:humanize(v.variant_kind)}</span></button>{v.notes && <p>{v.notes}</p>}</div>
               ))}
               <CrownsWishlistButton key={selectedCard.id+":"+edition} card={selectedCard} variant={selectedVariant} onNavigate={()=>setSelectedId(null)}/>
@@ -372,5 +377,6 @@ export default function CrownsPage() {
         </CrownsViewer>
       )}
     </div>
+    </CrownsDisplay>
   );
 }

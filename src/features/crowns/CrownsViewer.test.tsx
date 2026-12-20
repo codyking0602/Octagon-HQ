@@ -53,7 +53,9 @@ describe("CROWNS Spotlight", () => {
     expect(dialog).toHaveAttribute("data-phase","loading");
     loaded("back");
     await phase(dialog,"revealing");
+    expect(dialog.querySelectorAll(".crowns-foil-card__sheen")).toHaveLength(1);
     fireEvent.click(screen.getByText("Skip reveal"));
+    expect(dialog.querySelector(".crowns-foil-card__sheen")).toBeNull();
     expect(dialog).toHaveAttribute("data-phase","ready");
     const stage = screen.getByRole("button",{name:"View front artwork full screen"});
     fireEvent.keyDown(stage,{key:"ArrowRight"});
@@ -66,6 +68,16 @@ describe("CROWNS Spotlight", () => {
     loaded("front"); loaded("back");
     await phase(next,"ready");
     expect(screen.queryByText("Skip reveal")).toBeNull();
+    const sweep = next.querySelector(".crowns-foil-card__face--front .crowns-foil-card__sheen")!;
+    expect(sweep).toBeInTheDocument();
+    fireEvent.animationEnd(sweep);
+    fireEvent.click(screen.getByText("Back"));
+    fireEvent.click(screen.getByText("Inspect in 3D"));
+    fireEvent.click(screen.getByLabelText("Zoom in"));
+    fireEvent.click(screen.getByLabelText("Zoom out"));
+    expect(next.querySelector(".crowns-foil-card__sheen")).toBeNull();
+    expect(next.querySelector(".crowns-foil-card--idle .crowns-foil-card__glint")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Back to card details"));
     fireEvent.click(screen.getByLabelText("Close card details"));
     gallery.rerender(<Gallery front="other"/>);
     const other = open();
@@ -95,6 +107,7 @@ describe("CROWNS Spotlight", () => {
     const next = open();
     loaded("front",false); loaded("back");
     await phase(next,"ready");
+    expect(next.querySelector(".crowns-foil-card__face--back .crowns-foil-card__sheen")).toBeInTheDocument();
     expect(screen.getByText("Front")).toBeDisabled();
     expect(screen.getByText("Back")).toHaveAttribute("aria-pressed","true");
     expect(screen.getByRole("status")).toHaveTextContent("Front artwork unavailable");
@@ -107,6 +120,7 @@ describe("CROWNS Spotlight", () => {
     loaded("front"); loaded("back");
     await phase(dialog,"ready");
     expect(screen.queryByText("Skip reveal")).toBeNull();
+    expect(dialog.querySelector(".crowns-foil-card__sheen")).toBeNull();
     view.rerender(<Gallery front="" back=""/>);
     await phase(dialog,"ready");
     expect(screen.getByText("Inspect in 3D")).toBeDisabled();

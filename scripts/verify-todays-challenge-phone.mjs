@@ -300,6 +300,12 @@ try {
       const result=await evaluate(`(()=>{const d=document.querySelector("dialog[open]"),r=d?.getBoundingClientRect(),s=d?.querySelector(".crowns-viewer__scroll");return {scale:visualViewport.scale,width:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,left:r?.left,right:r?.right,scroll:s?.hidden?0:s?.scrollWidth,client:s?.hidden?0:s?.clientWidth}})()`);
       if(Math.abs(result.scale-1)>0.01 || result.width!==width || result.doc>width || result.body>width || (result.left!=null && (result.left<-.5||result.right>width+.5)) || result.scroll>result.client+1) throw new Error("CROWNS overflow/zoom at "+width+": "+JSON.stringify(result));
     };
+    await evaluate(`(()=>{
+      window.__crownsSweeps=[];
+      for (const type of ["animationstart","animationend"]) document.addEventListener(type,event=>{
+        if (event.animationName==="crowns-metal-pass") window.__crownsSweeps.push([type,event.elapsedTime]);
+      });
+    })()`);
     await tap(".crowns-checklist-row__main");
     await waitFor('Boolean(document.querySelector("dialog[open]"))');
     await assertFits();
@@ -314,13 +320,21 @@ try {
     })()`);
     if(spotlight.duration!==2500 || !spotlight.loaded || !spotlight.skip || spotlight.width<width*.86 || !spotlight.first?.includes("rotateY(-186deg)"))throw new Error("CROWNS Spotlight must open back first with decoded faces: "+JSON.stringify(spotlight));
     const foil = await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card");return {faces:card?.querySelectorAll("img").length,sheen:card?.querySelectorAll(".crowns-foil-card__sheen").length,ratio:card?.offsetWidth/card?.offsetHeight}})()');
-    if(foil.faces!==2 || foil.sheen!==2 || Math.abs(foil.ratio-11/15)>.02) throw new Error("CROWNS 3D card faces/ratio: "+JSON.stringify(foil));
+    if(foil.faces!==2 || foil.sheen!==1 || Math.abs(foil.ratio-11/15)>.02) throw new Error("CROWNS 3D card faces/ratio: "+JSON.stringify(foil));
     const opening=await evaluate('(()=>{const card=document.querySelector(".crowns-foil-card"),stage=document.querySelector(".crowns-full-artwork__stage");return {entrance:card.classList.contains("crowns-foil-card--entering"),animation:getComputedStyle(card).animationName,ambient:!!stage.querySelector(".crowns-stage__ambient"),shadow:!!stage.querySelector(".crowns-stage__shadow"),holograms:card.querySelectorAll(".crowns-foil-card__hologram").length,glints:card.querySelectorAll(".crowns-foil-card__glint").length}})()');
     if(!opening.entrance || opening.animation!=="crowns-card-entrance" || !opening.ambient || !opening.shadow || opening.holograms!==2 || opening.glints!==2)throw new Error("CROWNS cinematic entrance/optical layers missing: "+JSON.stringify(opening));
     await waitFor('document.querySelector("dialog")?.dataset.phase==="ready"');
     await assertFits();
-    const idleSpotlight=await evaluate('(()=>{const c=document.querySelector(".crowns-foil-card");return [getComputedStyle(c).animationName,getComputedStyle(c.querySelector(".crowns-foil-card__sheen")).animationName]})()');
-    if(idleSpotlight[0]!=="crowns-card-float" || idleSpotlight[1]!=="crowns-foil-rest")throw new Error("CROWNS Spotlight needs visible floating and foil");
+    const idleSpotlight=await evaluate(`(()=>{
+      const card=document.querySelector(".crowns-foil-card");
+      const glint=getComputedStyle(card.querySelector(".crowns-foil-card__face--front .crowns-foil-card__glint"));
+      return {float:getComputedStyle(card).animationName,glint:glint.animationName,duration:glint.animationDuration,
+        repeat:glint.animationIterationCount,sheen:!!card.querySelector(".crowns-foil-card__sheen"),events:window.__crownsSweeps};
+    })()`);
+    if(idleSpotlight.float!=="crowns-card-float" || idleSpotlight.glint!=="crowns-soft-glint" ||
+       idleSpotlight.duration!=="5.8s" || idleSpotlight.repeat!=="infinite" || idleSpotlight.sheen ||
+       JSON.stringify(idleSpotlight.events)!==JSON.stringify([["animationstart",0],["animationend",.98]]))
+      throw new Error("CROWNS expected one opening pass and continuous soft lighting: "+JSON.stringify(idleSpotlight));
     const spotlightShot=await client.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
     writeFileSync(join(proofDir,`crowns-spotlight-${width}.png`),Buffer.from(spotlightShot.data,"base64"));
     await tap(".crowns-artwork-expand");
@@ -406,7 +420,7 @@ try {
     await waitFor('document.querySelector(".crowns-foil-card--idle")!==null');
     if(width===390){
       await client.send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
-      await waitFor('matchMedia("(prefers-reduced-motion: reduce)").matches && getComputedStyle(document.querySelector(".crowns-foil-card")).animationName==="none" && getComputedStyle(document.querySelector(".crowns-foil-card__sheen")).animationName==="none"');
+      await waitFor('matchMedia("(prefers-reduced-motion: reduce)").matches && getComputedStyle(document.querySelector(".crowns-foil-card")).animationName==="none" && !document.querySelector(".crowns-foil-card__sheen") && getComputedStyle(document.querySelector(".crowns-foil-card__glint")).animationName==="none"');
       const reduced=await evaluate('getComputedStyle(document.querySelector(".crowns-stage__ambient")).animationName==="none" && getComputedStyle(document.querySelector(".crowns-stage__shadow")).animationName==="none"');
       if(!reduced || !await evaluate('Array.from(document.querySelectorAll(".crowns-stage__signature span")).every(s=>getComputedStyle(s).animationName==="none")'))throw new Error("CROWNS atmospheric animations ignored reduced motion");
       await client.send("Emulation.setEmulatedMedia",{features:[]});
@@ -448,10 +462,17 @@ try {
     if(!qrProof.back||!qrProof.hit||qrProof.transform!=="none"||qrProof.pointer!=="auto"||qrProof.externalLink||!qrProof.src||qrProof.callout==="none"||qrProof.actions.some(a=>a.height>38||Math.abs(a.top-qrProof.actions[0].top)>2))throw new Error("CROWNS native original QR access: "+JSON.stringify(qrProof));
     await tap('[aria-label="Return to card viewer"]');
     await waitFor('!document.querySelector(".crowns-viewer--original")');
+    if(!await evaluate('window.__crownsSweeps.length===2 && !document.querySelector(".crowns-foil-card__sheen")'))
+      throw new Error("CROWNS replayed the opening shimmer during inspection");
     await tap('[aria-label="Close card details"]');
     await waitFor('!document.querySelector("dialog[open]")');
     await assertFits();
-    console.log(`PASS: CROWNS ${width}px details, full-screen artwork, cinematic entrance, living idle movement, catalog signature profile, settings and immersive taps, clean artwork toggle, reactive optics, flip button, damped return, 360° vertical rotation, clean pinch zoom, reset, back and close without page overflow or zoom.`);
+    await tap(".crowns-checklist-row__main");
+    await waitFor('window.__crownsSweeps.length===4 && !document.querySelector(".crowns-foil-card__sheen")');
+    await tap('[aria-label="Close card details"]');
+    await waitFor('!document.querySelector("dialog[open]")');
+    await assertFits();
+    console.log(`PASS: CROWNS ${width}px one shimmer per open, continuous soft glint, details, full-screen artwork, cinematic entrance, living idle movement, catalog signature profile, settings and immersive taps, clean artwork toggle, reactive optics, flip button, damped return, 360° vertical rotation, clean pinch zoom, reset, back and close without page overflow or zoom.`);
   }
 } catch (error) {
   throw new Error(`${error instanceof Error ? error.message : String(error)}\nVite:\n${viteLog}\nChrome:\n${browserLog}`);

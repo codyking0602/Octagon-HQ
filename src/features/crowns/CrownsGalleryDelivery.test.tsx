@@ -106,3 +106,24 @@ it("makes no catalog or media requests for a denied member",async () => {
   expect(fixture.sign).not.toHaveBeenCalled();
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("keeps the preview tone through the viewer and removes it for Share / QR", async () => {
+  fixture.catalog.mockResolvedValue({...catalog,
+    cards: [{...catalog.cards[0],series_slug:"eclipse-base"}],
+    series: [{slug:"eclipse-base",family:"eclipse",name:"Eclipse Base",active:true,orientation:"portrait"}],
+  });
+  render(page());
+  const row = await screen.findByRole("button",{name:/View Fixture/});
+  await waitFor(()=>expect(row.querySelector("img")).toHaveAttribute("data-crowns-tone","eclipse"));
+  fireEvent.click(row);
+  const image = await screen.findByAltText("Fixture — front");
+  expect(image).toHaveAttribute("data-crowns-tone","eclipse");
+  Object.defineProperties(image, {complete:{value:true},naturalWidth:{value:880}});
+  fireEvent.load(image);
+  await waitFor(()=>expect(screen.getByRole("dialog")).toHaveAttribute("data-phase","ready"));
+  fireEvent.click(await screen.findByRole("button",{name:"Share / QR"}));
+  const original=await screen.findByAltText(/front original artwork/);
+  expect(original).not.toHaveAttribute("data-crowns-tone");
+  expect(original.style.filter).toBe("");
+  expect(fixture.sign.mock.calls.map(([paths])=>paths)).toEqual([[thumb],[viewer],[front]]);
+});

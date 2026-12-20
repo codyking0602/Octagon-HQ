@@ -1,3 +1,4 @@
+import { CrownsPreview } from "./CrownsDisplay";
 import { useEffect, useRef, useState } from "react";
 import { ARTWORK_STAGGER_MS, useCaseOpening, useDecodedEntrance } from "./crownsMotion";
 import { Link } from "react-router-dom";
@@ -26,7 +27,7 @@ function DisplayArtwork({card, data, urls, onOpen, seen, slot, index, signing, p
   const waiting = !!path && signing && urls[path] === undefined;
   const orientation = cardOrientation(card,data.series);
   const well = <span data-crowns-thumb={path} className="crowns-home-well">
-      {src && failed !== src ? <img src={src} alt={label} loading="eager" decoding="async"
+      {src && failed !== src ? <CrownsPreview sourcePath={path} shadow={!passive} src={src} alt={label} loading="eager" decoding="async"
         fetchPriority={index < 3 || passive ? "high" : "auto"} draggable={false} ref={entrance.imageRef}
         data-crowns-pending={!entrance.ready}
         className={entrance.animate ? "crowns-home-art-arrival" : undefined}

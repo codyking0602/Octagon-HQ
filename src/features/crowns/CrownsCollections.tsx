@@ -1,3 +1,4 @@
+import { CrownsPreview } from "./CrownsDisplay";
 import {useDerivatives} from "./crownsDelivery";
 import { useState } from "react";
 import { CrownsAvatarCycle, CrownsContextHelp } from "./CrownsCollectorHelp";
@@ -23,7 +24,7 @@ export function CrownsSeriesVisual({
   return (
     <div data-crowns-thumb={card?.front_path} className={`crowns-series-visual crowns-series-visual--${series.slug}${photo ? " crowns-series-visual--artwork" : " crowns-series-visual--pending"}${compact ? " crowns-series-visual--compact" : ""}`}
       aria-label={photo ? `${series.name} card artwork` : `${series.name} series artwork preview pending`}>
-      {photo ? <img src={photo} alt={`Finished ${series.name} card example`} loading="lazy" /> : (
+      {photo ? <CrownsPreview sourcePath={card?.front_path} src={photo} alt={`Finished ${series.name} card example`} loading="lazy" /> : (
         <>
           <div className="crowns-series-visual__geometry" aria-hidden="true">
             <i /><i /><i />
@@ -167,7 +168,7 @@ export function CrownsSeriesDetail({
           <div className="crowns-series-thumbnails">
             {completed.map(c => c.front_path && (useDerivatives || urls[c.front_path]) ? (
               <button type="button" key={c.id} data-crowns-thumb={c.front_path} onClick={()=>onOpen(c.id)} aria-label={"Open Spotlight for "+cardLabel(c,data.subjects)}>
-                {urls[c.front_path] && <img src={urls[c.front_path]} alt={data.subjects.find(s=>s.id===c.subject_id)?.name ?? "Finished CROWNS card"} loading="lazy" />}
+                {urls[c.front_path] && <CrownsPreview sourcePath={c.front_path} src={urls[c.front_path]} alt={data.subjects.find(s=>s.id===c.subject_id)?.name ?? "Finished CROWNS card"} loading="lazy" />}
               </button>
             ) : null)}
           </div>
