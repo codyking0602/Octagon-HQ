@@ -99,11 +99,12 @@ export function fighterThumbnailPath(slug: string) {
   return fighterRemotePhotoPath(canonicalSlug) ?? thumbnailBySlug.get(canonicalSlug) ?? null;
 }
 
-export function FighterThumbnail({ name, slug, officialHeadshot, suppressContenderBadge = false }: {
+export function FighterThumbnail({ name, slug, officialHeadshot, fallbackPortrait, suppressContenderBadge = false }: {
   name: string;
   slug: string;
   /** undefined = normal resolver; null = deliberate empty for an unverified fighter. */
   officialHeadshot?: string | null;
+  fallbackPortrait?: string | null;
   suppressContenderBadge?: boolean;
 }) {
   const canonicalSlug = thumbnailSlugAliases.get(slug) ?? slug;
@@ -120,7 +121,7 @@ export function FighterThumbnail({ name, slug, officialHeadshot, suppressContend
       ? staticSource
       : runtimeSource && !failedSources.has(runtimeSource)
         ? runtimeSource
-        : null;
+        : fallbackPortrait && !failedSources.has(fallbackPortrait) ? fallbackPortrait : null;
 
   useEffect(() => {
     if (source || officialOnly) return;

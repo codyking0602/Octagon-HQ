@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import "./nextNumberedUfcEvent.css";
 import { numberedUfcCountdownArtworkCandidates } from "./numberedUfcCountdownArtwork";
 
+import { portraitFor } from "./picksPortraits";
+
 interface NumberedEvent {
   headerPath?: string | null;
   name: string;
@@ -84,10 +86,18 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
     }
   }
   const artwork = candidates.find((src) => !failedArtwork.includes(src)) ?? null;
+  const pair = upcoming?.matchup?.split(/\s+vs\.?\s+/i).map(portraitFor) ?? [];
+  const showPair = pair.length === 2 && pair[0] !== pair[1] && pair.every(src => src && !failedArtwork.includes(src));
   const isVerifiedHeader = Boolean(artwork && artwork === verifiedHeaderUrl);
 
   return (
     <div className="ufc-next-event-wrap">
+      {showPair && upcoming && <div className="p2-next">
+        {pair.map(src => src && <img key={src} src={src} alt="" onError={()=>setFailedArtwork(old=>[...old,src])}/>)}
+        <b>Up next · <span role="heading" aria-level={2}>{upcoming.name}</span></b>
+        <strong>{upcoming.matchup}</strong>
+        <small>{nextEventTime(upcoming.startsAt)}</small>
+      </div>}
       <section className="surface-card ufc-next-event" aria-label="Next UFC Picks event" aria-live="polite">
         <div className={`ufc-next-event__art${artwork ? " has-artwork" : ""}${isVerifiedHeader ? " has-verified-header" : ""}`} aria-hidden="true">
           {artwork ? (
@@ -96,7 +106,7 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
               className="ufc-next-event__poster"
               src={artwork}
               alt=""
-              loading="eager"
+              loading={showPair ? "lazy" : "eager"}
               decoding="async"
               onError={() => setFailedArtwork((failed) => [...new Set([...failed, artwork])])}
             />
@@ -108,9 +118,9 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
           <p className="ufc-next-event__eyebrow">NEXT PICKS EVENT</p>
           {upcoming ? (
             <>
-              <h2>{upcoming.name}</h2>
-              <strong className="ufc-next-event__matchup">{upcoming.matchup}</strong>
-              <p className="ufc-next-event__date">{nextEventTime(upcoming.startsAt)}</p>
+              {!showPair && <h2>{upcoming.name}</h2>}
+              {!showPair && <strong className="ufc-next-event__matchup">{upcoming.matchup}</strong>}
+              {!showPair && <p className="ufc-next-event__date">{nextEventTime(upcoming.startsAt)}</p>}
               {upcoming.venue ? <p className="ufc-next-event__venue">{upcoming.venue}{upcoming.location ? " · " + upcoming.location : ""}</p> : null}
               <div className="ufc-next-event__divider" />
               <p className="ufc-next-event__timer-label">COUNTDOWN TO FIGHT NIGHT</p>

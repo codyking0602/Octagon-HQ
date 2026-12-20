@@ -1,3 +1,4 @@
+import { footballCalendar } from "./footballTime";
 import {
   createContext,
   useCallback,
@@ -235,7 +236,7 @@ export function PicksProvider({
         nextEvent ? repository.loadMyPicks(nextEvent.eventId) : Promise.resolve([]),
         nextEvent ? repository.loadMyUnderdogLock(nextEvent.eventId) : Promise.resolve(null),
         repository.loadMySummary(season, sport),
-        repository.loadMyHistory(season, sport),
+        repository.loadMyHistory(sport === "football" && !nextEvent ? footballCalendar().season : season, sport),
         futuresRequest,
         nextEvent
           ? loadPickGroupProgress(nextEvent.eventId)
