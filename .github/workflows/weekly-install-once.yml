@@ -1,0 +1,506 @@
+name: One-time sealed weekly installation
+# Only this reviewed merge may start a receiver. No release data in the event,
+# workspace, artifacts or logs. An independent owner delivery is required.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/weekly-install-once.yml']
+permissions: {}
+jobs:
+  install:
+    if: >-
+      github.repository == 'codyking0602/Octagon-HQ' &&
+      github.repository_id == '1309429296' &&
+      github.event.repository.visibility == 'public' &&
+      github.actor_id == '284170760' && github.run_attempt == '1' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.before == '1a99849a1f85341272d6c8dca3b1c31259d39ecc' &&
+      github.event.after == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: octagon-hq-supabase-v2
+      cancel-in-progress: false
+    steps:
+      - name: Verify CA and install integrity-locked client without scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/weekly/checks"
+          cd "$RUNNER_TEMP/weekly"
+          curl -fsS --max-time 20 --proto '=https' https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o ca.crt
+          openssl x509 -in ca.crt -noout -checkend 3600
+          cat > package.json <<'HQ_END'
+          {"name":"hq-private-weekly-import","private":true,"version":"1.0.0","dependencies":{"pg":"8.23.1"}}
+          HQ_END
+          cat > package-lock.json <<'HQ_END'
+          {
+            "name": "hq-private-weekly-import",
+            "version": "1.0.0",
+            "lockfileVersion": 3,
+            "requires": true,
+            "packages": {
+              "": {
+                "name": "hq-private-weekly-import",
+                "version": "1.0.0",
+                "dependencies": {
+                  "pg": "8.23.1"
+                }
+              },
+              "node_modules/pg": {
+                "version": "8.23.1",
+                "resolved": "https://registry.npmjs.org/pg/-/pg-8.23.1.tgz",
+                "integrity": "sha512-aL96AHANtWjPLDOLqnhx+ngp9+UK7ETEU8VJrDCGvsSSi/mGLcWYsS6Herg7lmaBJe4uwrfqsa7gTEFaSizDoQ==",
+                "license": "MIT",
+                "dependencies": {
+                  "pg-connection-string": "^2.14.1",
+                  "pg-pool": "^3.14.0",
+                  "pg-protocol": "^1.16.1",
+                  "pg-types": "2.2.0",
+                  "pgpass": "1.0.5"
+                },
+                "engines": {
+                  "node": ">= 16.0.0"
+                },
+                "optionalDependencies": {
+                  "pg-cloudflare": "^1.4.1"
+                },
+                "peerDependencies": {
+                  "pg-native": ">=3.0.1"
+                },
+                "peerDependenciesMeta": {
+                  "pg-native": {
+                    "optional": true
+                  }
+                }
+              },
+              "node_modules/pg-cloudflare": {
+                "version": "1.4.1",
+                "resolved": "https://registry.npmjs.org/pg-cloudflare/-/pg-cloudflare-1.4.1.tgz",
+                "integrity": "sha512-6PQbsFWZcp9EmJEwy5cGQ2La+AMWpP46lgbb8X+U/XsHIUweYDNCpeuKck5RxL2MdVFi7krbbEi5nX4Zh7JhrQ==",
+                "license": "MIT",
+                "optional": true
+              },
+              "node_modules/pg-connection-string": {
+                "version": "2.14.1",
+                "resolved": "https://registry.npmjs.org/pg-connection-string/-/pg-connection-string-2.14.1.tgz",
+                "integrity": "sha512-qR3kGNPBLpCNtz0evbKA0Y/MRFXwSSdT+pTJvYp/bXTcReZbvX1kzF0IyTc1QnxqF7AZbOeBhNL8R5mYQZV/MA==",
+                "license": "MIT"
+              },
+              "node_modules/pg-int8": {
+                "version": "1.0.1",
+                "resolved": "https://registry.npmjs.org/pg-int8/-/pg-int8-1.0.1.tgz",
+                "integrity": "sha512-WCtabS6t3c8SkpDBUlb1kjOs7l66xsGdKpIPZsg4wR+B3+u9UAum2odSsF9tnvxg80h4ZxLWMy4pRjOsFIqQpw==",
+                "license": "ISC",
+                "engines": {
+                  "node": ">=4.0.0"
+                }
+              },
+              "node_modules/pg-pool": {
+                "version": "3.14.0",
+                "resolved": "https://registry.npmjs.org/pg-pool/-/pg-pool-3.14.0.tgz",
+                "integrity": "sha512-gKtPkFdQPU3DksooVLi9LsjZxrsBUZIpa+7aVx+LV5pNh0KzP4Zleud2po+ConrxbuXGBJ6Hfer6hdgpIBpBaw==",
+                "license": "MIT",
+                "peerDependencies": {
+                  "pg": ">=8.0"
+                }
+              },
+              "node_modules/pg-protocol": {
+                "version": "1.16.1",
+                "resolved": "https://registry.npmjs.org/pg-protocol/-/pg-protocol-1.16.1.tgz",
+                "integrity": "sha512-p9VOFMiHB/ZbJATetbg+99PxssTVSQRnyuPSQ67mN1+1KBOjZaZ83ZQzltnxPhJwSsC3nwVjJ10DVJlerbFzLg==",
+                "license": "MIT"
+              },
+              "node_modules/pg-types": {
+                "version": "2.2.0",
+                "resolved": "https://registry.npmjs.org/pg-types/-/pg-types-2.2.0.tgz",
+                "integrity": "sha512-qTAAlrEsl8s4OiEQY69wDvcMIdQN6wdz5ojQiOy6YRMuynxenON0O5oCpJI6lshc6scgAY8qvJ2On/p+CXY0GA==",
+                "license": "MIT",
+                "dependencies": {
+                  "pg-int8": "1.0.1",
+                  "postgres-array": "~2.0.0",
+                  "postgres-bytea": "~1.0.0",
+                  "postgres-date": "~1.0.4",
+                  "postgres-interval": "^1.1.0"
+                },
+                "engines": {
+                  "node": ">=4"
+                }
+              },
+              "node_modules/pgpass": {
+                "version": "1.0.5",
+                "resolved": "https://registry.npmjs.org/pgpass/-/pgpass-1.0.5.tgz",
+                "integrity": "sha512-FdW9r/jQZhSeohs1Z3sI1yxFQNFvMcnmfuj4WBMUTxOrAyLMaTcE1aAMBiTlbMNaXvBCQuVi0R7hd8udDSP7ug==",
+                "license": "MIT",
+                "dependencies": {
+                  "split2": "^4.1.0"
+                }
+              },
+              "node_modules/postgres-array": {
+                "version": "2.0.0",
+                "resolved": "https://registry.npmjs.org/postgres-array/-/postgres-array-2.0.0.tgz",
+                "integrity": "sha512-VpZrUqU5A69eQyW2c5CA1jtLecCsN2U/bD6VilrFDWq5+5UIEVO7nazS3TEcHf1zuPYO/sqGvUvW62g86RXZuA==",
+                "license": "MIT",
+                "engines": {
+                  "node": ">=4"
+                }
+              },
+              "node_modules/postgres-bytea": {
+                "version": "1.0.1",
+                "resolved": "https://registry.npmjs.org/postgres-bytea/-/postgres-bytea-1.0.1.tgz",
+                "integrity": "sha512-5+5HqXnsZPE65IJZSMkZtURARZelel2oXUEO8rH83VS/hxH5vv1uHquPg5wZs8yMAfdv971IU+kcPUczi7NVBQ==",
+                "license": "MIT",
+                "engines": {
+                  "node": ">=0.10.0"
+                }
+              },
+              "node_modules/postgres-date": {
+                "version": "1.0.7",
+                "resolved": "https://registry.npmjs.org/postgres-date/-/postgres-date-1.0.7.tgz",
+                "integrity": "sha512-suDmjLVQg78nMK2UZ454hAG+OAW+HQPZ6n++TNDUX+L0+uUlLywnoxJKDou51Zm+zTCjrCl0Nq6J9C5hP9vK/Q==",
+                "license": "MIT",
+                "engines": {
+                  "node": ">=0.10.0"
+                }
+              },
+              "node_modules/postgres-interval": {
+                "version": "1.2.0",
+                "resolved": "https://registry.npmjs.org/postgres-interval/-/postgres-interval-1.2.0.tgz",
+                "integrity": "sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ==",
+                "license": "MIT",
+                "dependencies": {
+                  "xtend": "^4.0.0"
+                },
+                "engines": {
+                  "node": ">=0.10.0"
+                }
+              },
+              "node_modules/split2": {
+                "version": "4.2.0",
+                "resolved": "https://registry.npmjs.org/split2/-/split2-4.2.0.tgz",
+                "integrity": "sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg==",
+                "license": "ISC",
+                "engines": {
+                  "node": ">= 10.x"
+                }
+              },
+              "node_modules/xtend": {
+                "version": "4.0.2",
+                "resolved": "https://registry.npmjs.org/xtend/-/xtend-4.0.2.tgz",
+                "integrity": "sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ==",
+                "license": "MIT",
+                "engines": {
+                  "node": ">=0.4"
+                }
+              }
+            }
+          }
+          HQ_END
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Prepare pinned installer and read-only comparison queries
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/weekly"
+          cat > transaction.cjs <<'HQ_END'
+          'use strict'
+          const {read,json,verify}=require('./verify.cjs'),assert=require('node:assert/strict')
+          const baseline=json('proof/production.json'),stmt=name=>read('checks/'+name+'.sql')
+          const full={releases:3,boards:48,seals:3,versions:3}
+          const fn='private.install_sealed_premier_weekly_schedule(text,text)'
+          const published='select count(*)::int n,md5(string_agg(to_jsonb(c)::text,chr(10) order by c.id)) digest from private.daily_challenges c'
+          function api(c,local){
+           const q=(s,p=[])=>c.query(s,p)
+           const one=async(s,p)=>{const a=await q(s,p);assert.equal(a.rowCount,1);return a.rows[0]}
+           async function guard(original=true){
+            assert(c.connection.stream.encrypted&&c.connection.stream.authorized)
+            if(local)assert(c.host==='127.0.0.1'&&Number(c.port)===54322)
+            else {
+             const direct=c.host==='db.rvbspcjvebgwqzssayts.supabase.co'&&c.user==='postgres'
+             const pool=/^aws-[0-9]+-us-east-2[.]pooler[.]supabase[.]com$/.test(c.host)&&c.user==='postgres.rvbspcjvebgwqzssayts'
+             assert(Number(c.port)===5432&&(direct||pool))
+             if(direct)assert((await one('select ssl from pg_stat_ssl where pid=pg_backend_pid()')).ssl)
+            }
+            const a=await one(stmt('access'))
+            assert(a.session_user==='postgres'&&a.current_user==='postgres'&&a.owner==='postgres'&&a.effective_role==='none'&&a.jwt===null&&a.protected&&a.dbaccess&&a.service&&!a.member&&!a.anon&&a.logs)
+            if(original)assert.equal(a.installer_hash,'1f9cb1041c7ae10ee472d1c95e4c2e6d')
+           }
+           const prev=s=>local&&s==='ufc'?'play-rotation-v4':s+'-weekly-v1'
+           async function confirm(){
+            await guard()
+            assert.deepEqual(await one(stmt('counts')),full)
+            for(const {release:r,boards} of verify()){
+             const check=await one(`select
+              r.sport=$2 and r.anchor_monday=$3::date and r.certification_sha256=$4
+              and s.anchor_day=r.anchor_monday and s.starts_on=r.anchor_monday and s.sport=r.sport and s.time_zone='America/Chicago'
+              and s.game_cycle=(select array_agg(game_type order by slot) from private.premier_weekly_boards where version=$1)
+              and (select jsonb_agg(to_jsonb(b) order by slot) from private.premier_weekly_boards b where b.version=$1)=$5::jsonb
+              and private.daily_challenge_schedule_for_day(r.anchor_monday-1,r.sport)=$7
+              and private.daily_challenge_schedule_for_day(r.anchor_monday,r.sport)=r.version
+              and private.premier_weekly_handoff_allowed(r.sport||'-weekly-premier-v2',r.sport,r.anchor_monday+7*$6::int)
+              and not private.premier_weekly_handoff_allowed(r.sport||'-weekly-premier-v2',r.sport,r.anchor_monday+7*$6::int+7)
+              and not exists(select 1 from private.premier_weekly_board_for_day(r.version,r.anchor_monday+7*$6::int))
+              and not exists(select 1 from private.daily_challenges where schedule_version=$1) ok
+              from private.premier_weekly_releases r join private.premier_weekly_seals z using(version)
+              join private.daily_challenge_schedule_versions s using(version) where r.version=$1`,
+              [r.version,r.sport,r.anchor_monday,r.certification_sha256,JSON.stringify(boards),boards.length,prev(r.sport)])
+             assert(check.ok)
+            }
+            assert((await one("select private.daily_challenge_schedule_for_day('2027-01-04','nba')='nba-weekly-v1' and private.daily_challenge_schedule_for_day('2027-01-11','nba')='nba-weekly-v1' and private.daily_challenge_central_day('2027-03-15 04:59:59+00')=date '2027-03-14' and private.daily_challenge_central_day('2027-03-15 05:00:00+00')=date '2027-03-15' ok")).ok)
+            if(!local)assert.deepEqual((await q(stmt('scores'))).rows,baseline.scores)
+           }
+           async function snapshot(){const {n,digest}=await one(stmt('total'));return {n,digest,published:await one(published)}}
+           async function transaction(apply){
+            let stage='begin'
+            const slate=verify()
+            try{
+             await q('begin isolation level serializable')
+             await q("set local lock_timeout='2s'");await q("set local statement_timeout='25s'");await q("set local idle_in_transaction_session_timeout='60s'");await q("set local timezone='UTC'")
+             stage='identity'
+             await guard()
+             if(local)assert(/^[a-f0-9]{32}$/.test(local)&&(await one('select id from public.hq_native_disposable_marker')).id===local)
+             stage='history'
+             if(!local){
+              assert.deepEqual(await one(stmt('publications')),baseline.publications[0])
+              assert.deepEqual((await q(stmt('scores'))).rows,baseline.scores)
+             }
+             const before=await snapshot()
+             stage='schedule'
+             assert.deepEqual(await one(stmt('counts')),{releases:0,boards:0,seals:0,versions:0})
+             const plan=(await q(stmt('eligibility'))).rows
+             assert(plan.length===3&&plan.every(p=>p.eligible&&p.prev===prev(p.sport)&&p.expected===p.prev&&+p.future===0&&+p.conflicts===0&&+p.releases===0))
+             stage='guard'
+             const def=(await one('select pg_get_functiondef($1::regprocedure) def',[fn])).def
+             const old="if auth.role() is distinct from 'service_role' then"
+             assert.equal(def.split(old).length,2)
+             const pairs=slate.map(({release:r})=>{
+              assert(/^(football|ufc|nba)-weekly-premier-v1$/.test(r.version)&&/^[a-f0-9]{64}$/.test(r.certification_sha256))
+              return "('"+r.version+"','"+r.certification_sha256+"')"
+             }).join(',')
+             const guarded="if auth.role() is distinct from 'service_role' and not coalesce((auth.role() is null and session_user='postgres' and current_setting('role',true)='none' and (p_version,p_expected_sha) in ("+pairs+")),false) then"
+             await q(def.replace(old,guarded));await guard(false)
+             if(local){
+              for(const role of ['anon','authenticated','service_role','none']){
+               await q('savepoint deny_probe')
+               if(role!=='none')await q('set local role '+role)
+               let denied=false
+               try{await q('select private.install_sealed_premier_weekly_schedule($1,$2)',[slate[0].release.version,role==='none'?'bad':slate[0].release.certification_sha256])}
+               catch(e){denied=role==='anon'||role==='authenticated'?e.code==='42501':e.message.includes('requires service authorization')}
+               await q('rollback to savepoint deny_probe');assert(denied)
+              }
+             }
+             stage='seal'
+             for(const {release:r,boards} of slate){
+              await q('insert into private.premier_weekly_releases(version,sport,anchor_monday,certification_sha256) values($1,$2,$3,$4)',[r.version,r.sport,r.anchor_monday,r.certification_sha256])
+              const result=await q('insert into private.premier_weekly_boards select * from jsonb_populate_recordset(null::private.premier_weekly_boards,$1::jsonb)',[JSON.stringify(boards)])
+              assert.equal(result.rowCount,boards.length)
+              await q('insert into private.premier_weekly_seals(version) values($1)',[r.version])
+             }
+             stage='install'
+             for(const {release:r} of slate)await q('select private.install_sealed_premier_weekly_schedule($1,$2)',[r.version,r.certification_sha256])
+             stage='restore'
+             await q(def)
+             stage='readback'
+             await confirm()
+             assert.deepEqual(await snapshot(),before)
+             stage=apply?'commit-check-before-retry':'rollback'
+             const end=apply?'COMMIT':'ROLLBACK'
+             assert.equal((await q(end)).command,end)
+             await guard()
+             if(apply)await confirm()
+             else assert.deepEqual(await one(stmt('counts')),baseline.counts[0])
+             return {applied:apply,local:!!local,tls:true,counts:await one(stmt('counts')),verified:48,guardRestored:true,before,historyPreserved:true}
+            }catch(e){await q('rollback').catch(()=>{});throw Error(stage+' '+(/^[A-Z0-9]{5}$/.test(e.code)?e.code:'gate'))}
+           }
+           return {transaction,confirm}
+          }
+          module.exports=api
+          HQ_END
+          cat > checks/access.sql <<'HQ_END'
+          select session_user, current_user,current_setting('role',true) effective_role, auth.role() jwt, now() at time zone 'America/Chicago' local_time, has_function_privilege('anon',p.oid,'execute') anon,has_function_privilege('authenticated',p.oid,'execute') member,has_function_privilege('service_role',p.oid,'execute') service,has_function_privilege(current_user,p.oid,'execute') dbaccess,pg_get_userbyid(p.proowner) owner, md5(pg_get_functiondef(p.oid)) installer_hash, (select bool_and(relrowsecurity and not has_table_privilege('anon',oid,'select,insert,update,delete') and not has_table_privilege('authenticated',oid,'select,insert,update,delete')) and count(*)=3 from pg_class where relnamespace='private'::regnamespace and relname in ('premier_weekly_boards','premier_weekly_releases','premier_weekly_seals')) protected,current_setting('log_statement') in ('none','ddl') and current_setting('log_min_duration_statement')='-1' and current_setting('log_min_duration_sample')='-1' and current_setting('log_parameter_max_length_on_error')='0' and coalesce(current_setting('pgaudit.log_parameter',true),'off')='off' and coalesce(current_setting('pgaudit.log',true),'none')='none' logs from pg_proc p where p.oid='private.install_sealed_premier_weekly_schedule(text,text)'::regprocedure
+          HQ_END
+          cat > checks/counts.sql <<'HQ_END'
+          select (select count(*)::int from private.premier_weekly_releases) releases,(select count(*)::int from private.premier_weekly_boards) boards,(select count(*)::int from private.premier_weekly_seals) seals,(select count(*)::int from private.daily_challenge_schedule_versions where version like '%-weekly-premier-v%') versions
+          HQ_END
+          cat > checks/eligibility.sql <<'HQ_END'
+          with plan(sport,d) as(values('ufc',date'2027-01-04'),('football',date'2027-01-04'),('nba',date'2027-01-18')) select p.sport,p.d,private.daily_challenge_central_day(now()) today,private.daily_challenge_schedule_for_day(p.d-1,p.sport) prev, private.daily_challenge_schedule_for_day(p.d,p.sport) expected,private.premier_weekly_handoff_allowed(p.sport||'-weekly-premier-v1',p.sport,p.d) eligible,max(c.central_day) latest,count(c.id) published,count(c.id) filter(where c.central_day>=p.d) future,count(distinct v.version) filter(where v.starts_on>=p.d) conflicts,(select count(*) from private.premier_weekly_releases r where r.sport=p.sport) releases from plan p join private.daily_challenge_schedule_versions v on v.sport=p.sport left join private.daily_challenges c on c.schedule_version=v.version group by p.sport,p.d order by 1;
+          HQ_END
+          cat > checks/publications.sql <<'HQ_END'
+          select (select jsonb_build_object('n',count(*),'digest',encode(sha256(convert_to(coalesce(string_agg(to_jsonb(t)::text,chr(10) order by to_jsonb(t)::text collate "C"),''),'UTF8')),'hex')) from (with q as (select c.central_day,c.schedule_version,v.sport,c.game_type,coalesce(r->'private_setup_evidence',s.private_setup_evidence) e,coalesce(r->'public_setup',s.public_setup) p,s.setup_key,coalesce(n,1) n from private.daily_challenges c join private.daily_challenge_schedule_versions v on v.version=c.schedule_version join private.daily_challenge_setups s on s.id=c.setup_id left join lateral jsonb_array_elements(s.private_setup_evidence->'rounds') with ordinality as rr(r,n) on true where c.game_type in ('average_fan','sports_feud','bar_trivia','millionaire','find_leader','who_am_i','wavelength','higher_lower')) select central_day,schedule_version,sport,game_type,n,case game_type when 'average_fan' then e->'question_ids'||jsonb_build_array(e->'final_question_id') when 'sports_feud' then jsonb_path_query_array(e,'$.pack.mainBoards[*].id')||jsonb_path_query_array(e,'$.pack.fastMoney[*].id') when 'bar_trivia' then jsonb_path_query_array(e,'$.questions[*].id') when 'millionaire' then jsonb_path_query_array(e,'$.run[*].id') when 'find_leader' then jsonb_build_object('leader',e->'leader_id','contestants',e->'candidate_ids','metric',p->'stat_label','question',p->'question','scope',p->'context') when 'who_am_i' then jsonb_build_object('identity',e->'hidden_subject_id','script',e->'script_id') when 'wavelength' then jsonb_build_object('opening',e->'opening_clue_id') when 'higher_lower' then (select jsonb_agg(jsonb_build_array(x->'id',x->'metricKey',x#>'{known,subjectId}',x#>'{hidden,subjectId}',x#>'{known,context}',x#>'{hidden,context}')) from jsonb_array_elements(e#>'{board,questions}') x) end payload from q order by 1,2,5) t) as history,
+          (select jsonb_build_object('n',count(*),'digest',encode(sha256(convert_to(coalesce(string_agg(to_jsonb(t)::text,chr(10) order by to_jsonb(t)::text collate "C"),''),'UTF8')),'hex')) from (select distinct v.sport,c.central_day,trim(both '"' from clue::text) clue from private.daily_challenges c join private.daily_challenge_progress p on p.daily_challenge_id=c.id join private.daily_challenge_schedule_versions v on v.version=c.schedule_version cross join lateral jsonb_path_query(p.submission_state,'strict $.**.clue_ids[*]', '{}', true) clue where c.game_type='wavelength' order by 1,2,3) t) as adaptive,
+          (select jsonb_build_object('n',count(*),'digest',encode(sha256(convert_to(coalesce(string_agg(to_jsonb(t)::text,chr(10) order by to_jsonb(t)::text collate "C"),''),'UTF8')),'hex')) from (select c.game_type,c.central_day,v.sport,case when c.game_type='millionaire' then jsonb_path_query_array(s.private_setup_evidence,'$.run[*].prompt') when c.game_type='average_fan' then jsonb_path_query_array(s.private_setup_evidence,'$.questions[*].prompt')||jsonb_build_array(s.private_setup_evidence#>'{final_question,prompt}') when c.game_type='bar_trivia' then jsonb_path_query_array(s.private_setup_evidence,'$.questions[*].prompt') when c.game_type='sports_feud' then jsonb_path_query_array(s.private_setup_evidence,'$.pack.mainBoards[*].prompt')||jsonb_path_query_array(s.private_setup_evidence,'$.pack.fastMoney[*].prompt') end prompts from private.daily_challenges c join private.daily_challenge_setups s on s.id=c.setup_id join private.daily_challenge_schedule_versions v on v.version=c.schedule_version where c.game_type in ('millionaire','average_fan','bar_trivia','sports_feud') order by 1,2) t) as wording,
+          (select jsonb_build_object('n',count(*),'digest',encode(sha256(convert_to(coalesce(string_agg(to_jsonb(t)::text,chr(10) order by to_jsonb(t)::text collate "C"),''),'UTF8')),'hex')) from (select c.game_type,c.central_day,v.sport,jsonb_agg(jsonb_build_object('prompt',q->'prompt','answer',q->'answer')) items from private.daily_challenges c join private.daily_challenge_setups s on s.id=c.setup_id join private.daily_challenge_schedule_versions v on v.version=c.schedule_version cross join lateral jsonb_array_elements((s.private_setup_evidence->'questions')||case when c.game_type='average_fan' then jsonb_build_array(s.private_setup_evidence->'final_question') else '[]'::jsonb end) q where c.game_type in ('average_fan','bar_trivia') group by 1,2,3) t) as afbar,
+          (select jsonb_build_object('n',count(*),'digest',encode(sha256(convert_to(coalesce(string_agg(to_jsonb(t)::text,chr(10) order by to_jsonb(t)::text collate "C"),''),'UTF8')),'hex')) from (select c.central_day,v.sport, jsonb_agg(jsonb_build_object('prompt',q->'prompt','statSheet',q->'statSheet','answer',(select x->>'text' from jsonb_array_elements(q->'choices') x where x->>'id'=q->>'correctChoiceId'))) as items from private.daily_challenges c join private.daily_challenge_setups s on s.id=c.setup_id join private.daily_challenge_schedule_versions v on v.version=c.schedule_version cross join lateral jsonb_array_elements(s.private_setup_evidence->'run') q where c.game_type='millionaire' group by 1,2) t) as millionaire
+          HQ_END
+          cat > checks/scores.sql <<'HQ_END'
+          select v.sport,count(*)::int scores,md5(string_agg(concat_ws('|',h.daily_challenge_id,h.profile_id,h.native_score::text,h.normalized_score::text,h.completed_at::text,h.content_version,h.scoring_version,h.public_result::text),chr(10) order by h.daily_challenge_id,h.profile_id)) history_fingerprint from private.daily_challenge_history h join private.daily_challenge_schedule_versions v on h.schedule_version=v.version where h.completed_at<'2026-12-21 04:26:00+00' group by 1 order by 1;
+          HQ_END
+          cat > checks/total.sql <<'HQ_END'
+          select now(), count(*)::int n,md5(string_agg(to_jsonb(h)::text,chr(10) order by h.daily_challenge_id,h.profile_id)) digest from private.daily_challenge_history h
+          HQ_END
+          cat > verify.cjs <<'HQ_END'
+          'use strict'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto'),path=require('node:path')
+          let memory
+          function load(input){memory=input}
+          const read=f=>f.startsWith('checks/')?fs.readFileSync(path.join(__dirname,f),'utf8'):memory[f]
+          const json=f=>JSON.parse(read(f)),sha=x=>crypto.createHash('sha256').update(x).digest('hex')
+          function stable(x){
+           if(Array.isArray(x))return '['+x.map(stable).join(',')+']'
+           if(x&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}'
+           if(typeof x==='number')assert(Number.isFinite(x))
+           return JSON.stringify(x)
+          }
+          const hashes={ufc:'43848a14ab24c0f4b0c272853037e800ffd7dad79853ca7c9a082d5fc34dc020',football:'acc8f2b14f701ac707ff9b99c76ec05eb5d4b25930e85627395c428e7a79add2',nba:'381235bb6293c8b005e8d4f85ac84dd264429d24a4a72bbca3a9a410387f34cc'}
+          function verify(){
+           return Object.entries(hashes).map(([s,hash])=>{
+            const raw=read('target/'+s+'-release.json');assert.equal(sha(raw),hash)
+            const {release:r,boards}=JSON.parse(raw),{manifest}=json('target/'+s+'-inputs.json')
+            assert.equal(sha(stable({manifest,boards})),r.certification_sha256)
+            assert.equal(r.version,s+'-weekly-premier-v1');assert.equal(s,r.sport)
+            assert.equal(r.anchor_monday,s==='nba'?'2027-01-18':'2027-01-04')
+            assert.equal(manifest.anchorMonday,r.anchor_monday)
+            assert.equal(boards.length,s==='football'?24:12)
+            boards.forEach((b,i)=>{
+             assert.equal(b.slot,i);assert.equal(b.version,r.version)
+             assert.equal(b.league,s==='football'?(i<12?'nfl':'cfb'):s)
+             assert.equal(b.game_type,'millionaire average_fan sports_feud bar_trivia who_am_i millionaire wavelength average_fan find_leader sports_feud higher_lower bar_trivia'.split(' ')[i%12])
+             assert(b.setup_key.split(':').includes(new Date(Date.parse(r.anchor_monday)+604800000*i).toISOString().slice(0,10)))
+            })
+            return {release:r,boards}
+           })
+          }
+          module.exports={load,read,json,verify}
+          HQ_END
+      - name: Prepare the single-use receiver
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/weekly"
+          cat > runner.cjs <<'HQ_END'
+          'use strict'
+          // No private file, command output, credential, raw query or stack trace is emitted.
+          const crypto = require('node:crypto')
+          const assert = require('node:assert/strict')
+          const fs = require('node:fs')
+          const tls = require('node:tls')
+          const {Client} = require('pg')
+          const {execFileSync} = require('node:child_process')
+          const {setTimeout: wait} = require('node:timers/promises')
+          const id = process.env.GITHUB_RUN_ID
+          const revision = process.env.GITHUB_SHA
+          const tag = id + '-' + revision
+          const table = 'private.hq_weekly_intake_' + id
+          const expected = '329d26ab2492253d878d45c53183bdba398bde213d748a52a2962b66809e47c6'
+          const local = false
+          let stage = 'start', client, created = false
+          function current(){
+            const ref = execFileSync('git',['ls-remote','--exit-code','https://github.com/codyking0602/Octagon-HQ.git','refs/heads/main'],
+              {timeout:20000,encoding:'utf8',stdio:'pipe',env:{PATH:process.env.PATH,GIT_TERMINAL_PROMPT:'0'}})
+            assert.equal(ref.trim().split(/\s+/)[0],revision)
+          }
+          async function cleanup(){
+            if(created){
+              await client.query('drop table ' + table)
+              created = false
+            }
+          }
+          async function run(){
+            const project = process.env.PROJECT
+            const password = process.env.PGPASSWORD
+            delete process.env.PGPASSWORD
+            delete process.env.PROJECT
+            assert(project==='rvbspcjvebgwqzssayts' && password)
+            assert(/^\d+$/.test(id) && /^[a-f0-9]{40}$/.test(revision))
+            assert(process.env.GITHUB_RUN_ATTEMPT==='1' && !process.env.NODE_DEBUG && !process.env.DEBUG)
+            stage='revision'
+            current()
+            const config = {
+              host:'aws-0-us-east-2.pooler.supabase.com', user:'postgres.'+project,
+              database:'postgres',port:5432,password,application_name:'hq-weekly-'+id,
+              connectionTimeoutMillis:12000,ssl:{rejectUnauthorized:true,minVersion:'TLSv1.2',
+                ca:[...tls.rootCertificates,fs.readFileSync('ca.crt','utf8')]}
+            }
+            stage='session'
+            client=new Client(config)
+            client.on('error',()=>{process.exitCode=1})
+            await client.connect()
+            const q=(s,p=[])=>client.query(s,p)
+            assert(client.connection.stream.authorized && client.connection.stream.encrypted)
+            const pid=(await q('select pg_backend_pid() as pid')).rows[0].pid
+            const a=(await q(fs.readFileSync('checks/access.sql','utf8'))).rows[0]
+            assert(a.current_user==='postgres'&&a.session_user==='postgres'&&a.effective_role==='none'&&a.jwt===null)
+            assert(!a.anon&&!a.member&&a.service&&a.dbaccess&&a.protected&&a.logs)
+            assert.equal(a.installer_hash,'1f9cb1041c7ae10ee472d1c95e4c2e6d')
+            await q("set lock_timeout='2s'")
+            await q("set statement_timeout='25s'")
+            stage='encrypted intake'
+            const {publicKey,privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:3072})
+            const pub=publicKey.export({type:'spki',format:'der'}).toString('base64')
+            await q('begin')
+            try {
+              await q('create unlogged table '+table+'(part int primary key check (part between -1 and 64), data text not null check (length(data)<=48000))')
+              await q('alter table '+table+' enable row level security')
+              await q('revoke all on '+table+' from public,anon,authenticated,service_role')
+              await q('insert into '+table+' values(0,$1)',[tag+' '+pub])
+              await q('commit')
+              created=true
+            }catch(e){await q('rollback');throw e}
+            const deadline=Date.now()+540000
+            let n=0
+            while(!n && Date.now()<deadline){
+              await wait(3000)
+              const r=await q('select data from '+table+' where part=-1')
+              if(r.rowCount)n=Number(r.rows[0].data)
+            }
+            assert(Number.isInteger(n)&&n>0&&n<=64)
+            const rows=(await q('select part,data from '+table+' where part>0 order by part')).rows
+            assert(rows.length===n && rows.every((r,i)=>r.part===i+1))
+            const box=Buffer.from(rows.map(r=>r.data).join(''),'base64')
+            await cleanup()
+            stage='authenticated envelope'
+            const key=crypto.privateDecrypt({key:privateKey,padding:crypto.constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},box.subarray(0,384))
+            const aes=crypto.createDecipheriv('aes-256-gcm',key,box.subarray(384,396))
+            key.fill(0)
+            aes.setAAD(Buffer.from(tag))
+            aes.setAuthTag(box.subarray(396,412))
+            const payload=Buffer.concat([aes.update(box.subarray(412)),aes.final()])
+            assert.equal(crypto.createHash('sha256').update(payload).digest('hex'),expected)
+            const input=JSON.parse(require('node:zlib').gunzipSync(payload,{maxOutputLength:8388608}))
+            require('./verify.cjs').load(input)
+            const {transaction,confirm}=require('./transaction.cjs')(client,local)
+            stage='rollback trial'
+            const trial=await transaction(false)
+            assert(trial.historyPreserved && trial.guardRestored && trial.verified===48)
+            console.log('Verified rollback of three schedules and 48 bound boards. Original authorization intact.')
+            current()
+            assert.equal((await q('select pg_backend_pid() as pid')).rows[0].pid,pid)
+            stage='atomic import'
+            const receipt=await transaction(true)
+            stage='readback'
+            await confirm()
+            assert(receipt.guardRestored && receipt.historyPreserved && receipt.applied)
+            console.log('Verified 3 future schedules, 48 sealed boards, 0 early publications, unchanged history and restored authorization.')
+          }
+          run().catch(e=>{
+            const safe=/^(identity|begin|history|schedule|guard|seal|install|restore|readback|commit-check-before-retry|rollback) (gate|[0-9A-Z]{5})$/
+            console.error('Stopped during '+stage+(safe.test(e.message)?' '+e.message:''))
+            process.exitCode=1
+          }).finally(async()=>{
+            try{await cleanup()}catch{console.error('Check private intake cleanup');process.exitCode=1}
+            if(client)await client.end().catch(()=>{})
+          })
+          HQ_END
+      - name: Receive in memory, roll back, then install atomically
+        shell: bash
+        env:
+          PROJECT: ${{ secrets.SUPABASE_PROJECT_ID }}
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          cd "$RUNNER_TEMP/weekly"
+          node runner.cjs
