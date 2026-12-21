@@ -1,51 +1,51 @@
 {
-  "weekStart": "2026-12-07",
-  "weekEnd": "2026-12-13",
-  "publishedAt": "2026-12-14T17:34:46.868Z",
+  "weekStart": "2026-12-14",
+  "weekEnd": "2026-12-20",
+  "publishedAt": "2026-12-21T14:01:04.638Z",
   "player": {
-    "name": "Scottie Barnes",
-    "team": "Toronto Raptors",
-    "teamId": "TOR",
+    "name": "Cooper Flagg",
+    "team": "Dallas Mavericks",
+    "teamId": "DAL",
     "position": "F",
-    "gamesPlayed": 3,
-    "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/4433134.png",
-    "profileUrl": "https://www.basketball-reference.com/search/search.fcgi?search=Scottie%20Barnes",
-    "highlightUrl": "https://www.youtube.com/watch?v=wnvF0wUKvdo",
+    "gamesPlayed": 4,
+    "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/5041939.png",
+    "profileUrl": "https://www.basketball-reference.com/search/search.fcgi?search=Cooper%20Flagg",
+    "highlightUrl": "https://www.youtube.com/watch?v=RfoJaP0mMfQ",
     "highlightSourceChannelId": "UCWJ2lWNubArHWmf3FIHbfcQ",
     "channelUrl": "https://www.youtube.com/@NBA",
     "stats": [
       {
         "label": "PPG",
-        "value": "35.0"
+        "value": "34.3"
       },
       {
         "label": "APG",
-        "value": "8.0"
+        "value": "11.3"
       },
       {
         "label": "RPG",
-        "value": "9.0"
+        "value": "8.5"
       },
       {
         "label": "FG%",
-        "value": "51.8"
+        "value": "54.2"
       }
     ]
   },
   "team": {
-    "name": "Boston Celtics",
-    "teamId": "BOS",
-    "logoUrl": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bos.png",
-    "profileUrl": "https://www.basketball-reference.com/teams/BOS/2027.html",
-    "record": "3-0",
-    "ppg": "106.7",
-    "oppPpg": "95.3",
+    "name": "Phoenix Suns",
+    "teamId": "PHX",
+    "logoUrl": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/phx.png",
+    "profileUrl": "https://www.basketball-reference.com/teams/PHO/2027.html",
+    "record": "4-0",
+    "ppg": "117.0",
+    "oppPpg": "105.8",
     "netMargin": "+11.3",
-    "fgPct": "42.0",
-    "threePct": "38.8",
-    "seasonRecord": "17-8",
-    "conference": "EAST",
-    "conferenceSeed": 2,
-    "standingsAsOf": "2026-12-14T17:34:46.969Z"
+    "fgPct": "48.9",
+    "threePct": "40.0",
+    "seasonRecord": "14-14",
+    "conference": "WEST",
+    "conferenceSeed": 11,
+    "standingsAsOf": "2026-12-21T14:01:04.744Z"
   }
 }
