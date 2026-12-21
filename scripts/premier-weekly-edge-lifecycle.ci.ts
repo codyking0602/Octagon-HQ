@@ -143,6 +143,21 @@ it.skipIf(!enabled)('all eight Premier games use genuine member JWT, Edge public
    console.info('Premier isolated JWT lifecycle passed: '+name);
   }
   for(const slot of [...new Set(selected.map(x=>x.slot))].sort((a,b)=>a-b)){
+   // The disposable CLI worker accumulates CPU usage across hundreds of
+   // synthetic requests; rotate it at fixture boundaries, never during a
+   // user's session or in production. A failed gameplay request still fails.
+   if(slot===6||slot===12){
+    execFileSync('docker',['restart','supabase_edge_runtime_octagon-hq'],{encoding:'utf8',timeout:60000});
+    let ready=false;
+    for(let attempt=0;attempt<60;attempt++){
+     try{
+      const response=await edge({mode:'deployment-info'});
+      if(response.status===200&&response.data.deployment_sha==='daily-challenge-runtime-v1'){ready=true;break;}
+     }catch{/* wait for local worker readiness only */}
+     await new Promise(resolve=>setTimeout(resolve,1000));
+    }
+    expect(ready,'disposable Edge worker restarted and ready').toBe(true);
+   }
    setClock(week(slot));
    // Serialize all tracks to avoid concurrent cold-start memory pressure in
    // the shared local Edge worker. Each request remains fully authenticated.
