@@ -500,7 +500,7 @@ function MillionaireGame({
 export function parseFrozenMillionaire(scope: MillionaireCasualPageProps["scope"], value: unknown): { league: MillionaireLeague; run: MillionaireRun } | null {
   const setup = frozenRecord(value);
   if (!setup || !casualChallengeLeagueMatches(scope, setup.league) || !Array.isArray(setup.run) || setup.run.length !== 8) return null;
-  if (!setup.run.every((item, index) => { const q = frozenRecord(item); return q && q.sport === setup.league && q.level === MILLIONAIRE_LEVELS[index] && typeof q.id === "string" && typeof q.prompt === "string" && typeof q.correctChoiceId === "string" && Array.isArray(q.choices) && q.choices.length === 4 && q.choices.some(choice => frozenRecord(choice)?.id === q.correctChoiceId) && frozenRecord(q.fiftyFifty) && frozenRecord(q.lifelineCompatibility); })) return null;
+  if (!setup.run.every((item, index) => { const q = frozenRecord(item); return q && q.sport === (scope === "football" ? "football" : setup.league) && (scope !== "football" || (typeof q.id === "string" && q.id.startsWith(`millionaire-${setup.league}-`))) && q.level === MILLIONAIRE_LEVELS[index] && typeof q.id === "string" && typeof q.prompt === "string" && typeof q.correctChoiceId === "string" && Array.isArray(q.choices) && q.choices.length === 4 && q.choices.some(choice => frozenRecord(choice)?.id === q.correctChoiceId) && frozenRecord(q.fiftyFifty) && frozenRecord(q.lifelineCompatibility); })) return null;
   return setup as unknown as { league: MillionaireLeague; run: MillionaireRun };
 }
 
