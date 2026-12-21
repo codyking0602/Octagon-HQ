@@ -75,3 +75,24 @@ test("Monday has staggered retries and successful no-op runs must verify product
   assert.ok(workflow.includes("Production NBA weekly package matches"));
   assert.ok(workflow.includes("Repair stale production even when main already contains the current package"));
 });
+
+
+test("NBA publisher App is restricted to trusted main, scoped token and exact-head protected merge", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/nba-weekly-spotlights.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("github.ref == 'refs/heads/main' && github.event_name != 'pull_request'"));
+  assert.equal((workflow.match(/uses: actions\/create-github-app-token@v3\.5\.0/g) ?? []).length, 2);
+  assert.equal((workflow.match(/permission-contents: write/g) ?? []).length, 2);
+  assert.equal((workflow.match(/permission-pull-requests: write/g) ?? []).length, 2);
+  assert.ok(!workflow.includes("permission-administration"));
+  assert.ok(!workflow.includes("permission-workflows"));
+  assert.ok(workflow.includes("persist-credentials: false"));
+  assert.ok(workflow.includes("gh auth setup-git"));
+  assert.ok(workflow.includes('GH_TOKEN: ${{ steps.publisher-token.outputs.token || github.token }}'));
+  assert.ok(workflow.includes('GH_TOKEN="$PUBLISHER_TOKEN" git push origin "HEAD:refs/heads/$BRANCH"'));
+  assert.ok(workflow.includes('.user.login == "github-actions[bot]" or ($app != "" and .user.login == ($app + "[bot]"))'));
+  assert.ok(workflow.includes('gh workflow run validate.yml --ref "$BRANCH"'));
+  assert.ok(workflow.includes('gh pr merge "$PR_URL" --auto --squash --match-head-commit "$head_sha"'));
+  assert.ok(!workflow.includes("--admin"));
+  assert.ok(workflow.includes("NBA publisher App not configured"));
+  assert.ok(!workflow.split("  verified-source-probe:")[1].includes("NBA_PUBLISHER_APP_PRIVATE_KEY"));
+});
