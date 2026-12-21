@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-20T18:00",
-  "observed_at": "2026-12-21T02:56:40.069Z",
+  "scheduled_slot": "2026-12-21T06:00",
+  "observed_at": "2026-12-21T11:58:02.274Z",
   "outcome": "blocked",
-  "evidence": "Main 5828a92738de5a0157a4178c58caafa11aea404c; scheduled workflow lookup returned no runs on current head; open watchdog issues inspected, current domain health unverified. Live DB 144231571 B, history 39034880 B, latest success 2026-12-21 02:56 UTC; jobs 2/4/5 active, retention absent. Precise retention handoff #2759 comment 7900072452. Dec15 Football receipt completed; no new editorial work. No production writes or billing changes; quota readings unavailable.",
+  "evidence": "Main 1a99849a1f85341272d6c8dca3b1c31259d39ecc; watchdog 50763186044/job 156647372444: frontend/backend, DB, three schedulers, both Football publications healthy at 08:46 UTC; Daily recovery dispatched, three editorial receipts missing and maintenance heartbeat missing. Live SQL 11:57 UTC DB 144485523 B, history 39321600 B, jobs 2/4/5 active, retention absent. Existing #2759 handoff 7900072452 remains applicable. Provider usage receipt stale Dec18; Phase4A and current auth unverified. No production writes.",
   "active_repair": null,
   "incidents": [
     {
@@ -68,7 +68,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "open; native retention not installed; compaction complete"
+      "last_observed_state": "open; retention absent at 11:57 UTC Dec21; existing engineering handoff"
     }
   ]
 }
