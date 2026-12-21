@@ -69,7 +69,9 @@
 [data-spotlight="cfb"] .watermark img { top: 53%; left: 45%; }
 [data-spotlight="nba"] .watermark img { width: 96%; top: 44%; left: 51%; opacity: .18; }
 [data-spotlight="ufc"] .watermark img { opacity: .19; }
-:is([data-spotlight="nba"], [data-spotlight="ufc"]) :is(.watermark, .mark) img {
+/* NBA crests contain filled shapes: keep the original logo colors and the
+   subdued grayscale watermark instead of flattening all detail to white. */
+[data-spotlight="ufc"] :is(.watermark, .mark) img {
   filter: brightness(0) invert(1);
   mix-blend-mode: normal;
 }

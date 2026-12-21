@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CenterStage } from "./CenterStage";
 import { SpotlightPortrait } from "./SpotlightPortrait";
 import { spotlightInk, spotlightLines } from "./presentation";
+import css from "./centerStage.module.css?raw";
 
 afterEach(cleanup);
 
@@ -61,5 +62,17 @@ describe("Center Stage", () => {
     expect(spotlightInk("nfl", "MIA", "#008E97").accent).toBe("#008E97");
     expect(spotlightInk("nba", "LAL", "#FDB927", "#552583").onAccent).toBe("#06080b");
     expect(spotlightInk("cfb", "", "#000000", "#ffffff").onAccent).toBe("#06080b");
+  });
+});
+
+
+describe("Spotlight team logo treatment", () => {
+  it("preserves NBA crest detail and confines the white silhouette to UFC", () => {
+    const silhouette = css.match(/([^{}]+)\{\s*filter: brightness\(0\) invert\(1\);[^}]*\}/g);
+    expect(silhouette).toHaveLength(1);
+    expect(silhouette?.[0]).toContain('[data-spotlight="ufc"] :is(.watermark, .mark) img');
+    expect(silhouette?.[0]).not.toContain('[data-spotlight="nba"]');
+    expect(css).toMatch(/\.mark img\s*\{[^}]*filter: drop-shadow\(/);
+    expect(css).toMatch(/\.watermark img\s*\{[^}]*filter: grayscale\(1\)/);
   });
 });
