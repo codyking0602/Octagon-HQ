@@ -8,6 +8,7 @@ import "../../styles/nba-game-actions.css";
 import "../../styles/higher-lower-standard.css";
 import { useProfileChallengeMatch } from "../challenges/challengeRuntime";
 import { usePlayChallenges } from "../challenges/ChallengeProvider";
+import { GameResultActions } from "../play/GameResultActions";
 import { asChallengeJson, challengeRecord, footballChallengeUrl } from "../back-room/footballChallengeRuntime";
 import { nbaHigherLowerIsGenericSilhouette, nbaHigherLowerPortraitSource, nbaHigherLowerPortraitCredit } from "./nbaHigherLowerPortraits";
 import {
@@ -188,10 +189,9 @@ export default function NbaHigherLowerPage() {
       setRevealed(null);
     }, 650);
   }
-  // Challenges still use the canonical frozen-board contract. Invitations are hidden
-  // during owner-only playtesting so non-owners never receive an inaccessible link.
+  // Public Casual invitations use the canonical frozen-board contract.
   async function challengeSomeone() {
-    if (!board || !result) return;
+    if (!board || !result || daily || match.code) return;
     const outcome = await challenges.beginChallenge({
       gameId: "higher-lower", gameVersion: NBA_HIGHER_LOWER_VERSION,
       gameTitle: "NBA Higher or Lower",
@@ -203,7 +203,6 @@ export default function NbaHigherLowerPage() {
     });
     setStatus(outcome);
   }
-  void challengeSomeone;
   const shell = "page football-higher-lower nba-higher-lower";
   if (match.code && !match.challenge) {
     return <main className={shell} style={nbaTheme}><section className="higher-lower-loading">
@@ -247,7 +246,7 @@ export default function NbaHigherLowerPage() {
         </div>;
       })}
     </section>
-    <ResultActions onReplay={newBoard} onAllGames={() => navigate("/nba")} status={status} />
+    {daily || match.code ? <ResultActions onReplay={newBoard} onAllGames={() => navigate("/nba")} status={status} /> : <GameResultActions onChallenge={() => void challengeSomeone()} onReplay={newBoard} onAllGames={() => navigate("/nba")} replayLabel="NEW BOARD" status={status} />}
     <NbaPhotoCredits subjects={board.questions.flatMap(q => [q.known, q.hidden])} />
   </main>;
 

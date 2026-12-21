@@ -116,6 +116,10 @@ describe("Play game lineup contracts", () => {
     }
   });
 
+  it("enables UFC Higher or Lower exact profile challenges", () => {
+    expect(playGameDefinition("higher-lower").lineup.challengeEligible).toBe(true);
+  });
+
   it("gives every registered game a defined completion state", () => {
     expect(playGameDefinition("find-leader").lineup.completionState).toBe("leader-eliminated-or-nine-safe");
     expect(playGameDefinition("wavelength").lineup.completionState).toBe("fourth-guess-locked");

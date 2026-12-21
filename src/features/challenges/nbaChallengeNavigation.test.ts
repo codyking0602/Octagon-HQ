@@ -23,6 +23,10 @@ describe("NBA matchup navigation", () => {
       .toBe("/nba/gm?match=ABC123");
   });
 
+  it("keeps UFC Higher or Lower on the UFC route", () => {
+    expect(challengePlayRoute(nbaChallenge("higher-lower", "ufc-higher-lower-v1", "/play/higher-lower?seed=original"))).toBe("/play/higher-lower?seed=original&match=ABC123");
+  });
+
   it("preserves all existing NBA matchup routes", () => {
     expect(challengePlayRoute(nbaChallenge("who-am-i", "nba-who-am-i-v1", "/nba/who-am-i")))
       .toBe("/nba/who-am-i?match=ABC123");
