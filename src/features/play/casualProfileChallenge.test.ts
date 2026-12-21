@@ -1,4 +1,4 @@
-import { parseFrozenMillionaire } from "./MillionaireCasualPage";
+import { freezeMillionaireRun, parseFrozenMillionaire } from "./MillionaireCasualPage";
 import { buildMillionaireCasualRun } from "./millionaireDailyRuntime";
 import { createNbaMillionaireRun } from "../nba/nbaMillionaireBank";
 import { playLandingGameIds } from "./PlayLandingPresentation";
@@ -37,13 +37,13 @@ describe("frozen Casual board authority", () => {
     const scope = league === "ufc" ? "ufc" : "football";
     for (let index = 0; index < 3; index++) {
       const run = buildMillionaireCasualRun(league, "profile-test-" + index);
-      const setup = JSON.parse(JSON.stringify({ league, run }));
+      const setup = JSON.parse(JSON.stringify({ league, run: freezeMillionaireRun(league, run) }));
       expect(parseFrozenMillionaire(scope, setup)).toEqual(setup);
       if (league !== "ufc") expect(parseFrozenMillionaire(scope, { ...setup, league: league === "nfl" ? "cfb" : "nfl" })).toBeNull();
     }
   });
   it("round-trips an actual NBA Millionaire run", () => {
-    const setup = JSON.parse(JSON.stringify({ league: "nba", run: createNbaMillionaireRun("profile-test", []) }));
+    const setup = JSON.parse(JSON.stringify({ league: "nba", run: freezeMillionaireRun("nba", createNbaMillionaireRun("profile-test", [])) }));
     expect(parseFrozenMillionaire("nba", setup)).toEqual(setup);
   });
   it.each(["ufc", "football"] as const)("requires challenge eligibility for every public %s game", scope => {

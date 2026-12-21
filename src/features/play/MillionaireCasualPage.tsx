@@ -497,10 +497,15 @@ function MillionaireGame({
   );
 }
 
+/** Freeze explicit league identity: legacy question IDs are not a reliable league namespace. */
+export function freezeMillionaireRun(league: MillionaireLeague, run: MillionaireRun) {
+  return run.map(question => ({ ...question, casualLeague: league }));
+}
+
 export function parseFrozenMillionaire(scope: MillionaireCasualPageProps["scope"], value: unknown): { league: MillionaireLeague; run: MillionaireRun } | null {
   const setup = frozenRecord(value);
   if (!setup || !casualChallengeLeagueMatches(scope, setup.league) || !Array.isArray(setup.run) || setup.run.length !== 8) return null;
-  if (!setup.run.every((item, index) => { const q = frozenRecord(item); return q && q.sport === (scope === "football" ? "football" : setup.league) && (scope !== "football" || (typeof q.id === "string" && q.id.startsWith(`millionaire-${setup.league}-`))) && q.level === MILLIONAIRE_LEVELS[index] && typeof q.id === "string" && typeof q.prompt === "string" && typeof q.correctChoiceId === "string" && Array.isArray(q.choices) && q.choices.length === 4 && q.choices.some(choice => frozenRecord(choice)?.id === q.correctChoiceId) && frozenRecord(q.fiftyFifty) && frozenRecord(q.lifelineCompatibility); })) return null;
+  if (!setup.run.every((item, index) => { const q = frozenRecord(item); return q && q.sport === (scope === "football" ? "football" : setup.league) && q.casualLeague === setup.league && q.level === MILLIONAIRE_LEVELS[index] && typeof q.id === "string" && typeof q.prompt === "string" && typeof q.correctChoiceId === "string" && Array.isArray(q.choices) && q.choices.length === 4 && q.choices.some(choice => frozenRecord(choice)?.id === q.correctChoiceId) && frozenRecord(q.fiftyFifty) && frozenRecord(q.lifelineCompatibility); })) return null;
   return setup as unknown as { league: MillionaireLeague; run: MillionaireRun };
 }
 
@@ -565,7 +570,7 @@ export default function MillionaireCasualPage({
             if (!dailyPreview) setNbaSeed(createReplaySeed(`${league}-millionaire`));
           } : undefined}
           nbaHostNumber={nbaHostNumber}
-          onChallenge={match.canSend ? (run, result) => void match.send(league, "Millionaire", { run }, result) : undefined}
+          onChallenge={match.canSend ? (run, result) => void match.send(league, "Millionaire", { run: freezeMillionaireRun(league, run) }, result) : undefined}
           challengeStatus={match.status}
           runOverride={runOverride ?? nbaRun ?? casualRun ?? undefined}
         />
