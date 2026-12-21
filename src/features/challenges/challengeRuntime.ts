@@ -43,6 +43,7 @@ export function challengeSport(challenge: PlayChallenge): PlaySport {
 
 function canonicalChallengeRoute(challenge: PlayChallenge) {
   if (challenge.gameId === "gm-nba") return "/nba/gm";
+  if (challenge.gameVersion.startsWith("nba-") && ["millionaire", "average-fan", "sports-feud", "bar-trivia", "wavelength"].includes(challenge.gameId)) return `/nba/${challenge.gameId}`;
   // NBA Who Am I shares the authored game and challenge engine, but its full
   // Basketball Games catalog does not go public until after the World Series.
   if (challenge.gameId === "who-am-i" && challenge.gameVersion.startsWith("nba-who-am-i-")) {

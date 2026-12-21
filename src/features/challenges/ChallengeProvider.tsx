@@ -47,6 +47,8 @@ export interface ChallengeComposerDraft {
   shareText: string;
   shareUrl: string;
   allowedRecipientNames?: readonly string[];
+  /** Frozen profile snapshots are not replayable through unsigned seed-only links. */
+  externalShare?: boolean;
 }
 
 interface PlayChallengesContextValue {
@@ -221,7 +223,7 @@ function ComposerDialog({
 
         <p className="challenge-dialog__status" role="status">{status}</p>
         <footer>
-          {draft.gameId !== "gm-nba" && <button type="button" disabled={busy} onClick={() => void shareExternally()}>TEXT / SHARE LINK</button>}
+          {draft.gameId !== "gm-nba" && draft.externalShare !== false && <button type="button" disabled={busy} onClick={() => void shareExternally()}>TEXT / SHARE LINK</button>}
           <button type="button" className="primary-action" disabled={!recipient || busy} onClick={() => void sendToProfile()}>
             {busy ? "SENDING…" : "SEND TO PROFILE"}
           </button>

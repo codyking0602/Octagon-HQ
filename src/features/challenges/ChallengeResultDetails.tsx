@@ -219,7 +219,7 @@ export function challengeResultScoreLabel(challenge: PlayChallenge, result: Chal
     return total === null ? (score === null ? "DONE" : `${score}/100`) : String(total);
   }
   if (challenge.gameId === "higher-lower") return higherLowerScoreLabel(result);
-  if (challenge.gameId === "who-am-i") return score === null ? "DONE" : `${score}/100`;
+  if (["who-am-i", "millionaire", "average-fan", "sports-feud", "bar-trivia"].includes(challenge.gameId)) return score === null ? "DONE" : `${score}/100`;
   if (challenge.gameId === "gm-football" || challenge.gameId === "gm-nba") return score === null ? "DONE" : score.toFixed(1);
   return "DONE";
 }
@@ -270,6 +270,8 @@ function WavelengthDetails({ challenge, creatorName, responderName }: DetailProp
   function Path({ label, name, result }: { label: string; name: string; result: ChallengeJson }) {
     const row = record(result);
     const guesses = numbers(row?.guesses ?? null);
+    const rounds = Array.isArray(row?.rounds) ? row.rounds : [];
+    if (rounds.length) return <article className="challenge-detail-card"><header><span><small>{label}</small><strong>{name}</strong></span><b>{challengeResultScoreLabel(challenge, result)}</b></header>{rounds.map((entry, index) => { const game = record(entry); const path = numbers(game?.guesses ?? null); return <section key={index}><p>GAME {index + 1} · {String(game?.score ?? "—")}/100 · target {String(game?.target ?? "—")}</p><div className="challenge-number-path" aria-label={`${name} game ${index + 1} guess path`}>{path.map((guess, step) => <span key={step}><small>G{step + 1}</small><strong>{guess}</strong></span>)}</div></section>; })}</article>;
     return (
       <article className="challenge-detail-card">
         <header><span><small>{label}</small><strong>{name}</strong></span><b>{challengeResultScoreLabel(challenge, result)}</b></header>
@@ -621,6 +623,19 @@ interface DetailProps {
   nbaGmError?: string;
 }
 
+function TriviaChallengeDetails({ challenge, creatorName, responderName }: DetailProps) {
+  const setup = record(challenge.setup);
+  const game = challenge.gameId;
+  function Path({ name, result }: { name: string; result: ChallengeJson }) {
+    const row = record(result);
+    const stats = game === "millionaire" ? [["Questions correct", row?.completedQuestions], ["Final money", row?.finalMoney], ["Lifelines used", row?.lifelinesUsed]] : game === "average-fan" ? [["Board clears", row?.boardClears], ["Saves", row?.saves], ["Final outcome", row?.finalOutcome]] : game === "sports-feud" ? [["Main boards", row?.main], ["Fast Money", row?.fastMoney]] : [["Correct", row?.correctCount], ["Best streak", row?.bestStreak], ["Last Call wager", row?.wager]];
+    const answers = game === "average-fan" ? row?.resolved : game === "sports-feud" ? row?.fastMoneyResults : game === "millionaire" ? row?.actionHistory : row?.answers;
+    const questions = Array.isArray(setup?.run) ? setup.run : [];
+    return <article className="challenge-detail-card"><header><strong>{name}</strong><b>{challengeResultScoreLabel(challenge, result)}</b></header>{stats.map(([label, value]) => <p key={String(label)}>{String(label)}: {typeof value === "number" || typeof value === "string" ? String(value) : "—"}</p>)}{Array.isArray(answers) ? <details><summary>Answer history</summary>{answers.map((item, index) => { const a = record(item); const q = record(questions.find(entry => record(entry)?.id === a?.questionId) ?? null); const label = a?.prompt ?? q?.prompt ?? (game === "millionaire" ? a?.type : `Answer ${index + 1}`); const choice = a?.playerAnswer ?? a?.choice ?? a?.submittedText ?? a?.choiceId ?? a?.lifeline; return <p key={index}>{typeof label === "string" ? label : `Answer ${index + 1}`}{typeof choice === "string" ? ` · ${choice}` : ""}{typeof a?.correct === "boolean" ? (a.correct ? " ✓" : " ✕") : typeof a?.points === "number" ? ` · ${a.points} pts` : ""}</p>; })}</details> : null}</article>;
+  }
+  return <div className="challenge-detail-columns"><Path name={creatorName} result={challenge.creatorResult} /><Path name={responderName} result={challenge.responderResult} /></div>;
+}
+
 export function ChallengeResultDetails(props: DetailProps) {
   if (!props.challenge.responderResult) return null;
   if (props.challenge.gameId === "find-leader") return <FindLeaderDetails {...props} />;
@@ -634,5 +649,6 @@ export function ChallengeResultDetails(props: DetailProps) {
   if (props.challenge.gameId === "who-am-i") return <WhoAmIDetails {...props} />;
   if (props.challenge.gameId === "gm-football") return <FootballGmDetails {...props} />;
   if (props.challenge.gameId === "gm-nba") return <NbaGmDetails {...props} />;
+  if (["millionaire", "average-fan", "sports-feud", "bar-trivia"].includes(props.challenge.gameId)) return <TriviaChallengeDetails {...props} />;
   return null;
 }

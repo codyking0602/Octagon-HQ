@@ -56,3 +56,6 @@
 @media (min-width: 680px) {
   .identity-overlay { align-items: center; }
 }
+
+/* A profile challenge may prompt sign-in from a full-screen game. */
+body.millionaire-daily-active .identity-overlay, body.family-feud-prototype-active .identity-overlay { z-index: 110001; }

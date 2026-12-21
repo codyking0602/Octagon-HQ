@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { casualChallengeLeagueMatches, frozenRecord, useCasualProfileChallenge, type CasualChallengeScope } from "./casualProfileChallenge";
+import { CasualChallengeUnavailable } from "./CasualChallengeUnavailable";
 import {
   AVERAGE_FAN_PLAYABLE_GRADES,
   AVERAGE_FAN_NBA_FANS,
@@ -779,6 +781,7 @@ export function AverageFanGame({
   onExit,
   onRestart,
   onSettled,
+  onChallenge, challengeStatus,
   initialQuestion = null,
 }: {
   fan: AverageFanFan;
@@ -787,6 +790,8 @@ export function AverageFanGame({
   onExit: () => void;
   onRestart: () => void;
   onSettled?: (result: AverageFanSettledResult) => void;
+  onChallenge?: () => void;
+  challengeStatus?: string;
   initialQuestion?: AverageFanQuestion | null;
 }) {
   const { scale: stageScale, answerShift } = useAverageFanGameplayStageLayout();
@@ -1034,10 +1039,11 @@ export function AverageFanGame({
                 <div><b>{resolved.filter((item) => item.saved).length}</b><span>Saves</span></div>
                 <div><b>{finalMoney ? averageFanMoneyLabel(finalMoney) : "ENDED"}</b><span>Money run</span></div>
               </div>
-              <div className="average-fan-result-actions">
+              <div className={`average-fan-result-actions${onChallenge ? " average-fan-result-actions--challenge" : ""}`}>
+                {onChallenge ? <button type="button" onClick={onChallenge}>CHALLENGE SOMEONE</button> : null}
                 <button type="button" onClick={onRestart}>PLAY AGAIN</button>
-                <button type="button" onClick={onExit}>BACK TO HQ</button>
-              </div>
+                <button type="button" onClick={onExit}>{onChallenge ? "ALL GAMES" : "BACK TO HQ"}</button>
+              </div>{onChallenge ? <small role="status">{challengeStatus}</small> : null}
             </section>
           ) : null}
         </div>
@@ -1141,6 +1147,16 @@ export function AverageFanGame({
     </div>
   );}
 
+export function parseFrozenAverageFan(scope: CasualChallengeScope, value: unknown): { league: "ufc" | "nfl" | "cfb" | "nba"; board: AverageFanCasualBoard; fan: AverageFanFan } | null {
+  const setup = frozenRecord(value), board = frozenRecord(setup?.board);
+  if (!setup || !board || !casualChallengeLeagueMatches(scope, setup.league) || setup.league === "mlb" || board.sport !== setup.league || !Array.isArray(board.questions) || board.questions.length !== 8) return null;
+  const fans: readonly string[] = setup.league === "nba" ? AVERAGE_FAN_NBA_FANS : FAN_ORDER;
+  if (typeof setup.fan !== "string" || !fans.includes(setup.fan)) return null;
+  const validQuestion = (item: unknown) => { const q = frozenRecord(item); return q && q.sport === setup.league && typeof q.id === "string" && typeof q.prompt === "string" && typeof q.answer === "string" && Array.isArray(q.aliases); };
+  if (!board.questions.every(validQuestion) || !validQuestion(board.finalQuestion)) return null;
+  return setup as unknown as { league: "ufc" | "nfl" | "cfb" | "nba"; board: AverageFanCasualBoard; fan: AverageFanFan };
+}
+
 export default function AverageFanPrototypePage({ lockedSport, previewSeed, footballOnly = false }: { lockedSport?: "nba" | "ufc"; previewSeed?: string; footballOnly?: boolean } = {}) {
   useAverageFanScreenLock();
   const navigate = useNavigate();
@@ -1151,6 +1167,10 @@ export default function AverageFanPrototypePage({ lockedSport, previewSeed, foot
     ? requestedSport
     : "ufc"));
   const reviewGameplay = searchParams.get("screen") === "gameplay";
+  const challengeScope = lockedSport ?? (footballOnly ? "football" : "ufc");
+  const match = useCasualProfileChallenge("average-fan", challengeScope, Boolean(lockedSport || footballOnly) && !previewSeed && !reviewGameplay);
+  const frozen = parseFrozenAverageFan(challengeScope, match.setup);
+  const [settledResult, setSettledResult] = useState<AverageFanSettledResult | null>(null);
   const requestedFan = searchParams.get("fan") as AverageFanFan | null;
   const eligibleFans: readonly AverageFanFan[] = initialSport === "nba" ? AVERAGE_FAN_NBA_FANS : FAN_ORDER;
   const reviewFan = requestedFan && eligibleFans.includes(requestedFan) ? requestedFan : "cody";
@@ -1174,6 +1194,10 @@ export default function AverageFanPrototypePage({ lockedSport, previewSeed, foot
     ?? casualQuestions[0]!;
   const exitRoute = casualSport === "nba" ? "/nba" : casualSport === "ufc" ? "/play" : "/football";
 
+  if (match.code) {
+    if (!frozen) return <CasualChallengeUnavailable loading={match.loading} onBack={() => navigate(match.route.replace(/\/average-fan$/, ""))} />;
+    return <AverageFanGame key={match.code} fan={frozen.fan} questions={frozen.board.questions} finalQuestion={frozen.board.finalQuestion} onExit={() => navigate(exitRoute)} onRestart={() => navigate(match.route, { replace: true })} onSettled={match.submit} />;
+  }
   if (scene === "sport-select") {
     return (
       <SportSelector
@@ -1217,7 +1241,11 @@ export default function AverageFanPrototypePage({ lockedSport, previewSeed, foot
         finalQuestion={casualFinal}
         initialQuestion={reviewQuestionEnabled ? reviewQuestion : null}
         onExit={() => navigate(exitRoute)}
+        onSettled={setSettledResult}
+        onChallenge={match.canSend && settledResult ? () => void match.send(casualSport, "Average Fan", { board: activeBoard, fan: selectedFan }, settledResult) : undefined}
+        challengeStatus={match.status}
         onRestart={() => {
+          setSettledResult(null);
           setReviewQuestionEnabled(false);
           setGameKey((value) => value + 1);
           setScene("fan-select");

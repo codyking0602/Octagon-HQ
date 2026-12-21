@@ -49,10 +49,10 @@ describe("Football standalone challenge integration parity", () => {
     const games = playGamesForSport("football");
     const challengeGames = games.filter((game) => game.lineup.challengeEligible);
     expect(challengeGames.map((game) => game.id)).toEqual([
-      "gm-football",
-      "draft-room",
-      "wheel-football",
-      ...footballChallengeGames.map((game) => game.id),
+      "gm-football", "average-fan", "millionaire", "sports-feud",
+      "draft-room", "wheel-football",
+      ...footballChallengeGames.slice(0, 6).map((game) => game.id),
+      "bar-trivia", ...footballChallengeGames.slice(6).map((game) => game.id),
     ]);
 
     const draftRoom = playGameDefinition("draft-room", "football");
@@ -73,7 +73,7 @@ describe("Football standalone challenge integration parity", () => {
       reminderEligible: false,
     });
 
-    for (const game of challengeGames.filter((candidate) => !["draft-room", "wheel-football", "who-am-i"].includes(candidate.id))) {
+    for (const game of challengeGames.filter((candidate) => !["draft-room", "wheel-football", "who-am-i", "average-fan", "millionaire", "sports-feud", "bar-trivia"].includes(candidate.id))) {
       expect(game.lineup.supportedTypes).toContain("curated");
       expect(game.lineup.historyRecording).toBe("casual-and-challenge");
       expect(game.lineup.dailyEligible).toBe(false);

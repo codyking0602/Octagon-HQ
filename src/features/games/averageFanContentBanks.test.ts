@@ -700,6 +700,16 @@ describe("Average Fan durable content banks", () => {
     }
   });
 
+  it("requires the specific half-guard position rather than a general guard answer", () => {
+    const question = AVERAGE_FAN_CONTENT_BANKS.ufc.find((q) =>
+      q.id === "average-fan:ufc:iq:half-guard:short",
+    );
+    expect(question).toBeDefined();
+    expect(averageFanAnswersMatch(question!, "Half guard")).toBe(true);
+    expect(averageFanAnswersMatch(question!, "Guard")).toBe(false);
+    expect(averageFanAnswersMatch(question!, "Full guard")).toBe(false);
+  });
+
   it("keeps UFC division choices to real standard UFC weight classes", () => {
     const allowed = new Set([
       "Flyweight", "Bantamweight", "Featherweight", "Lightweight",
