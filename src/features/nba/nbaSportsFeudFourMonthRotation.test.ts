@@ -57,7 +57,8 @@ describe("NBA Sports Feud is Daily-only with a shared four-month no-repeat rotat
 
     const scene = readFileSync("src/features/play/FamilyFeudPrototypePage.tsx", "utf8");
     expect(scene).toContain("buildNbaSportsFeudDailyPack");
-    expect(scene).toContain("buildNbaSportsFeudPack(casualSeed)");
+    expect(scene).toContain("buildNbaSportsFeudCasualPack(casualSeed)");
+    expect(scene).not.toContain("buildNbaSportsFeudPack(casualSeed)");
     expect(scene).not.toContain("claimNbaCasualFeudPack");
     expect(scene).not.toContain("OWNER CASUAL PREVIEW");
 

@@ -1,3 +1,4 @@
+import { PREMIER_SPORTS_FEUD_RETIRED_IDS } from "./premierEditorialRetirements";
 import { isPremierWeeklyVersionFor } from "../../../supabase/functions/daily-challenge-runtime/premierWeeklyIdentity";
 import {
   FAMILY_FEUD_BOARD_ANSWER_COUNT,
@@ -296,7 +297,7 @@ export function buildApprovedSportsFeudWeeklySetup(
     || approved.fast.length !== FAMILY_FEUD_FAST_MONEY_QUESTION_COUNT
     || approved.pack.mainBoards.some((question, index) => approved.main[index] !== question.id)
     || approved.pack.fastMoney.some((question, index) => approved.fast[index] !== question.id)
-    || [...approved.main, ...approved.fast].some((id) => !id.startsWith(`${league}-`))) {
+    || [...approved.main, ...approved.fast].some((id) => !id.startsWith(`${league}-`) || PREMIER_SPORTS_FEUD_RETIRED_IDS.has(id))) {
     throw new Error("Sports Feud Premier Weekly descriptor or content binding is invalid.");
   }
   const entities = new Map(approved.pack.entities.map((entity) => [entity.id, entity]));

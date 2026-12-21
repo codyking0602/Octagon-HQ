@@ -1,4 +1,5 @@
 import type { FamilyFeudEntity, FamilyFeudEntityKind, FamilyFeudPack, FamilyFeudQuestion } from "../games/familyFeudEngine";
+import { PREMIER_SPORTS_FEUD_RETIRED_IDS } from "../play/premierEditorialRetirements";
 import { assertFamilyFeudPack, normalizeFamilyFeudInput } from "../games/familyFeudEngine";
 import { NBA_SPORTS_FEUD_MAIN_ADDITIONS, NBA_SPORTS_FEUD_FAST_ADDITIONS } from "./nbaSportsFeudExpansion";
 import { NBA_SPORTS_FEUD_MAIN_ROUND2, NBA_SPORTS_FEUD_FAST_ROUND2 } from "./nbaSportsFeudExpansionRound2";
@@ -1982,4 +1983,11 @@ export function buildNbaSportsFeudPack(
   };
   assertFamilyFeudPack(pack);
   return pack;
+}
+
+/** Excludes editor-retired topics only for new Casual attempts. */
+export function buildNbaSportsFeudCasualPack(seed: string): FamilyFeudPack {
+  const retired = new Set([...PREMIER_SPORTS_FEUD_RETIRED_IDS]
+    .filter(id => id.startsWith("nba-feud-")).map(id=>id.slice("nba-feud-".length)));
+  return buildNbaSportsFeudPack(seed, {main:retired,fast:retired});
 }

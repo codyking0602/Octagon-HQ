@@ -1,3 +1,4 @@
+import { PREMIER_SPORTS_FEUD_RETIRED_IDS } from "./premierEditorialRetirements";
 import { planUfcFeudV2Appearance } from "./ufcSportsFeudV2FutureSelection";
 import {
   UFC_V2_APPROVED_MAIN_IDS, UFC_V2_APPROVED_FAST_IDS,
@@ -614,6 +615,7 @@ export function buildSportsFeudCasualPack(domain: SportsFeudBankDomain, seed: st
     const sorted = [...questions].sort((a, b) => stableHash(seed + "|" + a.id) - stableHash(seed + "|" + b.id) || a.id.localeCompare(b.id));
     const result: SportsFeudAuthoredQuestion[] = [];
     for (const q of sorted) {
+      if (PREMIER_SPORTS_FEUD_RETIRED_IDS.has(q.id)) continue;
       const family = domain === "ufc" && q.id.startsWith("ufc-v2") ? ufcFeudSemanticFamily(q) : q.collisionGroup ?? q.category;
       if (used.has(family)) continue;
       used.add(family); result.push(q);
