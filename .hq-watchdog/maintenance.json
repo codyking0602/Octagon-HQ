@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-16T12:00",
-  "observed_at": "2026-12-16T12:04:19-06:00",
-  "outcome": "completed",
-  "evidence": "Main c9818cc2fc90d3dbc48bc75b0530285d55c73eef; watchdog 49865148402/job 153660197846 verified frontend/backend, NBA, DB/schedulers, both Football releases and portraits, rankings, Picks, notifications. Daily recovery dispatched by watchdog; no competing retry. Football completion receipt Dec 15 completed. Three separate editorial receipt incidents remain; no active maintenance PR. Restored missing maintenance heartbeat #2745; independent closure pending.",
+  "scheduled_slot": "2026-12-20T18:00",
+  "observed_at": "2026-12-21T02:56:40.069Z",
+  "outcome": "blocked",
+  "evidence": "Main 5828a92738de5a0157a4178c58caafa11aea404c; scheduled workflow lookup returned no runs on current head; open watchdog issues inspected, current domain health unverified. Live DB 144231571 B, history 39034880 B, latest success 2026-12-21 02:56 UTC; jobs 2/4/5 active, retention absent. Precise retention handoff #2759 comment 7900072452. Dec15 Football receipt completed; no new editorial work. No production writes or billing changes; quota readings unavailable.",
   "active_repair": null,
   "incidents": [
     {
@@ -56,6 +56,19 @@
       ],
       "last_notified_fingerprint": null,
       "last_observed_state": "open; current heartbeat restored pending independent watchdog closure"
+    },
+    {
+      "issue_number": 2759,
+      "domain": "scheduler-retention",
+      "fingerprint": "native-retention-job-absent",
+      "attempts": [
+        {
+          "at": "2026-12-21T02:56:40.069Z",
+          "evidence": "Read-only live cron inventory and size; engineering handoff comment 7900072452"
+        }
+      ],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "open; native retention not installed; compaction complete"
     }
   ]
 }
