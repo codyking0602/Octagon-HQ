@@ -6,6 +6,7 @@ on:
       - ".github/workflows/verify-generalized-daily-backend.yml"
       - "scripts/bundle-daily-challenge-runtime.mjs"
       - "scripts/verify-generalized-daily-concurrency.sh"
+      - "scripts/premier-weekly-edge*.ts"
       - "src/features/play/dailyRuntimeBundle.ts"
       - "src/features/play/todaysChallengeRuntime.ts"
       - "src/features/play/todaysChallengeRuntime.test.ts"
@@ -309,6 +310,19 @@ jobs:
       - name: Execute weekly championship recap proof
         shell: bash
         run: psql "$DB_URL" --set ON_ERROR_STOP=on --file supabase/tests/daily_challenge_weekly_recap.sql
+
+      - name: Verify Premier authenticated Edge lifecycle on disposable local stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          export RUN_PREMIER_EDGE_CI=1
+          export LOCAL_SUPABASE_URL=http://127.0.0.1:54321
+          local_status=$(supabase status -o env)
+          export LOCAL_SUPABASE_ANON_KEY=$(printf '%s\n' "$local_status" | sed -n 's/^ANON_KEY=//p' | tr -d '"')
+          export LOCAL_SUPABASE_SERVICE_KEY=$(printf '%s\n' "$local_status" | sed -n 's/^SERVICE_ROLE_KEY=//p' | tr -d '"')
+          test -n "$LOCAL_SUPABASE_ANON_KEY"
+          test -n "$LOCAL_SUPABASE_SERVICE_KEY"
+          npx vitest run --config scripts/premier-weekly-edge.vitest.config.ts --reporter=dot
 
       - name: Execute realistic legacy-data migration and idempotency proof
         shell: bash
