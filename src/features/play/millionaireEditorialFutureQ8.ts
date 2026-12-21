@@ -85,9 +85,9 @@ export const MILLIONAIRE_FUTURE_Q8_REWRITES: Record<string, MillionaireFutureRew
   ),
   "cfb:0:7": q8(
     "millionaire-cfb-future-2007-fiesta-rabb-q8", "bowl-iconic-play",
-    "Who scored Boise State's tying touchdown on the hook-and-lateral in the final seconds of the 2007 Fiesta Bowl?",
+    "Who scored Boise State's touchdown on the hook-and-lateral in the final seconds of the 2007 Fiesta Bowl?",
     ["Jerard Rabb", "Drisan James", "Ian Johnson", "Jared Zabransky"], "Jerard Rabb",
-    "On fourth-and-18 while Boise State trailed Oklahoma 35–28 in the January 2007 Fiesta Bowl, Jared Zabransky threw to Drisan James, who lateraled to Jerard Rabb. Rabb completed the 50-yard tying touchdown with seven seconds left before Boise State won 43–42 in overtime.",
+    "On fourth-and-18 while Boise State trailed Oklahoma 35–28 in the January 2007 Fiesta Bowl, Jared Zabransky threw to Drisan James, who lateraled to Jerard Rabb. Rabb finished the 50-yard play with seven seconds left. The extra point tied the game at 35, and Boise State won 43–42 in overtime.",
     { authority: "College Football Hall of Fame", url: "https://www.cfbhall.com/news-and-happenings/blog/greatest-moments-in-college-football-boise-state-vs-oklahoma-2007-fiesta-bowl-game/", supportingDetail: "Hall history traces the 4th-and-18 hook-and-lateral from James to Rabb and his touchdown." },
   ),
   "cfb:1:7": q8(

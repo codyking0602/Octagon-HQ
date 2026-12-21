@@ -221,7 +221,7 @@ export const MILLIONAIRE_FUTURE_TARGETED_REWRITES: Record<string, MillionaireFut
     prompt: "Which school won the 2005 season's national title in the January 2006 Rose Bowl?",
     choices: ["Texas", "USC", "Penn State", "Ohio State"], answer: "Texas",
     statSheet: "The game ended 41–38 after a famous fourth-down touchdown run.",
-    explanation: "Texas defeated USC 41–38 in the January 4, 2006 Rose Bowl for the 2005-season national championship. Quarterback Vince Young scored on an eight-yard fourth-and-five run with 19 seconds remaining and added the decisive two-point conversion.",
+    explanation: "Texas defeated USC 41–38 in the January 4, 2006 Rose Bowl for the 2005-season national championship. Vince Young put Texas ahead with an eight-yard touchdown run on fourth-and-five with 19 seconds left. His two-point conversion made the final margin three.",
     evidence: [{ authority: "Texas Athletics", url: "https://texaslonghorns.com/sports/2013/7/21/FB_0721132407", supportingDetail: "The school documents Texas defeating USC in the January 4, 2006 Rose Bowl national-title game." }],
   },
   "cfb:2:0": {
