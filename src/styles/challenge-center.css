@@ -221,7 +221,8 @@
 .challenge-overlay {
   position: fixed;
   inset: 0;
-  z-index: 20000;
+  /* Body portal must sit above Millionaire and Sports Feud full-screen stages. */
+  z-index: 110000;
   display: grid;
   place-items: center;
   padding: 18px;

@@ -3798,3 +3798,7 @@ button.average-fan-help-button {
     font-size: 10px;
   }
 }
+
+.average-fan-result-actions--challenge { width: min(740px, 100%); display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+.average-fan-result-actions--challenge button { padding: 7px 9px; min-width: 0; font-size: 15px; }
+.average-fan-result-actions--challenge button:first-child { border-color: #f5d28a; }

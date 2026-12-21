@@ -33,6 +33,7 @@ export function useCasualProfileChallenge(game: CasualChallengeGame, scope: Casu
   const row = code ? provider?.getChallenge(code) : null;
   const challenge = row && row.gameId === game && row.gameVersion === version
     && row.recipientId === provider?.activeProfile?.id && !row.declinedAt
+    && Date.parse(row.expiresAt) > Date.now()
     && !row.hiddenFor.includes(row.recipientId) ? row : null;
   const [status, setStatus] = useState("");
   const submittedCode = useRef("");
@@ -52,7 +53,7 @@ export function useCasualProfileChallenge(game: CasualChallengeGame, scope: Casu
       setup: asChallengeJson({ ...setup, league }), creatorResult: asChallengeJson(result),
       shareTitle: `${league.toUpperCase()} ${gameTitle} Challenge`,
       shareText: "Play the same game and beat my score.",
-      shareUrl: footballChallengeUrl(route, {}),
+      shareUrl: footballChallengeUrl(route, {}), externalShare: false,
     }));
   }
   return { route, code: rawCode, challenge, setup: frozenRecord(challenge?.setup),

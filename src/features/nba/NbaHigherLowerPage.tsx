@@ -163,9 +163,8 @@ export default function NbaHigherLowerPage() {
     if (daily) {
       const preview = createNbaHigherLowerDailyPreview(chicagoDay());
       reset(preview.board, preview.identity);
-    } else if (match.code && board) {
-      reset(board, null);
     } else {
+      if (match.code) navigate("/nba/higher-lower", { replace: true });
       const next = createNbaHigherLowerRun();
       reset(next.board, next.identity);
     }

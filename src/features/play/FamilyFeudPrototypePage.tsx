@@ -19,6 +19,7 @@ import {
   FAMILY_FEUD_FAST_MONEY_RAW_MAX,
   FAMILY_FEUD_STRIKES_PER_BOARD,
   createFamilyFeudState,
+  assertFamilyFeudPack,
   familyFeudMainBoardScore,
   familyFeudScore,
   submitFamilyFeudFastMoneyAnswer,
@@ -152,6 +153,8 @@ export function parseFrozenSportsFeud(scope: PrototypeScope, value: unknown): Fr
   const setup = frozenRecord(value), pack = frozenRecord(setup?.pack);
   if (!setup || !pack || !casualChallengeLeagueMatches(scope, setup.league) || setup.league === "mlb" || pack.sport !== scope || typeof pack.id !== "string" || !Array.isArray(pack.entities) || !Array.isArray(pack.mainBoards) || pack.mainBoards.length !== 2 || !Array.isArray(pack.fastMoney) || pack.fastMoney.length !== 5) return null;
   if (![...pack.mainBoards, ...pack.fastMoney].every(item => { const q = frozenRecord(item); return q && typeof q.id === "string" && typeof q.prompt === "string" && Array.isArray(q.candidateIds) && Array.isArray(q.answers); })) return null;
+  if (scope !== "nba" && !String(pack.id).startsWith(`sports-feud-casual:${setup.league}:`)) return null;
+  try { assertFamilyFeudPack(pack as unknown as FamilyFeudPack); } catch { return null; }
   return setup as unknown as FrozenSportsFeud;
 }
 
@@ -838,7 +841,7 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague, match
       ) : null}
 
       {scene === "result" ? (
-        <section className="feud-result">
+        <section className={`feud-result${match.canSend ? " feud-result--challenge" : ""}`}>
           <Brand compact />
           <span className="feud-result__eyebrow">FINAL RESULT</span>
           <div className="feud-result__score">
@@ -859,8 +862,8 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague, match
           </div>
           {match.canSend && casualLeague ? <button className="feud-primary-button" type="button" onClick={() => void match.send(casualLeague, "Sports Feud", { pack }, challengeResult())}>CHALLENGE SOMEONE</button> : null}
           <button className={match.canSend ? "feud-secondary-button" : "feud-primary-button"} type="button" onClick={frozen ? () => navigate(match.route, { replace: true }) : startGame}>PLAY AGAIN</button>
-          <button className="feud-secondary-button" type="button" onClick={() => navigate(exitRoute)}>ALL GAMES</button>
-          {match.canSend ? <small role="status">{match.status}</small> : null}
+          <button className="feud-secondary-button" type="button" onClick={() => navigate(exitRoute)}>{casualLeague ? "ALL GAMES" : "EXIT TO HQ"}</button>
+          {match.canSend ? <small className="feud-result__status" role="status">{match.status}</small> : null}
         </section>
       ) : null}
     </main>

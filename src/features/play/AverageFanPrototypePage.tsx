@@ -1039,10 +1039,10 @@ export function AverageFanGame({
                 <div><b>{resolved.filter((item) => item.saved).length}</b><span>Saves</span></div>
                 <div><b>{finalMoney ? averageFanMoneyLabel(finalMoney) : "ENDED"}</b><span>Money run</span></div>
               </div>
-              <div className="average-fan-result-actions">
+              <div className={`average-fan-result-actions${onChallenge ? " average-fan-result-actions--challenge" : ""}`}>
                 {onChallenge ? <button type="button" onClick={onChallenge}>CHALLENGE SOMEONE</button> : null}
                 <button type="button" onClick={onRestart}>PLAY AGAIN</button>
-                <button type="button" onClick={onExit}>ALL GAMES</button>
+                <button type="button" onClick={onExit}>{onChallenge ? "ALL GAMES" : "BACK TO HQ"}</button>
               </div>{onChallenge ? <small role="status">{challengeStatus}</small> : null}
             </section>
           ) : null}

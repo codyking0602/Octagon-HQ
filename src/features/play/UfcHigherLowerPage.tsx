@@ -48,7 +48,7 @@ export default function UfcHigherLowerPage() {
     if (!storedBoard) return;
     if (timer.current) clearTimeout(timer.current);
     setBoard(storedBoard); setIndex(0); setAnswers([]); setRevealed(null); setFinished(false);
-  }, [storedBoard]);
+  }, [match.challenge?.code]);
   useEffect(() => {
     if (!board || finished) return;
     elapsed.current = 0;

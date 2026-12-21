@@ -2979,3 +2979,9 @@ body.family-feud-prototype-active {
   font-weight: 800;
   cursor: pointer;
 }
+
+/* Three result actions must fit even on shorter phones. */
+.feud-result--challenge { overflow-y: auto; justify-content: safe center; }
+.feud-result--challenge > * { flex-shrink: 0; }
+.feud-result--challenge .feud-secondary-button { margin-top: 5px; min-height: 40px; }
+.feud-result--challenge .feud-result__status:empty { display: none; }
