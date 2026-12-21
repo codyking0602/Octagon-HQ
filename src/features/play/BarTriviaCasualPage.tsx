@@ -3,6 +3,8 @@ import { NBA_BAR_TRIVIA_QUESTION_BANK } from "../nba/nbaBarTriviaQuestionBank";
 import { NBA_BAR_TRIVIA_CURRENT_EVENTS } from "../nba/nbaBarTriviaCurrentEvents";
 import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { casualChallengeLeagueMatches, frozenRecord, useCasualProfileChallenge } from "./casualProfileChallenge";
+import { CasualChallengeUnavailable } from "./CasualChallengeUnavailable";
 import {
   BAR_TRIVIA_MAX_WAGER,
   BAR_TRIVIA_RECENT_MEMORY_SIZE,
@@ -67,25 +69,44 @@ function buildRun(league: BarTriviaLeague) {
   });
 }
 
-export default function BarTriviaCasualPage({
-  scope,
-  runOverride,
-  doubleRoundOverride,
-  onSettled,
-  resultActions,
-  ownerNote,
-}: {
+type BarTriviaCasualProps = {
   scope: BarTriviaScope;
   runOverride?: readonly BarTriviaQuestion[];
   doubleRoundOverride?: BarTriviaDoubleRound;
   onSettled?: (result: BarTriviaSettledResult) => void;
   resultActions?: ReactNode;
   ownerNote?: string | null;
-}) {
+};
+
+type FrozenBarTrivia = { league: BarTriviaLeague; run: readonly BarTriviaQuestion[]; doubleRound: BarTriviaDoubleRound };
+export function parseFrozenBarTrivia(scope: BarTriviaScope, value: unknown): FrozenBarTrivia | null {
+  const setup = frozenRecord(value);
+  if (!setup || !casualChallengeLeagueMatches(scope, setup.league) || !Array.isArray(setup.run) || setup.run.length !== 10
+    || !["round1", "round2", "round3"].includes(String(setup.doubleRound))) return null;
+  if (!setup.run.every((item, index) => { const q = frozenRecord(item); return q && q.league === setup.league && typeof q.id === "string" && typeof q.prompt === "string" && Array.isArray(q.choices) && q.choices.length === 4 && typeof q.answer === "string" && q.choices.includes(q.answer) && q.round === (index === 9 ? "last-call" : `round${Math.floor(index / 3) + 1}`); })) return null;
+  return setup as unknown as FrozenBarTrivia;
+}
+
+export default function BarTriviaCasualPage(props: BarTriviaCasualProps) {
+  const navigate = useNavigate();
+  const match = useCasualProfileChallenge("bar-trivia", props.scope, props.ownerNote === null && !props.runOverride && !props.onSettled);
+  const frozen = parseFrozenBarTrivia(props.scope, match.setup);
+  if (match.code && !frozen) return <CasualChallengeUnavailable loading={match.loading} onBack={() => navigate(match.route.replace(/\/bar-trivia$/, ""))} />;
+  return <BarTriviaExperience key={match.code || "casual"} {...props} match={match} frozen={frozen} />;
+}
+
+function BarTriviaExperience({
+  scope,
+  runOverride,
+  doubleRoundOverride,
+  onSettled,
+  resultActions,
+  ownerNote, match, frozen,
+}: BarTriviaCasualProps & { match: ReturnType<typeof useCasualProfileChallenge>; frozen: FrozenBarTrivia | null }) {
   const navigate = useNavigate();
   const fixedLeague: BarTriviaLeague | null = scope === "ufc" ? "ufc" : scope === "mlb" ? "mlb" : scope === "nba" ? "nba" : null;
-  const [league, setLeague] = useState<BarTriviaLeague | null>(fixedLeague);
-  const [scene, setScene] = useState<BarTriviaScene>(scope === "football" ? "league" : "intro");
+  const [league, setLeague] = useState<BarTriviaLeague | null>(frozen?.league ?? fixedLeague);
+  const [scene, setScene] = useState<BarTriviaScene>(scope === "football" && !frozen ? "league" : "intro");
   const [run, setRun] = useState<readonly BarTriviaQuestion[]>([]);
   const [state, setState] = useState<BarTriviaState>(() => createBarTriviaState());
   const [lastResult, setLastResult] = useState<BarTriviaAnswerResult | null>(null);
@@ -112,10 +133,10 @@ export default function BarTriviaCasualPage({
   function startGame() {
     if (!league) return;
     if (league === "mlb" && !runOverride) return;
-    const nextRun = runOverride ?? buildRun(league);
-    if (!runOverride) rememberQuestionIds(league, nextRun.map((item) => item.id));
+    const nextRun = frozen?.run ?? runOverride ?? buildRun(league);
+    if (!runOverride && !frozen) rememberQuestionIds(league, nextRun.map((item) => item.id));
     setRun(nextRun);
-    setState(createBarTriviaState(doubleRoundOverride ?? pickBarTriviaDoubleRound()));
+    setState(createBarTriviaState(frozen?.doubleRound ?? doubleRoundOverride ?? pickBarTriviaDoubleRound()));
     setLastResult(null);
     setWagerDraft(BAR_TRIVIA_MAX_WAGER);
     setSettled(false);
@@ -136,7 +157,7 @@ export default function BarTriviaCasualPage({
     if (state.complete) {
       if (!settled) {
         setSettled(true);
-        onSettled?.({
+        const result: BarTriviaSettledResult = {
           score: state.score,
           rawScore: state.rawScore,
           correctCount: state.correctCount,
@@ -144,7 +165,9 @@ export default function BarTriviaCasualPage({
           wager: state.wager ?? 0,
           doubleRound: state.doubleRound,
           answers: state.answers,
-        });
+        };
+        onSettled?.(result);
+        match.submit(result);
       }
       setScene("result");
       return;
@@ -175,6 +198,10 @@ export default function BarTriviaCasualPage({
     setScene("league");
   }
 
+  function challengeSomeone() {
+    if (!league || !state.complete) return;
+    void match.send(league, "Bar Trivia", { run, doubleRound: state.doubleRound }, { score: state.score, rawScore: state.rawScore, correctCount: state.correctCount, bestStreak: state.bestStreak, wager: state.wager ?? 0, doubleRound: state.doubleRound, answers: state.answers } as BarTriviaSettledResult);
+  }
   return (
     <BarTriviaGameView
       scope={scope}
@@ -193,9 +220,14 @@ export default function BarTriviaCasualPage({
       onAdvance={advance}
       onWagerChange={setWagerDraft}
       onLockWager={lockWager}
-      onPlayAgain={onSettled ? undefined : startGame}
-      onChangeLeague={scope === "football" ? changeLeague : undefined}
-      resultActions={resultActions}
+      onPlayAgain={onSettled ? undefined : frozen ? () => navigate(match.route, { replace: true }) : startGame}
+      onChangeLeague={scope === "football" && !frozen ? changeLeague : undefined}
+      resultActions={resultActions ?? (match.canSend ? <>
+        <button className="bar-trivia__primary" type="button" onClick={challengeSomeone}>CHALLENGE SOMEONE</button>
+        <button className="bar-trivia__secondary" type="button" onClick={startGame}>PLAY AGAIN</button>
+        <button className="bar-trivia__text-button" type="button" onClick={() => navigate(backRoute)}>ALL GAMES</button>
+        <small role="status">{match.status}</small>
+      </> : undefined)}
       ownerNote={ownerNote === undefined ? "Owner-only Casual preview. No Daily result, streak, or leaderboard write." : ownerNote}
     />
   );

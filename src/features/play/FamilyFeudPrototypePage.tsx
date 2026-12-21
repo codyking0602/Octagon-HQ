@@ -8,6 +8,8 @@ import type { CSSProperties, FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
+import { casualChallengeLeagueMatches, frozenRecord, useCasualProfileChallenge } from "./casualProfileChallenge";
+import { CasualChallengeUnavailable } from "./CasualChallengeUnavailable";
 import {
   FAMILY_FEUD_BOARD_ANSWER_COUNT,
   FAMILY_FEUD_FAST_MONEY_TIME_MS,
@@ -22,6 +24,7 @@ import {
   submitFamilyFeudFastMoneyAnswer,
   submitFamilyFeudMainAnswer,
   timeoutFamilyFeudFastMoney,
+  type FamilyFeudPack,
   type FamilyFeudOutcome,
   type FamilyFeudRankedAnswer,
   type FamilyFeudState,
@@ -144,7 +147,15 @@ function FastMoneyHost({ asset }: { asset: string }) {
   );
 }
 
-function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague }: FamilyFeudPrototypePageProps) {
+type FrozenSportsFeud = { league: "ufc" | "nfl" | "cfb" | "nba"; pack: FamilyFeudPack };
+export function parseFrozenSportsFeud(scope: PrototypeScope, value: unknown): FrozenSportsFeud | null {
+  const setup = frozenRecord(value), pack = frozenRecord(setup?.pack);
+  if (!setup || !pack || !casualChallengeLeagueMatches(scope, setup.league) || setup.league === "mlb" || pack.sport !== scope || typeof pack.id !== "string" || !Array.isArray(pack.entities) || !Array.isArray(pack.mainBoards) || pack.mainBoards.length !== 2 || !Array.isArray(pack.fastMoney) || pack.fastMoney.length !== 5) return null;
+  if (![...pack.mainBoards, ...pack.fastMoney].every(item => { const q = frozenRecord(item); return q && typeof q.id === "string" && typeof q.prompt === "string" && Array.isArray(q.candidateIds) && Array.isArray(q.answers); })) return null;
+  return setup as unknown as FrozenSportsFeud;
+}
+
+function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague, match, frozen }: FamilyFeudPrototypePageProps & { match: ReturnType<typeof useCasualProfileChallenge>; frozen: FrozenSportsFeud | null }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   // Owner-only preview until NBA officially joins the Daily publication schedule.
@@ -155,13 +166,14 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague }: Fam
   const [nbaHostIndex, setNbaHostIndex] = useState(0);
   const [casualSeed, setCasualSeed] = useState(() => createReplaySeed("sports-feud"));
   const pack = useMemo(() => {
+    if (frozen) return frozen.pack;
     if (casualLeague === "nba") return buildNbaSportsFeudCasualPack(casualSeed);
     if (casualLeague) return buildSportsFeudCasualPack(casualLeague, casualSeed);
     if (scope === "nba") return buildNbaSportsFeudDailyPack(nbaDailyAppearance);
     if (!qaReplayDay) return familyFeudPrototypePack(scope);
     if (scope !== "ufc") throw new Error("Sports Feud QA replay is currently UFC-only.");
     return buildSportsFeudPack("ufc", qaReplayDay);
-  }, [qaReplayDay, scope, nbaDailyAppearance, casualLeague, casualSeed]);
+  }, [qaReplayDay, scope, nbaDailyAppearance, casualLeague, casualSeed, frozen?.pack]);
   const [state, setState] = useState<FamilyFeudState>(() => createFamilyFeudState());
   const [scene, setScene] = useState<PrototypeScene>("intro");
   const [answer, setAnswer] = useState("");
@@ -191,6 +203,8 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague }: Fam
     ? nbaSportsFeudHostAsset(nbaHostIndex)
     : sportsFeudHostAsset(hostSport);
   const score = familyFeudScore(pack, state);
+  const challengeResult = () => ({ score: score.hq, main: score.main, fastMoney: score.fastMoney, mainBoards: state.mainBoards, fastMoneyResults: state.fastMoneyResults });
+  useEffect(() => { if (state.phase === "complete") match.submit(challengeResult()); }, [state.phase, match.challenge?.code]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -387,7 +401,7 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague }: Fam
   }
 
   function startGame() {
-    if (casualLeague) setCasualSeed(createReplaySeed("sports-feud"));
+    if (casualLeague && !frozen) setCasualSeed(createReplaySeed("sports-feud"));
     if (scope === "nba") setNbaHostIndex(nextNbaHostIndex());
     setState(createFamilyFeudState());
     setDisplayBoardIndex(0);
@@ -843,8 +857,10 @@ function FamilyFeudPrototypeExperience({ scope, qaReplayDay, casualLeague }: Fam
             <p><span>MAIN BOARDS</span><strong>{score.main}/{FAMILY_FEUD_MAIN_RAW_MAX}</strong></p>
             <p><span>FAST MONEY</span><strong>{score.fastMoney}/{FAMILY_FEUD_FAST_MONEY_RAW_MAX}</strong></p>
           </div>
-          <button className="feud-primary-button" type="button" onClick={startGame}>{"PLAY AGAIN"}</button>
-          <button className="feud-secondary-button" type="button" onClick={() => navigate(exitRoute)}>EXIT TO HQ</button>
+          {match.canSend && casualLeague ? <button className="feud-primary-button" type="button" onClick={() => void match.send(casualLeague, "Sports Feud", { pack }, challengeResult())}>CHALLENGE SOMEONE</button> : null}
+          <button className={match.canSend ? "feud-secondary-button" : "feud-primary-button"} type="button" onClick={frozen ? () => navigate(match.route, { replace: true }) : startGame}>PLAY AGAIN</button>
+          <button className="feud-secondary-button" type="button" onClick={() => navigate(exitRoute)}>ALL GAMES</button>
+          {match.canSend ? <small role="status">{match.status}</small> : null}
         </section>
       ) : null}
     </main>
@@ -861,12 +877,15 @@ export default function FamilyFeudPrototypePage({ scope, qaReplayDay, publicCasu
   const [league, setLeague] = useState<"nfl" | "cfb" | null>(null);
   const navigate = useNavigate();
   const casual = publicCasual && !qaReplayDay && params.get("mode") !== "daily";
+  const match = useCasualProfileChallenge("sports-feud", scope, casual);
+  const frozen = parseFrozenSportsFeud(scope, match.setup);
   if (!identity.ready) return null;
   if (!casual && !isFamilyFeudPrototypeOwner(identity.profile)) {
     return <Navigate to={exitRoute} replace />;
   }
 
-  if (casual && scope === "football" && !league) return (
+  if (match.code && !frozen) return <CasualChallengeUnavailable loading={match.loading} onBack={() => navigate(exitRoute)} />;
+  if (casual && scope === "football" && !league && !frozen) return (
     <section className="play-landing-library" aria-label="Sports Feud league">
       <h2>Sports Feud</h2><p>Choose your league.</p>
       <div className="play-landing-library__grid">
@@ -875,6 +894,6 @@ export default function FamilyFeudPrototypePage({ scope, qaReplayDay, publicCasu
       </div><button type="button" onClick={() => navigate(exitRoute)}>Back to games</button>
     </section>
   );
-  const casualLeague = casual ? (scope === "football" ? league ?? undefined : scope) : undefined;
-  return <FamilyFeudPrototypeExperience scope={scope} qaReplayDay={qaReplayDay} casualLeague={casualLeague} />;
+  const casualLeague = frozen?.league ?? (casual ? (scope === "football" ? league ?? undefined : scope) : undefined);
+  return <FamilyFeudPrototypeExperience key={match.code || "casual"} scope={scope} qaReplayDay={qaReplayDay} casualLeague={casualLeague} match={match} frozen={frozen} />;
 }

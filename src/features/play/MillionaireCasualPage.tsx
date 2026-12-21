@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useIdentity } from "../identity/IdentityProvider";
+import { casualChallengeLeagueMatches, frozenRecord, useCasualProfileChallenge } from "./casualProfileChallenge";
+import { CasualChallengeUnavailable } from "./CasualChallengeUnavailable";
 import { canPreviewNbaWhoAmI } from "../nba/NbaWhoAmIOwnerGate";
 import { createNbaMillionaireRun } from "../nba/nbaMillionaireBank";
 import { createReplaySeed, loadLineupHistory, replayLineupIdentity, rememberLineup, recordLineupCompletion } from "./lineupModel";
@@ -216,6 +218,7 @@ function MillionaireGame({
   onReplay,
   nbaHostNumber,
   casual = false,
+  onChallenge, challengeStatus,
 }: {
   league: MillionaireLeague;
   onBack: () => void;
@@ -225,7 +228,10 @@ function MillionaireGame({
   onReplay?: () => void;
   nbaHostNumber?: number | null;
   casual?: boolean;
+  onChallenge?: (run: MillionaireRun, result: MillionaireCasualSettledResult) => void;
+  challengeStatus?: string;
 }) {
+  const settledResult = useRef<MillionaireCasualSettledResult | null>(null);
   const run = useMemo(() => runOverride ?? millionaireCasualRun(league), [league, runOverride]);
   const [gameState, setGameState] = useState<MillionaireState>(() => createMillionaireState(run));
   const [timeRemainingMs, setTimeRemainingMs] = useState(MILLIONAIRE_TIME_BANK_MS);
@@ -275,7 +281,7 @@ function MillionaireGame({
 
   function emitSettled(nextState: MillionaireState) {
     if (nextState.status === "playing") return;
-    onSettled?.({
+    const result: MillionaireCasualSettledResult = {
       outcome: nextState.status,
       finalMoney: nextState.finalMoney ?? 0,
       score: nextState.score,
@@ -284,7 +290,9 @@ function MillionaireGame({
       lifelinesUsed: Object.values(nextState.lifelinesUsed).filter(Boolean).length,
       timeRemainingMs: Math.max(0, Math.floor(timeRemainingMs)),
       actionHistory: actionHistoryRef.current.map((action) => ({ ...action })),
-    });
+    };
+    settledResult.current = result;
+    onSettled?.(result);
   }
 
   function settleAfterReveal(result: MillionaireTransitionResult) {
@@ -466,7 +474,7 @@ function MillionaireGame({
           <span>{gameState.status === "won" ? "MILLIONAIRE" : "YOU LEAVE WITH"}</span><strong>{millionaireMoneyLabel(gameState.finalMoney ?? 0)}</strong>
           <div className="millionaire-results__score"><b>{gameState.score}</b><small>PTS</small></div>
           <dl><div><dt>Questions correct</dt><dd>{gameState.completedQuestions} / 8</dd></div><div><dt>Millionaire run</dt><dd>{gameState.firstMissQuestionIndex === null ? (gameState.status === "won" ? "Cleared" : "Walked away") : `Ended Q${gameState.firstMissQuestionIndex + 1}`}</dd></div><div><dt>Lifelines used</dt><dd>{usedLifelines}{usedLifelines ? ` (-${usedLifelines * 2})` : ""}</dd></div><div><dt>Time remaining</dt><dd>{millionaireTimeLabel(timeRemainingMs)}</dd></div></dl>
-          <div className="millionaire-results__actions"><button type="button" className="is-primary" onClick={restart}>PLAY AGAIN</button>{onChangeLeague ? <button type="button" onClick={onChangeLeague}>CHANGE LEAGUE</button> : null}<button type="button" onClick={onBack}>BACK TO GAMES</button></div>
+          <div className="millionaire-results__actions">{onChallenge ? <button type="button" className="is-primary" onClick={() => { if (settledResult.current) onChallenge(run, settledResult.current); }}>CHALLENGE SOMEONE</button> : null}<button type="button" className={onChallenge ? undefined : "is-primary"} onClick={restart}>PLAY AGAIN</button>{onChangeLeague && !onChallenge ? <button type="button" onClick={onChangeLeague}>CHANGE LEAGUE</button> : null}<button type="button" onClick={onBack}>ALL GAMES</button></div>{onChallenge ? <small role="status">{challengeStatus}</small> : null}
         </section>
       ) : !walkPromptOpen ? (
         <>
@@ -489,6 +497,13 @@ function MillionaireGame({
   );
 }
 
+export function parseFrozenMillionaire(scope: MillionaireCasualPageProps["scope"], value: unknown): { league: MillionaireLeague; run: MillionaireRun } | null {
+  const setup = frozenRecord(value);
+  if (!setup || !casualChallengeLeagueMatches(scope, setup.league) || !Array.isArray(setup.run) || setup.run.length !== 8) return null;
+  if (!setup.run.every((item, index) => { const q = frozenRecord(item); return q && q.sport === setup.league && q.level === MILLIONAIRE_LEVELS[index] && typeof q.id === "string" && typeof q.prompt === "string" && typeof q.correctChoiceId === "string" && Array.isArray(q.choices) && q.choices.length === 4 && q.choices.some(choice => frozenRecord(choice)?.id === q.correctChoiceId) && frozenRecord(q.fiftyFifty) && frozenRecord(q.lifelineCompatibility); })) return null;
+  return setup as unknown as { league: MillionaireLeague; run: MillionaireRun };
+}
+
 export default function MillionaireCasualPage({
   scope,
   onSettled,
@@ -498,6 +513,8 @@ export default function MillionaireCasualPage({
 }: MillionaireCasualPageProps) {
   const identity = useIdentity();
   const navigate = useNavigate();
+  const match = useCasualProfileChallenge("millionaire", scope, accessMode === "production" && !dailyPreview && !onSettled && !runOverride);
+  const frozen = parseFrozenMillionaire(scope, match.setup);
   const [footballLeague, setFootballLeague] = useState<"nfl" | "cfb" | null>(null);
   const [gameStarted, setGameStarted] = useState(false);
   const [nbaSeed, setNbaSeed] = useState(() => createReplaySeed("nba-millionaire"));
@@ -520,6 +537,10 @@ export default function MillionaireCasualPage({
   }
 
   const casual = productionAccess && scope !== "mlb";
+  if (match.code) {
+    if (!frozen) return <CasualChallengeUnavailable loading={match.loading} onBack={() => navigate(backRoute)} />;
+    return createPortal(<MillionaireGame key={match.code} league={frozen.league} casual runOverride={frozen.run} onBack={() => navigate(backRoute)} onReplay={() => navigate(match.route, { replace: true })} onSettled={match.submit} />, document.body);
+  }
   let content;
   if (scope === "football" && footballLeague === null) {
     content = <LeagueChooser onChoose={(league) => { setFootballLeague(league); setNbaSeed(createReplaySeed("millionaire")); setGameStarted(false); }} onBack={() => navigate(backRoute)} />;
@@ -544,6 +565,8 @@ export default function MillionaireCasualPage({
             if (!dailyPreview) setNbaSeed(createReplaySeed(`${league}-millionaire`));
           } : undefined}
           nbaHostNumber={nbaHostNumber}
+          onChallenge={match.canSend ? (run, result) => void match.send(league, "Millionaire", { run }, result) : undefined}
+          challengeStatus={match.status}
           runOverride={runOverride ?? nbaRun ?? casualRun ?? undefined}
         />
       : <MillionaireRulesIntro league={league} casual={casual} onStart={() => {

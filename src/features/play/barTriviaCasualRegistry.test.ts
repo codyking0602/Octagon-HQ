@@ -20,7 +20,7 @@ describe("Bar Trivia Daily and Casual registry", () => {
       expect(game.lineup.lineupSize).toBe(10);
       expect(game.lineup.completionState).toBe("bar-trivia-settled");
       expect(game.lineup.dailyEligible).toBe(true);
-      expect(game.lineup.challengeEligible).toBe(false);
+      expect(game.lineup.challengeEligible).toBe(true);
       expect(game.lineup.streakEligible).toBe(true);
       expect(game.lineup.reminderEligible).toBe(true);
       expect(game.lineup.historyRecording).toBe("official-daily");

@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useCasualProfileChallenge, frozenRecord } from "../play/casualProfileChallenge";
+import { CasualChallengeUnavailable } from "../play/CasualChallengeUnavailable";
+import { GameResultActions } from "../play/GameResultActions";
 import { FootballWavelengthPresentation } from "../back-room/FootballWavelengthPresentation";
 import {
   WAVELENGTH_OPINION_DISCLOSURE,
@@ -55,12 +58,27 @@ function freshBoard(daily: boolean, day: string) {
  * Owner-only, unranked NBA preview. Uses Football/UFC Wavelength scoring and
  * presentation; does not import official Daily publication, RPCs or standings.
  */
+type FrozenNbaWavelength = { board: NbaWavelengthBoard; rounds: [NbaWavelengthRound, NbaWavelengthRound] };
+export function parseFrozenNbaWavelength(value: unknown): FrozenNbaWavelength | null {
+  const setup = frozenRecord(value), board = frozenRecord(setup?.board);
+  if (!setup || setup.league !== "nba" || !board || typeof board.seed !== "string" || !Array.isArray(board.rounds) || board.rounds.length !== 2 || !Array.isArray(setup.rounds) || setup.rounds.length !== 2 || !frozenRecord(board.identity) || !frozenRecord(board.versions)) return null;
+  const validClue = (value: unknown) => { const c = frozenRecord(value); return c && typeof c.id === "string" && typeof c.text === "string" && typeof c.rating === "number"; };
+  if (!setup.rounds.every((item, index) => { const round = frozenRecord(item), original = frozenRecord((board.rounds as unknown[])[index]); return round && original && typeof round.target === "number" && round.target >= 1 && round.target <= 100 && round.target === original.target && Array.isArray(round.clues) && round.clues.length === 4 && round.clues.every(validClue) && Array.isArray(original.clues) && original.clues.length === 1 && frozenRecord(original.clues[0])?.id === frozenRecord(round.clues[0])?.id; })) return null;
+  return setup as unknown as FrozenNbaWavelength;
+}
 export default function NbaWavelengthPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const daily = searchParams.get("mode") === "daily";
+  const match = useCasualProfileChallenge("wavelength", "nba", !daily);
+  const frozen = parseFrozenNbaWavelength(match.setup);
+  if (match.code && !frozen) return <CasualChallengeUnavailable loading={match.loading} onBack={() => navigate("/nba")} />;
+  return <NbaWavelengthExperience key={match.code || "casual"} daily={daily} match={match} frozen={frozen} />;
+}
+function NbaWavelengthExperience({ daily, match, frozen }: { daily: boolean; match: ReturnType<typeof useCasualProfileChallenge>; frozen: FrozenNbaWavelength | null }) {
+  const navigate = useNavigate();
   const day = nbaWavelengthDay();
-  const [board, setBoard] = useState<NbaWavelengthBoard>(() => freshBoard(daily, day));
+  const [board, setBoard] = useState<NbaWavelengthBoard>(() => frozen?.board ?? freshBoard(daily, day));
   const [roundIndex, setRoundIndex] = useState(0);
   const [round, setRound] = useState<NbaWavelengthRound>(() => board.rounds[0]);
   const [guesses, setGuesses] = useState<number[]>([]);
@@ -102,7 +120,9 @@ export default function NbaWavelengthPage() {
       const rounds = [...completed, completedRound(round, nextGuesses)];
       setCompleted(rounds);
       setRoundComplete(true);
-      if (rounds.length === 2 && !daily) {
+      if (rounds.length === 2 && frozen) {
+        match.submit({ score: averageScore(rounds), rounds });
+      } else if (rounds.length === 2 && !daily) {
         // Casual's browser-local replay history only. NEVER an official Daily attempt.
         recordLineupCompletion(board.identity, {
           rounds,
@@ -124,7 +144,7 @@ export default function NbaWavelengthPage() {
       clueIds: previousClues.map(item => item.id),
       subjects: previousClues.map(item => item.subject),
     };
-    const next: NbaWavelengthClue = nextNbaWavelengthClue(
+    const next: NbaWavelengthClue = frozen?.rounds[roundIndex]?.clues[nextGuesses.length] ?? nextNbaWavelengthClue(
       round,
       locked,
       nextGuesses.length,
@@ -178,14 +198,14 @@ export default function NbaWavelengthPage() {
                 <span>GAME 2 <b>{completed[1]!.score}</b></span>
               </div>
               <p>Both games count equally. Only each game's fourth guess is scored.</p>
-              <div className="nba-wavelength-actions">
-                <button type="button" className="primary-action" onClick={() => reset(freshBoard(daily, day))}>
+              {match.canSend ? <GameResultActions onChallenge={() => void match.send("nba", "Wavelength", { board, rounds: completed.map(({ target, clues }) => ({ target, clues })) }, { score: averageScore(completed), rounds: completed } as { score: number; rounds: NbaWavelengthCompletedRound[] })} onReplay={() => reset(freshBoard(false, day))} onAllGames={() => navigate("/nba")} replayLabel="NEW LINEUP" status={match.status} /> : <div className="nba-wavelength-actions">
+                <button type="button" className="primary-action" onClick={() => frozen ? navigate(match.route, { replace: true }) : reset(freshBoard(daily, day))}>
                   {daily ? "REPLAY TODAY" : "NEW LINEUP"}
                 </button>
                 <button type="button" className="find-secondary-action" onClick={() => navigate("/nba")}>
                   ALL NBA GAMES
                 </button>
-              </div>
+              </div>}
             </section>
           ) : null}
         </>
