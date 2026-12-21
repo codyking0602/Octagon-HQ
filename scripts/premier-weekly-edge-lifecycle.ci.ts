@@ -19,7 +19,7 @@ function sql(input:string){
  return execFileSync('psql',[db,'-X','-A','-t','-v','ON_ERROR_STOP=1'],{input,encoding:'utf8',maxBuffer:8*1024*1024}).trim();
 }
 function setClock(day:string){
- if(!/^2050-\d\d-\d\d$/.test(day))throw Error('Only explicit CI fixture days are permitted');
+ if(day!=='2027-01-03'&&!Array.from({length:24},(_,i)=>week(i)).includes(day))throw Error('Only explicit isolated CI fixture days are permitted');
  sql(`create or replace function private.daily_challenge_central_day(p_at timestamptz default now())
  returns date language sql stable set search_path='' as $clock$
  select case when p_at=now() then date '${day}' else (p_at at time zone 'America/Chicago')::date end
@@ -55,7 +55,7 @@ it.skipIf(!enabled)('all eight Premier games use genuine member JWT, Edge public
   return {id,user,token:logged.data.session.access_token};
  }
  try{
-  setClock('2050-01-02');
+  setClock('2027-01-03');
   for(const sport of ['ufc','football','nba']){
    const group=fixtures.filter(f=>f.sport===sport),version=group[0]!.version;
    const rows=group.map(f=>{const b=f.board;return '('+[literal(version),f.slot,literal(f.league),literal(f.game),literal(b.setupKey),literal(b.contentVersion),literal(b.scoringVersion),json(b.publicSetup),json(b.revealSetup),json(b.privateSetupEvidence),json(b.privateGradingEvidence)].join(',')+')';});

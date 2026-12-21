@@ -33,7 +33,7 @@ import {buildFootballDailyPersistenceSetup} from '../src/features/play/footballD
 import {buildNbaFindLeaderDailyPublication} from '../src/features/nba/nbaFindLeaderDailyPublication';
 import {buildOfficialDailySetup} from '../src/features/play/todaysChallengeRuntime';
 
-export const anchor = '2050-01-03'; // fixed hypothetical future Monday in fresh CI only
+export const anchor = '2027-01-04'; // isolated synthetic Monday inside the installed NBA regular-season window
 export type Sport = 'ufc'|'football'|'nba';
 type League = 'ufc'|'nfl'|'cfb'|'nba';
 export type Action = Record<string,unknown>;

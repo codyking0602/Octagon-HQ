@@ -1823,7 +1823,8 @@ Deno.serve(async (request) => {
     });
 
     if (body.sport === "nba") {
-      return handleNbaDaily(admin, userClient, profileId, body);
+      // Await the async route so failures use the same safe JSON error path as UFC/Football.
+      return await handleNbaDaily(admin, userClient, profileId, body);
     }
 
     const ownerPreviewResponse = await ownerAverageFanPreview(admin, profileId, body);
