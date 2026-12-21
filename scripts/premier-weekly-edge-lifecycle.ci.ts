@@ -66,10 +66,19 @@ it.skipIf(!enabled)('all eight Premier games use genuine member JWT, Edge public
    insert into private.premier_weekly_seals(version) values (${literal(version)});
    select private.install_sealed_premier_weekly_schedule(${literal(version)},${literal(digest)});commit;`);
   }
+  console.info('Premier CI: all three sealed synthetic schedules installed');
   const member=await signIn(true),other=await signIn(true),outsider=await signIn(false);
+  console.info('Premier CI: three disposable users signed in');
   async function edge(body:Record<string,unknown>,jwt?:string){
    const response=await fetch(api+'/functions/v1/daily-challenge-runtime',{method:'POST',headers:{'content-type':'application/json',apikey:anon,...(jwt?{authorization:'Bearer '+jwt}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
-   return {status:response.status,data:await response.json()};
+   const raw=await response.text();
+   let data;
+   try{data=JSON.parse(raw);}catch{
+    // A proxy/worker boot failure is not an authorization response. Fail
+    // closed with the exact mode, sport and action step (no JWT or answer).
+    throw Error('Non-JSON Edge response: HTTP '+response.status+' '+String(body.sport)+' '+String(body.mode)+' '+String(body.client_action_id??'')+'; body prefix '+raw.slice(0,160));
+   }
+   return {status:response.status,data};
   }
   function ok(r:Awaited<ReturnType<typeof edge>>,label:string){
    if(r.status!==200)throw Error(label+' HTTP '+r.status+' '+String(r.data?.code??''));
@@ -78,17 +87,20 @@ it.skipIf(!enabled)('all eight Premier games use genuine member JWT, Edge public
   const first=fixtures[0]!;
   setClock(anchor);
   expect((await edge({mode:'get-today',sport:first.sport})).status).toBe(401);
-  for(const sport of ['ufc','football','nba']){
-   const denied=await edge({mode:'get-today',sport},outsider.token);
-   expect(denied.status).toBeGreaterThanOrEqual(400);expect(denied.data?.public_setup).toBeUndefined();
-  }
+  console.info('Premier CI: unauthenticated route denied');
   const selected=fixtures.filter(f=>[0,1,2,3,4,6,8,10].includes(f.slot)||f.sport==='football'&&[12,13,14,15].includes(f.slot));
   // Same simulated calendar across the three tracks; test every distinct game
   // plus CFB variants of all four league-specific games. No future user data.
   async function play(f:Fixture){
    const name=f.sport+'/'+f.league+'/'+f.game;
    const get=async(jwt=member.token)=>ok(await edge({mode:'get-today',sport:f.sport},jwt),name+' load');
+   console.info('Premier CI: begin '+name);
    let p=await get();const id=p.id;
+   if(f.slot===0){
+    const denied=await edge({mode:'get-today',sport:f.sport},outsider.token);
+    expect(denied.status,name+' unregistered member denied').toBe(400);
+    expect(denied.data?.public_setup).toBeUndefined();
+   }
    expect(p.central_day,name).toBe(f.day);expect(p.schedule_version,name).toBe(f.version);
    expect(p.game_type,name).toBe(f.game);expect(p.fallback_reason,name).toBeNull();
    expect(p.reveal_setup,name).toBeNull();expect(p.progress_revision,name).toBe(0);
@@ -120,10 +132,10 @@ it.skipIf(!enabled)('all eight Premier games use genuine member JWT, Edge public
    if(replay.error)throw Error(name+' member replay failed '+replay.error.code);
    expect(replay.data.attempt_kind).toBe('replay');
    expect(Number(replay.data.official_normalized_score)).toBe(Number(saved.normalized_score));
-   const history=await member.user.rpc('list_my_daily_challenge_history');
+   const history=await member.user.rpc('list_my_daily_challenge_history',{p_sport:f.sport});
    if(history.error)throw Error(name+' member history failed '+history.error.code);
    expect(history.data.some((h:{day:string;schedule_version:string;normalized_score:number})=>h.day===f.day&&h.schedule_version===f.version&&Number(h.normalized_score)===Number(saved.normalized_score))).toBe(true);
-   const leaderboard=await member.user.rpc('get_daily_challenge_leaderboard',{p_day:f.day,p_schedule_version:f.version});
+   const leaderboard=await member.user.rpc('get_daily_challenge_leaderboard',{p_day:f.day,p_schedule_version:f.version,p_sport:f.sport});
    if(leaderboard.error)throw Error(name+' member leaderboard failed');
    expect(leaderboard.data.entries.filter((e:{profile_id:string;normalized_score:number})=>e.profile_id===member.id&&Number(e.normalized_score)===Number(saved.normalized_score))).toHaveLength(1);
    const blocked=await edge({mode:'advance',sport:f.sport,game_type:f.game,daily_challenge_id:id,revision:p.progress_revision,action:f.actions[0]},member.token);
@@ -132,9 +144,15 @@ it.skipIf(!enabled)('all eight Premier games use genuine member JWT, Edge public
   }
   for(const slot of [...new Set(selected.map(x=>x.slot))].sort((a,b)=>a-b)){
    setClock(week(slot));
-   // No simultaneous writes to the same sport; parallelize only independent tracks.
-   await Promise.all(selected.filter(x=>x.slot===slot).map(play));
+   // Serialize all tracks to avoid concurrent cold-start memory pressure in
+   // the shared local Edge worker. Each request remains fully authenticated.
+   for(const f of selected.filter(x=>x.slot===slot))await play(f);
   }
   expect(selected).toHaveLength(28);
+ }catch(error){
+  // Local CI worker logs give the cause of a raw gateway 500. Never collect
+  // production data or credentials; this stack contains disposable users.
+  try{console.error(execFileSync('sh',['-c','docker logs --tail 100 supabase_edge_runtime_octagon-hq 2>&1'],{encoding:'utf8',maxBuffer:1024*1024}));}catch{/* preserve primary failure */}
+  throw error;
  }finally{sql(originalClock+';');}
 }, 9*60*1000);
