@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "eventTitleContains": [
+      "Adesanya",
+      "Magomedov"
+    ],
+    "eventStartsAt": "2026-12-05T18:00:00.000Z",
+    "releaseAt": "2026-12-01T06:00:00.000Z",
+    "expiresAt": "2026-12-07T06:00:00.000Z",
+    "source": "https://www.mmamania.com/ufc-strikeforce-posters/487049/pic-ufc-saudi-arabia-poster-unveiled-for-adesanya-vs-magomedov-led-card-on-dec-5",
+    "src": "https://platform.mmamania.com/wp-content/uploads/sites/110/2026/11/Saudiposter.png?quality=90&strip=all&crop=0,2.4282361437083,100,95.143527712583",
+    "aspectRatio": "1054 / 551"
+  }
+]
