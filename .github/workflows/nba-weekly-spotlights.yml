@@ -44,7 +44,7 @@ concurrency:
 
 jobs:
   research-validate-publish:
-    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 180 # Includes at most one hour holding for the Monday release.
     steps:
@@ -52,18 +52,48 @@ jobs:
         with:
           ref: main
           fetch-depth: 0 # Need full ancestry to merge advancing main safely.
-          persist-credentials: true
+          persist-credentials: false
+      - name: Configure Git authentication without persisting a token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh auth setup-git
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
       - name: Determine Central publication window without skipping delayed runs
         id: clock
         run: node scripts/nba-weekly-clock.mjs
+      # Dedicated, current-repository App identity avoids GitHub's approval-required
+      # pull_request events created with GITHUB_TOKEN. The default token still
+      # owns validation dispatch, protected merge, and deployment.
+      - name: Obtain scoped NBA publisher identity
+        if: steps.clock.outputs.publish == 'true' && vars.NBA_PUBLISHER_APP_CLIENT_ID != ''
+        id: publisher-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.NBA_PUBLISHER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.NBA_PUBLISHER_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Require and verify the scoped NBA publisher installation
+        if: steps.clock.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
+          APP_SLUG: ${{ steps.publisher-token.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" || -z "$APP_SLUG" ]]; then
+            echo "::error::NBA publisher App not configured; see docs/nba-weekly-publisher-identity.md. Refusing to fall back to an approval-required identity."
+            exit 1
+          fi
+          gh api installation/repositories | jq -e --arg repo "$GITHUB_REPOSITORY" '.total_count == 1 and (.repositories | length == 1 and .[0].full_name == $repo)' >/dev/null
+          echo "Verified scoped NBA publisher installation: $APP_SLUG on $GITHUB_REPOSITORY"
       - name: Resolve durable current-week package or original bot PR
         if: steps.clock.outputs.publish == 'true'
         id: durable
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISHER_APP_SLUG: ${{ steps.publisher-token.outputs.app-slug }}
         run: |
           set -euo pipefail
           week=$(node --input-type=module -e 'import {finishedWeek} from "./scripts/generate-nba-weekly-spotlight.mjs"; console.log(finishedWeek().weekEnd)')
@@ -77,9 +107,9 @@ jobs:
           fi
           # Recover the same trusted bot PR before collecting or generating anything.
           candidate=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" |
-            jq -sc --arg week "$week" --arg repo "$GITHUB_REPOSITORY" '
+            jq -sc --arg week "$week" --arg repo "$GITHUB_REPOSITORY" --arg app "$PUBLISHER_APP_SLUG" '
               add | map(select(.title == ("Weekly NBA spotlights · " + $week)
-                and .user.login == "github-actions[bot]"
+                and (.user.login == "github-actions[bot]" or ($app != "" and .user.login == ($app + "[bot]")))
                 and .head.repo.full_name == $repo
                 and (.head.ref | startswith("bot/nba-weekly-" + $week + "-"))))
               | sort_by([(.auto_merge != null), .number]) | last // empty')
@@ -153,7 +183,7 @@ jobs:
         if: steps.clock.outputs.publish == 'true'
         id: propose
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
           DURABLE_MODE: ${{ steps.durable.outputs.mode }}
           RECOVERED_BRANCH: ${{ steps.durable.outputs.branch }}
           RECOVERED_HEAD: ${{ steps.durable.outputs.head }}
@@ -193,12 +223,22 @@ jobs:
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "pr=$url" >> "$GITHUB_OUTPUT"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Renew scoped publisher token before exact-head validation
+        if: steps.propose.outputs.created == 'true' && vars.NBA_PUBLISHER_APP_CLIENT_ID != ''
+        id: publisher-refresh-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.NBA_PUBLISHER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.NBA_PUBLISHER_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Refresh advancing main, validate exact head, and merge only when green
         if: steps.propose.outputs.created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ steps.propose.outputs.branch }}
           PR_URL: ${{ steps.propose.outputs.pr }}
+          PUBLISHER_TOKEN: ${{ steps.publisher-refresh-token.outputs.token }}
         run: |
           set -euo pipefail
           # Main changes frequently. Each change invalidates prior verification.
@@ -212,7 +252,9 @@ jobs:
                 echo "::error::NBA weekly conflict with advancing main; PR retained for review."
                 exit 1
               }
-              git push origin "HEAD:refs/heads/$BRANCH"
+              # Use the App for synchronize events as well as initial PR creation.
+              # An expired token fails closed; a fresh run resumes the original PR.
+              GH_TOKEN="$PUBLISHER_TOKEN" git push origin "HEAD:refs/heads/$BRANCH"
             fi
             head_sha=$(git rev-parse HEAD)
             actual=$(gh pr view "$PR_URL" --json headRefOid --jq .headRefOid)
