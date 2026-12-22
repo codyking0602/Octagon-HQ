@@ -2,18 +2,18 @@
   "version": 1,
   "task": "hq-maintenance",
   "scheduled_slot": "2026-12-22T06:00",
-  "observed_at": "2026-12-22T13:32:50.643089Z",
+  "observed_at": "2026-12-22T13:39:39.594406Z",
   "outcome": "pending",
-  "evidence": "NFL #2805 merged ee8c26c25ed6584172930bff046e2dbf334ef0b8, deployment 51068591851 green; production public RPC confirmed Chase Young and Dec22 NFL package, published 13:31:00Z. CFB #2804 prior CI failed unrelated PicksSetupPage timeout; synced with latest main unchanged image, head b32cb3e1dabdc14b6ea0a6496d6e9f7d5e622ce4, required Validate 51070355506 pending. Shared App #2807 previous head full CI and NBA probe green; integrated NFL image merge, new head 144b61215cb7a3c09216f96e9d4280b50681e231, Validate 51070459983 and NBA probe 51070460028 pending. CFB public RPC still Dec15. No bypass.",
+  "evidence": "NFL public RPC verified Dec22 Chase Young/49ers-Chiefs. CFB #2804 exact-head CI 51070355506 green and merged c605975123bee30673dff062d88364f50c122b8b; Cloudflare 51071726825 building, public RPC still Dec15 at 13:39 UTC. Shared publisher #2807 synced with both image merges, exact head f2be693b01502b48ce24f77d2df1da5376f776e9; Validate 51071867866 and NBA source probe 51071868047 pending. No gate bypass.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
     "branch": "maintenance/issue-2806-shared-publisher",
     "pr_number": 2807,
-    "base_sha": "ee8c26c25ed6584172930bff046e2dbf334ef0b8",
-    "head_sha": "144b61215cb7a3c09216f96e9d4280b50681e231",
+    "base_sha": "c605975123bee30673dff062d88364f50c122b8b",
+    "head_sha": "f2be693b01502b48ce24f77d2df1da5376f776e9",
     "phase": "ci",
-    "evidence": "NFL #2805 merged ee8c26c25ed6584172930bff046e2dbf334ef0b8, deployment 51068591851 green; production public RPC confirmed Chase Young and Dec22 NFL package, published 13:31:00Z. CFB #2804 prior CI failed unrelated PicksSetupPage timeout; synced with latest main unchanged image, head b32cb3e1dabdc14b6ea0a6496d6e9f7d5e622ce4, required Validate 51070355506 pending. Shared App #2807 previous head full CI and NBA probe green; integrated NFL image merge, new head 144b61215cb7a3c09216f96e9d4280b50681e231, Validate 51070459983 and NBA probe 51070460028 pending. CFB public RPC still Dec15. No bypass."
+    "evidence": "NFL public RPC verified Dec22 Chase Young/49ers-Chiefs. CFB #2804 exact-head CI 51070355506 green and merged c605975123bee30673dff062d88364f50c122b8b; Cloudflare 51071726825 building, public RPC still Dec15 at 13:39 UTC. Shared publisher #2807 synced with both image merges, exact head f2be693b01502b48ce24f77d2df1da5376f776e9; Validate 51071867866 and NBA source probe 51071868047 pending. No gate bypass."
   },
   "incidents": [
     {
@@ -90,7 +90,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "NFL live; CFB and shared App updated against latest main; exact required CI pending"
+      "last_observed_state": "Both Football image PRs merged; CFB deploy and final shared App CI pending"
     }
   ]
 }
