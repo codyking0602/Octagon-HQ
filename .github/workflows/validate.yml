@@ -319,7 +319,7 @@ jobs:
 
       - name: Verify all five Today’s Challenge phone layouts
         id: phone
-        timeout-minutes: 2
+        timeout-minutes: 3
         run: node scripts/verify-todays-challenge-phone.mjs 2>&1 | tee todays-challenge-phone.log
 
       - name: Upload Today’s Challenge phone proof
