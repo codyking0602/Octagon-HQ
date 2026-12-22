@@ -2,7 +2,7 @@
   "version": 1,
   "task": "football-weekly",
   "scheduled_date": "2026-12-21",
-  "observed_at": "2026-12-22T03:42:21.650Z",
-  "outcome": "pending",
-  "evidence": "Manual recovery of Dec 21 run: NFL 5+5 exact DB readback, signed handoff 50964993384 successful (ea543c0df65f42cecd42e8d02a0023582a33f251); CFB 5+5 canonical manifest 4dbfa4ffe27e22087ac217b5e62655e84f75a719, signed handoff 50965379607 queued, DB readback pending. Owner selections and supplied video URLs preserved in weekly task instructions; canonical choices not yet written. Delivery-first task instruction updated."
+  "observed_at": "2026-12-22T03:58:50.174Z",
+  "outcome": "completed",
+  "evidence": "Dec 21 recovery: both canonical 5+5 manifests and DB proposals verified; both exact owner choices recorded via signed OIDC (8b29a331851d77de53141ca73cb0d4bc6748b532, 1fc450d790c53f44ed260b12b392f7109a962d6a). CFB preparation DB readback verified run 50967653764; media runs 50967554545/50967596209 queued; NFL preparation pending final KC Week 15 result. Existing Tuesday completion owner received exact handoff. Not published; 6 AM gate unchanged."
 }
