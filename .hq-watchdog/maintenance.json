@@ -2,18 +2,18 @@
   "version": 1,
   "task": "hq-maintenance",
   "scheduled_slot": "2026-12-22T06:00",
-  "observed_at": "2026-12-22T13:20:29.399067Z",
+  "observed_at": "2026-12-22T13:32:50.643089Z",
   "outcome": "pending",
-  "evidence": "PR #2807 final head c7b0878093662b9ed5981e675a25c34b2ac5288b; shared App for NBA, Football/UFC asset ingest, UFC posters and UFCStats supplemental sync. Full Validate V2 51067701219 and NBA probe 51067700775 running; exact checks required. Football original PRs #2804 head 7c8b0fd84b0a68245d9925c0ac1ce9d3cce37d56 run 51067225796 and #2805 head 1e88bb5e7c4db01879a8f25cbcab25e430fb27f1 run 51067251619 now trigger required PR checks after owner-authenticated sync, unchanged reviewed asset bytes. Both editorial preparations verified; live release not yet verified. No branch protection bypass. Independent watchdog latest observed 51004981471 failure.",
+  "evidence": "NFL #2805 merged ee8c26c25ed6584172930bff046e2dbf334ef0b8, deployment 51068591851 green; production public RPC confirmed Chase Young and Dec22 NFL package, published 13:31:00Z. CFB #2804 prior CI failed unrelated PicksSetupPage timeout; synced with latest main unchanged image, head b32cb3e1dabdc14b6ea0a6496d6e9f7d5e622ce4, required Validate 51070355506 pending. Shared App #2807 previous head full CI and NBA probe green; integrated NFL image merge, new head 144b61215cb7a3c09216f96e9d4280b50681e231, Validate 51070459983 and NBA probe 51070460028 pending. CFB public RPC still Dec15. No bypass.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
     "branch": "maintenance/issue-2806-shared-publisher",
     "pr_number": 2807,
-    "base_sha": "044a71dbc91a4c1713aef6ff70aaf96865f38ea5",
-    "head_sha": "c7b0878093662b9ed5981e675a25c34b2ac5288b",
+    "base_sha": "ee8c26c25ed6584172930bff046e2dbf334ef0b8",
+    "head_sha": "144b61215cb7a3c09216f96e9d4280b50681e231",
     "phase": "ci",
-    "evidence": "PR #2807 final head c7b0878093662b9ed5981e675a25c34b2ac5288b; shared App for NBA, Football/UFC asset ingest, UFC posters and UFCStats supplemental sync. Full Validate V2 51067701219 and NBA probe 51067700775 running; exact checks required. Football original PRs #2804 head 7c8b0fd84b0a68245d9925c0ac1ce9d3cce37d56 run 51067225796 and #2805 head 1e88bb5e7c4db01879a8f25cbcab25e430fb27f1 run 51067251619 now trigger required PR checks after owner-authenticated sync, unchanged reviewed asset bytes. Both editorial preparations verified; live release not yet verified. No branch protection bypass. Independent watchdog latest observed 51004981471 failure."
+    "evidence": "NFL #2805 merged ee8c26c25ed6584172930bff046e2dbf334ef0b8, deployment 51068591851 green; production public RPC confirmed Chase Young and Dec22 NFL package, published 13:31:00Z. CFB #2804 prior CI failed unrelated PicksSetupPage timeout; synced with latest main unchanged image, head b32cb3e1dabdc14b6ea0a6496d6e9f7d5e622ce4, required Validate 51070355506 pending. Shared App #2807 previous head full CI and NBA probe green; integrated NFL image merge, new head 144b61215cb7a3c09216f96e9d4280b50681e231, Validate 51070459983 and NBA probe 51070460028 pending. CFB public RPC still Dec15. No bypass."
   },
   "incidents": [
     {
@@ -90,7 +90,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "Final exact-head CI in progress; existing image PR checks resumed"
+      "last_observed_state": "NFL live; CFB and shared App updated against latest main; exact required CI pending"
     }
   ]
 }
