@@ -169,6 +169,9 @@ jobs:
           gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
           actual_head=$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq '.headRefOid')
           test "$actual_head" = "$head_sha" || { echo "Poster PR head moved; refusing merge."; exit 1; }
+          # Require the actual App-triggered PR checks, not merely the separate dispatch.
+          timeout 900 gh pr checks "$pr_number" --repo "$GITHUB_REPOSITORY" --required --watch --interval 10
+          test "$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)" = "$head_sha"
           current_main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           test "$current_main" = "$base_sha" || { echo "::error::Main advanced during poster validation; retain PR for reconciliation."; exit 1; }
           gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$head_sha"

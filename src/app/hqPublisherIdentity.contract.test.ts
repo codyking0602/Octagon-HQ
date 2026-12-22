@@ -35,11 +35,13 @@ describe("shared HQ publishing identity", () => {
     expect(asset).toMatch(/id: pr[\s\S]*?GH_TOKEN: \$\{\{ steps\.publisher-token\.outputs\.token \}\}/);
     expect(asset).toContain("UFC visual review handoff");
     expect(asset).toContain("Validate exact generated head");
+    expect(asset).toContain("--required --watch --interval 10");
     expect(asset).toContain("--match-head-commit");
     const poster = read("refresh-mma-mania-ufc-poster.yml");
     expect(poster).toContain('GH_TOKEN="$PUBLISHER_TOKEN" git push');
     expect(poster).toContain('GH_TOKEN="$PUBLISHER_TOKEN" gh pr create');
     expect(poster).toContain("--match-head-commit");
+    expect(poster).toContain("--required --watch --interval 10");
     const refresh = read("refresh-ufcstats-supplemental.yml");
     expect(refresh).toContain("github.actor_id == '284170760'");
     expect(refresh).toContain("uses: ./.github/actions/hq-publisher-token");
