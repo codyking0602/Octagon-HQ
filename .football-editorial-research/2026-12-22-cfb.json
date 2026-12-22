@@ -39,6 +39,14 @@
         "summary": "Nine tackles (five solo) in a 44-18 CFP victory over Boise State. Source: https://collegefootballplayoff.com/sports/2026/12/20/R1-bsu-at-ut"
       }
     ],
-    "games": []
+    "games": [
+      {
+        "id": "illinois-north-carolina",
+        "away_team": "Illinois",
+        "home_team": "North Carolina",
+        "kickoff_at": "2026-12-26T14:30:00-06:00",
+        "summary": "Duke's Mayo Bowl in Charlotte, a Big Ten–ACC matchup. Source: https://fightingillini.com/news/2026/12/6/football-illinois-accepts-invitation-to-the-2026-dukes-mayo-bowl and https://www.ncaa.com/news/football/article/2026-12-21/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times"
+      }
+    ]
   }
 }
