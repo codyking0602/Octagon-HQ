@@ -40,6 +40,11 @@ describe("shared HQ publishing identity", () => {
     expect(poster).toContain('GH_TOKEN="$PUBLISHER_TOKEN" git push');
     expect(poster).toContain('GH_TOKEN="$PUBLISHER_TOKEN" gh pr create');
     expect(poster).toContain("--match-head-commit");
+    const refresh = read("refresh-ufcstats-supplemental.yml");
+    expect(refresh).toContain("github.actor_id == '284170760'");
+    expect(refresh).toContain("uses: ./.github/actions/hq-publisher-token");
+    expect(refresh).toContain("persist-credentials: false");
+    expect(refresh).toMatch(/name: Commit generated snapshot[\s\S]*?GH_TOKEN: \$\{\{ steps\.publisher-token\.outputs\.token \}\}/);
     const nba = read("nba-weekly-spotlights.yml");
     expect(nba).toContain("steps.publisher-refresh-token.outputs.token");
     expect(nba).toContain('GH_TOKEN="$PUBLISHER_TOKEN" git push');
