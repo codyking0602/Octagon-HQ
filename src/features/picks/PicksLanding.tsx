@@ -9,11 +9,12 @@ import "./picksLanding.css";
 export function Entrance({ id, ufc, children }: {id: string; ufc?: boolean; children: ReactNode}) {
   const key = "hq:picks:entrance:" + (ufc ? "ufc" : "football");
   const [repeat] = useState(() => {
-    try { return localStorage.getItem(key) === id; } catch { return false; }
+    try { return !!ufc && localStorage.getItem(key) === id; } catch { return false; }
   });
   useEffect(() => {
+    if (!ufc) return;
     try { localStorage.setItem(key, id); } catch { /* Storage is optional. */ }
-  }, [id, key]);
+  }, [id, key, ufc]);
   return <div className={`p2-motion ${repeat ? "returning" : ufc ? "turn" : "broadcast"}`}>
     <div className="p2-face">{children}</div>
     {ufc && !repeat && <div className="p2-back" aria-hidden="true"><img alt="" src="/assets/the-hq-app-icon-v2.png" />THE HQ</div>}

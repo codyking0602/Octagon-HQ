@@ -45,6 +45,19 @@ describe("FootballPicksPage", () => {
     vi.mocked(usePicks).mockReturnValue(runtime() as never);
   });
 
+  it("replays the football entrance even after a previous visit to the same week", () => {
+    localStorage.setItem("hq:picks:entrance:football", event.eventId);
+    try {
+      const first = render(<FootballPicksPage />);
+      expect(first.container.querySelector(".p2-motion")).toHaveClass("broadcast");
+      first.unmount();
+      const second = render(<FootballPicksPage />);
+      expect(second.container.querySelector(".p2-motion")).toHaveClass("broadcast");
+    } finally {
+      localStorage.removeItem("hq:picks:entrance:football");
+    }
+  });
+
   it("prioritizes unanswered games, counts only editable games and keeps one spread per game", () => {
     const game = event.bouts[0];
     const bouts = [

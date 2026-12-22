@@ -357,7 +357,7 @@ export default function FootballPicksPage() {
               <img key={image.src}
                 className={`football-picks-hero__image${index === (activePosterIndex % usablePosters.length) ? " is-active" : ""}`}
                 src={image.src} alt={`Football Game of the Week artwork ${index + 1}`}
-                loading={index === 0 ? "eager" : "lazy"}
+                loading="eager"
                 onError={() => setFailedPosterSources((current) => current.includes(image.src) ? current : [...current, image.src])} />
             ))}
             {visibleWeeklyHeroes.map((featured, index) => {
@@ -367,7 +367,7 @@ export default function FootballPicksPage() {
                   className={`football-picks-weekly-slide${index === (activePosterIndex % visibleWeeklyHeroes.length) ? " is-active" : ""}${artSrc ? " has-image" : ""}`}
                   aria-hidden={index !== (activePosterIndex % visibleWeeklyHeroes.length)}>
                   {artSrc ? <img className="football-picks-weekly-slide__art" src={artSrc}
-                    alt="" loading={index === 0 ? "eager" : "lazy"}
+                    alt="" loading="eager"
                     onError={() => setFailedWeeklyHeaderSources((current) => current.includes(artSrc) ? current : [...current, artSrc])} /> : null}
                 </div>
               );
