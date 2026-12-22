@@ -1,0 +1,14 @@
+{
+  "kind": "football-spotlight",
+  "week_of": "2026-12-22",
+  "sport": "nfl",
+  "player_name": "Chase Young",
+  "destination": "public/assets/football/weekly/2026-12-22/nfl/spotlight.webp",
+  "photos": [
+    {
+      "kind": "portrait",
+      "url": "https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/4241986.png&w=350&h=254",
+      "identity_reference_url": "https://www.espn.com/nfl/player/_/id/4241986/chase-young"
+    }
+  ]
+}
