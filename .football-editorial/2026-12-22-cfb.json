@@ -1,0 +1,80 @@
+{
+  "week_of": "2026-12-22",
+  "sport": "cfb",
+  "candidates": {
+    "players": [
+      {
+        "id": "bear-bachmeier",
+        "name": "Bear Bachmeier",
+        "team": "BYU",
+        "position": "QB",
+        "summary": "15/20 passing for 169 yards and three TDs, plus 73 rushing yards in a 31-21 CFP win against Indiana. Source: https://collegefootballplayoff.com/sports/2026/12/19/R1-iu-at-byu"
+      },
+      {
+        "id": "derrek-cooper",
+        "name": "Derrek Cooper",
+        "team": "Texas",
+        "position": "RB",
+        "summary": "20 carries for 143 yards and one TD in a 44-18 CFP win over Boise State. Source: https://collegefootballplayoff.com/sports/2026/12/20/R1-bsu-at-ut"
+      },
+      {
+        "id": "faletau-satuala",
+        "name": "Faletau Satuala",
+        "team": "BYU",
+        "position": "S",
+        "summary": "Returned an interception 100 yards for a TD in the 31-21 CFP win over Indiana. Source: https://collegefootballplayoff.com/sports/2026/12/19/R1-iu-at-byu"
+      },
+      {
+        "id": "lj-phillips-jr",
+        "name": "L.J. Phillips Jr.",
+        "team": "Iowa",
+        "position": "RB",
+        "summary": "22 carries for 109 yards and one TD in the 25-24 CFP upset of Tennessee. Source: https://collegefootballplayoff.com/sports/2026/12/19/R1-iowa-at-tenn"
+      },
+      {
+        "id": "jelani-mcdonald",
+        "name": "Jelani McDonald",
+        "team": "Texas",
+        "position": "S",
+        "summary": "Nine tackles (five solo) in a 44-18 CFP victory over Boise State. Source: https://collegefootballplayoff.com/sports/2026/12/20/R1-bsu-at-ut"
+      }
+    ],
+    "games": [
+      {
+        "id": "liberty-new-mexico",
+        "away_team": "Liberty",
+        "home_team": "New Mexico",
+        "kickoff_at": "2026-12-23T20:00:00-06:00",
+        "summary": "Frisco Bowl: both teams 11-2; 22 combined wins lead this week's bowl slate. Source: https://golobos.com/news/2026/12/20/by-the-numbers-frisco-bowl-edition"
+      },
+      {
+        "id": "toledo-georgia-southern",
+        "away_team": "Toledo",
+        "home_team": "Georgia Southern",
+        "kickoff_at": "2026-12-22T16:00:00-06:00",
+        "summary": "Cure Bowl: Toledo (11-2) and Georgia Southern (9-4), both conference champions on seven-game win streaks. Source: https://utrockets.com/news/2026/12/21/football-mac-champion-toledo-rockets-meet-sun-belt-champion-georgia-southern-eagles-in-orlando"
+      },
+      {
+        "id": "utsa-air-force",
+        "away_team": "UTSA",
+        "home_team": "Air Force",
+        "kickoff_at": "2026-12-23T16:30:00-06:00",
+        "summary": "Armed Forces Bowl: American champion UTSA (11-2) faces Air Force (9-3) in the first meeting between the programs. Source: https://goutsa.com/news/2026/12/21/utsa-set-for-lockheed-martin-armed-forces-bowl-matchup-with-air-force"
+      },
+      {
+        "id": "louisiana-jacksonville-state",
+        "away_team": "Louisiana",
+        "home_team": "Jacksonville State",
+        "kickoff_at": "2026-12-23T13:00:00-06:00",
+        "summary": "New Orleans Bowl: Louisiana (9-3) meets CUSA champion Jacksonville State (10-3), a rematch of their 2023 bowl. Source: https://ragincajuns.com/sports/2026/12/7/2026-Bowl-Central"
+      },
+      {
+        "id": "illinois-north-carolina",
+        "away_team": "Illinois",
+        "home_team": "North Carolina",
+        "kickoff_at": "2026-12-26T14:30:00-06:00",
+        "summary": "Duke's Mayo Bowl in Charlotte, a Big Ten–ACC matchup. Source: https://fightingillini.com/news/2026/12/6/football-illinois-accepts-invitation-to-the-2026-dukes-mayo-bowl and https://www.ncaa.com/news/football/article/2026-12-21/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times Owner explicitly selected this matchup from the preliminary list; retained alongside the four strongest combined-win pairings. Full slate audit: 16 games, Dec 22/23/24/25/26/27/28 counts 3/4/2/0/5/0/2; CFP quarterfinals begin Dec 30. Ranked Arizona-Duke and Washington-Arizona State each have only one ranked team and fewer combined wins than the four top pairings; retained the explicit owner choice for the fifth slot. Complete schedule sources: https://www.ncaa.com/news/football/article/2026-12-21/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times and https://fbschedules.com/college-football-bowl-schedule/"
+      }
+    ]
+  }
+}
