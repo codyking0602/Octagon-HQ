@@ -2,18 +2,18 @@
   "version": 1,
   "task": "hq-maintenance",
   "scheduled_slot": "2026-12-22T06:00",
-  "observed_at": "2026-12-22T13:17:45.578264Z",
+  "observed_at": "2026-12-22T13:20:29.399067Z",
   "outcome": "pending",
-  "evidence": "PR #2807 shared App action across NBA, asset-ingest and UFC posters; exact head e95898c6dbe9277c38bb2122fa5f52a65226aa17, NBA source probe 51067107037 green, Validate V2 51067107018 pending. Reviewed both Football portraits; existing PR #2804 synced to 7c8b0fd84b0a68245d9925c0ac1ce9d3cce37d56 (PR Validate 51067225796), #2805 to 1e88bb5e7c4db01879a8f25cbcab25e430fb27f1 (PR Validate 51067251619) via existing connected owner, unchanged image bytes. DB 13:17 UTC both prepared but not published; public RPC still Dec 15. No bypass. Watchdog 51004981471 failed; other incident history preserved.",
+  "evidence": "PR #2807 final head c7b0878093662b9ed5981e675a25c34b2ac5288b; shared App for NBA, Football/UFC asset ingest, UFC posters and UFCStats supplemental sync. Full Validate V2 51067701219 and NBA probe 51067700775 running; exact checks required. Football original PRs #2804 head 7c8b0fd84b0a68245d9925c0ac1ce9d3cce37d56 run 51067225796 and #2805 head 1e88bb5e7c4db01879a8f25cbcab25e430fb27f1 run 51067251619 now trigger required PR checks after owner-authenticated sync, unchanged reviewed asset bytes. Both editorial preparations verified; live release not yet verified. No branch protection bypass. Independent watchdog latest observed 51004981471 failure.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
     "branch": "maintenance/issue-2806-shared-publisher",
     "pr_number": 2807,
     "base_sha": "044a71dbc91a4c1713aef6ff70aaf96865f38ea5",
-    "head_sha": "e95898c6dbe9277c38bb2122fa5f52a65226aa17",
+    "head_sha": "c7b0878093662b9ed5981e675a25c34b2ac5288b",
     "phase": "ci",
-    "evidence": "PR #2807 shared App action across NBA, asset-ingest and UFC posters; exact head e95898c6dbe9277c38bb2122fa5f52a65226aa17, NBA source probe 51067107037 green, Validate V2 51067107018 pending. Reviewed both Football portraits; existing PR #2804 synced to 7c8b0fd84b0a68245d9925c0ac1ce9d3cce37d56 (PR Validate 51067225796), #2805 to 1e88bb5e7c4db01879a8f25cbcab25e430fb27f1 (PR Validate 51067251619) via existing connected owner, unchanged image bytes. DB 13:17 UTC both prepared but not published; public RPC still Dec 15. No bypass. Watchdog 51004981471 failed; other incident history preserved."
+    "evidence": "PR #2807 final head c7b0878093662b9ed5981e675a25c34b2ac5288b; shared App for NBA, Football/UFC asset ingest, UFC posters and UFCStats supplemental sync. Full Validate V2 51067701219 and NBA probe 51067700775 running; exact checks required. Football original PRs #2804 head 7c8b0fd84b0a68245d9925c0ac1ce9d3cce37d56 run 51067225796 and #2805 head 1e88bb5e7c4db01879a8f25cbcab25e430fb27f1 run 51067251619 now trigger required PR checks after owner-authenticated sync, unchanged reviewed asset bytes. Both editorial preparations verified; live release not yet verified. No branch protection bypass. Independent watchdog latest observed 51004981471 failure."
   },
   "incidents": [
     {
@@ -90,7 +90,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "PR #2807 and both original Football image PRs awaiting required exact-head CI"
+      "last_observed_state": "Final exact-head CI in progress; existing image PR checks resumed"
     }
   ]
 }
