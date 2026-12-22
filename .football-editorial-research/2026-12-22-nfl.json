@@ -39,6 +39,14 @@
         "summary": "30/42 passing, 326 yards and three TDs in Week 15. Source: https://pubt.io/view/85AC95645E92332D21F83F82A21FAAEE6929409D"
       }
     ],
-    "games": []
+    "games": [
+      {
+        "id": "49ers-at-chiefs",
+        "away_team": "San Francisco 49ers",
+        "home_team": "Kansas City Chiefs",
+        "kickoff_at": "2026-12-27T15:25:00-06:00",
+        "summary": "Week 16 meeting at Arrowhead Stadium, with San Francisco entering Week 16 at 13-1. Source: https://www.nfl.com/schedules/2026/by-week/week-16 and https://www.cbssports.com/nfl/schedule/2026/regular/16/"
+      }
+    ]
   }
 }
