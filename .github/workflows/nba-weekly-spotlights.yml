@@ -75,9 +75,19 @@ jobs:
           private-key: ${{ secrets.NBA_PUBLISHER_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - name: Warn when unattended publisher identity is not configured
-        if: steps.clock.outputs.publish == 'true' && vars.NBA_PUBLISHER_APP_CLIENT_ID == ''
-        run: echo '::warning::NBA publisher App not configured; legacy PRs may require owner workflow approval. See docs/nba-weekly-publisher-identity.md.'
+      - name: Require and verify the scoped NBA publisher installation
+        if: steps.clock.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
+          APP_SLUG: ${{ steps.publisher-token.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" || -z "$APP_SLUG" ]]; then
+            echo "::error::NBA publisher App not configured; see docs/nba-weekly-publisher-identity.md. Refusing to fall back to an approval-required identity."
+            exit 1
+          fi
+          gh api installation/repositories | jq -e --arg repo "$GITHUB_REPOSITORY" '.total_count == 1 and (.repositories | length == 1 and .[0].full_name == $repo)' >/dev/null
+          echo "Verified scoped NBA publisher installation: $APP_SLUG on $GITHUB_REPOSITORY"
       - name: Resolve durable current-week package or original bot PR
         if: steps.clock.outputs.publish == 'true'
         id: durable
@@ -173,7 +183,7 @@ jobs:
         if: steps.clock.outputs.publish == 'true'
         id: propose
         env:
-          GH_TOKEN: ${{ steps.publisher-token.outputs.token || github.token }}
+          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
           DURABLE_MODE: ${{ steps.durable.outputs.mode }}
           RECOVERED_BRANCH: ${{ steps.durable.outputs.branch }}
           RECOVERED_HEAD: ${{ steps.durable.outputs.head }}
@@ -228,7 +238,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ steps.propose.outputs.branch }}
           PR_URL: ${{ steps.propose.outputs.pr }}
-          PUBLISHER_TOKEN: ${{ steps.publisher-refresh-token.outputs.token || github.token }}
+          PUBLISHER_TOKEN: ${{ steps.publisher-refresh-token.outputs.token }}
         run: |
           set -euo pipefail
           # Main changes frequently. Each change invalidates prior verification.
