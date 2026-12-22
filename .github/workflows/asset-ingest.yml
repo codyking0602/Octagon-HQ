@@ -18,13 +18,19 @@ concurrency:
 
 jobs:
   ingest:
-    if: github.actor != 'github-actions[bot]'
+    # Only the existing owner queues manifests. App/bot-generated retirement pushes must not recurse.
+    if: github.actor_id == '284170760' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
           fetch-depth: 0
+          persist-credentials: false
+      - name: Configure Git authentication without persisting a token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh auth setup-git
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -122,10 +128,18 @@ jobs:
           echo "succeeded=$succeeded" >> "$GITHUB_OUTPUT"
           echo "reused=$reused" >> "$GITHUB_OUTPUT"
           echo "failed=$failed" >> "$GITHUB_OUTPUT"
+      - name: Obtain verified HQ publishing identity
+        id: publisher-token
+        uses: ./.github/actions/hq-publisher-token
+        with:
+          client-id: ${{ vars.NBA_PUBLISHER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.NBA_PUBLISHER_APP_PRIVATE_KEY }}
       - name: Commit generated assets
         if: steps.resume.outputs.resumed != 'true'
         id: commit
         shell: bash
+        env:
+          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
         run: |
           set -euo pipefail
           if [ "${{ steps.process.outputs.succeeded }}" = "0" ]; then
@@ -157,7 +171,7 @@ jobs:
         id: pr
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
         run: |
           set -euo pipefail
           if [ "$GITHUB_REF_NAME" = "main" ]; then

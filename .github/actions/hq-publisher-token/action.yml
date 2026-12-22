@@ -1,0 +1,48 @@
+name: HQ publishing identity
+description: Mint and verify a short-lived App token scoped exclusively to this repository.
+inputs:
+  client-id:
+    description: Existing HQ Editorial Publisher App client ID
+    required: true
+  private-key:
+    description: Existing HQ Editorial Publisher App private key
+    required: true
+outputs:
+  token:
+    description: Verified repository-only installation token
+    value: ${{ steps.mint.outputs.token }}
+  app-slug:
+    description: Authenticated App slug
+    value: ${{ steps.mint.outputs.app-slug }}
+runs:
+  using: composite
+  steps:
+    - name: Require configured publisher
+      shell: bash
+      env:
+        CLIENT_ID: ${{ inputs.client-id }}
+        PRIVATE_KEY: ${{ inputs.private-key }}
+      run: |
+        set -euo pipefail
+        test -n "$CLIENT_ID" && test -n "$PRIVATE_KEY" || {
+          echo "::error::HQ publishing App is not configured; refusing default-token fallback."
+          exit 1
+        }
+    - name: Mint scoped installation token
+      id: mint
+      uses: actions/create-github-app-token@v3.5.0
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        permission-contents: write
+        permission-pull-requests: write
+    - name: Verify exclusive repository scope
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.mint.outputs.token }}
+        APP_SLUG: ${{ steps.mint.outputs.app-slug }}
+      run: |
+        set -euo pipefail
+        test -n "$GH_TOKEN" && test -n "$APP_SLUG"
+        gh api installation/repositories | jq -e --arg repo "$GITHUB_REPOSITORY" '.total_count == 1 and (.repositories | length == 1 and .[0].full_name == $repo)' >/dev/null
+        echo "Verified scoped HQ publishing installation: $APP_SLUG on $GITHUB_REPOSITORY"

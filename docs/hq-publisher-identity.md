@@ -1,0 +1,7 @@
+# Shared HQ editorial publishing identity (#2806)
+
+The existing private HQ Editorial Publisher App is the single identity for trusted automated PR creation and branch writes across NBA weekly content, shared Football/UFC image ingestion, and UFC poster publishing. Reuse the installed repository-only App and existing Actions variable `NBA_PUBLISHER_APP_CLIENT_ID` and secret `NBA_PUBLISHER_APP_PRIVATE_KEY`; the legacy names deliberately avoid owner reconfiguration. The shared local composite action mints a short-lived token with Contents and Pull requests write only, verifies exclusive repository scope, and fails closed rather than falling back to the built-in token.
+
+Every new automated PR publisher must use the shared action for PR creation and synchronization; the regression inventory identifies direct PR-creation commands. Keep ordinary read/check/dispatch/deployment credentials separate. Never put the App on a bypass list or use it for owner editorial selection, OIDC impersonation, admin permissions, or removing required checks. The owner-only manifest queue prevents App-generated asset retirement commits from retriggering image ingestion; UFC visual review remains required.
+
+Existing blocked bot PRs require a trusted synchronization event and fresh exact-head checks, not repeated identical dispatches or stale content replay. Verify actual PR-triggered checks, protected merge, production image/data equality and the public package before closing the incident. An App configuration or merged workflow alone is not proof of successful publication.
