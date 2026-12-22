@@ -1,8 +1,8 @@
 {
   "version": 1,
   "task": "football-weekly",
-  "scheduled_date": null,
-  "observed_at": null,
-  "outcome": "not-started",
-  "evidence": ""
+  "scheduled_date": "2026-12-21",
+  "observed_at": "2026-12-22T03:42:21.650Z",
+  "outcome": "pending",
+  "evidence": "Manual recovery of Dec 21 run: NFL 5+5 exact DB readback, signed handoff 50964993384 successful (ea543c0df65f42cecd42e8d02a0023582a33f251); CFB 5+5 canonical manifest 4dbfa4ffe27e22087ac217b5e62655e84f75a719, signed handoff 50965379607 queued, DB readback pending. Owner selections and supplied video URLs preserved in weekly task instructions; canonical choices not yet written. Delivery-first task instruction updated."
 }
