@@ -22,15 +22,31 @@ const cards = [
 const catalog={cards,series:[{...series[0]!,featured_card_ids:{"2026":5}},...series.slice(1)],subjects:[],variants:[],templates:[],copies:[]} as CrownsData;
 const urls=Object.fromEntries(cards.map(c=>[c.front_path!, "https://example.test/"+c.front_path+".png"]));
 afterEach(cleanup);
+const dayFor = (id:number) => Array.from({length:5}, (_,day)=>day).find(day=>crownsHomeFeatures(catalog,day).daily?.id===id)!;
 
 describe("Crowns Home",()=>{
   it("honors explicit family examples and rotates only complete released 2026 artwork",()=>{
-    expect(crownsHomeFeatures(catalog,0).families.map(f=>f.card?.id)).toEqual([5,2,3,4]);
+    expect(crownsHomeFeatures(catalog,dayFor(1)).families.map(f=>f.card?.id)).toEqual([5,2,3,4]);
     const days = Array.from({length:5},(_,day)=>crownsHomeFeatures(catalog,day).daily?.id);
-    expect(days).toEqual([1,2,3,4,5]);
-    expect(crownsHomeFeatures({...catalog,cards:[...cards].reverse()},2).daily?.id).toBe(3);
-    expect(crownsHomeFeatures(catalog,0).paths).toEqual(["front5","front2","front3","front4","front1","back1"]);
+    expect([...days].sort((a,b)=>a!-b!)).toEqual([1,2,3,4,5]);
+    expect(days).not.toEqual([1,2,3,4,5]);
+    expect(Array.from({length:5},(_,day)=>crownsHomeFeatures({...catalog,cards:[...cards].reverse()},day).daily?.id)).toEqual(days);
+    expect(crownsHomeFeatures(catalog,dayFor(1)).paths).toEqual(["front5","front2","front3","front4","front1","back1"]);
     expect(crownsHomeFeatures({...catalog,cards:cards.slice(5)},0).daily).toBeNull();
+  });
+  it("mixes grouped designs across the whole cycle without skipping or repeating eligible cards",()=>{
+    const grouped = [
+      ...Array.from({length:5},(_,i)=>card(i+1,"classic-base")),
+      ...Array.from({length:3},(_,i)=>card(i+6,"eclipse-base")),
+      ...Array.from({length:2},(_,i)=>card(i+9,"nova-base")),
+      card(11,"poster-collection"),
+    ];
+    const data={...catalog,cards:grouped};
+    const daily = Array.from({length:12},(_,day)=>crownsHomeFeatures(data,day).daily!);
+    expect(new Set(daily.slice(0,11).map(c=>c.id)).size).toBe(11);
+    expect(daily[11]!.id).toBe(daily[0]!.id);
+    for(let i=1;i<daily.length;i++) expect(daily[i]!.series_slug).not.toBe(daily[i-1]!.series_slug);
+    expect(crownsHomeFeatures(data,-1).daily?.id).toBe(daily[10]!.id);
   });
   it("changes the shared daily choice at Central midnight, not UTC midnight",()=>{
     const before=crownsHomeDay(new Date("2026-12-14T05:59:59Z"));
@@ -48,7 +64,7 @@ describe("Crowns Home",()=>{
     expect(crownsHomeFeatures({...data,variants:data.variants.slice(1)},0).daily?.front_path).toBe("other-front");
   });
   it("keeps loading slots visible, opens the shared spotlight, and animates each slot once per visit",()=>{
-    const features=crownsHomeFeatures(catalog,0), seen=new Set<string>(), onOpen=vi.fn();
+    const features=crownsHomeFeatures(catalog,dayFor(1)), seen=new Set<string>(), onOpen=vi.fn();
     const mount=(links:Record<string,string>,signing:boolean)=><MemoryRouter>
       <CrownsHome data={catalog} urls={links} features={features} seen={seen} signing={signing} onOpen={onOpen} onExplore2026={vi.fn()}/>
     </MemoryRouter>;
@@ -78,7 +94,7 @@ describe("Crowns Home",()=>{
 
 it("frames the daily card in its own lit display without changing family examples or the original artwork",()=>{
  const onOpen=vi.fn();
- const view=render(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,0)} seen={new Set()} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
+ const view=render(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,dayFor(1))} seen={new Set()} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
  const artwork=screen.getByAltText("Card 1");
  expect(artwork).toHaveAttribute("src",urls.front1);
  const display=artwork.closest(".crowns-daily-display");
@@ -88,7 +104,7 @@ it("frames the daily card in its own lit display without changing family example
  expect(screen.getByAltText("Card 5").closest(".crowns-daily-display")).toBeNull();
  fireEvent.click(screen.getByRole("button",{name:"Open Card of the Day: Card 1"}));
  expect(onOpen).toHaveBeenCalledWith(1);
- view.rerender(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,3)} seen={new Set()} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
+ view.rerender(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,dayFor(4))} seen={new Set()} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
  const panel=screen.getByRole("region",{name:"Card of the Day"});
  expect(panel.querySelector(".crowns-daily-display")).toHaveAttribute("data-orientation","landscape");
  expect(panel.querySelector("img")).toHaveAttribute("src",urls.front4);
@@ -98,7 +114,7 @@ it("frames the daily card in its own lit display without changing family example
 
 it("waits for decode before revealing a home preview and keeps it hidden while decoding",async()=>{
  const seen=new Set<string>(),onOpen=vi.fn();
- render(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,0)} seen={seen} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
+ render(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,dayFor(1))} seen={seen} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
  const art=screen.getByAltText("Card 5");
  let decoded!:()=>void;
  Object.defineProperty(art,"decode",{value:()=>new Promise<void>(resolve=>{decoded=resolve;}),configurable:true});
@@ -112,7 +128,7 @@ it("waits for decode before revealing a home preview and keeps it hidden while d
 });
 it("lifts the daily magnetic case from its wood display before opening the lid and viewer",()=>{
  const onOpen=vi.fn();
- render(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,0)} seen={new Set()} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
+ render(<MemoryRouter><CrownsHome data={catalog} urls={urls} features={crownsHomeFeatures(catalog,dayFor(1))} seen={new Set()} signing={false} onOpen={onOpen} onExplore2026={vi.fn()}/></MemoryRouter>);
  const panel=screen.getByRole("region",{name:"Card of the Day"});
  const holder=panel.querySelector<HTMLElement>(".crowns-home-display")!;
  const lid=panel.querySelector<HTMLElement>(".crowns-daily-display__lid")!;
