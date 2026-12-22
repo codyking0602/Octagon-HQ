@@ -80,5 +80,77 @@
   "selection": {
     "player_id": "bear-bachmeier",
     "game_id": "illinois-north-carolina"
+  },
+  "preparation": {
+    "spotlight": {
+      "name": "Bear Bachmeier",
+      "team": "BYU",
+      "position": "QB",
+      "stats": [
+        {
+          "label": "COMP/ATT",
+          "value": "15/20"
+        },
+        {
+          "label": "PASS YDS",
+          "value": "169"
+        },
+        {
+          "label": "PASS TD",
+          "value": "3"
+        },
+        {
+          "label": "RUSH YDS",
+          "value": "73"
+        }
+      ],
+      "result": "W 31–21 vs Indiana",
+      "measurements": "6 ft 2 in · 230 lbs",
+      "team_color": "#002E5D",
+      "highlight_url": "https://youtu.be/3CHyxxHVXe8?is=7CJE4hz7qi9BYqKS",
+      "photo_source": "https://a.espncdn.com/i/headshots/college-football/players/full/5141367.png",
+      "photo_asset_path": "/assets/football/weekly/2026-12-22/cfb/spotlight.webp",
+      "photo_kind": "portrait"
+    },
+    "game": {
+      "away_team": "Illinois",
+      "home_team": "North Carolina",
+      "kickoff_at": "2026-12-26T14:30:00-06:00",
+      "away_record": "6-6",
+      "home_record": "6-6",
+      "ranking_source": "AP",
+      "away_rank": null,
+      "home_rank": null
+    },
+    "editorial": {
+      "source_urls": [
+        "https://iuhoosiers.com/sports/football/stats/2026/byu/boxscore/29240",
+        "https://byucougars.com/sports/football/roster/player/bear-bachmeier",
+        "https://fightingillini.com/news/2026/12/6/football-illinois-accepts-invitation-to-the-2026-dukes-mayo-bowl",
+        "https://goheels.com/news/2026/12/6/football-to-play-illinois-in-2026-dukes-mayo-bowl",
+        "https://media.bowlseason.com/bowls/dukes-mayo-bowl/?tab=notes",
+        "https://collegefootballpass.com/rankings/ap-top-25/"
+      ],
+      "breakdown": {
+        "setup": [
+          "Illinois and North Carolina enter the Duke's Mayo Bowl at 6–6. Bret Bielema's Illini are chasing a third consecutive bowl victory while Bill Belichick leads the Tar Heels into their first bowl under his tenure."
+        ],
+        "things": [
+          {
+            "title": "Illinois' bowl experience",
+            "body": "Bielema has guided Illinois to consecutive postseason wins against ranked SEC opponents. Managing possessions and avoiding early mistakes can help the Illini build on that experience."
+          },
+          {
+            "title": "A familiar setting for Carolina",
+            "body": "The game takes place in Charlotte, where North Carolina can expect regional support. Illinois must communicate cleanly on offense and avoid letting crowd energy disrupt its rhythm."
+          },
+          {
+            "title": "Breaking the series streak",
+            "body": "North Carolina has won all four previous meetings, though the teams have not played since 2016. With matching records, converting scoring opportunities and winning the turnover margin matter more than distant series history."
+          }
+        ],
+        "bottom_line": "Both programs have an opportunity to finish above .500. Illinois' recent bowl success meets a North Carolina team looking to establish a postseason foundation under Belichick."
+      }
+    }
   }
 }
