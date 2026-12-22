@@ -1,0 +1,44 @@
+{
+  "week_of": "2026-12-22",
+  "sport": "cfb",
+  "candidates": {
+    "players": [
+      {
+        "id": "bear-bachmeier",
+        "name": "Bear Bachmeier",
+        "team": "BYU",
+        "position": "QB",
+        "summary": "15/20 passing for 169 yards and three TDs, plus 73 rushing yards in a 31-21 CFP win against Indiana. Source: https://collegefootballplayoff.com/sports/2026/12/19/R1-iu-at-byu"
+      },
+      {
+        "id": "derrek-cooper",
+        "name": "Derrek Cooper",
+        "team": "Texas",
+        "position": "RB",
+        "summary": "20 carries for 143 yards and one TD in a 44-18 CFP win over Boise State. Source: https://collegefootballplayoff.com/sports/2026/12/20/R1-bsu-at-ut"
+      },
+      {
+        "id": "faletau-satuala",
+        "name": "Faletau Satuala",
+        "team": "BYU",
+        "position": "S",
+        "summary": "Returned an interception 100 yards for a TD in the 31-21 CFP win over Indiana. Source: https://collegefootballplayoff.com/sports/2026/12/19/R1-iu-at-byu"
+      },
+      {
+        "id": "lj-phillips-jr",
+        "name": "L.J. Phillips Jr.",
+        "team": "Iowa",
+        "position": "RB",
+        "summary": "22 carries for 109 yards and one TD in the 25-24 CFP upset of Tennessee. Source: https://collegefootballplayoff.com/sports/2026/12/19/R1-iowa-at-tenn"
+      },
+      {
+        "id": "jelani-mcdonald",
+        "name": "Jelani McDonald",
+        "team": "Texas",
+        "position": "S",
+        "summary": "Nine tackles (five solo) in a 44-18 CFP victory over Boise State. Source: https://collegefootballplayoff.com/sports/2026/12/20/R1-bsu-at-ut"
+      }
+    ],
+    "games": []
+  }
+}
