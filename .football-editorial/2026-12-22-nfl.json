@@ -80,5 +80,73 @@
   "selection": {
     "player_id": "chase-young",
     "game_id": "49ers-at-chiefs"
+  },
+  "preparation": {
+    "spotlight": {
+      "name": "Chase Young",
+      "team": "New Orleans Saints",
+      "position": "EDGE",
+      "stats": [
+        {
+          "label": "SACKS",
+          "value": "1"
+        },
+        {
+          "label": "INT",
+          "value": "1"
+        },
+        {
+          "label": "FORCED FUM",
+          "value": "1"
+        },
+        {
+          "label": "FUM REC",
+          "value": "2"
+        }
+      ],
+      "result": "W 32–20 at Tampa Bay",
+      "measurements": "6 ft 5 in · 265 lbs",
+      "team_color": "#D3BC8D",
+      "highlight_url": "https://youtu.be/-aJZQe-czdY?is=7zvF5obAvy97Juqo",
+      "photo_source": "https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/4241986.png&w=350&h=254",
+      "photo_asset_path": "/assets/football/weekly/2026-12-22/nfl/spotlight.webp",
+      "photo_kind": "portrait"
+    },
+    "game": {
+      "away_team": "San Francisco 49ers",
+      "home_team": "Kansas City Chiefs",
+      "kickoff_at": "2026-12-27T15:25:00-06:00",
+      "away_record": "13-1",
+      "home_record": "9-5"
+    },
+    "editorial": {
+      "source_urls": [
+        "https://www.neworleanssaints.com/news/tampa-bay-buccaneers-vs-new-orleans-saints-2026-week-15-game-notes",
+        "https://www.nfl.com/players/chase-young/",
+        "https://www.nfl.com/standings/league/2026/REG",
+        "https://www.patriots.com/game-day/2026/reg-week15/patriots-at-chiefs/box-score",
+        "https://www.nfl.com/schedules/2026/by-team/san-francisco-49ers"
+      ],
+      "breakdown": {
+        "setup": [
+          "San Francisco brings a seven-game winning streak and a 13–1 record into Arrowhead after beating the Chargers 31–21. Kansas City fell to 9–5 after a 23–20 loss to New England. Both teams have important postseason positioning at stake."
+        ],
+        "things": [
+          {
+            "title": "San Francisco's offensive rhythm",
+            "body": "The 49ers have scored 427 points through 14 games. Kansas City's defense must disrupt early downs and prevent San Francisco from sustaining drives."
+          },
+          {
+            "title": "Kansas City's ground game",
+            "body": "Kenneth Walker ran for 113 yards and two touchdowns against New England. A productive running game could help Kansas City control possession and keep the 49ers' offense off the field."
+          },
+          {
+            "title": "Finishing possessions",
+            "body": "Patrick Mahomes threw for 109 yards on 13 completions against New England. Kansas City needs greater passing efficiency and must convert scoring opportunities against a San Francisco team that has won seven straight."
+          }
+        ],
+        "bottom_line": "San Francisco's sustained offensive production meets a Kansas City team looking to regain momentum at home. Early-down efficiency and the ability to turn promising possessions into touchdowns will shape the game."
+      }
+    }
   }
 }
