@@ -1,0 +1,44 @@
+{
+  "week_of": "2026-12-22",
+  "sport": "nfl",
+  "candidates": {
+    "players": [
+      {
+        "id": "bryce-young",
+        "name": "Bryce Young",
+        "team": "Carolina Panthers",
+        "position": "QB",
+        "summary": "23/31 passing for 340 yards, four touchdowns and a 149.2 passer rating in Week 15. Source: https://pubt.io/view/85AC95645E92332D21F83F82A21FAAEE6929409D"
+      },
+      {
+        "id": "josh-allen",
+        "name": "Josh Allen",
+        "team": "Buffalo Bills",
+        "position": "QB",
+        "summary": "296 passing yards, four passing TDs and 47 rushing yards in Week 15. Source: https://pubt.io/view/85AC95645E92332D21F83F82A21FAAEE6929409D"
+      },
+      {
+        "id": "chase-young",
+        "name": "Chase Young",
+        "team": "New Orleans Saints",
+        "position": "EDGE",
+        "summary": "One sack, one interception, one forced fumble and two fumble recoveries in a 32-20 win over Tampa Bay. Source: https://www.neworleanssaints.com/news/tampa-bay-buccaneers-vs-new-orleans-saints-2026-week-15-game-notes"
+      },
+      {
+        "id": "tetairoa-mcmillan",
+        "name": "Tetairoa McMillan",
+        "team": "Carolina Panthers",
+        "position": "WR",
+        "summary": "Five receptions, 171 receiving yards and two TDs in Week 15. Source: https://pubt.io/view/85AC95645E92332D21F83F82A21FAAEE6929409D"
+      },
+      {
+        "id": "bo-nix",
+        "name": "Bo Nix",
+        "team": "Denver Broncos",
+        "position": "QB",
+        "summary": "30/42 passing, 326 yards and three TDs in Week 15. Source: https://pubt.io/view/85AC95645E92332D21F83F82A21FAAEE6929409D"
+      }
+    ],
+    "games": []
+  }
+}
