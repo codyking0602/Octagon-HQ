@@ -2,7 +2,7 @@
   "version": 1,
   "task": "football-completion",
   "scheduled_date": "2026-12-22",
-  "observed_at": "2026-12-22T13:39:39.594406Z",
-  "outcome": "pending",
-  "evidence": "NFL public RPC verified Dec22 Chase Young/49ers-Chiefs. CFB #2804 exact-head CI 51070355506 green and merged c605975123bee30673dff062d88364f50c122b8b; Cloudflare 51071726825 building, public RPC still Dec15 at 13:39 UTC. Shared publisher #2807 synced with both image merges, exact head f2be693b01502b48ce24f77d2df1da5376f776e9; Validate 51071867866 and NBA source probe 51071868047 pending. No gate bypass."
+  "observed_at": "2026-12-24T02:31:53Z",
+  "outcome": "completed",
+  "evidence": "Actual same-week manual catch-up verification Dec23 CT: current main e335ada9; canonical manifests match live_football_weekly_editorial_at(now()) for both approved Dec22 selections (NFL Chase Young/49ers-Chiefs, CFB Bear Bachmeier/Illinois-North Carolina). Per-sport published_at NFL 2026-12-22T13:31:00Z, CFB 2026-12-22T13:46:00Z; deployed photo receipts ee8c26c2 and c6059751; independent watchdog 51486105364 job 159110232495 verified both live portraits and publication. No replay or new publication."
 }
