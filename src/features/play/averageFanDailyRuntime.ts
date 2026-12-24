@@ -3,6 +3,7 @@ import {
   AVERAGE_FAN_BOARD_QUESTION_COUNT,
   AVERAGE_FAN_CONTENT_VERSION,
   AVERAGE_FAN_FANS,
+  AVERAGE_FAN_NBA_FANS,
   AVERAGE_FAN_PLAYABLE_GRADES,
   averageFanAnswersMatch,
   averageFanFanAnswer,
@@ -429,8 +430,9 @@ function finalQuestion(value: unknown) {
   return asRecord(value) as unknown as AverageFanQuestion;
 }
 
-function selectedFan(value: unknown): AverageFanFan | null {
-  return typeof value === "string" && (AVERAGE_FAN_FANS as readonly string[]).includes(value)
+function selectedFan(value: unknown, sport: unknown): AverageFanFan | null {
+  const allowed: readonly string[] = sport === "nba" ? AVERAGE_FAN_NBA_FANS : AVERAGE_FAN_FANS;
+  return typeof value === "string" && allowed.includes(value)
     ? value as AverageFanFan
     : null;
 }
@@ -497,7 +499,7 @@ function finalSubmission(
   outcome: "walk-away" | "correct" | "wrong",
 ) {
   const state = context.publicState;
-  const fan = selectedFan(state.fan);
+  const fan = selectedFan(state.fan, context.privateSetupEvidence.sport);
   if (!fan) throw new Error("Average Fan selected fan is unavailable.");
   const resolved = resolvedRows(state);
   if (resolved.length !== AVERAGE_FAN_BOARD_QUESTION_COUNT) throw new Error("Average Fan board must be complete before Final settlement.");
@@ -529,11 +531,11 @@ export function advanceAverageFanDailyRuntime(
   const phase = String(state.phase ?? "fan-select");
   const questions = fullQuestions(context.privateSetupEvidence.questions);
   const final = finalQuestion(context.privateSetupEvidence.final_question);
-  const fan = selectedFan(state.fan);
+  const fan = selectedFan(state.fan, context.privateSetupEvidence.sport);
 
   if (action.fan != null) {
     if (phase !== "fan-select") throw new Error("Average Fan classmate selection is already locked.");
-    const nextFan = selectedFan(action.fan);
+    const nextFan = selectedFan(action.fan, context.privateSetupEvidence.sport);
     if (!nextFan) throw new Error("Average Fan classmate is invalid.");
     return {
       submissionState: { final_submission: null },
