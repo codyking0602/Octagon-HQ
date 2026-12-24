@@ -1,19 +1,19 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-22T06:00",
-  "observed_at": "2026-12-22T13:39:39.594406Z",
+  "scheduled_slot": "2026-12-23T18:00",
+  "observed_at": "2026-12-24T02:27:04Z",
   "outcome": "pending",
-  "evidence": "NFL public RPC verified Dec22 Chase Young/49ers-Chiefs. CFB #2804 exact-head CI 51070355506 green and merged c605975123bee30673dff062d88364f50c122b8b; Cloudflare 51071726825 building, public RPC still Dec15 at 13:39 UTC. Shared publisher #2807 synced with both image merges, exact head f2be693b01502b48ce24f77d2df1da5376f776e9; Validate 51071867866 and NBA source probe 51071868047 pending. No gate bypass.",
+  "evidence": "Manual owner-requested current-slot recovery (not scheduled-run proof). Main e335ada9c55f57cb5f18529aa71d933043985b6c; watchdog 51486105364 job 159110232495 confirms production/database/NFL/CFB/NBA healthy, Daily recovering, maintenance and three editorial receipts unresolved. #2807 prior head green (51071867866/51071868047) but six commits behind; verified disjoint changes, fast-forwarded existing branch via two-parent merge preserving exact eight-file scope, new head 454ca454e8a1180e704e59c03c9375599b95c871; PR readback matches main base; Validate 51491501690 and NBA probe 51491501748 queued. No merge or production writes. Dec23 owner dashboard baseline uncached 0.90 GB, cached 0.04 GB, storage avg 0.45 GB, SQL DB 141 MiB from earlier same-day read; no live billing access. Football completion pending receipt despite verified live both sports; Bar Trivia blocked Dec22, UFC receipt stale Dec18; separate owners, no fabricated receipts.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
     "branch": "maintenance/issue-2806-shared-publisher",
     "pr_number": 2807,
-    "base_sha": "c605975123bee30673dff062d88364f50c122b8b",
-    "head_sha": "f2be693b01502b48ce24f77d2df1da5376f776e9",
+    "base_sha": "e335ada9c55f57cb5f18529aa71d933043985b6c",
+    "head_sha": "454ca454e8a1180e704e59c03c9375599b95c871",
     "phase": "ci",
-    "evidence": "NFL public RPC verified Dec22 Chase Young/49ers-Chiefs. CFB #2804 exact-head CI 51070355506 green and merged c605975123bee30673dff062d88364f50c122b8b; Cloudflare 51071726825 building, public RPC still Dec15 at 13:39 UTC. Shared publisher #2807 synced with both image merges, exact head f2be693b01502b48ce24f77d2df1da5376f776e9; Validate 51071867866 and NBA source probe 51071868047 pending. No gate bypass."
+    "evidence": "Manual owner-requested current-slot recovery (not scheduled-run proof). Main e335ada9c55f57cb5f18529aa71d933043985b6c; watchdog 51486105364 job 159110232495 confirms production/database/NFL/CFB/NBA healthy, Daily recovering, maintenance and three editorial receipts unresolved. #2807 prior head green (51071867866/51071868047) but six commits behind; verified disjoint changes, fast-forwarded existing branch via two-parent merge preserving exact eight-file scope, new head 454ca454e8a1180e704e59c03c9375599b95c871; PR readback matches main base; Validate 51491501690 and NBA probe 51491501748 queued. No merge or production writes. Dec23 owner dashboard baseline uncached 0.90 GB, cached 0.04 GB, storage avg 0.45 GB, SQL DB 141 MiB from earlier same-day read; no live billing access. Football completion pending receipt despite verified live both sports; Bar Trivia blocked Dec22, UFC receipt stale Dec18; separate owners, no fabricated receipts."
   },
   "incidents": [
     {
@@ -35,7 +35,7 @@
       "fingerprint": "missing-receipt-2026-12-14",
       "attempts": [],
       "last_notified_fingerprint": null,
-      "last_observed_state": "open; separate editorial owner"
+      "last_observed_state": "Not in current open issues; watchdog verified Dec21 receipt."
     },
     {
       "issue_number": 2736,
@@ -43,7 +43,7 @@
       "fingerprint": "missing-receipt-2026-12-15",
       "attempts": [],
       "last_notified_fingerprint": null,
-      "last_observed_state": "open; separate editorial owner"
+      "last_observed_state": "Open; latest receipt Dec18 blocked, Dec23 missing; separate owner."
     },
     {
       "issue_number": 2744,
@@ -51,7 +51,7 @@
       "fingerprint": "missing-receipt-2026-12-15",
       "attempts": [],
       "last_notified_fingerprint": null,
-      "last_observed_state": "open; separate editorial owner"
+      "last_observed_state": "Open; Dec22 blocked, separate owner."
     },
     {
       "issue_number": 2745,
@@ -64,7 +64,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "open; current heartbeat restored pending independent watchdog closure"
+      "last_observed_state": "Closed Dec22; recurrence tracked in #2814."
     },
     {
       "issue_number": 2759,
@@ -87,10 +87,43 @@
         {
           "at": "2026-12-22T13:17:45.578264Z",
           "evidence": "PR #2807 shared App action across NBA, asset-ingest and UFC posters; exact head e95898c6dbe9277c38bb2122fa5f52a65226aa17, NBA source probe 51067107037 green, Validate V2 51067107018 pending. Reviewed both Football portraits; existing PR #2804 synced to 7c8b0fd84b0a68245d9925c0ac1ce9d3cce37d56 (PR Validate 51067225796), #2805 to 1e88bb5e7c4db01879a8f25cbcab25e430fb27f1 (PR Validate 51067251619) via existing connected owner, unchanged image bytes. DB 13:17 UTC both prepared but not published; public RPC still Dec 15. No bypass. Watchdog 51004981471 failed; other incident history preserved."
+        },
+        {
+          "at": "2026-12-24T02:27:04Z",
+          "evidence": "Manual current-slot repair: PR #2807 new head 454ca454e8a1180e704e59c03c9375599b95c871; CI 51491501690 and 51491501748."
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "Both Football image PRs merged; CFB deploy and final shared App CI pending"
+      "last_observed_state": "Open, current main synchronized; exact-head CI queued"
+    },
+    {
+      "issue_number": 2814,
+      "domain": "maintenance-agent",
+      "fingerprint": "missing-maintenance-heartbeat",
+      "attempts": [
+        {
+          "at": "2026-12-24T02:27:04Z",
+          "evidence": "Watchdog 51486105364 confirmed missing execution; manual current-slot checks and branch synchronization performed."
+        }
+      ],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "Open; manual recovery only, scheduled execution not certified"
+    },
+    {
+      "issue_number": 2813,
+      "domain": "editorial-football-completion",
+      "fingerprint": "stale-pending-receipt-2026-12-22",
+      "attempts": [],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "Open; both sports live independently verified, separate completion receipt still pending; reconcile on actual completion attempt."
+    },
+    {
+      "issue_number": 2816,
+      "domain": "daily",
+      "fingerprint": "missing-recent-playability-proof",
+      "attempts": [],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "Open; watchdog requested existing monitor; no duplicate dispatch."
     }
   ]
 }
