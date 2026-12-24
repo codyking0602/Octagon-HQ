@@ -23,6 +23,16 @@ export function matchingPosterScope(expected, actual, sameLedgers) {
     JSON.stringify([...expected].sort()) === JSON.stringify([...actual].sort());
 }
 
+export function validationRunIdFromDispatch(repository, output) {
+  const prefix = "https://github.com/" + repository + "/actions/runs/";
+  const url = output.trim();
+  const id = url.slice(prefix.length);
+  if (!url.startsWith(prefix) || !/^[1-9][0-9]*$/.test(id)) {
+    throw new Error("Validation dispatch did not return an unambiguous run URL for this repository");
+  }
+  return id;
+}
+
 function git(...args) {
   return execFileSync("git", args, {encoding:"utf8", stdio:["ignore","pipe","pipe"]}).trim();
 }
@@ -54,4 +64,10 @@ function main() {
     return;
   }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv[2] === "--dispatch-run-id") {
+    process.stdout.write(validationRunIdFromDispatch(process.argv[3] ?? "", process.argv[4] ?? ""));
+  } else {
+    main();
+  }
+}
