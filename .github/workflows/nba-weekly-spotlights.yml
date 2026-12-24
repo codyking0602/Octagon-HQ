@@ -66,28 +66,13 @@ jobs:
       # Dedicated, current-repository App identity avoids GitHub's approval-required
       # pull_request events created with GITHUB_TOKEN. The default token still
       # owns validation dispatch, protected merge, and deployment.
-      - name: Obtain scoped NBA publisher identity
-        if: steps.clock.outputs.publish == 'true' && vars.NBA_PUBLISHER_APP_CLIENT_ID != ''
+      - name: Obtain verified HQ publishing identity
+        if: steps.clock.outputs.publish == 'true'
         id: publisher-token
-        uses: actions/create-github-app-token@v3.5.0
+        uses: ./.github/actions/hq-publisher-token
         with:
           client-id: ${{ vars.NBA_PUBLISHER_APP_CLIENT_ID }}
           private-key: ${{ secrets.NBA_PUBLISHER_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-      - name: Require and verify the scoped NBA publisher installation
-        if: steps.clock.outputs.publish == 'true'
-        env:
-          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
-          APP_SLUG: ${{ steps.publisher-token.outputs.app-slug }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$GH_TOKEN" || -z "$APP_SLUG" ]]; then
-            echo "::error::NBA publisher App not configured; see docs/nba-weekly-publisher-identity.md. Refusing to fall back to an approval-required identity."
-            exit 1
-          fi
-          gh api installation/repositories | jq -e --arg repo "$GITHUB_REPOSITORY" '.total_count == 1 and (.repositories | length == 1 and .[0].full_name == $repo)' >/dev/null
-          echo "Verified scoped NBA publisher installation: $APP_SLUG on $GITHUB_REPOSITORY"
       - name: Resolve durable current-week package or original bot PR
         if: steps.clock.outputs.publish == 'true'
         id: durable
@@ -223,15 +208,13 @@ jobs:
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "pr=$url" >> "$GITHUB_OUTPUT"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
-      - name: Renew scoped publisher token before exact-head validation
-        if: steps.propose.outputs.created == 'true' && vars.NBA_PUBLISHER_APP_CLIENT_ID != ''
+      - name: Obtain verified HQ publishing identity
+        if: steps.propose.outputs.created == 'true'
         id: publisher-refresh-token
-        uses: actions/create-github-app-token@v3.5.0
+        uses: ./.github/actions/hq-publisher-token
         with:
           client-id: ${{ vars.NBA_PUBLISHER_APP_CLIENT_ID }}
           private-key: ${{ secrets.NBA_PUBLISHER_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
       - name: Refresh advancing main, validate exact head, and merge only when green
         if: steps.propose.outputs.created == 'true'
         env:

@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.ref_name != 'main'
+    if: github.ref_name != 'main' && github.actor_id == '284170760'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -21,6 +21,12 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
+          persist-credentials: false
+
+      - name: Configure Git authentication without persisting a token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh auth setup-git
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -40,8 +46,16 @@ jobs:
           npx vitest run src/features/rankings/data/ufcStatsSupplementalFacts.test.ts
           git diff --check
 
+      - name: Obtain verified HQ publishing identity
+        id: publisher-token
+        uses: ./.github/actions/hq-publisher-token
+        with:
+          client-id: ${{ vars.NBA_PUBLISHER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.NBA_PUBLISHER_APP_PRIVATE_KEY }}
       - name: Commit generated snapshot to this branch
         shell: bash
+        env:
+          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
         run: |
           set -euo pipefail
           snapshot="src/features/rankings/data/generated/ufcstats-supplemental-facts-v1.json"
