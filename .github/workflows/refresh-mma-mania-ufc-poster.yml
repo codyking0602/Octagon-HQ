@@ -182,17 +182,21 @@ jobs:
             echo "Poster publisher PR creation failed."
             exit 1
           fi
-          gh workflow run validate.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
-          run_id=""
+          # Bind this attempt to the run ID returned by this dispatch, not a prior same-head run.
+          dispatch_output=$(gh workflow run validate.yml --repo "$GITHUB_REPOSITORY" --ref "$branch")
+          run_id=$(node scripts/ufc-poster-pr-recovery.mjs --dispatch-run-id "$GITHUB_REPOSITORY" "$dispatch_output")
+          verified_run=false
           for attempt in $(seq 1 36); do
-            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow validate.yml \
-              --branch "$branch" --event workflow_dispatch --limit 10 \
-              --json databaseId,headSha \
-              --jq ".[] | select(.headSha == \"$head_sha\") | .databaseId" | head -n 1)
-            if [ -n "$run_id" ]; then break; fi
+            if gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha,headBranch,event,workflowName \
+              | jq -e --arg sha "$head_sha" --arg branch "$branch" \
+                '.headSha == $sha and .headBranch == $branch and .event == "workflow_dispatch" and .workflowName == "Validate V2"' >/dev/null; then
+              verified_run=true
+              break
+            fi
             sleep 5
           done
-          test -n "$run_id" || { echo "Exact poster validation never started."; exit 1; }
+          test "$verified_run" = true || { echo "::error::Dispatched poster validation run $run_id could not be verified against exact workflow, branch and head."; exit 1; }
+          echo "Watching newly dispatched exact poster validation $run_id at $head_sha"
           gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
           actual_head=$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq '.headRefOid')
           test "$actual_head" = "$head_sha" || { echo "Poster PR head moved; refusing merge."; exit 1; }
