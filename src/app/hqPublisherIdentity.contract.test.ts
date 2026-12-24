@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { reusablePosterPrs, matchingPosterScope } from "../../scripts/ufc-poster-pr-recovery.mjs";
 
 const dir = ".github/workflows";
 const read = (name: string) => readFileSync(`${dir}/${name}`, "utf8");
@@ -27,6 +28,25 @@ describe("shared HQ publishing identity", () => {
       expect(body).toContain("secrets.NBA_PUBLISHER_APP_PRIVATE_KEY");
       expect(body).toContain("persist-credentials: false");
     }
+  });
+  it("recovers only trusted exact-scope poster proposals, newest first", () => {
+    const repo = "owner/repo";
+    const record = (number: number, ref = "automation/ufc-poster-123", login = "github-actions[bot]", full_name = repo) => ({
+      number, state: "open", draft: false, base: {ref: "main"},
+      head: {ref, sha: "a".repeat(40), repo: {full_name}}, user: {login},
+    });
+    expect(reusablePosterPrs([record(2), record(4,"automation/ufc-poster-4","hq-editorial-publisher[bot]"), record(9,"automation/ufc-poster-9","stranger"), record(10,"automation/ufc-poster-10","github-actions[bot]","fork/repo"), record(11,"other")],repo,"hq-editorial-publisher").map((p: {number: number}) => p.number)).toEqual([4,2]);
+    const path = "src/features/picks/ufcNumberedCountdownPosters.json";
+    expect(matchingPosterScope([path],[path],true)).toBe(true);
+    expect(matchingPosterScope([path],[path],false)).toBe(false);
+    expect(matchingPosterScope([path],[path,"src/unrelated.ts"],true)).toBe(false);
+    expect(matchingPosterScope([],[],true)).toBe(false);
+    expect(matchingPosterScope(["src/unrelated.ts"],["src/unrelated.ts"],true)).toBe(false);
+    const poster = read("refresh-mma-mania-ufc-poster.yml");
+    expect(poster).toContain("node scripts/ufc-poster-pr-recovery.mjs");
+    expect(poster).toContain("Recovered existing verified poster PR");
+    expect(poster).toContain("git diff --quiet \"$generated_head\" HEAD");
+    expect(poster).toContain("branches: [main]");
   });
   it("authenticates publishing writes while preserving validation, deployment and visual review", () => {
     const asset = read("asset-ingest.yml");
