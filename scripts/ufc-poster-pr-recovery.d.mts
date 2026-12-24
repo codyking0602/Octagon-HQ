@@ -8,3 +8,4 @@ export interface PosterProposal {
 }
 export function reusablePosterPrs<T extends PosterProposal>(prs: T[], repository: string, appSlug: string): T[];
 export function matchingPosterScope(expected: readonly string[], actual: readonly string[], sameLedgers: boolean): boolean;
+export function validationRunIdFromDispatch(repository: string, output: string): string;
