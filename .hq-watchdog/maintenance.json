@@ -4,7 +4,7 @@
   "scheduled_slot": "2026-12-23T18:00",
   "observed_at": "2026-12-24T02:33:00Z",
   "outcome": "pending",
-  "evidence": "Manual owner-requested recovery; not proof of scheduled execution. PR #2807 synchronized to exact head 454ca454e8a1180e704e59c03c9375599b95c871 on current base e335ada9; exact-head Validate 51491501690 and NBA source probe 51491501748 green, merged to main 92facfaff56524be989ca351b34cccfb3faaa4a7. Main push workflows NBA publisher 51492342975, backend 51492342757, frontend 51492342802 in progress and Validate 51492342741 queued as of 20:33 CT. Await independent deployment and actual publisher evidence; no incident closure claimed. Prior watchdog 51486105364 confirmed missing scheduled maintenance execution. Football completion receipt reconciled against canonical live evidence during manual recovery. Existing maintenance prompt strengthened for actual execution and durable readback; scheduled reliability remains unproven. No security bypass or additional spend.",
+  "evidence": "Manual owner-requested recovery; not scheduled-run proof. #2807 exact head 454ca454e8a1180e704e59c03c9375599b95c871 passed Validate 51491501690 and NBA source probe 51491501748 after retry of official YouTube HTTP 503; merged and verified on main 92facfaff56524be989ca351b34cccfb3faaa4a7. Main NBA publisher 51492342975/job 159130971165 succeeded, verified repository-only hq-editorial-publisher installation, already-published package delivery mode; new unattended PR publication still unproven. Backend 51492342757 green, unchanged; frontend 51492342802 and main Validate 51492342741 still running at last check. Football completion receipt for Dec22 independently reconciled and read back after actual live SQL, published_at and watchdog photo proof. Prior watchdog 51486105364 confirmed missing scheduled maintenance. Existing prompt updated with mandatory upfront connector execution and visible receipt; scheduled reliability unverified. Bar Trivia and UFC Prep unresolved with separate owners. No gate bypass, billing changes or added spend.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
@@ -12,8 +12,8 @@
     "pr_number": 2807,
     "base_sha": "e335ada9c55f57cb5f18529aa71d933043985b6c",
     "head_sha": "454ca454e8a1180e704e59c03c9375599b95c871",
-    "phase": "production-verification",
-    "evidence": "Manual owner-requested recovery; not proof of scheduled execution. PR #2807 synchronized to exact head 454ca454e8a1180e704e59c03c9375599b95c871 on current base e335ada9; exact-head Validate 51491501690 and NBA source probe 51491501748 green, merged to main 92facfaff56524be989ca351b34cccfb3faaa4a7. Main push workflows NBA publisher 51492342975, backend 51492342757, frontend 51492342802 in progress and Validate 51492342741 queued as of 20:33 CT. Await independent deployment and actual publisher evidence; no incident closure claimed. Prior watchdog 51486105364 confirmed missing scheduled maintenance execution. Football completion receipt reconciled against canonical live evidence during manual recovery. Existing maintenance prompt strengthened for actual execution and durable readback; scheduled reliability remains unproven. No security bypass or additional spend."
+    "phase": "verify",
+    "evidence": "Manual owner-requested recovery; not scheduled-run proof. #2807 exact head 454ca454e8a1180e704e59c03c9375599b95c871 passed Validate 51491501690 and NBA source probe 51491501748 after retry of official YouTube HTTP 503; merged and verified on main 92facfaff56524be989ca351b34cccfb3faaa4a7. Main NBA publisher 51492342975/job 159130971165 succeeded, verified repository-only hq-editorial-publisher installation, already-published package delivery mode; new unattended PR publication still unproven. Backend 51492342757 green, unchanged; frontend 51492342802 and main Validate 51492342741 still running at last check. Football completion receipt for Dec22 independently reconciled and read back after actual live SQL, published_at and watchdog photo proof. Prior watchdog 51486105364 confirmed missing scheduled maintenance. Existing prompt updated with mandatory upfront connector execution and visible receipt; scheduled reliability unverified. Bar Trivia and UFC Prep unresolved with separate owners. No gate bypass, billing changes or added spend."
   },
   "incidents": [
     {
@@ -98,7 +98,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "Merged; awaiting independent production verification"
+      "last_observed_state": "Merged; main NBA publisher verified scoped App, existing package delivery mode; frontend and new unattended publication evidence pending"
     },
     {
       "issue_number": 2814,
@@ -119,7 +119,7 @@
       "fingerprint": "stale-pending-receipt-2026-12-22",
       "attempts": [],
       "last_notified_fingerprint": null,
-      "last_observed_state": "Open; both sports live independently verified, separate completion receipt still pending; reconcile on actual completion attempt."
+      "last_observed_state": "Dec22 completion receipt now completed/read back after live package and both portraits verified; independent watchdog closure pending"
     },
     {
       "issue_number": 2816,
