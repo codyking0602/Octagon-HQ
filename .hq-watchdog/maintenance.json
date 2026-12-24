@@ -1,19 +1,19 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-23T18:00",
-  "observed_at": "2026-12-24T02:49:48Z",
+  "scheduled_slot": "2026-12-23T21:00",
+  "observed_at": "2026-12-24T03:02:50Z",
   "outcome": "pending",
-  "evidence": "Manual recovery, not scheduled-run certification. #2807 main 92facfaff56524be989ca351b34cccfb3faaa4a7: exact-head CI, main Validate 51492342741, Supabase 51492342757, Cloudflare 51492342802 (exact live marker) and NBA existing package verification 51492342975 all green. UFC poster run 51413851042 failed merging duplicate #2817 because required PR-trigger checks action_required; main numbered ledger empty. Existing #2818 repairs same-scope, same-byte trusted poster PR recovery and triggers actual canonical publisher on trusted main implementation push. Corrected initial TS declaration and shell generation errors; exact head f86190556ec593e1bc8e3b6cf7f50483f82ff96f, CI 51494120654 ongoing; typecheck/build/phone/provider green at last check. All four HQ task execution prompts require visible receipt evidence; Cloudy's four existing briefing prompts now require independent GitHub watchdog and receipt checks; all schedules unchanged, readbacks verified, independent scheduled execution still unproven. No production/billing changes beyond verified #2807. Keep #2806 open pending real poster App sync, protected merge, deploy and live ledger.",
+  "evidence": "Manual recovery only, not scheduled certification. Natural Dec23 21:00 automation 7159ea9d-4584-8323-a2b1-92972eeb947b delivered visible partial report but did not write/read back current-slot receipt; independently verified old 18:00 receipt. Existing task reordered to prioritize real evidence write/readback, saved and schedule unchanged. #2818 merged b99d553ea64eb1a40733d9cd5519013db51fcf7e; full exact-head CI 51494120654 and main CI/deploy 51495092449/51495092390/51495092403 green. Real publisher 51495092450 reused #2817 via scoped App, head dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6; real PR required Validate 51495296277 green. Full dispatch 51495284655 failed unrelated ChallengeProvider test timeout; existing publisher retry requested, job 159144154841. Protected merge and live poster not yet established. Cloudy oversight prompts saved, natural briefing proof outstanding.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
     "branch": "maintenance/issue-2806-ufc-poster-recovery",
-    "pr_number": 2818,
-    "base_sha": "92facfaff56524be989ca351b34cccfb3faaa4a7",
-    "head_sha": "f86190556ec593e1bc8e3b6cf7f50483f82ff96f",
+    "pr_number": 2817,
+    "base_sha": "b99d553ea64eb1a40733d9cd5519013db51fcf7e",
+    "head_sha": "dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6",
     "phase": "ci",
-    "evidence": "Manual recovery, not scheduled-run certification. #2807 main 92facfaff56524be989ca351b34cccfb3faaa4a7: exact-head CI, main Validate 51492342741, Supabase 51492342757, Cloudflare 51492342802 (exact live marker) and NBA existing package verification 51492342975 all green. UFC poster run 51413851042 failed merging duplicate #2817 because required PR-trigger checks action_required; main numbered ledger empty. Existing #2818 repairs same-scope, same-byte trusted poster PR recovery and triggers actual canonical publisher on trusted main implementation push. Corrected initial TS declaration and shell generation errors; exact head f86190556ec593e1bc8e3b6cf7f50483f82ff96f, CI 51494120654 ongoing; typecheck/build/phone/provider green at last check. All four HQ task execution prompts require visible receipt evidence; Cloudy's four existing briefing prompts now require independent GitHub watchdog and receipt checks; all schedules unchanged, readbacks verified, independent scheduled execution still unproven. No production/billing changes beyond verified #2807. Keep #2806 open pending real poster App sync, protected merge, deploy and live ledger."
+    "evidence": "Manual recovery only, not scheduled certification. Natural Dec23 21:00 automation 7159ea9d-4584-8323-a2b1-92972eeb947b delivered visible partial report but did not write/read back current-slot receipt; independently verified old 18:00 receipt. Existing task reordered to prioritize real evidence write/readback, saved and schedule unchanged. #2818 merged b99d553ea64eb1a40733d9cd5519013db51fcf7e; full exact-head CI 51494120654 and main CI/deploy 51495092449/51495092390/51495092403 green. Real publisher 51495092450 reused #2817 via scoped App, head dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6; real PR required Validate 51495296277 green. Full dispatch 51495284655 failed unrelated ChallengeProvider test timeout; existing publisher retry requested, job 159144154841. Protected merge and live poster not yet established. Cloudy oversight prompts saved, natural briefing proof outstanding."
   },
   "incidents": [
     {
@@ -99,10 +99,14 @@
         {
           "at": "2026-12-24T02:49:48Z",
           "evidence": "Manual #2818 follow-up exact head f86190556ec593e1bc8e3b6cf7f50483f82ff96f, CI 51494120654; existing #2817 matching fresh proposal target subject to runtime proof."
+        },
+        {
+          "at": "2026-12-24T03:02:50Z",
+          "evidence": "Manual recovery only, not scheduled certification. Natural Dec23 21:00 automation 7159ea9d-4584-8323-a2b1-92972eeb947b delivered visible partial report but did not write/read back current-slot receipt; independently verified old 18:00 receipt. Existing task reordered to prioritize real evidence write/readback, saved and schedule unchanged. #2818 merged b99d553ea64eb1a40733d9cd5519013db51fcf7e; full exact-head CI 51494120654 and main CI/deploy 51495092449/51495092390/51495092403 green. Real publisher 51495092450 reused #2817 via scoped App, head dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6; real PR required Validate 51495296277 green. Full dispatch 51495284655 failed unrelated ChallengeProvider test timeout; existing publisher retry requested, job 159144154841. Protected merge and live poster not yet established. Cloudy oversight prompts saved, natural briefing proof outstanding."
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "Shared identity live; duplicate poster recovery #2818 exact-head CI pending"
+      "last_observed_state": "Actual App synchronization and required checks green; full CI retry pending."
     },
     {
       "issue_number": 2814,
@@ -112,10 +116,14 @@
         {
           "at": "2026-12-24T02:27:04Z",
           "evidence": "Watchdog 51486105364 confirmed missing execution; manual current-slot checks and branch synchronization performed."
+        },
+        {
+          "at": "2026-12-24T03:02:50Z",
+          "evidence": "Actual scheduled 21:00 run emitted visible report but failed durable receipt; saved first-write execution order; manual receipt does not count."
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "Open; manual recovery only, scheduled execution not certified"
+      "last_observed_state": "Natural trial failed receipt; independent reliability not certified"
     },
     {
       "issue_number": 2813,
