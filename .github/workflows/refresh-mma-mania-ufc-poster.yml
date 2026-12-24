@@ -2,6 +2,12 @@ name: Refresh MMA Mania UFC Poster
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-mma-mania-ufc-poster.yml'
+      - '.github/actions/hq-publisher-token/action.yml'
+      - 'scripts/ufc-poster-pr-recovery.mjs'
   schedule:
     # Catch numbered-event announcements and poster releases on weekends too.
     - cron: "17 12 * * *"
@@ -72,6 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISHER_TOKEN: ${{ steps.publisher-token.outputs.token }}
+          APP_SLUG: ${{ steps.publisher-token.outputs.app-slug }}
         run: |
           set -euo pipefail
           test -n "$PUBLISHER_TOKEN"
@@ -145,12 +152,65 @@ jobs:
           git checkout -b "$branch"
           git add -- "$ledger" "$numbered_ledger"
           git commit -m "Publish verified UFC event poster artwork"
-          head_sha=$(git rev-parse HEAD)
-          GH_TOKEN="$PUBLISHER_TOKEN" git push origin "$branch"
-          GH_TOKEN="$PUBLISHER_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
-            --title "Publish verified UFC event poster artwork" \
-            --body "Automatic verified source: MMA Mania UFC Posters archive. Exact event identity, headliners, publisher image domain and dimensions validated. Numbered countdown posters are published independently of staged Picks; weekly live Picks art retains its Tuesday fight-week gate. No synthetic artwork."
-          pr_number=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number --jq '.[0].number')
+          generated_head=$(git rev-parse HEAD)
+          candidate=$(node scripts/ufc-poster-pr-recovery.mjs "$base_sha" "$generated_head" "$ledger" "$numbered_ledger")
+          if [ -n "$candidate" ]; then
+            IFS=
+          if [ -z "$pr_number" ]; then
+            echo "Poster publisher PR creation failed."
+            exit 1
+          fi
+          gh workflow run validate.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
+          run_id=""
+          for attempt in $(seq 1 36); do
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow validate.yml \
+              --branch "$branch" --event workflow_dispatch --limit 10 \
+              --json databaseId,headSha \
+              --jq ".[] | select(.headSha == \"$head_sha\") | .databaseId" | head -n 1)
+            if [ -n "$run_id" ]; then break; fi
+            sleep 5
+          done
+          test -n "$run_id" || { echo "Exact poster validation never started."; exit 1; }
+          gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
+          actual_head=$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq '.headRefOid')
+          test "$actual_head" = "$head_sha" || { echo "Poster PR head moved; refusing merge."; exit 1; }
+          # Require the actual App-triggered PR checks, not merely the separate dispatch.
+          timeout 900 gh pr checks "$pr_number" --repo "$GITHUB_REPOSITORY" --required --watch --interval 10
+          test "$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)" = "$head_sha"
+          current_main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          test "$current_main" = "$base_sha" || { echo "::error::Main advanced during poster validation; retain PR for reconciliation."; exit 1; }
+          gh pr merge "$pr_number" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$head_sha"
+          merged_sha=$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json mergeCommit --jq '.mergeCommit.oid')
+          test -n "$merged_sha"
+          dispatch_poster_release "$merged_sha"
+
+      - name: Record outstanding UFC image failure after independent poster work
+        if: always() && steps.header.outcome == 'failure'
+        run: exit 1
+\t' read -r pr_number branch existing_head identity <<< "$candidate"
+            git checkout -B "$branch" "$existing_head"
+            sync_message="Synchronize verified UFC poster package via HQ publisher"
+            git merge --no-ff --no-edit -m "$sync_message" "$base_sha"
+            # The old default-token PR may have no valid PR-trigger checks even if up to date.
+            # Emit at most one empty synchronization commit for that legacy head.
+            if [ "$(git rev-parse HEAD)" = "$existing_head" ] && [ "$identity" = legacy ] && [ "$(git log -1 --format=%s)" != "$sync_message" ]; then
+              git commit --allow-empty -m "$sync_message"
+            fi
+            git diff --quiet "$generated_head" HEAD -- "$ledger" "$numbered_ledger"
+            test "$(git diff --name-only "$base_sha" HEAD | sort)" = "$(git diff --name-only "$base_sha" "$generated_head" | sort)"
+            head_sha=$(git rev-parse HEAD)
+            if [ "$head_sha" != "$existing_head" ]; then
+              GH_TOKEN="$PUBLISHER_TOKEN" git push origin "HEAD:refs/heads/$branch"
+            fi
+            echo "Recovered existing verified poster PR #$pr_number at $head_sha"
+          else
+            head_sha="$generated_head"
+            GH_TOKEN="$PUBLISHER_TOKEN" git push origin "$branch"
+            GH_TOKEN="$PUBLISHER_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+              --title "Publish verified UFC event poster artwork" \
+              --body "Automatic verified source: MMA Mania UFC Posters archive. Exact event identity, headliners, publisher image domain and dimensions validated. Numbered countdown posters are published independently of staged Picks; weekly live Picks art retains its Tuesday fight-week gate. No synthetic artwork."
+            pr_number=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number --jq '.[0].number')
+          fi
           if [ -z "$pr_number" ]; then
             echo "Poster publisher PR creation failed."
             exit 1
