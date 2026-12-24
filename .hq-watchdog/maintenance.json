@@ -2,9 +2,9 @@
   "version": 1,
   "task": "hq-maintenance",
   "scheduled_slot": "2026-12-23T18:00",
-  "observed_at": "2026-12-24T02:27:04Z",
+  "observed_at": "2026-12-24T02:33:00Z",
   "outcome": "pending",
-  "evidence": "Manual owner-requested current-slot recovery (not scheduled-run proof). Main e335ada9c55f57cb5f18529aa71d933043985b6c; watchdog 51486105364 job 159110232495 confirms production/database/NFL/CFB/NBA healthy, Daily recovering, maintenance and three editorial receipts unresolved. #2807 prior head green (51071867866/51071868047) but six commits behind; verified disjoint changes, fast-forwarded existing branch via two-parent merge preserving exact eight-file scope, new head 454ca454e8a1180e704e59c03c9375599b95c871; PR readback matches main base; Validate 51491501690 and NBA probe 51491501748 queued. No merge or production writes. Dec23 owner dashboard baseline uncached 0.90 GB, cached 0.04 GB, storage avg 0.45 GB, SQL DB 141 MiB from earlier same-day read; no live billing access. Football completion pending receipt despite verified live both sports; Bar Trivia blocked Dec22, UFC receipt stale Dec18; separate owners, no fabricated receipts.",
+  "evidence": "Manual owner-requested recovery; not proof of scheduled execution. PR #2807 synchronized to exact head 454ca454e8a1180e704e59c03c9375599b95c871 on current base e335ada9; exact-head Validate 51491501690 and NBA source probe 51491501748 green, merged to main 92facfaff56524be989ca351b34cccfb3faaa4a7. Main push workflows NBA publisher 51492342975, backend 51492342757, frontend 51492342802 in progress and Validate 51492342741 queued as of 20:33 CT. Await independent deployment and actual publisher evidence; no incident closure claimed. Prior watchdog 51486105364 confirmed missing scheduled maintenance execution. Football completion receipt reconciled against canonical live evidence during manual recovery. Existing maintenance prompt strengthened for actual execution and durable readback; scheduled reliability remains unproven. No security bypass or additional spend.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
@@ -12,8 +12,8 @@
     "pr_number": 2807,
     "base_sha": "e335ada9c55f57cb5f18529aa71d933043985b6c",
     "head_sha": "454ca454e8a1180e704e59c03c9375599b95c871",
-    "phase": "ci",
-    "evidence": "Manual owner-requested current-slot recovery (not scheduled-run proof). Main e335ada9c55f57cb5f18529aa71d933043985b6c; watchdog 51486105364 job 159110232495 confirms production/database/NFL/CFB/NBA healthy, Daily recovering, maintenance and three editorial receipts unresolved. #2807 prior head green (51071867866/51071868047) but six commits behind; verified disjoint changes, fast-forwarded existing branch via two-parent merge preserving exact eight-file scope, new head 454ca454e8a1180e704e59c03c9375599b95c871; PR readback matches main base; Validate 51491501690 and NBA probe 51491501748 queued. No merge or production writes. Dec23 owner dashboard baseline uncached 0.90 GB, cached 0.04 GB, storage avg 0.45 GB, SQL DB 141 MiB from earlier same-day read; no live billing access. Football completion pending receipt despite verified live both sports; Bar Trivia blocked Dec22, UFC receipt stale Dec18; separate owners, no fabricated receipts."
+    "phase": "production-verification",
+    "evidence": "Manual owner-requested recovery; not proof of scheduled execution. PR #2807 synchronized to exact head 454ca454e8a1180e704e59c03c9375599b95c871 on current base e335ada9; exact-head Validate 51491501690 and NBA source probe 51491501748 green, merged to main 92facfaff56524be989ca351b34cccfb3faaa4a7. Main push workflows NBA publisher 51492342975, backend 51492342757, frontend 51492342802 in progress and Validate 51492342741 queued as of 20:33 CT. Await independent deployment and actual publisher evidence; no incident closure claimed. Prior watchdog 51486105364 confirmed missing scheduled maintenance execution. Football completion receipt reconciled against canonical live evidence during manual recovery. Existing maintenance prompt strengthened for actual execution and durable readback; scheduled reliability remains unproven. No security bypass or additional spend."
   },
   "incidents": [
     {
@@ -91,10 +91,14 @@
         {
           "at": "2026-12-24T02:27:04Z",
           "evidence": "Manual current-slot repair: PR #2807 new head 454ca454e8a1180e704e59c03c9375599b95c871; CI 51491501690 and 51491501748."
+        },
+        {
+          "at": "2026-12-24T02:33:00Z",
+          "evidence": "Exact head green; merged #2807 to main 92facfaff56524be989ca351b34cccfb3faaa4a7. Push workflows pending."
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "Open, current main synchronized; exact-head CI queued"
+      "last_observed_state": "Merged; awaiting independent production verification"
     },
     {
       "issue_number": 2814,
