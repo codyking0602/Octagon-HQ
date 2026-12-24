@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { reusablePosterPrs, matchingPosterScope } from "../../scripts/ufc-poster-pr-recovery.mjs";
+import { reusablePosterPrs, matchingPosterScope, validationRunIdFromDispatch } from "../../scripts/ufc-poster-pr-recovery.mjs";
 
 const dir = ".github/workflows";
 const read = (name: string) => readFileSync(`${dir}/${name}`, "utf8");
@@ -47,6 +47,24 @@ describe("shared HQ publishing identity", () => {
     expect(poster).toContain("Recovered existing verified poster PR");
     expect(poster).toContain("git diff --quiet \"$generated_head\" HEAD");
     expect(poster).toContain("branches: [main]");
+  });
+  it("uses the newly returned dispatch ID, never a stale same-head run", () => {
+    const repo = "codyking0602/Octagon-HQ";
+    const oldFailed = "51495284655";
+    const newRun = "51496479983";
+    const url = (id: string) => "https://github.com/" + repo + "/actions/runs/" + id;
+    expect(validationRunIdFromDispatch(repo, url(newRun) + "\n")).toBe(newRun);
+    expect(validationRunIdFromDispatch(repo, url(newRun))).not.toBe(oldFailed);
+    expect(() => validationRunIdFromDispatch(repo, url(oldFailed) + "\n" + url(newRun))).toThrow();
+    expect(() => validationRunIdFromDispatch(repo, "")).toThrow();
+    expect(() => validationRunIdFromDispatch(repo, "https://github.com/other/repo/actions/runs/" + newRun)).toThrow();
+    expect(() => validationRunIdFromDispatch(repo, url(newRun) + "?attempt=1")).toThrow();
+    const poster = read("refresh-mma-mania-ufc-poster.yml");
+    expect(poster).toContain('dispatch_output=$(gh workflow run validate.yml');
+    expect(poster).toContain('--dispatch-run-id "$GITHUB_REPOSITORY" "$dispatch_output"');
+    expect(poster).toContain('.headSha == $sha and .headBranch == $branch and .event == "workflow_dispatch" and .workflowName == "Validate V2"');
+    expect(poster).not.toContain("gh run list");
+    expect(poster).toContain('gh run watch "$run_id"');
   });
   it("authenticates publishing writes while preserving validation, deployment and visual review", () => {
     const asset = read("asset-ingest.yml");
