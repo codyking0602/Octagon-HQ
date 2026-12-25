@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-24T15:00",
-  "observed_at": "2026-12-24T20:56:23.076Z",
+  "scheduled_slot": "2026-12-24T18:00",
+  "observed_at": "2026-12-25T00:01:48.107Z",
   "outcome": "blocked",
-  "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; #2817 merged Dec24; watchdog 51624225731 failed; natural UFC publisher 51647041547 and Daily 51630287104 succeeded. Independent publication closure blocked by missing live ledger/rendering proof; next inspect watchdog and publisher jobs and runbooks.",
+  "evidence": "Fresh main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51670103297 failed; Daily 51675388015 succeeded. Watchdog failure prevents independent closure; next inspect failed job logs and publisher evidence; #2820 acceptance retrieved.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
@@ -13,7 +13,7 @@
     "base_sha": "b99d553ea64eb1a40733d9cd5519013db51fcf7e",
     "head_sha": "dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6",
     "phase": "ci",
-    "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; #2817 merged Dec24; watchdog 51624225731 failed; natural UFC publisher 51647041547 and Daily 51630287104 succeeded. Independent publication closure blocked by missing live ledger/rendering proof; next inspect watchdog and publisher jobs and runbooks."
+    "evidence": "Fresh main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51670103297 failed; Daily 51675388015 succeeded. Watchdog failure prevents independent closure; next inspect failed job logs and publisher evidence; #2820 acceptance retrieved."
   },
   "incidents": [
     {
@@ -123,6 +123,10 @@
         {
           "at": "2026-12-24T20:56:23.076Z",
           "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; #2817 merged Dec24; watchdog 51624225731 failed; natural UFC publisher 51647041547 and Daily 51630287104 succeeded. Independent publication closure blocked by missing live ledger/rendering proof; next inspect watchdog and publisher jobs and runbooks."
+        },
+        {
+          "at": "2026-12-25T00:01:48.107Z",
+          "evidence": "Fresh main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51670103297 failed; Daily 51675388015 succeeded. Watchdog failure prevents independent closure; next inspect failed job logs and publisher evidence; #2820 acceptance retrieved."
         }
       ],
       "last_notified_fingerprint": null,
