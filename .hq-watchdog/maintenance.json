@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-25T00:00",
-  "observed_at": "2026-12-25T06:05:15.297Z",
+  "scheduled_slot": "2026-12-25T03:00",
+  "observed_at": "2026-12-25T08:56:08.290Z",
   "outcome": "blocked",
-  "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; #2817 merged at 03:07 UTC Dec24, exact head dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6; latest watchdog 51703927873 failed, Daily 51711252579 succeeded. Independent closure blocked by failed watchdog; next inspect watchdog job and live poster ledger. #2820 retrieved.",
+  "evidence": "Fresh main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; #2817 merged Dec24 03:07 UTC; watchdog 51758708621 failed, Football recovery 51749497184 and Daily 51711252579 succeeded. Independent closure blocked by failed watchdog; next inspect jobs/logs and live poster ledger. #2820 acceptance read.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
@@ -13,7 +13,7 @@
     "base_sha": "b99d553ea64eb1a40733d9cd5519013db51fcf7e",
     "head_sha": "dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6",
     "phase": "ci",
-    "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; #2817 merged at 03:07 UTC Dec24, exact head dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6; latest watchdog 51703927873 failed, Daily 51711252579 succeeded. Independent closure blocked by failed watchdog; next inspect watchdog job and live poster ledger. #2820 retrieved."
+    "evidence": "Fresh main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; #2817 merged Dec24 03:07 UTC; watchdog 51758708621 failed, Football recovery 51749497184 and Daily 51711252579 succeeded. Independent closure blocked by failed watchdog; next inspect jobs/logs and live poster ledger. #2820 acceptance read."
   },
   "incidents": [
     {
@@ -131,6 +131,10 @@
         {
           "at": "2026-12-25T06:05:15.297Z",
           "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; #2817 merged at 03:07 UTC Dec24, exact head dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6; latest watchdog 51703927873 failed, Daily 51711252579 succeeded. Independent closure blocked by failed watchdog; next inspect watchdog job and live poster ledger. #2820 retrieved."
+        },
+        {
+          "at": "2026-12-25T08:56:08.290Z",
+          "evidence": "Fresh main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; #2817 merged Dec24 03:07 UTC; watchdog 51758708621 failed, Football recovery 51749497184 and Daily 51711252579 succeeded. Independent closure blocked by failed watchdog; next inspect jobs/logs and live poster ledger. #2820 acceptance read."
         }
       ],
       "last_notified_fingerprint": null,
