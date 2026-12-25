@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-25T09:00",
-  "observed_at": "2026-12-25T15:01:05.128Z",
+  "scheduled_slot": "2026-12-25T12:00",
+  "observed_at": "2026-12-25T18:01:17.776Z",
   "outcome": "blocked",
-  "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51758708621 failed; #2817 state closed; independent publication closure not established. Next inspect watchdog and publisher logs and #2820.",
+  "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51814711385 failed; #2817 issue state closed; independent acceptance blocked by failed watchdog. Next inspect publisher deployment evidence and #2820 implementation.",
   "active_repair": {
     "issue_number": 2806,
     "domain": "shared-publisher-identity",
@@ -13,7 +13,7 @@
     "base_sha": "b99d553ea64eb1a40733d9cd5519013db51fcf7e",
     "head_sha": "dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6",
     "phase": "ci",
-    "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51758708621 failed; #2817 state closed; independent publication closure not established. Next inspect watchdog and publisher logs and #2820."
+    "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51814711385 failed; #2817 issue state closed; independent acceptance blocked by failed watchdog. Next inspect publisher deployment evidence and #2820 implementation."
   },
   "incidents": [
     {
