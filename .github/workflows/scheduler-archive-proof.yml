@@ -1,0 +1,27 @@
+name: Scheduler archive proof
+on:
+  pull_request:
+    paths:
+      - 'ops/recovery/phase3b/**'
+      - '.github/workflows/scheduler-archive-proof.yml'
+permissions:
+  contents: read
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise SQL in a disposable PostgreSQL 17 container
+        run: |
+          set -euo pipefail
+          docker run -d --network none --name fixture -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
+          trap 'docker rm -f fixture' EXIT
+          docker cp ops/recovery/phase3b fixture:/proof
+          for i in {1..45}; do
+            if docker exec fixture pg_isready -U postgres && docker exec fixture test -f /var/lib/postgresql/data/postmaster.pid; then break; fi
+            sleep 1
+          done
+          docker exec fixture psql -X -U postgres -f /proof/test.sql
