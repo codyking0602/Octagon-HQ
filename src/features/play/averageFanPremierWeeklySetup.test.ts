@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { AVERAGE_FAN_FANS, AVERAGE_FAN_NBA_FANS } from "../games/averageFanEngine";
 import type { OfficialDailyRuntimeContext } from "./todaysChallengeRuntime";
 import { AVERAGE_FAN_CONTENT_BANKS } from "../games/averageFanContentBanks";
 import { advanceAverageFanDailyRuntime, buildApprovedAverageFanWeeklySetup } from "./averageFanDailyRuntime";
@@ -12,6 +14,12 @@ function example(sport: keyof typeof AVERAGE_FAN_CONTENT_BANKS) {
   return {questionIds, finalQuestionId};
 }
 describe("binding approved Average Fan content to Weekly publication", () => {
+  it("keeps the backend settlement regression matrix aligned with every selectable classmate", () => {
+    const sql = readFileSync("supabase/tests/nba_average_fan_official_grader.sql", "utf8");
+    const roster = (fans: readonly string[]) => "array[" + fans.map(fan => "'" + fan + "'").join(",") + "]";
+    expect(sql).toContain("then " + roster(AVERAGE_FAN_NBA_FANS));
+    expect(sql).toContain("else " + roster(AVERAGE_FAN_FANS));
+  });
   it.each([
     ["ufc", "ufc-weekly-premier-v1"], ["nfl", "football-weekly-premier-v1"],
     ["cfb", "football-weekly-premier-v1"], ["nba", "nba-weekly-premier-v1"],
@@ -38,7 +46,8 @@ describe("binding approved Average Fan content to Weekly publication", () => {
       c={...c,publicState:r.publicState,submissionState:r.submissionState};
       return r;
     };
-    step({fan:"cody"});
+    const fan = sport === "nba" ? "nnamdi" : "lib";
+    step({fan});
     expect(()=>step({question_id:selected.questionIds[0]})).toThrow();
     for(const q of published.privateSetupEvidence.questions as {id:string;answer:string}[]){
       step({question_id:q.id});
@@ -49,7 +58,7 @@ describe("binding approved Average Fan content to Weekly publication", () => {
     const last=published.privateSetupEvidence.final_question as {answer:string};
     const done=step({answer:last.answer});
     expect(done.complete).toBe(true);
-    expect(done.finalSubmission).toMatchObject({final_question_id:"premier-average-fan-final",final_outcome:"correct"});
+    expect(done.finalSubmission).toMatchObject({final_question_id:"premier-average-fan-final",final_outcome:"correct",fan,sport});
 
   });
   it("refuses missing, duplicate, wrong-league, ineligible, or mismatched board evidence", () => {

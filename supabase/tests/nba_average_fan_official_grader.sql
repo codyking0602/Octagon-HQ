@@ -7,6 +7,10 @@ begin;
 do $test$
 declare
   v_grade record;
+  v_sport text;
+  v_fan text;
+  v_outcome text;
+  v_score integer;
   v_submission jsonb := jsonb_build_object(
     'proof', 'nba-average-fan-grader-regression',
     'fan', 'shane',
@@ -52,6 +56,38 @@ begin
   if v_grade.normalized_score <> 80 then
     raise exception 'NBA Average Fan wrong final score was altered';
   end if;
+
+  -- All selectable classmates must settle all final outcomes across all
+  -- four sports. Keep the arrays in sync with averageFanEngine.ts (TS parity test).
+  foreach v_sport in array array['ufc','nfl','cfb','nba'] loop
+    foreach v_fan in array (case when v_sport = 'nba'
+      then array['cody','shane','nnamdi','tyler','troy']
+      else array['cody','shane','troy','tyler','lib'] end) loop
+      foreach v_outcome in array array['correct','wrong','walk-away'] loop
+        v_score := case v_outcome when 'correct' then 100 when 'wrong' then 80 else 90 end;
+        select * into strict v_grade from private.grade_daily_challenge(
+          'average_fan', 'average-fan-score-v2',
+          v_submission || jsonb_build_object('sport',v_sport,'fan',v_fan,'final_outcome',v_outcome,'native_score',v_score,'normalized_score',v_score),
+          v_evidence
+        );
+        if v_grade.normalized_score <> v_score or v_grade.native_score <> v_score
+          or v_grade.public_result->>'fan' is distinct from v_fan
+          or v_grade.public_result->>'sport' is distinct from v_sport then
+          raise exception 'Average Fan classmate/outcome settlement regression: %/%/%', v_sport,v_fan,v_outcome;
+        end if;
+      end loop;
+    end loop;
+  end loop;
+
+  begin
+    perform * from private.grade_daily_challenge(
+      'average_fan', 'average-fan-score-v2',
+      v_submission || '{"sport":"nfl","fan":"nnamdi"}'::jsonb, v_evidence
+    );
+    raise exception 'Unexpectedly accepted NBA-only classmate for NFL';
+  exception when others then
+    if sqlerrm <> 'Average Fan terminal state is invalid' then raise; end if;
+  end;
 
   begin
     perform * from private.grade_daily_challenge(
