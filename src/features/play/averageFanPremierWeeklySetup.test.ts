@@ -15,7 +15,7 @@ function example(sport: keyof typeof AVERAGE_FAN_CONTENT_BANKS) {
 }
 describe("binding approved Average Fan content to Weekly publication", () => {
   it("keeps the backend settlement regression matrix aligned with every selectable classmate", () => {
-    const sql = readFileSync(new URL("../../../supabase/tests/nba_average_fan_official_grader.sql", import.meta.url), "utf8");
+    const sql = readFileSync("supabase/tests/nba_average_fan_official_grader.sql", "utf8");
     const roster = (fans: readonly string[]) => "array[" + fans.map(fan => "'" + fan + "'").join(",") + "]";
     expect(sql).toContain("then " + roster(AVERAGE_FAN_NBA_FANS));
     expect(sql).toContain("else " + roster(AVERAGE_FAN_FANS));
