@@ -11,9 +11,9 @@
     "branch": "maintenance/issue-2826-average-fan-settlement",
     "pr_number": 2827,
     "base_sha": "6897ef3393455bcaefb462309b7a15e84afa4d0c",
-    "head_sha": "4f160d6259d3072b655803306bdc3798dff007c8",
+    "head_sha": "09460ab4187eafdeecdc06618054844d3633d61a",
     "phase": "ci",
-    "evidence": "Manual owner-requested #2826: exact production NBA weekly saved complete=true final-reveal and missing attempt; canonical grader rejected NBA-only selectable Nnamdi. PR #2827 head 4f160d6259d3072b655803306bdc3798dff007c8; full Validate 51957634159, backend 51957634168; [{\"id\":51957634168,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Supabase Backend\"},{\"id\":51957634171,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Live PIN Authentication\"},{\"id\":51957634177,\"status\":\"completed\",\"conclusion\":\"skipped\",\"name\":\"Fast PR Feedback\"},{\"id\":51957634159,\"status\":\"queued\",\"conclusion\":null,\"name\":\"Validate V2\"}]. Existing finalizePending retries original submission after deployment. No production data changed; scheduled execution slot unchanged."
+    "evidence": "First exact head 4f160d625 passed backend, build and 7/8 shards; sole failure was new TS parity fixture file URL under Vitest (not SQL or gameplay). Corrected to repository-root path on head 09460ab4187eafdeecdc06618054844d3633d61a; Validate 51958402450 and backend 51958402402 running. No deployment or user data change."
   },
   "incidents": [
     {
@@ -205,15 +205,15 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "PR opened, exact-head checks required; live repair pending"
+      "last_observed_state": "First exact head 4f160d625 passed backend, build and 7/8 shards; sole failure was new TS parity fixture file URL under Vitest (not SQL or gameplay). Corrected to repository-root path on head 09460ab4187eafdeecdc06618054844d3633d61a; Validate 51958402450 and backend 51958402402 running. No deployment or user data change."
     }
   ],
   "manual_recovery": {
     "source": "owner-requested-manual-recovery",
     "pr_number": 2827,
-    "run_id": 51957634159,
+    "run_id": 51958402450,
     "observed_at": "2026-12-26T13:57:30Z",
-    "evidence": "Manual owner-requested #2826: exact production NBA weekly saved complete=true final-reveal and missing attempt; canonical grader rejected NBA-only selectable Nnamdi. PR #2827 head 4f160d6259d3072b655803306bdc3798dff007c8; full Validate 51957634159, backend 51957634168; [{\"id\":51957634168,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Supabase Backend\"},{\"id\":51957634171,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Live PIN Authentication\"},{\"id\":51957634177,\"status\":\"completed\",\"conclusion\":\"skipped\",\"name\":\"Fast PR Feedback\"},{\"id\":51957634159,\"status\":\"queued\",\"conclusion\":null,\"name\":\"Validate V2\"}]. Existing finalizePending retries original submission after deployment. No production data changed; scheduled execution slot unchanged.",
+    "evidence": "First exact head 4f160d625 passed backend, build and 7/8 shards; sole failure was new TS parity fixture file URL under Vitest (not SQL or gameplay). Corrected to repository-root path on head 09460ab4187eafdeecdc06618054844d3633d61a; Validate 51958402450 and backend 51958402402 running. No deployment or user data change.",
     "counts_as_scheduled_execution": false
   }
 }
