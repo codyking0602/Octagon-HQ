@@ -6,14 +6,14 @@
   "outcome": "blocked",
   "evidence": "Fresh main 4b99d78a2d3024e2d9a884a26d1231af037458c2; natural watchdog 51917672097 failed; independent acceptance blocked. Next inspect natural artifact and backend scope for #2823.",
   "active_repair": {
-    "issue_number": 2759,
-    "domain": "native-scheduler-retention",
-    "branch": "maintenance/issue-2759-native-retention",
-    "pr_number": 2825,
-    "base_sha": "4b99d78a2d3024e2d9a884a26d1231af037458c2",
-    "head_sha": "f05c5f85ff3a7fce524a6833bfaad592e510bf1c",
-    "phase": "verify",
-    "evidence": "Dec26 manual recovery: #2825 final head f05c5f85ff3a7fce524a6833bfaad592e510bf1c, Validate V2 51946687781 13/13 and isolated SQL/rollback 51946687763 green; protected squash 6897ef3393455bcaefb462309b7a15e84afa4d0c. Owner-directed guarded production activation 51947401237 / job 160611353385 success, physical backup 2026-12-26T09:45:36.218Z, bounded dry-run, archive/root and quiet-window gates passed, zero historical deletions. Independent SQL at 12:26:31 UTC confirms active postgres native job ID 7, exact command, schedule 17 8 * * * UTC, existing jobs 2/4/5 succeeded, 73349 protected rows, archive/journal each 1564, eligible=0, dispositions=0, API roles denied, DB 150367379 bytes. First natural retention run due Dec27 08:17 UTC (02:17 CST); do not trigger manual pruning or duplicate activation. Verify natural successful run and protected invariants, then deterministic ongoing watchdog verification. #2823 natural artifact already verified. Original 03:00 AI receipt unchanged; 06:00 scheduled execution failed and this manual repair is not certification. UFC rendering and AI reliability still open."
+    "issue_number": 2826,
+    "domain": "weekly-average-fan",
+    "branch": "maintenance/issue-2826-average-fan-settlement",
+    "pr_number": 2827,
+    "base_sha": "6897ef3393455bcaefb462309b7a15e84afa4d0c",
+    "head_sha": "4f160d6259d3072b655803306bdc3798dff007c8",
+    "phase": "ci",
+    "evidence": "Manual owner-requested #2826: exact production NBA weekly saved complete=true final-reveal and missing attempt; canonical grader rejected NBA-only selectable Nnamdi. PR #2827 head 4f160d6259d3072b655803306bdc3798dff007c8; full Validate 51957634159, backend 51957634168; [{\"id\":51957634168,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Supabase Backend\"},{\"id\":51957634171,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Live PIN Authentication\"},{\"id\":51957634177,\"status\":\"completed\",\"conclusion\":\"skipped\",\"name\":\"Fast PR Feedback\"},{\"id\":51957634159,\"status\":\"queued\",\"conclusion\":null,\"name\":\"Validate V2\"}]. Existing finalizePending retries original submission after deployment. No production data changed; scheduled execution slot unchanged."
   },
   "incidents": [
     {
@@ -77,7 +77,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "open; retention absent at 11:57 UTC Dec21; existing engineering handoff"
+      "last_observed_state": "Dec26 manual recovery: #2825 final head f05c5f85ff3a7fce524a6833bfaad592e510bf1c, Validate V2 51946687781 13/13 and isolated SQL/rollback 51946687763 green; protected squash 6897ef3393455bcaefb462309b7a15e84afa4d0c. Owner-directed guarded production activation 51947401237 / job 160611353385 success, physical backup 2026-12-26T09:45:36.218Z, bounded dry-run, archive/root and quiet-window gates passed, zero historical deletions. Independent SQL at 12:26:31 UTC confirms active postgres native job ID 7, exact command, schedule 17 8 * * * UTC, existing jobs 2/4/5 succeeded, 73349 protected rows, archive/journal each 1564, eligible=0, dispositions=0, API roles denied, DB 150367379 bytes. First natural retention run due Dec27 08:17 UTC (02:17 CST); do not trigger manual pruning or duplicate activation. Verify natural successful run and protected invariants, then deterministic ongoing watchdog verification. #2823 natural artifact already verified. Original 03:00 AI receipt unchanged; 06:00 scheduled execution failed and this manual repair is not certification. UFC rendering and AI reliability still open.; deferred natural verification while active player-facing incident #2826 is prioritized."
     },
     {
       "issue_number": 2806,
@@ -193,14 +193,27 @@
       ],
       "last_notified_fingerprint": null,
       "last_observed_state": "Exact-head shard 8 timeout; one retry requested; merge prohibited until green"
+    },
+    {
+      "issue_number": 2826,
+      "domain": "weekly-average-fan",
+      "fingerprint": "nba-nnamdi-terminal-grader-rejection",
+      "attempts": [
+        {
+          "at": "2026-12-26T13:57:30Z",
+          "evidence": "Manual owner-requested #2826: exact production NBA weekly saved complete=true final-reveal and missing attempt; canonical grader rejected NBA-only selectable Nnamdi. PR #2827 head 4f160d6259d3072b655803306bdc3798dff007c8; full Validate 51957634159, backend 51957634168; [{\"id\":51957634168,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Supabase Backend\"},{\"id\":51957634171,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Live PIN Authentication\"},{\"id\":51957634177,\"status\":\"completed\",\"conclusion\":\"skipped\",\"name\":\"Fast PR Feedback\"},{\"id\":51957634159,\"status\":\"queued\",\"conclusion\":null,\"name\":\"Validate V2\"}]. Existing finalizePending retries original submission after deployment. No production data changed; scheduled execution slot unchanged."
+        }
+      ],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "PR opened, exact-head checks required; live repair pending"
     }
   ],
   "manual_recovery": {
     "source": "owner-requested-manual-recovery",
-    "pr_number": 2823,
-    "run_id": 51891009301,
-    "observed_at": "2026-12-26T03:33:22Z",
-    "evidence": "Manual #2823 exact-head CI 51891009301: policy regression, typecheck/build, specialty checks and 7/8 test shards passed. Shard 8 job 160432341045 failed only on existing PicksSetupPage.test.tsx 'keeps review edits staged before publish' 30s timeout; 718/719 tests passed in shard. Aggregate validate 160434015435 failed; one exact failed-job retry accepted. No code/test weakening or merge. Signed-in UFC 336 RPC/header confirmed; authenticated rendering not verified. Manual work does not certify scheduled slot.",
+    "pr_number": 2827,
+    "run_id": 51957634159,
+    "observed_at": "2026-12-26T13:57:30Z",
+    "evidence": "Manual owner-requested #2826: exact production NBA weekly saved complete=true final-reveal and missing attempt; canonical grader rejected NBA-only selectable Nnamdi. PR #2827 head 4f160d6259d3072b655803306bdc3798dff007c8; full Validate 51957634159, backend 51957634168; [{\"id\":51957634168,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Supabase Backend\"},{\"id\":51957634171,\"status\":\"in_progress\",\"conclusion\":null,\"name\":\"Verify Live PIN Authentication\"},{\"id\":51957634177,\"status\":\"completed\",\"conclusion\":\"skipped\",\"name\":\"Fast PR Feedback\"},{\"id\":51957634159,\"status\":\"queued\",\"conclusion\":null,\"name\":\"Validate V2\"}]. Existing finalizePending retries original submission after deployment. No production data changed; scheduled execution slot unchanged.",
     "counts_as_scheduled_execution": false
   }
 }
