@@ -6,14 +6,14 @@
   "outcome": "blocked",
   "evidence": "Fresh main 4b99d78a2d3024e2d9a884a26d1231af037458c2; natural watchdog 51917672097 failed; independent acceptance blocked. Next inspect natural artifact and backend scope for #2823.",
   "active_repair": {
-    "issue_number": 2820,
-    "domain": "maintenance-architecture",
-    "branch": "maintenance/issue-2820-machine-evidence",
-    "pr_number": 2823,
-    "base_sha": "f330e539f1ef1d3273ff4972bc0e3ea870ea734f",
-    "head_sha": "c8ca056d4fd1677312a88d291c62ca6a65ca0d34",
-    "phase": "verify",
-    "evidence": "Manual repair #2823 merged at 4b99d78a2d3024e2d9a884a26d1231af037458c2, exact-head Validate V2 51891009301 13/13 passed. First main push watchdog 51892134606 / job 160435800061 executed new policy and successfully uploaded artifact 17890336522, digest sha256:22d97d3fb8e271a0780f338471d6b660a53a2c932cac2f2f6920adb673b48525. Machine service recovering (backend scope pending; production frontend, DB, NFL/CFB/NBA, Daily, Picks, ranking, notifications, scheduler wakes healthy); separate editorial and AI evidence incident. Three unresolved watchdog findings: Bar Trivia blocked, UFC prep missing, maintenance 18:00 missing. This is real live workflow proof, not natural scheduled acceptance. Next verify natural watchdog artifact and backend unchanged scope, then native retention #2759; three genuine scheduled AI receipts still required. No fake heartbeat."
+    "issue_number": 2759,
+    "domain": "native-scheduler-retention",
+    "branch": "maintenance/issue-2759-native-retention",
+    "pr_number": 2825,
+    "base_sha": "4b99d78a2d3024e2d9a884a26d1231af037458c2",
+    "head_sha": "c119bb6b83a7cd34674d6c834b3df90e986bbf31",
+    "phase": "ci",
+    "evidence": "Manual owner-directed continuation: natural watchdog 51917672097 artifact 17899289143 verified on main 4b99d78a2d3024e2d9a884a26d1231af037458c2; main CI and backend scope green. #2823 machine-evidence deployment verified. New single native retention PR #2825 exact head c119bb6b83a7cd34674d6c834b3df90e986bbf31. Live preflight no retention, protected 73349 rows through 151505, archive/journal each 1564, zero eligible later rows. Require exact-head full and isolated SQL proof, protected merge, backup/dry-run/activation and natural run; no production changes yet. Manual checkpoint, not a scheduled receipt."
   },
   "incidents": [
     {
