@@ -10,7 +10,7 @@ do $guard$
 declare protected_hash text; archive_root text;
 begin
  if current_user<>'postgres' or current_database()<>'postgres' or pg_is_in_recovery()
- or current_setting('cron.timezone',true) not in ('GMT','UTC')
+ or coalesce(current_setting('cron.timezone',true),'') not in ('GMT','UTC')
  or pg_database_size(current_database())>=250000000
  or not pg_try_advisory_xact_lock(2759,3) then
    raise exception 'Unexpected production connection, quota, scheduler timezone or concurrent maintenance';
