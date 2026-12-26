@@ -13,7 +13,7 @@
     "base_sha": "f330e539f1ef1d3273ff4972bc0e3ea870ea734f",
     "head_sha": "c8ca056d4fd1677312a88d291c62ca6a65ca0d34",
     "phase": "verify",
-    "evidence": "Manual owner-directed repair: exact head c8ca056d4fd1677312a88d291c62ca6a65ca0d34 all 13 Validate V2 jobs green (51891009301). Protected squash merge 4b99d78a2d3024e2d9a884a26d1231af037458c2 independently confirmed on main. First post-merge watchdog 51892134606 running; artifact verification pending. Manual repair checkpoint only; original scheduled receipt unchanged."
+    "evidence": "Manual repair #2823 merged at 4b99d78a2d3024e2d9a884a26d1231af037458c2, exact-head Validate V2 51891009301 13/13 passed. First main push watchdog 51892134606 / job 160435800061 executed new policy and successfully uploaded artifact 17890336522, digest sha256:22d97d3fb8e271a0780f338471d6b660a53a2c932cac2f2f6920adb673b48525. Machine service recovering (backend scope pending; production frontend, DB, NFL/CFB/NBA, Daily, Picks, ranking, notifications, scheduler wakes healthy); separate editorial and AI evidence incident. Three unresolved watchdog findings: Bar Trivia blocked, UFC prep missing, maintenance 18:00 missing. This is real live workflow proof, not natural scheduled acceptance. Next verify natural watchdog artifact and backend unchanged scope, then native retention #2759; three genuine scheduled AI receipts still required. No fake heartbeat."
   },
   "incidents": [
     {
