@@ -131,3 +131,21 @@ export function watchdogIncidentAssignees(id) {
   // A missing agent is exceptional and must still reach the human owner.
   return id==="maintenance-agent"?["codyking0602"]:[];
 }
+
+// Machine evidence describes actual watchdog observations, never an AI task receipt.
+export function watchdogEvidence({results,now,runId,mainSha,liveSha}) {
+  const summarize=rows=>{
+    const states=rows.map(r=>r.status);
+    if(!states.length)return "unknown";
+    if(states.includes("incident"))return "incident";
+    if(states.some(s=>!["healthy","not-due","recovering"].includes(s)))return "unknown";
+    if(states.includes("recovering"))return "recovering";
+    return states.every(s=>s==="not-due")?"not-due":"healthy";
+  };
+  const maintenance=results.filter(r=>r.id==="maintenance-agent");
+  const editorial=results.filter(r=>r.id.startsWith("editorial-"));
+  const service=results.filter(r=>r.id!=="maintenance-agent"&&!r.id.startsWith("editorial-"));
+  return {version:1,source:"github-actions-watchdog",run_id:runId,observed_at:now.toISOString(),
+    main_sha:mainSha,live_sha:liveSha,service_health:summarize(service),
+    editorial_evidence:summarize(editorial),maintenance_agent_evidence:summarize(maintenance),results};
+}

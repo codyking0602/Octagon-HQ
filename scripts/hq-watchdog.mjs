@@ -1,8 +1,8 @@
 // Trusted main only. Read-only probes; recovery delegates to existing workflow owners.
 import { isDeepStrictEqual } from "node:util";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,latestMaintenanceDue,maintenanceReceiptHealth,watchdogIncidentAssignees } from "./hq-watchdog-policy.mjs";
+import { HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,latestMaintenanceDue,maintenanceReceiptHealth,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
 const ORIGIN="https://the.hq-app.workers.dev";
 const SHA=/^[a-f0-9]{40}$/;
 const WORKFLOWS={
@@ -223,7 +223,12 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       if(!existing) await github.rest.issues.create({...repo,title,body,assignees:watchdogIncidentAssignees(result.id)});
     }else if(result.status==="healthy"&&existing) await github.rest.issues.update({...repo,issue_number:existing.number,state:"closed",state_reason:"completed"});
   }
+  const evidence=watchdogEvidence({results:[...results.values()],now,runId:context.runId,mainSha,liveSha});
+  // A missing artifact is a missing completed machine observation; never write
+  // to the independent editorial/maintenance receipt branch.
+  writeFileSync("hq-watchdog-machine-evidence.json",JSON.stringify(evidence,null,2)+"\n");
   core.info(JSON.stringify([...results.values()]));
+  core.info(JSON.stringify({service_health:evidence.service_health,editorial_evidence:evidence.editorial_evidence,maintenance_agent_evidence:evidence.maintenance_agent_evidence}));
   await core.summary.addHeading("HQ watchdog").addTable([[{data:"Domain",header:true},{data:"Status",header:true},{data:"Evidence",header:true}],...[...results.values()].map(r=>[r.id,r.status,r.detail])]).write();
   if(incidents.length) core.setFailed(incidents.length+" unresolved HQ incident(s); see deduplicated issues");
   return [...results.values()];

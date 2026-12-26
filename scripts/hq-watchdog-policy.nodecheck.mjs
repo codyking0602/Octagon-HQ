@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {nbaExpectation,footballExpectation,footballHealth,cronHealth,recoveryDecision,workflowHealth,latestTaskDue,editorialReceiptHealth,maintenanceSlot,latestMaintenanceDue,maintenanceReceiptHealth,watchdogIncidentAssignees} from "./hq-watchdog-policy.mjs";
+import {nbaExpectation,footballExpectation,footballHealth,cronHealth,recoveryDecision,workflowHealth,latestTaskDue,editorialReceiptHealth,maintenanceSlot,latestMaintenanceDue,maintenanceReceiptHealth,watchdogIncidentAssignees,watchdogEvidence} from "./hq-watchdog-policy.mjs";
 const d=s=>new Date(s);
 test("Central release windows respect winter and summer, and no fabricated offseason NBA week",()=>{
   assert.equal(nbaExpectation(d("2026-12-14T14:59:00Z")),null);
@@ -90,4 +90,28 @@ test("only absent maintenance agent is assigned to Cody; normal operational tick
   assert.deepEqual(watchdogIncidentAssignees("maintenance-agent"),["codyking0602"]);
   assert.deepEqual(watchdogIncidentAssignees("nba-weekly"),[]);
   assert.deepEqual(watchdogIncidentAssignees("editorial-football-completion"),[]);
+});
+
+test("machine health never certifies missing AI or editorial evidence",()=>{
+  const now=d("2026-12-26T03:31:00Z");
+  const base={now,runId:123,mainSha:"a".repeat(40),liveSha:"a".repeat(40)};
+  const results=[{id:"frontend",status:"healthy"},{id:"daily",status:"healthy"},{id:"maintenance-agent",status:"incident"},{id:"editorial-ufc-picks-prep",status:"incident"}];
+  const evidence=watchdogEvidence({...base,results});
+  assert.equal(evidence.source,"github-actions-watchdog");
+  assert.equal(evidence.service_health,"healthy");
+  assert.equal(evidence.maintenance_agent_evidence,"incident");
+  assert.equal(evidence.editorial_evidence,"incident");
+  assert.equal(watchdogEvidence({...base,results:[]}).service_health,"unknown");
+  assert.equal(watchdogEvidence({...base,results:[{id:"daily",status:"recovering"}]}).service_health,"recovering");
+  assert.equal(watchdogEvidence({...base,results:[{id:"daily",status:"unknown"}]}).service_health,"unknown");
+  assert.equal(watchdogEvidence({...base,results:[{id:"daily",status:"incident"}]}).service_health,"incident");
+  assert.equal(watchdogEvidence({...base,results:[{id:"daily",status:"not-due"}]}).service_health,"not-due");
+  assert.equal(watchdogEvidence({...base,results:[{id:"frontend",status:"healthy"}]}).maintenance_agent_evidence,"unknown");
+});
+test("early Central invocation cannot count as the next scheduled execution",()=>{
+  const now=d("2026-12-26T05:15:00Z"),due=latestMaintenanceDue(now);
+  const receipt={version:1,task:"hq-maintenance",scheduled_slot:"2026-12-25T21:00",observed_at:"2026-12-26T02:56:00Z",outcome:"blocked",evidence:"Actual early invocation before intended slot",active_repair:null,incidents:[]};
+  assert.equal(due,"2026-12-25T21:00");
+  assert.equal(maintenanceReceiptHealth(due,receipt,now),"missing");
+  assert.equal(maintenanceReceiptHealth(due,{...receipt,observed_at:"2026-12-26T03:00:00Z"},now),"recorded");
 });
