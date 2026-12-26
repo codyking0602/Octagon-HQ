@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-25T12:00",
-  "observed_at": "2026-12-25T18:01:17.776Z",
+  "scheduled_slot": "2026-12-26T03:00",
+  "observed_at": "2026-12-26T09:04:40Z",
   "outcome": "blocked",
-  "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51814711385 failed; #2817 issue state closed; independent acceptance blocked by failed watchdog. Next inspect publisher deployment evidence and #2820 implementation.",
+  "evidence": "Fresh main 4b99d78a2d3024e2d9a884a26d1231af037458c2; natural watchdog 51917672097 failed; independent acceptance blocked. Next inspect natural artifact and backend scope for #2823.",
   "active_repair": {
     "issue_number": 2820,
     "domain": "maintenance-architecture",
