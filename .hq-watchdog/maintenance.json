@@ -11,9 +11,9 @@
     "branch": "maintenance/issue-2759-native-retention",
     "pr_number": 2825,
     "base_sha": "4b99d78a2d3024e2d9a884a26d1231af037458c2",
-    "head_sha": "c119bb6b83a7cd34674d6c834b3df90e986bbf31",
+    "head_sha": "f05c5f85ff3a7fce524a6833bfaad592e510bf1c",
     "phase": "ci",
-    "evidence": "Manual owner-directed continuation: natural watchdog 51917672097 artifact 17899289143 verified on main 4b99d78a2d3024e2d9a884a26d1231af037458c2; main CI and backend scope green. #2823 machine-evidence deployment verified. New single native retention PR #2825 exact head c119bb6b83a7cd34674d6c834b3df90e986bbf31. Live preflight no retention, protected 73349 rows through 151505, archive/journal each 1564, zero eligible later rows. Require exact-head full and isolated SQL proof, protected merge, backup/dry-run/activation and natural run; no production changes yet. Manual checkpoint, not a scheduled receipt."
+    "evidence": "Manual #2825 advanced: initial isolated retention classification failed; explicit latest-per-job grouping corrected and proof 51946223971 green. Final head f05c5f85ff3a7fce524a6833bfaad592e510bf1c includes additional activation rollback/batch bound fixture and exact-main owner-gated activation, recent physical backup check, protected archive hash and quiet-window guards. Final Validate V2 51946687781 and native SQL proof 51946687763 required. After protected merge, exact command on #2759 triggers verified atomic installation; no production deletion during install. Natural nightly run pending. Manual checkpoint only, prior actual scheduled slot preserved."
   },
   "incidents": [
     {
