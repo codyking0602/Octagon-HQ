@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-26T03:00",
-  "observed_at": "2026-12-26T09:04:40Z",
+  "scheduled_slot": "2026-12-26T09:00",
+  "observed_at": "2026-12-26T15:04:50Z",
   "outcome": "blocked",
-  "evidence": "Fresh main 4b99d78a2d3024e2d9a884a26d1231af037458c2; natural watchdog 51917672097 failed; independent acceptance blocked. Next inspect natural artifact and backend scope for #2823.",
+  "evidence": "Fresh main 26b64976e818d6c0c81e4d811e5b8801dabc2a9d; watchdog 51963903658 completed/failure; active #2826 personal settlement remains unverified per durable repair evidence; native retention first natural run due Dec27 08:17 UTC. Independent acceptance outstanding.",
   "active_repair": {
     "issue_number": 2826,
     "domain": "weekly-average-fan",
