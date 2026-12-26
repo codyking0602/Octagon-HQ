@@ -6,14 +6,14 @@
   "outcome": "blocked",
   "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51814711385 failed; #2817 issue state closed; independent acceptance blocked by failed watchdog. Next inspect publisher deployment evidence and #2820 implementation.",
   "active_repair": {
-    "issue_number": 2806,
-    "domain": "shared-publisher-identity",
-    "branch": "maintenance/issue-2806-ufc-poster-recovery",
-    "pr_number": 2817,
-    "base_sha": "b99d553ea64eb1a40733d9cd5519013db51fcf7e",
-    "head_sha": "dcafd7c93c057cd23e18e242cc095cfdcf0cc4a6",
+    "issue_number": 2820,
+    "domain": "maintenance-architecture",
+    "branch": "maintenance/issue-2820-machine-evidence",
+    "pr_number": 2823,
+    "base_sha": "f330e539f1ef1d3273ff4972bc0e3ea870ea734f",
+    "head_sha": "c8ca056d4fd1677312a88d291c62ca6a65ca0d34",
     "phase": "ci",
-    "evidence": "Main f330e539f1ef1d3273ff4972bc0e3ea870ea734f; watchdog 51814711385 failed; #2817 issue state closed; independent acceptance blocked by failed watchdog. Next inspect publisher deployment evidence and #2820 implementation."
+    "evidence": "Manual owner-requested Dec25 recovery only; not a scheduled receipt. #2823 exact head c8ca056d4fd1677312a88d291c62ca6a65ca0d34, CI 51891009301; watchdog policy regression and build green, full gate pending. Prior #2817 merged/deployed; poster render still unverified. Live native retention absent. #2820 progress comments 8083575417/8083593314; missed 15:00, 18:00, 21:00 slots remain unverified."
   },
   "incidents": [
     {
@@ -180,6 +180,27 @@
       "attempts": [],
       "last_notified_fingerprint": null,
       "last_observed_state": "Open; watchdog requested existing monitor; no duplicate dispatch."
+    },
+    {
+      "issue_number": 2820,
+      "domain": "maintenance-architecture",
+      "fingerprint": "missing-independent-machine-evidence",
+      "attempts": [
+        {
+          "at": "2026-12-26T03:33:22Z",
+          "evidence": "Manual owner-requested Dec25 recovery only; not a scheduled receipt. #2823 exact head c8ca056d4fd1677312a88d291c62ca6a65ca0d34, CI 51891009301; watchdog policy regression and build green, full gate pending. Prior #2817 merged/deployed; poster render still unverified. Live native retention absent. #2820 progress comments 8083575417/8083593314; missed 15:00, 18:00, 21:00 slots remain unverified."
+        }
+      ],
+      "last_notified_fingerprint": null,
+      "last_observed_state": "PR #2823 active; exact-head validation pending; no closure"
     }
-  ]
+  ],
+  "manual_recovery": {
+    "source": "owner-requested-manual-recovery",
+    "pr_number": 2823,
+    "run_id": 51891009301,
+    "observed_at": "2026-12-26T03:33:22Z",
+    "evidence": "Manual owner-requested Dec25 recovery only; not a scheduled receipt. #2823 exact head c8ca056d4fd1677312a88d291c62ca6a65ca0d34, CI 51891009301; watchdog policy regression and build green, full gate pending. Prior #2817 merged/deployed; poster render still unverified. Live native retention absent. #2820 progress comments 8083575417/8083593314; missed 15:00, 18:00, 21:00 slots remain unverified.",
+    "counts_as_scheduled_execution": false
+  }
 }
