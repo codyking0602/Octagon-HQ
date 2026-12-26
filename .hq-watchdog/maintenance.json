@@ -12,8 +12,8 @@
     "pr_number": 2827,
     "base_sha": "6897ef3393455bcaefb462309b7a15e84afa4d0c",
     "head_sha": "09460ab4187eafdeecdc06618054844d3633d61a",
-    "phase": "ci",
-    "evidence": "First exact head 4f160d625 passed backend, build and 7/8 shards; sole failure was new TS parity fixture file URL under Vitest (not SQL or gameplay). Corrected to repository-root path on head 09460ab4187eafdeecdc06618054844d3633d61a; Validate 51958402450 and backend 51958402402 running. No deployment or user data change."
+    "phase": "verify",
+    "evidence": "PR #2827 exact head 09460ab4187eafdeecdc06618054844d3633d61a all required CI and backend proofs green, squash merged as 26b64976e818d6c0c81e4d811e5b8801dabc2a9d. Production backend run 51959059776 and frontend 51959059764 pending; read-only live settlement proof required. No direct production write."
   },
   "incidents": [
     {
@@ -205,7 +205,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "First exact head 4f160d625 passed backend, build and 7/8 shards; sole failure was new TS parity fixture file URL under Vitest (not SQL or gameplay). Corrected to repository-root path on head 09460ab4187eafdeecdc06618054844d3633d61a; Validate 51958402450 and backend 51958402402 running. No deployment or user data change."
+      "last_observed_state": "PR #2827 exact head 09460ab4187eafdeecdc06618054844d3633d61a all required CI and backend proofs green, squash merged as 26b64976e818d6c0c81e4d811e5b8801dabc2a9d. Production backend run 51959059776 and frontend 51959059764 pending; read-only live settlement proof required. No direct production write."
     }
   ],
   "manual_recovery": {
@@ -213,7 +213,7 @@
     "pr_number": 2827,
     "run_id": 51958402450,
     "observed_at": "2026-12-26T13:57:30Z",
-    "evidence": "First exact head 4f160d625 passed backend, build and 7/8 shards; sole failure was new TS parity fixture file URL under Vitest (not SQL or gameplay). Corrected to repository-root path on head 09460ab4187eafdeecdc06618054844d3633d61a; Validate 51958402450 and backend 51958402402 running. No deployment or user data change.",
+    "evidence": "PR #2827 exact head 09460ab4187eafdeecdc06618054844d3633d61a all required CI and backend proofs green, squash merged as 26b64976e818d6c0c81e4d811e5b8801dabc2a9d. Production backend run 51959059776 and frontend 51959059764 pending; read-only live settlement proof required. No direct production write.",
     "counts_as_scheduled_execution": false
   }
 }
