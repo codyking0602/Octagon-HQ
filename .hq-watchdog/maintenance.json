@@ -13,7 +13,7 @@
     "base_sha": "f330e539f1ef1d3273ff4972bc0e3ea870ea734f",
     "head_sha": "c8ca056d4fd1677312a88d291c62ca6a65ca0d34",
     "phase": "ci",
-    "evidence": "Manual owner-requested Dec25 recovery only; not a scheduled receipt. #2823 exact head c8ca056d4fd1677312a88d291c62ca6a65ca0d34, CI 51891009301; watchdog policy regression and build green, full gate pending. Prior #2817 merged/deployed; poster render still unverified. Live native retention absent. #2820 progress comments 8083575417/8083593314; missed 15:00, 18:00, 21:00 slots remain unverified."
+    "evidence": "Manual #2823 exact-head CI 51891009301: policy regression, typecheck/build, specialty checks and 7/8 test shards passed. Shard 8 job 160432341045 failed only on existing PicksSetupPage.test.tsx 'keeps review edits staged before publish' 30s timeout; 718/719 tests passed in shard. Aggregate validate 160434015435 failed; one exact failed-job retry accepted. No code/test weakening or merge. Signed-in UFC 336 RPC/header confirmed; authenticated rendering not verified. Manual work does not certify scheduled slot."
   },
   "incidents": [
     {
@@ -192,7 +192,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "PR #2823 active; exact-head validation pending; no closure"
+      "last_observed_state": "Exact-head shard 8 timeout; one retry requested; merge prohibited until green"
     }
   ],
   "manual_recovery": {
@@ -200,7 +200,7 @@
     "pr_number": 2823,
     "run_id": 51891009301,
     "observed_at": "2026-12-26T03:33:22Z",
-    "evidence": "Manual owner-requested Dec25 recovery only; not a scheduled receipt. #2823 exact head c8ca056d4fd1677312a88d291c62ca6a65ca0d34, CI 51891009301; watchdog policy regression and build green, full gate pending. Prior #2817 merged/deployed; poster render still unverified. Live native retention absent. #2820 progress comments 8083575417/8083593314; missed 15:00, 18:00, 21:00 slots remain unverified.",
+    "evidence": "Manual #2823 exact-head CI 51891009301: policy regression, typecheck/build, specialty checks and 7/8 test shards passed. Shard 8 job 160432341045 failed only on existing PicksSetupPage.test.tsx 'keeps review edits staged before publish' 30s timeout; 718/719 tests passed in shard. Aggregate validate 160434015435 failed; one exact failed-job retry accepted. No code/test weakening or merge. Signed-in UFC 336 RPC/header confirmed; authenticated rendering not verified. Manual work does not certify scheduled slot.",
     "counts_as_scheduled_execution": false
   }
 }
