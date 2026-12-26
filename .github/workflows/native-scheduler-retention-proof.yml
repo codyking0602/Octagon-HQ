@@ -1,0 +1,103 @@
+name: Native scheduler retention proof
+on:
+  pull_request:
+    paths:
+      - 'ops/recovery/native-retention/**'
+      - '.github/workflows/native-scheduler-retention-proof.yml'
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+jobs:
+  retention:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact head
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+      - name: Rehearse private retention and rollback in isolated PostgreSQL 17
+        run: |
+          set -euo pipefail
+          docker run -d --network none --name retention-proof -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
+          trap 'docker rm -f retention-proof' EXIT
+          docker cp ops/recovery/native-retention retention-proof:/proof
+          for i in {1..45}; do
+            if docker exec retention-proof pg_isready -U postgres && docker exec retention-proof test -f /var/lib/postgresql/data/postmaster.pid; then break; fi
+            sleep 1
+          done
+          docker exec retention-proof psql -X -U postgres -f /proof/test.sql
+
+  activate:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.repository == 'codyking0602/Octagon-HQ' &&
+      github.repository_id == '1309429296' &&
+      github.event.repository.visibility == 'public' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.issue.number == 2759 && !github.event.issue.pull_request &&
+      github.actor_id == '284170760' && github.event.comment.user.id == 284170760 &&
+      github.run_attempt == '1' &&
+      github.event.comment.body == format('HQ 2759 activate native retention {0}', github.sha)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: octagon-hq-supabase-v2
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact current main and physical backup
+        env:
+          PROJECT: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          python3 -I - <<'PY'
+          import datetime as dt, json, os, urllib.request
+          project = os.environ['PROJECT']
+          if project != 'rvbspcjvebgwqzssayts':
+              raise SystemExit('Unexpected project')
+          req = urllib.request.Request(
+              'https://api.supabase.com/v1/projects/' + project + '/database/backups',
+              headers={'Authorization': 'Bearer ' + os.environ['SUPABASE_ACCESS_TOKEN']})
+          with urllib.request.urlopen(req, timeout=15) as response:
+              data = json.load(response)
+          now = dt.datetime.now(dt.timezone.utc).timestamp()
+          stamps = []
+          for row in data.get('backups', []):
+              if row.get('is_physical_backup') is True and row.get('status') == 'COMPLETED':
+                  stamps.append(dt.datetime.fromisoformat(row['inserted_at'].replace('Z','+00:00')).timestamp())
+          physical = data.get('physical_backup_data') or {}
+          earliest = physical.get('earliest_physical_backup_date_unix')
+          latest = physical.get('latest_physical_backup_date_unix')
+          if data.get('walg_enabled') is True and isinstance(earliest, int) and isinstance(latest, int) and 0 < earliest <= latest:
+              stamps.append(latest)
+          recent = [stamp for stamp in stamps if 0 <= now-stamp <= 36*3600]
+          if not recent:
+              raise SystemExit('No recent completed physical backup evidence; installation refused')
+          print('Verified physical backup evidence UTC:', dt.datetime.fromtimestamp(max(recent),dt.timezone.utc).isoformat())
+          PY
+      - name: Install native job atomically, with dry-run only
+        env:
+          PROJECT: ${{ secrets.SUPABASE_PROJECT_ID }}
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test "$PROJECT" = "rvbspcjvebgwqzssayts"
+          test -n "$PGPASSWORD"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          curl -fsS --max-time 12 --proto '=https' https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o "$RUNNER_TEMP/ca.crt"
+          openssl x509 -in "$RUNNER_TEMP/ca.crt" -noout -checkend 3600
+          export PGHOST=aws-0-us-east-2.pooler.supabase.com PGPORT=5432 PGUSER="postgres.$PROJECT" PGDATABASE=postgres
+          export PGSSLMODE=verify-full PGSSLROOTCERT="$RUNNER_TEMP/ca.crt" PGCONNECT_TIMEOUT=8 PGAPPNAME=hq-native-retention
+          psql -X -w -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate --single-transaction -f ops/recovery/native-retention/production-install.sql
+          psql -XAtw -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -c "select json_build_object('name',jobname,'schedule',schedule,'owner',username,'active',active) from cron.job where jobname='octagon-hq-cron-retention'"
