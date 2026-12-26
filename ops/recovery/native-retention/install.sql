@@ -24,8 +24,12 @@ create function hq_cron_2759.retention_candidates(as_of timestamptz)
 returns table(runid bigint) language sql stable security invoker
 set search_path = pg_catalog
 as $function$
+  with latest_per_job as materialized (
+    select jobid, max(runid) as latest_runid from cron.job_run_details group by jobid
+  )
   select d.runid
   from cron.job_run_details d
+  join latest_per_job l on l.jobid=d.jobid
   join cron.job j on j.jobid=d.jobid
   cross join hq_cron_2759.snapshot s
   left join hq_cron_2759.retention_dispositions p on p.runid=d.runid
@@ -35,7 +39,7 @@ as $function$
     and j.jobname in ('octagon-hq-pick-monitoring','octagon-hq-football-editorial-publish','octagon-hq-football-editorial-verify-assets','octagon-hq-cron-retention')
     and d.start_time is not null and d.end_time is not null and d.start_time<=d.end_time
     and p.disposition is distinct from 'protect'
-    and not exists(select 1 from cron.job_run_details newer where newer.jobid=d.jobid and newer.runid>d.runid)
+    and d.runid < l.latest_runid
     and ((d.status='succeeded' and p.runid is null and d.end_time<as_of-interval '168 hours')
       or (d.status='failed' and p.disposition='resolved_failure' and p.recorded_at>=d.end_time
         and p.recorded_at<as_of-interval '2160 hours' and d.end_time<as_of-interval '2160 hours'))
