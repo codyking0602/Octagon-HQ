@@ -12,8 +12,8 @@
     "pr_number": 2825,
     "base_sha": "4b99d78a2d3024e2d9a884a26d1231af037458c2",
     "head_sha": "f05c5f85ff3a7fce524a6833bfaad592e510bf1c",
-    "phase": "deploy",
-    "evidence": "Manual #2825 final exact head f05c5f85ff3a7fce524a6833bfaad592e510bf1c: all 13 Validate V2 jobs 51946687781 and final isolated retention/rollback proof 51946687763 green. Protected squash merged 6897ef3393455bcaefb462309b7a15e84afa4d0c, main independently verified. Existing owner authorized exact activation comment 8092910769; production installation run 51947401237 pending. Verify actual backup/transaction and independent SQL; do not duplicate activation. Prior actual AI receipt unchanged, not scheduled certification."
+    "phase": "verify",
+    "evidence": "Dec26 manual recovery: #2825 final head f05c5f85ff3a7fce524a6833bfaad592e510bf1c, Validate V2 51946687781 13/13 and isolated SQL/rollback 51946687763 green; protected squash 6897ef3393455bcaefb462309b7a15e84afa4d0c. Owner-directed guarded production activation 51947401237 / job 160611353385 success, physical backup 2026-12-26T09:45:36.218Z, bounded dry-run, archive/root and quiet-window gates passed, zero historical deletions. Independent SQL at 12:26:31 UTC confirms active postgres native job ID 7, exact command, schedule 17 8 * * * UTC, existing jobs 2/4/5 succeeded, 73349 protected rows, archive/journal each 1564, eligible=0, dispositions=0, API roles denied, DB 150367379 bytes. First natural retention run due Dec27 08:17 UTC (02:17 CST); do not trigger manual pruning or duplicate activation. Verify natural successful run and protected invariants, then deterministic ongoing watchdog verification. #2823 natural artifact already verified. Original 03:00 AI receipt unchanged; 06:00 scheduled execution failed and this manual repair is not certification. UFC rendering and AI reliability still open."
   },
   "incidents": [
     {
