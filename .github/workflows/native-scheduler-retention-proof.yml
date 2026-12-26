@@ -1,0 +1,30 @@
+name: Native scheduler retention proof
+on:
+  pull_request:
+    paths:
+      - 'ops/recovery/native-retention/**'
+      - '.github/workflows/native-scheduler-retention-proof.yml'
+permissions:
+  contents: read
+jobs:
+  retention:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact head
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+      - name: Rehearse private retention and rollback in isolated PostgreSQL 17
+        run: |
+          set -euo pipefail
+          docker run -d --network none --name retention-proof -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
+          trap 'docker rm -f retention-proof' EXIT
+          docker cp ops/recovery/native-retention retention-proof:/proof
+          for i in {1..45}; do
+            if docker exec retention-proof pg_isready -U postgres && docker exec retention-proof test -f /var/lib/postgresql/data/postmaster.pid; then break; fi
+            sleep 1
+          done
+          docker exec retention-proof psql -X -U postgres -f /proof/test.sql
