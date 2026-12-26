@@ -12,8 +12,8 @@
     "pr_number": 2823,
     "base_sha": "f330e539f1ef1d3273ff4972bc0e3ea870ea734f",
     "head_sha": "c8ca056d4fd1677312a88d291c62ca6a65ca0d34",
-    "phase": "ci",
-    "evidence": "Manual #2823 exact-head CI 51891009301: policy regression, typecheck/build, specialty checks and 7/8 test shards passed. Shard 8 job 160432341045 failed only on existing PicksSetupPage.test.tsx 'keeps review edits staged before publish' 30s timeout; 718/719 tests passed in shard. Aggregate validate 160434015435 failed; one exact failed-job retry accepted. No code/test weakening or merge. Signed-in UFC 336 RPC/header confirmed; authenticated rendering not verified. Manual work does not certify scheduled slot."
+    "phase": "verify",
+    "evidence": "Manual owner-directed repair: exact head c8ca056d4fd1677312a88d291c62ca6a65ca0d34 all 13 Validate V2 jobs green (51891009301). Protected squash merge 4b99d78a2d3024e2d9a884a26d1231af037458c2 independently confirmed on main. First post-merge watchdog 51892134606 running; artifact verification pending. Manual repair checkpoint only; original scheduled receipt unchanged."
   },
   "incidents": [
     {
