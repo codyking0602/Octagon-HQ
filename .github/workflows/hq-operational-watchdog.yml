@@ -41,3 +41,11 @@ jobs:
             const {resolve}=require("node:path");
             const {runWatchdog}=await import(pathToFileURL(resolve("scripts/hq-watchdog.mjs")).href);
             await runWatchdog({github,context,core});
+      - name: Preserve actual machine evidence separately from AI receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hq-watchdog-machine-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: hq-watchdog-machine-evidence.json
+          if-no-files-found: error
+          retention-days: 7
