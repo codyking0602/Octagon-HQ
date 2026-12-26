@@ -13,7 +13,7 @@
     "base_sha": "6897ef3393455bcaefb462309b7a15e84afa4d0c",
     "head_sha": "09460ab4187eafdeecdc06618054844d3633d61a",
     "phase": "verify",
-    "evidence": "PR #2827 exact head 09460ab4187eafdeecdc06618054844d3633d61a all required CI and backend proofs green, squash merged as 26b64976e818d6c0c81e4d811e5b8801dabc2a9d. Production backend run 51959059776 and frontend 51959059764 pending; read-only live settlement proof required. No direct production write."
+    "evidence": "PR #2827 merged 26b64976e818d6c0c81e4d811e5b8801dabc2a9d; exact head 09460ab4187eafdeecdc06618054844d3633d61a full Validate V2 51958402450 and Verify Supabase Backend 51958402402 passed; production backend 51959059776 and frontend 51959059764 succeeded. Live read-only canonical grader accepts the original saved NBA Nnamdi submission, 92/100. Original progress final-reveal complete=true, official attempt count 0 at last check; authenticated reopening invokes existing finalizePending. No direct user data changes. Personal result settlement not verified. Preserve #2759 natural run evidence; independent scheduled acceptance remains outstanding."
   },
   "incidents": [
     {
@@ -205,7 +205,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "PR #2827 exact head 09460ab4187eafdeecdc06618054844d3633d61a all required CI and backend proofs green, squash merged as 26b64976e818d6c0c81e4d811e5b8801dabc2a9d. Production backend run 51959059776 and frontend 51959059764 pending; read-only live settlement proof required. No direct production write."
+      "last_observed_state": "PR #2827 merged 26b64976e818d6c0c81e4d811e5b8801dabc2a9d; exact head 09460ab4187eafdeecdc06618054844d3633d61a full Validate V2 51958402450 and Verify Supabase Backend 51958402402 passed; production backend 51959059776 and frontend 51959059764 succeeded. Live read-only canonical grader accepts the original saved NBA Nnamdi submission, 92/100. Original progress final-reveal complete=true, official attempt count 0 at last check; authenticated reopening invokes existing finalizePending. No direct user data changes. Personal result settlement not verified. Preserve #2759 natural run evidence; independent scheduled acceptance remains outstanding."
     }
   ],
   "manual_recovery": {
@@ -213,7 +213,7 @@
     "pr_number": 2827,
     "run_id": 51958402450,
     "observed_at": "2026-12-26T13:57:30Z",
-    "evidence": "PR #2827 exact head 09460ab4187eafdeecdc06618054844d3633d61a all required CI and backend proofs green, squash merged as 26b64976e818d6c0c81e4d811e5b8801dabc2a9d. Production backend run 51959059776 and frontend 51959059764 pending; read-only live settlement proof required. No direct production write.",
+    "evidence": "PR #2827 merged 26b64976e818d6c0c81e4d811e5b8801dabc2a9d; exact head 09460ab4187eafdeecdc06618054844d3633d61a full Validate V2 51958402450 and Verify Supabase Backend 51958402402 passed; production backend 51959059776 and frontend 51959059764 succeeded. Live read-only canonical grader accepts the original saved NBA Nnamdi submission, 92/100. Original progress final-reveal complete=true, official attempt count 0 at last check; authenticated reopening invokes existing finalizePending. No direct user data changes. Personal result settlement not verified. Preserve #2759 natural run evidence; independent scheduled acceptance remains outstanding.",
     "counts_as_scheduled_execution": false
   }
 }
