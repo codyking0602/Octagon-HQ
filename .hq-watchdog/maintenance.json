@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-26T21:00",
-  "observed_at": "2026-12-27T03:04:42.089Z",
+  "scheduled_slot": "2026-12-27T12:00",
+  "observed_at": "2026-12-27T18:01:40.079Z",
   "outcome": "blocked",
-  "evidence": "Fresh main 26b64976e818d6c0c81e4d811e5b8801dabc2a9d; active #2826 merged repair personal settlement remains unverified; prior watchdog failure 52021632128 (not refreshed); retention first natural run due Dec27 08:17 UTC. Independent acceptance outstanding.",
+  "evidence": "Fresh main 26b64976e818d6c0c81e4d811e5b8801dabc2a9d; watchdog 52138633512 completed/failure; active #2826 personal settlement and #2759 protected invariants not verified; independent acceptance outstanding.",
   "active_repair": {
     "issue_number": 2826,
     "domain": "weekly-average-fan",
