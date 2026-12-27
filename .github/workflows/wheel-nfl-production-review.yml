@@ -109,7 +109,7 @@ jobs:
         if: github.event_name != 'pull_request' && !inputs.historical_oct03
         run: cp tmp/wheel-monitor/madden/baseline.json tmp/wheel-monitor/madden/rolling-baseline.json
       - name: Restore prior biweekly Madden checkpoint (locked historical baseline stays intact)
-        if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.historical_oct03
+        if: github.event_name != 'pull_request' && !inputs.historical_oct03
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -118,7 +118,13 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=wheel-nfl-madden-biweekly-checkpoint&per_page=100" > tmp/wheel-monitor/madden/checkpoints.json
           id=$(jq -r '[.artifacts[] | select(.name == "wheel-nfl-madden-biweekly-checkpoint" and .expired == false and .workflow_run.head_branch == "main")] | sort_by(.created_at) | reverse | .[0].workflow_run.id // empty' tmp/wheel-monitor/madden/checkpoints.json)
           if [[ -n "$id" ]]; then
-            gh run download "$id" --name wheel-nfl-madden-biweekly-checkpoint --dir tmp/wheel-monitor/madden
+            # gh refuses to extract over the default rolling-baseline.json.
+            # Stage the artifact separately and never replace the historical capture.
+            stage=$(mktemp -d tmp/wheel-monitor/madden/checkpoint.XXXXXXXX)
+            gh run download "$id" --name wheel-nfl-madden-biweekly-checkpoint --dir "$stage"
+            test -f "$stage/rolling-baseline.json" && test ! -L "$stage/rolling-baseline.json" || exit 1
+            test -s "$stage/rolling-baseline.json"
+            mv "$stage/rolling-baseline.json" tmp/wheel-monitor/madden/rolling-baseline.json
           else
             ever=$(jq '[.artifacts[] | select(.name == "wheel-nfl-madden-biweekly-checkpoint")] | length' tmp/wheel-monitor/madden/checkpoints.json)
             if (( ever > 0 )); then echo "::error::Biweekly checkpoint expired; restore manually rather than silently reset."; exit 1; fi
