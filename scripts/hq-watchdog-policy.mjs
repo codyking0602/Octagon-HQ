@@ -149,3 +149,25 @@ export function watchdogEvidence({results,now,runId,mainSha,liveSha}) {
     main_sha:mainSha,live_sha:liveSha,service_health:summarize(service),
     editorial_evidence:summarize(editorial),maintenance_agent_evidence:summarize(maintenance),results};
 }
+
+// GitHub may delay both scheduled workflows by hours. On a stale success,
+// obtain new evidence using the monitor itself, never extend freshness.
+export async function dailyProof(runs,now,probe) {
+  const state=workflowHealth(runs,now);
+  if(state!=="failed") return state;
+  const last=runs.find(r=>!["cancelled","skipped","neutral"].includes(r.conclusion));
+  if(last?.status!=="completed"||last.conclusion!=="success"||
+     !Number.isFinite(age(last.created_at,now))||age(last.created_at,now)<2*HOUR) return state;
+  try { await probe(); return "direct"; } catch { return "failed"; }
+}
+
+export function retentionHealth(row,now) {
+  if(row?.configured!==true||row.protected!==73349||row.parts!==1564||row.journal!==1564) return "incident";
+  const slot=new Date(now);
+  slot.setUTCHours(8,17,0,0);
+  if(slot>now) slot.setUTCDate(slot.getUTCDate()-1);
+  const start=stamp(row.started),end=stamp(row.ended);
+  if(!Number.isFinite(start)||start>now.getTime()+60000||row.last==="failed") return "incident";
+  if(now-slot<5*60000&&(start<slot||row.last==="running")) return "recovering";
+  return start>=slot&&row.last==="succeeded"&&end>=start&&end<=now.getTime()+60000?"healthy":"incident";
+}

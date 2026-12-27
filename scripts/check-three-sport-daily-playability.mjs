@@ -109,7 +109,7 @@ function unwrapRows(body) {
   throw new Error("Management API did not return SQL result rows.");
 }
 
-async function run() {
+export async function run() {
   const token = process.env.SUPABASE_ACCESS_TOKEN;
   const ref = process.env.SUPABASE_PROJECT_ID;
   if (!token || !/^[a-z0-9]{20}$/.test(ref ?? "")) {
