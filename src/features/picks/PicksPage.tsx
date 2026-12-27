@@ -174,7 +174,7 @@ export default function PicksPage() {
       {showFinal && latest && <FinalResults event={latest} />}
       {showFinal && identity.profile?.canControlPicks && <Link to="/picks/control#setup">Manage Picks event setup</Link>}
       {!picks.loading && !activeEvent && !showFinal ? (
-        <NextNumberedUfcEvent canControl={identity.profile?.canControlPicks === true} />
+        <NextNumberedUfcEvent key={identity.profile?.id ?? "guest"} canControl={identity.profile?.canControlPicks === true} />
       ) : null}
 
       {/* The same server-owned skipped-card feed as UFC HQ. Picks already owns its countdown. */}

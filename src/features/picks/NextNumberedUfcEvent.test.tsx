@@ -22,6 +22,33 @@ afterEach(() => {
 });
 
 describe("NextNumberedUfcEvent", () => {
+  it("keeps selected numbered art visible when both fighter portraits resolve", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-27T18:00:00Z"));
+    try {
+      vi.stubGlobal("fetch", vi.fn(async () => ({
+        json: async () => ({ event: {
+          name: "UFC 336", matchup: "Van vs Kape", startsAt: "2027-01-31T01:00:00Z",
+          venue: "Scotiabank Arena", location: "Toronto", imageUrl: null,
+          headerPath: "ufc-336-joshua-van-vs-manel-kape-2027-01-30/event-header",
+        } }),
+      })));
+      const { container } = render(<MemoryRouter><NextNumberedUfcEvent canControl={false} /></MemoryRouter>);
+      await screen.findByRole("heading", { name: "UFC 336" });
+      const poster = () => container.querySelector<HTMLImageElement>(".ufc-next-event__poster");
+      expect(poster()?.src).toContain("ufc-336-joshua-van-vs-manel-kape-2027-01-30/event-header");
+      expect(container.querySelector(".p2-next")).toBeNull();
+      fireEvent.error(poster()!);
+      await waitFor(() => expect(poster()?.src).toContain("platform.mmamania.com/"));
+      expect(container.querySelector(".p2-next")).toBeNull();
+      fireEvent.error(poster()!);
+      await waitFor(() => expect(container.querySelectorAll(".p2-next img")).toHaveLength(2));
+      expect(screen.getAllByRole("timer")).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("renders official matchup, date, countdown, and quiet status without a dead CTA", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({
       ok: true,
