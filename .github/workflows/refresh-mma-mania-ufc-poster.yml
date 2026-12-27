@@ -209,3 +209,55 @@ jobs:
       - name: Record outstanding UFC image failure after independent poster work
         if: always() && steps.header.outcome == 'failure'
         run: exit 1
+
+  # Read-only source reconciliation, separate from the publisher. The same
+  # daily wake provides evidence even if the editorial agent never finishes.
+  ranking-reconciliation:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Check out exact reconciliation source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --silent --no-audit --no-fund
+      - name: Reconcile completed UFC cards against official and ESPN evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p ranking-machine-evidence
+          printf '%s\n' "$GITHUB_SHA" > ranking-machine-evidence/source-sha.txt
+          date -u +%FT%TZ > ranking-machine-evidence/observed-at.txt
+          set +e
+          node scripts/reconcile-ufc-ranking-events.mjs > ranking-machine-evidence/cards.json 2> ranking-machine-evidence/scanner-stderr.txt
+          scanner_status=$?
+          set -e
+          printf '%s\n' "$scanner_status" > ranking-machine-evidence/exit-status.txt
+          cat ranking-machine-evidence/scanner-stderr.txt
+          cat ranking-machine-evidence/cards.json
+          test "$scanner_status" -eq 0
+          node --input-type=module - <<'NODE'
+          import fs from "node:fs";
+          const cards = JSON.parse(fs.readFileSync("ranking-machine-evidence/cards.json","utf8"));
+          if (!Array.isArray(cards) || cards.length === 0) throw Error("No completed card evidence");
+          if (cards.some(card => card.status !== "processed")) throw Error("Completed card requires ranking editorial reconciliation");
+          console.log("Verified processed cards:", cards.length);
+          NODE
+      - name: Preserve independent ranking reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ufc-ranking-machine-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ranking-machine-evidence/
+          if-no-files-found: error
+          retention-days: 7
