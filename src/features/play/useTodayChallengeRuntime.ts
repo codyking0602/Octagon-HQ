@@ -250,6 +250,27 @@ export function useTodayChallengeRuntime({
           } catch (error) {
             failure = error;
             if (error instanceof TodayChallengeRepositoryError && error.stale) break;
+            // The terminal save precedes settlement. If its response is lost,
+            // give the canonical load/finalize path one chance before retrying.
+            const terminal = base.gameType === "average_fan" && (
+              (base.publicState.phase === "final-question" && typeof item.action.answer === "string")
+              || (base.publicState.phase === "final-decision" && item.action.final_decision === "walk-away")
+            );
+            if (terminal && attempt === 0 && (retryableDailyError(error)
+              || (error instanceof TodayChallengeRepositoryError && error.code === "OFFICIAL_ATTEMPT_COMPLETE"))) {
+              try {
+                const saved = await repository.loadToday();
+                if (saved.id !== base.id || saved.officialAttempt || saved.progressRevision !== base.progressRevision) {
+                  if (queueRef.current[0] === item && !cancelledRef.current) {
+                    publishOfficialProjection(saved);
+                    discardQueue(saved);
+                  }
+                  return;
+                }
+              } catch {
+                // Keep the same action ID and bounded retry policy if offline.
+              }
+            }
             const computeLimit = error instanceof TodayChallengeRepositoryError
               && error.code === "DAILY_RUNTIME_BUSY";
             // Edge HTTP 546 can clear after several seconds. Keep the same

@@ -319,6 +319,31 @@ describe("useTodayChallengeRuntime", () => {
     expect(result.current.projection?.progressRevision).toBe(2);
   });
 
+  it.each([
+    ["final-question", { answer: "fixture" }],
+    ["final-decision", { final_decision: "walk-away" }],
+  ] as const)("recovers saved NBA Average Fan %s before resending the terminal action", async (phase, action) => {
+    const base: TodayChallengeProjection = { ...projection(8), gameType: "average_fan",
+      scheduleVersion: "nba-weekly-v1", publicState: { phase, fan: "nnamdi" } };
+    const done = { ...base, progressRevision: 9, publicState: { complete: true },
+      officialAttempt: { ...completedProjection(9).officialAttempt!, normalizedScore: 92 } };
+    const advance = vi.fn<TodayChallengeRepository["advance"]>().mockRejectedValue(new Error("Response lost"));
+    const loadToday = vi.fn().mockResolvedValueOnce(base).mockResolvedValue(done);
+    const repository = makeRepository(loadToday, advance);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useTodayChallengeRuntime({
+      profileId: "profile-one", enabled: true, sport: "nba", repository,
+    }), { wrapper: wrapper(client) });
+    await waitFor(() => expect(result.current.projection?.progressRevision).toBe(8));
+    act(() => { void result.current.advance(action); });
+    await waitFor(() => expect(result.current.projection?.officialAttempt?.normalizedScore).toBe(92));
+    expect(loadToday).toHaveBeenCalledTimes(2);
+    expect(advance).toHaveBeenCalledTimes(1);
+    expect(result.current.busy).toBe(false);
+    expect(result.current.pendingActionCount).toBe(0);
+    expect(result.current.error).toBeNull();
+  });
+
   it("rechecks a completed server save without deleting queued player answers first", async () => {
     const advance = vi.fn<TodayChallengeRepository["advance"]>()
       .mockRejectedValueOnce(new Error("gateway-1"))
