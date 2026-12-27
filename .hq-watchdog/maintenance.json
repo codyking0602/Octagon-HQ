@@ -183,7 +183,7 @@
         }
       ],
       "last_notified_fingerprint": null,
-      "last_observed_state": "Machine evidence, Daily fallback probe and native retention healthy; remaining editorial execution and natural AI reliability acceptance open."
+      "last_observed_state": "Offset receipt normalization #2835 merged b174465e; exact-head CI green; actual post-merge watchdog 52181782328 accepted original 15:00 receipt. Natural task completion acceptance and separate editorial incidents remain open."
     },
     {
       "issue_number": 2826,
@@ -201,10 +201,10 @@
   ],
   "manual_recovery": {
     "source": "owner-requested-manual-recovery",
-    "pr_number": 2832,
-    "run_id": 52153222056,
-    "observed_at": "2026-12-27T22:23:56.463Z",
-    "evidence": "Dec27 owner-directed manual reconciliation: #2826 closed after #2832 exact head 44a3c37b3eed565e0f69bc75ba74f554d7c3cae3 green Validate 52153222056 and backend 52153222097; merge 5ddd070a deployed frontend 52153996928/backend 52153996921; signed-in original 92-point result/standings verified by Work, independent SQL reconfirmed original result. No score mutation. #2759 native retention protected cohort/archive digests verified and watchdog 52170480969 healthy retention. #2829 closed with #2830. #2806 #2831/#2833 deployed; final post-#2833 signed-in render remains unverified. #2744/#2736 editorial work incomplete. Manual reconciliation does not certify scheduled execution.",
+    "pr_number": 2835,
+    "run_id": 52181782328,
+    "observed_at": "2026-12-27T22:33:56.290Z",
+    "evidence": "Dec27 owner-directed manual reconciliation: #2826 closed after #2832 exact head 44a3c37b3eed565e0f69bc75ba74f554d7c3cae3 green Validate 52153222056 and backend 52153222097; merge 5ddd070a deployed frontend 52153996928/backend 52153996921; signed-in original 92-point result/standings verified by Work, independent SQL reconfirmed original result. No score mutation. #2759 native retention protected cohort/archive digests verified and watchdog 52170480969 healthy retention. #2829 closed with #2830. #2806 #2831/#2833 deployed; final post-#2833 signed-in render remains unverified. #2744/#2736 editorial work incomplete. Manual reconciliation does not certify scheduled execution. #2835 exact head bac076fa green Validate V2 52181085549; merged b174465e. Post-merge watchdog 52181782328 checked out b174465e, 13/13 policy tests passed, accepted unchanged genuine 15:00 offset receipt as healthy maintenance-agent evidence. Editorial Bar Trivia blocked Dec22 and UFC Picks Prep missing Dec27 are the two remaining watchdog incidents; no false scheduled success. Backend unchanged release 52181782355 green. UFC 336 manual source recheck checkpoint persisted in existing private package, official per-bout sections still not assigned, unchanged coverage/previews/assets.",
     "counts_as_scheduled_execution": false
   }
 }
