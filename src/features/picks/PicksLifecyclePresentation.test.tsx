@@ -273,6 +273,7 @@ describe("Picks lifecycle presentation", () => {
   });
 
   it("shows actual skipped-card SKCS spotlights alongside one selected countdown on Picks", async () => {
+    const errors = vi.spyOn(console, "error");
     const matches = [
       { card: "123", slug: "ty-miller", opponent: "Christopher Alvidrez", opponentId: "1234", record: "8-0", opponentRecord: "8-1" },
       { card: "123", slug: "daniil-donchenko", opponent: "Neil Magny", opponentId: "2345", record: "14-2", opponentRecord: "30-13" },
@@ -289,6 +290,8 @@ describe("Picks lifecycle presentation", () => {
     expect(await screen.findByRole("article", { name: "Daniil Donchenko fight spotlight" })).toHaveTextContent("Neil Magny");
     expect(await screen.findByRole("heading", { name: "UFC 336" })).toBeInTheDocument();
     expect(screen.getAllByRole("timer")).toHaveLength(1);
+    expect(screen.getAllByRole("region", { name: "Next UFC Picks event" })).toHaveLength(1);
+    expect(errors.mock.calls.some(([message]) => /two children with the same key/i.test(String(message)))).toBe(false);
     expect(rpc).toHaveBeenCalledWith("skcs_fight_week");
   });
 
