@@ -2,7 +2,8 @@
 import { isDeepStrictEqual } from "node:util";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,latestMaintenanceDue,maintenanceReceiptHealth,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
+import { run as probeDaily } from "./check-three-sport-daily-playability.mjs";
+import { retentionHealth,dailyProof,HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,latestMaintenanceDue,maintenanceReceiptHealth,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
 const ORIGIN="https://the.hq-app.workers.dev";
 const SHA=/^[a-f0-9]{40}$/;
 const WORKFLOWS={
@@ -17,6 +18,16 @@ const SQL = "select jsonb_build_object("+
  "'football',public.live_football_weekly_editorial_at(now()),"+
  "'packages',(select coalesce(jsonb_agg(jsonb_build_object('week_of',week_of,'proposals',proposals,'choices',choices,'production',production)),'[]'::jsonb) from public.football_weekly_content_packages where week_of >= (now() at time zone 'America/Chicago')::date-8),"+
  "'cron',(select coalesce(jsonb_agg(jsonb_build_object('name',j.jobname,'active',j.active,'last',r.status,'ended',r.end_time)),'[]'::jsonb) from cron.job j left join lateral (select status,end_time from cron.job_run_details where jobid=j.jobid order by runid desc limit 1) r on true where j.jobname in ('octagon-hq-football-editorial-publish','octagon-hq-football-editorial-verify-assets','octagon-hq-pick-monitoring')),"+
+ `'retention',(select jsonb_build_object(
+   'configured',j.active and j.username='postgres' and j.schedule='17 8 * * *'
+     and j.command='set statement_timeout = ''15s''; set lock_timeout = ''2s''; select hq_cron_2759.prune_completed_history(false);',
+   'last',r.status,'started',r.start_time,'ended',r.end_time,
+   'protected',(select count(*) from cron.job_run_details where runid<=151505),
+   'parts',(select count(*) from hq_cron_2759.chunks),
+   'journal',(select count(*) from hq_cron_2759.journal))
+   from cron.job j left join lateral (select status,start_time,end_time from cron.job_run_details
+     where jobid=j.jobid order by runid desc limit 1) r on true
+   where j.jobname='octagon-hq-cron-retention'),`+
  "'ranking',(select coalesce(jsonb_agg(x),'[]'::jsonb) from (select source_sha,count(*) as count,max(synced_at) as synced_at from private.ranking_whats_new_snapshot group by source_sha)x),"+
  "'picks',(select jsonb_build_object('status',status,'reason',decision_reason,'at',completed_at) from public.pick_monitoring_runs where trigger_kind='scheduled' order by created_at desc limit 1),"+
  "'ufc',(select coalesce(jsonb_agg(x),'[]'::jsonb) from (select event_name,status,starts_at,verified_at from public.ufc_pick_prep_packages where starts_at between now() and now()+interval '7 days' order by starts_at)x)) as health";
@@ -125,6 +136,10 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       if(cronHealth(db.cron?.find(x=>x.name===name),now)) report(id,"healthy","Recent successful scheduler wake");
       else report(id,"incident","Missing, disabled, or stale scheduler: "+name);
     }
+    const retention=retentionHealth(db.retention,now);
+    report("scheduler-retention",retention,retention==="healthy"
+      ?"UTC retention succeeded "+db.retention.ended+"; protected 73349, archive/journal 1564 each"
+      :retention==="recovering"?"Within retention start window":"Check retention configuration, latest UTC run and protected counts");
     const week=footballExpectation(now);
     for(const sport of ["cfb","nfl"]){
       const id="football-"+sport;
@@ -158,8 +173,9 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     else report("ufc-prep",due.length?"healthy":"not-due",due.length?"Near-term selected prep has verification receipt":"No selected package within 48 hours");
   }catch(e){report("database","incident","Canonical database health unavailable: "+safe(e.message));}
   try{
-    const state=workflowHealth(await history("daily"),now);
+    const state=await dailyProof(await history("daily"),now,probeDaily);
     if(state==="healthy") report("daily","healthy","Recent independent three-sport playability proof");
+    else if(state==="direct") report("daily","healthy","Delayed schedule; current three-sport SQL and Edge probe passed in watchdog");
     else if(state==="pending") report("daily","recovering","Existing playability check pending");
     else await recover("daily","daily","Missing recent successful three-sport playability check");
   }catch(e){report("daily","incident","Daily monitoring evidence unavailable");}

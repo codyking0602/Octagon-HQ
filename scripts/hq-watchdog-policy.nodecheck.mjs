@@ -115,3 +115,31 @@ test("early Central invocation cannot count as the next scheduled execution",()=
   assert.equal(maintenanceReceiptHealth(due,receipt,now),"missing");
   assert.equal(maintenanceReceiptHealth(due,{...receipt,observed_at:"2026-12-26T03:00:00Z"},now),"recorded");
 });
+
+import { retentionHealth, dailyProof } from "./hq-watchdog-policy.mjs";
+test("native retention needs the latest UTC slot, intact configuration and protected counts",()=>{
+  const now=d("2026-12-27T08:32:00Z");
+  const row={configured:true,protected:73349,parts:1564,journal:1564,last:"succeeded",started:"2026-12-27T08:17:00Z",ended:"2026-12-27T08:17:04Z"};
+  assert.equal(retentionHealth(row,now),"healthy");
+  assert.equal(retentionHealth(null,now),"incident");
+  for(const change of [{configured:false},{last:"failed"},{ended:null},{started:null},{protected:73348},{parts:1563},{journal:0},{ended:"2026-12-28T08:17:00Z"}])
+    assert.equal(retentionHealth({...row,...change},now),"incident");
+  assert.equal(retentionHealth(row,d("2026-12-28T08:16:59Z")),"healthy");
+  assert.equal(retentionHealth(row,d("2026-12-28T08:17:02Z")),"recovering");
+  assert.equal(retentionHealth(row,d("2026-12-28T08:22:00Z")),"incident");
+});
+test("a scheduling gap requires a real in-process probe; failures and pending checks retain recovery policy",async()=>{
+  const now=d("2026-12-27T16:30:00Z");
+  const stale={created_at:"2026-12-27T09:50:03Z",status:"completed",conclusion:"success"};
+  const fresh={...stale,created_at:"2026-12-27T16:11:00Z"};
+  let calls=0;
+  const probe=async()=>{calls++};
+  assert.equal(await dailyProof([fresh],now,probe),"healthy");
+  assert.equal(await dailyProof([{...fresh,status:"queued"}],now,probe),"pending");
+  assert.equal(await dailyProof([{...fresh,conclusion:"failure"}],now,probe),"failed");
+  assert.equal(calls,0);
+  assert.equal(await dailyProof([stale],now,probe),"direct");
+  assert.equal(calls,1);
+  assert.equal(await dailyProof([stale],now,async()=>{throw Error("Edge unavailable")}),"failed");
+  assert.equal(await dailyProof([],now,probe),"missing");
+});
