@@ -143,3 +143,17 @@ test("a scheduling gap requires a real in-process probe; failures and pending ch
   assert.equal(await dailyProof([stale],now,async()=>{throw Error("Edge unavailable")}),"failed");
   assert.equal(await dailyProof([],now,probe),"missing");
 });
+
+test("maintenance receipt accepts only actual Chicago offset slots, including the Dec 27 receipt",()=>{
+  const now=d("2026-12-27T22:24:00Z"),due=latestMaintenanceDue(now);
+  const receipt={version:1,task:"hq-maintenance",scheduled_slot:"2026-12-27T15:00:00-06:00",observed_at:"2026-12-27T21:00:17.774Z",outcome:"blocked",evidence:"Actual receipt written and read back.",active_repair:null,incidents:[]};
+  assert.equal(maintenanceReceiptHealth(due,receipt,now),"recorded");
+  assert.equal(maintenanceReceiptHealth(due,{...receipt,scheduled_slot:"2026-12-27T15:00-06:00"},now),"recorded");
+  for(const scheduled_slot of ["2026-12-27T15:00:00-05:00","2026-12-27T15:00:00-06:30","2026-12-27T15:00:01-06:00","2026-12-27T15:00:00Z","2026-12-27T12:00:00-06:00","2026-12-27T18:00:00-06:00","2026-12-32T15:00:00-06:00"])
+    assert.equal(maintenanceReceiptHealth("2026-12-27T15:00",{...receipt,scheduled_slot},now),"missing",scheduled_slot);
+  assert.equal(maintenanceReceiptHealth(due,{...receipt,observed_at:"2026-12-27T20:59:59Z"},now),"missing");
+  const summer=d("2027-07-13T21:30:00Z"),summerDue=latestMaintenanceDue(summer);
+  const summerReceipt={...receipt,scheduled_slot:"2027-07-13T15:00:00-05:00",observed_at:"2027-07-13T20:01:00Z"};
+  assert.equal(maintenanceReceiptHealth(summerDue,summerReceipt,summer),"recorded");
+  assert.equal(maintenanceReceiptHealth(summerDue,{...summerReceipt,scheduled_slot:"2027-07-13T15:00:00-06:00"},summer),"missing");
+});

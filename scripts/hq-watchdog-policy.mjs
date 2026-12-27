@@ -112,11 +112,29 @@ export function latestMaintenanceDue(now) {
   const slot=maintenanceSlot(new Date(now.getTime()-2*HOUR));
   return slot<MAINTENANCE_FIRST_SLOT?null:slot;
 }
+// Receipts may use the Central wall-clock slot or its equivalent ISO offset
+// form. Round-trip the latter through Chicago (including DST) rather than
+// stripping an arbitrary offset or accepting a different instant.
+function canonicalMaintenanceSlot(value) {
+  if(typeof value!=="string") return null;
+  const match=/^(\d{4}-\d{2}-\d{2}T(?:00|03|06|09|12|15|18|21):00)(?:(?::00)?([+-]\d{2}:\d{2}))?$/.exec(value);
+  if(!match) return null;
+  const slot=match[1];
+  const day=new Date(slot.slice(0,10)+"T12:00:00Z");
+  if(!Number.isFinite(day.getTime())||dateText(day)!==slot.slice(0,10)) return null;
+  if(match[2]) {
+    const instant=new Date(value);
+    if(!Number.isFinite(instant.getTime())) return null;
+    const c=central(instant);
+    if(c.minutes%180!==0||maintenanceSlot(instant)!==slot) return null;
+  }
+  return slot;
+}
 export function maintenanceReceiptHealth(due,receipt,now) {
   if(!due)return "not-due";
-  const slot=receipt?.scheduled_slot;
+  const slot=canonicalMaintenanceSlot(receipt?.scheduled_slot);
   if(receipt?.version!==1||receipt.task!=="hq-maintenance"||
-    typeof slot!=="string"||! /^\d{4}-\d{2}-\d{2}T(?:00|03|06|09|12|15|18|21):00$/.test(slot)||
+    !slot||
     slot<due||slot>maintenanceSlot(now)||
     !Number.isFinite(stamp(receipt.observed_at))||age(receipt.observed_at,now)<-60000||
     maintenanceSlot(new Date(receipt.observed_at))<slot||
