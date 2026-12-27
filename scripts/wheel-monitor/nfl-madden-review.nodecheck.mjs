@@ -42,3 +42,33 @@ test("biweekly development independently checks aging risk and HQ grade drift",(
  assert.ok(r.candidates[1].reasons.includes("madden-overall-change-2plus"));
  assert.equal(r.firstTwoSeasonsScreened,1);
 });
+
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+test("restore real rolling checkpoint without extracting over the locked fallback",()=>{
+  const workflow=readFileSync(".github/workflows/wheel-nfl-production-review.yml","utf8");
+  const step=workflow.split("Restore prior biweekly Madden checkpoint")[1].split("      - name:")[0];
+  const restore=step.split("run: |")[1];
+  const cwd=mkdtempSync(join(tmpdir(),"madden-restore-"));
+  try {
+    const dir=join(cwd,"tmp/wheel-monitor/madden");
+    mkdirSync(dir,{recursive:true});
+    for(const name of ["baseline","rolling-baseline"]) writeFileSync(join(dir,name+".json"),"locked");
+    // Model gh's exclusive extraction into the workflow's actual destination.
+    const shell=`
+      GITHUB_REPOSITORY=fixture/repo
+      jq(){ printf '123'; }
+      gh(){
+        if [[ "$1" == api ]]; then echo '{}'; return; fi
+        [[ "$1" == run && "$2" == download && "$3" == 123 ]] || exit 7
+        mkdir -p "\${!#}"
+        (set -C; printf checkpoint > "\${!#}/rolling-baseline.json")
+      }
+    `;
+    execFileSync("bash",["-c",shell+restore],{cwd,stdio:"pipe"});
+    assert.equal(readFileSync(join(dir,"rolling-baseline.json"),"utf8"),"checkpoint");
+    assert.equal(readFileSync(join(dir,"baseline.json"),"utf8"),"locked");
+  } finally { rmSync(cwd,{recursive:true,force:true}); }
+});
