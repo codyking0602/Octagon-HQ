@@ -87,7 +87,9 @@ export function NextNumberedUfcEvent({ canControl }: { canControl: boolean }) {
   }
   const artwork = candidates.find((src) => !failedArtwork.includes(src)) ?? null;
   const pair = upcoming?.matchup?.split(/\s+vs\.?\s+/i).map(portraitFor) ?? [];
-  const showPair = pair.length === 2 && pair[0] !== pair[1] && pair.every(src => src && !failedArtwork.includes(src));
+  // The portrait layout hides the art panel. Keep verified numbered art
+  // first and fall back to portraits only after all trusted sources fail.
+  const showPair = !(artwork && upcoming?.name.match(/^UFC \d{3,4}$/)) && pair.length === 2 && pair[0] !== pair[1] && pair.every(src => src && !failedArtwork.includes(src));
   const isVerifiedHeader = Boolean(artwork && artwork === verifiedHeaderUrl);
 
   return (
