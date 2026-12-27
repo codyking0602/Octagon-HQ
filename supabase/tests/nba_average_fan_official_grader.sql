@@ -135,13 +135,32 @@ declare
 begin
   foreach sport_key in array array['nba','football','ufc'] loop
     board_day := case sport_key when 'nba' then date '2026-12-21'
-      when 'football' then date '2026-12-14' else date '2027-01-11' end;
+      when 'football' then date '2026-12-14' else date '2027-03-15' end;
     board_version := sport_key||'-weekly-v1';
     perform set_config('test.fan_day',board_day::text,true);
     perform set_config('request.jwt.claim.role','service_role',true);
-    perform public.publish_daily_challenge_setup(board_day,board_version,'average_fan',
-      'weekly-terminal-'||sport_key,'average-fan-daily-v2','average-fan-score-v2',
-      '{"initial_state":{"complete":false}}','{}','{}','{"proof":"fixture","max_score":100}',null);
+    if sport_key='ufc' then
+      -- The next UFC Average Fan falls after the legacy calendar. Exercise
+      -- the sealed launch path instead of forcing a retired version.
+      board_version := 'ufc-weekly-premier-v1';
+      perform set_config('test.fan_day',(board_day-1)::text,true);
+      insert into private.premier_weekly_releases values(board_version,'ufc',board_day,repeat('e',64));
+      insert into private.premier_weekly_boards(version,slot,league,game_type,setup_key,
+        content_version,scoring_version,public_setup,reveal_setup,private_setup_evidence,private_grading_evidence)
+      select board_version,i-1,'ufc',game,'fan-terminal-ufc-'||i,'average-fan-daily-v2',
+        case when game='average_fan' then 'average-fan-score-v2' else 'play-official-score-v1' end,
+        '{"initial_state":{"complete":false}}'::jsonb,'{}'::jsonb,'{}'::jsonb,
+        '{"proof":"fixture","max_score":100}'::jsonb
+      from unnest(array['average_fan','higher_lower','sports_feud','bar_trivia','who_am_i','millionaire',
+          'wavelength','average_fan','find_leader','sports_feud','millionaire','bar_trivia']) with ordinality as games(game,i);
+      insert into private.premier_weekly_seals(version) values(board_version);
+      perform private.install_sealed_premier_weekly_schedule(board_version,repeat('e',64));
+      perform public.publish_certified_premier_weekly_board('ufc',board_day,board_version,'average_fan');
+    else
+      perform public.publish_daily_challenge_setup(board_day,board_version,'average_fan',
+        'weekly-terminal-'||sport_key,'average-fan-daily-v2','average-fan-score-v2',
+        '{"initial_state":{"complete":false}}','{}','{}','{"proof":"fixture","max_score":100}',null);
+    end if;
     select id into strict board_id from private.daily_challenges
       where central_day=board_day and schedule_version=board_version;
     perform set_config('test.fan_day',(board_day+5)::text,true);
