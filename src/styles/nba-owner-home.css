@@ -400,3 +400,8 @@
   white-space: nowrap;
 }
 .hn-basketball .hn-middle .hn-season-context { color: var(--hn-accent); }
+
+/* Give the stat lines additional room on the narrowest phones. */
+@media (max-width: 350px) {
+  .hn-basketball { grid-template-columns: 20% 58% 22%; }
+}

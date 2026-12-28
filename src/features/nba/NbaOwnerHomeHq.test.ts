@@ -144,5 +144,7 @@ describe("locked NBA / Football Spotlight presentation parity", () => {
     expect(owner).toContain('{seasonContext && <small className="hn-season-context"');
     expect(css).toMatch(/\.hn-basketball \.hn-middle \.hn-weekly-stats,[\s\S]*?\.hn-season-context \{[^}]*white-space: nowrap;/);
     expect(css).toContain(".hn-basketball .hn-middle .hn-season-context { color: var(--hn-accent); }");
+    expect(css).toMatch(/@media \(max-width: 350px\) \{\s*\.hn-basketball \{ grid-template-columns: 20% 58% 22%; \}/);
+    expect(owner).toContain('{`${weekly.team.ppg} PPG · ${weekly.team.netMargin} margin`}');
   });
 });
