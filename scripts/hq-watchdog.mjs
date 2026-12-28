@@ -259,6 +259,7 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       const receipt=JSON.parse(Buffer.from(data.content,"base64").toString("utf8"));
       const state=editorialReceiptHealth(task,due,receipt,now);
       if(state==="recorded")report(id,"healthy","Execution receipt "+due+" ("+receipt.outcome+"); publication checked separately");
+      else if(state==="manual-recovery")report(id,"incident","Manual editorial recovery recorded for "+receipt.scheduled_date+"; scheduled execution not verified; publication checked separately");
       else if(state==="pending")report(id,"recovering","Recorded editorial work still pending for "+due);
       else if(state==="overdue"&&task==="bar-trivia"&&Number.isInteger(receipt.pr_number)&&receipt.pr_number>0&&liveSha){
         // Only the task's existing PR, not an arbitrary rerun or merge.
