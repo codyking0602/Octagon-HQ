@@ -66,6 +66,17 @@ test("a completed next occurrence inside grace is not a missed prior receipt",()
   assert.equal(editorialReceiptHealth("ufc-picks-prep",due,{...receipt,scheduled_date:"2026-12-17"},now),"missing");
 });
 
+test("manual editorial recovery never certifies the scheduled occurrence",()=>{
+  const now=d("2026-12-28T18:51:13Z"),due=latestTaskDue("ufc-picks-prep",now);
+  const receipt={version:1,task:"ufc-picks-prep",scheduled_date:due,observed_at:"2026-12-28T18:29:58Z",outcome:"completed",evidence:"Independently verified manual recovery of current card."};
+  assert.equal(editorialReceiptHealth("ufc-picks-prep",due,receipt,now),"recorded");
+  for(const outcome of ["completed","no-work","awaiting-owner","pending","blocked"]){
+    assert.equal(editorialReceiptHealth("ufc-picks-prep",due,{...receipt,outcome,execution:"manual-recovery"},now),"manual-recovery");
+    assert.equal(editorialReceiptHealth("ufc-picks-prep",due,{...receipt,outcome,counts_as_scheduled_execution:false},now),"manual-recovery");
+  }
+  assert.equal(editorialReceiptHealth("ufc-picks-prep",due,{...receipt,execution:"manual-recovery",scheduled_date:"2026-12-27"},now),"missing");
+});
+
 test("maintenance agent respects Central three-hour slots and two-hour grace",()=>{
   assert.equal(latestMaintenanceDue(d("2026-12-14T22:59:00Z")),null);
   assert.equal(latestMaintenanceDue(d("2026-12-14T23:00:00Z")),"2026-12-14T15:00");
