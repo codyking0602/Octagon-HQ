@@ -157,3 +157,66 @@ test("maintenance receipt accepts only actual Chicago offset slots, including th
   assert.equal(maintenanceReceiptHealth(summerDue,summerReceipt,summer),"recorded");
   assert.equal(maintenanceReceiptHealth(summerDue,{...summerReceipt,scheduled_slot:"2027-07-13T15:00:00-06:00"},summer),"missing");
 });
+
+test("Dec 28 UTC heartbeat cannot close a blocked or unfinished execution",async()=>{
+  const {maintenanceOutcome}=await import("./hq-watchdog-policy.mjs");
+  const now=d("2026-12-28T18:30:00Z"),due=latestMaintenanceDue(now);
+  const r={version:1,task:"hq-maintenance",scheduled_slot:"2026-12-28T18:00:00Z",observed_at:"2026-12-28T18:00:32.958Z",outcome:"blocked",evidence:"Checks incomplete",active_repair:null,incidents:[]};
+  assert.equal(maintenanceReceiptHealth(due,r,now),"recorded");
+  assert.equal(maintenanceOutcome(due,r,now),"blocked");
+  assert.equal(maintenanceOutcome(due,{...r,outcome:"pending"},now),"incomplete");
+  assert.equal(maintenanceOutcome(due,{...r,outcome:"completed",active_repair:{phase:"blocked"}},now),"blocked");
+  assert.equal(maintenanceOutcome(due,{...r,outcome:"completed"},now),"completed");
+  assert.equal(maintenanceOutcome(due,{...r,scheduled_slot:"2026-12-28T17:00:00Z"},now),"missing");
+  assert.equal(maintenanceOutcome(due,{...r,scheduled_slot:"2026-12-28T15:00:00Z"},now),"missing");
+});
+test("ongoing independent failure cannot be hidden by a green collection or cancelled duplicates",()=>{
+  const now=d("2026-12-28T18:00:00Z");
+  const r=conclusion=>({created_at:"2026-12-28T17:55:00Z",status:"completed",event:"schedule",conclusion});
+  assert.equal(recoveryDecision(["failure","success","failure","failure"].map(r),now),"exhausted");
+  assert.equal(recoveryDecision(["skipped","cancelled"].map(r),now),"dispatch");
+});
+test("mobile proof binds both live SHA and exact active content to trusted run",async()=>{
+  const {renderProof}=await import("./hq-watchdog-policy.mjs");
+  const sha="a".repeat(40),digest="b".repeat(64);
+  const run={event:"workflow_dispatch",head_branch:"main",run_attempt:2,status:"completed",conclusion:"success"};
+  const a={name:"editorial-render-"+sha+"-"+digest+"-2",expired:false,size_in_bytes:123};
+  assert(renderProof(run,[a],sha,digest));
+  for (const change of [{event:"pull_request"},{head_branch:"test"},{run_attempt:1},{conclusion:"failure"}])
+    assert(!renderProof({...run,...change},[a],sha,digest));
+  assert(!renderProof(run,[{...a,expired:true}],sha,digest));
+  assert(!renderProof(run,[a],sha,"c".repeat(64)));
+  assert(!renderProof(run,[a],"d".repeat(40),digest));
+});
+test("a stale verified_at field never clears an unassigned selected package",async()=>{
+  const {prepReady}=await import("./hq-watchdog-policy.mjs");
+  const now=d("2026-12-28T18:00:00Z");
+  const ready={verified_at:"2026-12-28T17:10:00Z",sections:true,selected:true,bouts:9};
+  assert(prepReady(ready,now));
+  for(const change of [{selected:false},{sections:false},{bouts:0},{verified_at:"2026-12-13T13:13:51Z"}])
+    assert(!prepReady({...ready,...change},now));
+});
+test("UFC card reconciliation preserves unassigned scope and rejects raw drift",async()=>{
+  const {reconcileCard}=await import("./verify-ufc-prep.mjs");
+  const startsAt="2027-01-31T01:00:00Z";
+  const announced=[{red_fighter_name:"A B",blue_fighter_name:"C D",red_fighter_source_id:"a-b",blue_fighter_source_id:"c-d",weight_class:"Flyweight"}];
+  const card={sourceEventKey:"event/ufc-336",startsAt,announced,sections_confirmed:false};
+  const row={source_event_key:card.sourceEventKey,starts_at:startsAt,payload:{announced,sections_confirmed:false,coverage:"selected",assets:["a-b","c-d"].map(fighter_slug=>({fighter_slug,thumb_ready:true}))}};
+  const events=[{id:"one",competitions:[{competitors:["C D","A B"].map(displayName=>({athlete:{displayName}}))}]}];
+  assert.equal(reconcileCard(row,card,events).sections,false);
+  assert.throws(()=>reconcileCard(row,card,[]),/inventories/);
+  assert.throws(()=>reconcileCard(row,{...card,sections_confirmed:true},events),/assignment/);
+  assert.throws(()=>reconcileCard(row,{...card,announced:[{...announced[0],blue_fighter_source_id:"other"}]},events),/order/);
+  row.payload.assets.pop();
+  assert.throws(()=>reconcileCard(row,card,events),/thumbnail/);
+});
+test("watchdog heartbeat requires the actual prior observation even if the run is red",async()=>{
+  const {machineHeartbeat}=await import("./hq-watchdog-policy.mjs");
+  const now=d("2026-12-28T18:00:00Z");
+  const run={id:45,run_attempt:2,head_branch:"main",conclusion:"failure"};
+  const a={name:"hq-watchdog-machine-evidence-45-2",size_in_bytes:1100,created_at:"2026-12-28T17:55:00Z"};
+  assert(machineHeartbeat(run,[a],now));
+  assert(!machineHeartbeat({...run,conclusion:"success"},[],now));
+  assert(!machineHeartbeat({...run,run_attempt:3},[a],now));
+  assert(!machineHeartbeat(run,[a],d("2026-12-28T20:00:00Z")));
+});

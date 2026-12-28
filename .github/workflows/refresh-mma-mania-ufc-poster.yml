@@ -8,6 +8,8 @@ on:
       - '.github/workflows/refresh-mma-mania-ufc-poster.yml'
       - '.github/actions/hq-publisher-token/action.yml'
       - 'scripts/ufc-poster-pr-recovery.mjs'
+      - 'scripts/verify-ufc-prep.mjs'
+      - 'scripts/ufc-prep-snapshot.mjs'
   schedule:
     # Catch numbered-event announcements and poster releases on weekends too.
     - cron: "17 12 * * *"
@@ -259,5 +261,34 @@ jobs:
         with:
           name: ufc-ranking-machine-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: ranking-machine-evidence/
+          if-no-files-found: error
+          retention-days: 7
+
+  selected-card-proof:
+    needs: refresh
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify selected card and reviewed media without staging
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/verify-ufc-prep.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ufc-prep-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ufc-prep-evidence.json
           if-no-files-found: error
           retention-days: 7
