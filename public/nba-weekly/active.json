@@ -1,51 +1,51 @@
 {
-  "weekStart": "2026-12-14",
-  "weekEnd": "2026-12-20",
-  "publishedAt": "2026-12-21T14:01:04.638Z",
+  "weekStart": "2026-12-21",
+  "weekEnd": "2026-12-27",
+  "publishedAt": "2026-12-28T18:12:09.474Z",
   "player": {
     "name": "Cooper Flagg",
     "team": "Dallas Mavericks",
     "teamId": "DAL",
     "position": "F",
-    "gamesPlayed": 4,
+    "gamesPlayed": 3,
     "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/5041939.png",
     "profileUrl": "https://www.basketball-reference.com/search/search.fcgi?search=Cooper%20Flagg",
-    "highlightUrl": "https://www.youtube.com/watch?v=RfoJaP0mMfQ",
+    "highlightUrl": "https://www.youtube.com/watch?v=WApIPNvKz4c",
     "highlightSourceChannelId": "UCWJ2lWNubArHWmf3FIHbfcQ",
     "channelUrl": "https://www.youtube.com/@NBA",
     "stats": [
       {
         "label": "PPG",
-        "value": "34.3"
+        "value": "36.3"
       },
       {
         "label": "APG",
-        "value": "11.3"
+        "value": "12.3"
       },
       {
         "label": "RPG",
-        "value": "8.5"
+        "value": "7.3"
       },
       {
         "label": "FG%",
-        "value": "54.2"
+        "value": "53.4"
       }
     ]
   },
   "team": {
-    "name": "Phoenix Suns",
-    "teamId": "PHX",
-    "logoUrl": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/phx.png",
-    "profileUrl": "https://www.basketball-reference.com/teams/PHO/2027.html",
-    "record": "4-0",
-    "ppg": "117.0",
-    "oppPpg": "105.8",
-    "netMargin": "+11.3",
-    "fgPct": "48.9",
-    "threePct": "40.0",
-    "seasonRecord": "14-14",
-    "conference": "WEST",
-    "conferenceSeed": 11,
-    "standingsAsOf": "2026-12-21T14:01:04.744Z"
+    "name": "Boston Celtics",
+    "teamId": "BOS",
+    "logoUrl": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bos.png",
+    "profileUrl": "https://www.basketball-reference.com/teams/BOS/2027.html",
+    "record": "2-0",
+    "ppg": "119.0",
+    "oppPpg": "94.5",
+    "netMargin": "+24.5",
+    "fgPct": "42.8",
+    "threePct": "35.1",
+    "seasonRecord": "23-8",
+    "conference": "EAST",
+    "conferenceSeed": 1,
+    "standingsAsOf": "2026-12-28T18:12:11.946Z"
   }
 }
