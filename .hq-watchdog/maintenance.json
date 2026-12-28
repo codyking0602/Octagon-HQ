@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-27T15:00:00-06:00",
-  "observed_at": "2026-12-27T21:00:17.774Z",
+  "scheduled_slot": "2026-12-27T21:00:00-06:00",
+  "observed_at": "2026-12-28T03:02:53.788Z",
   "outcome": "blocked",
-  "evidence": "Main 7cdb58838563d10d5c252f61afcb868d5ea47ec7; watchdog 52170480969 failure; retention protected-count and digest acceptance outstanding.",
+  "evidence": "Main 03a55720e870138062736fd365fd5b7c2b9b82db; watchdog 52198604760 completed/failure; final authenticated UFC rendering and independent scheduled acceptance unresolved.",
   "active_repair": null,
   "incidents": [
     {
