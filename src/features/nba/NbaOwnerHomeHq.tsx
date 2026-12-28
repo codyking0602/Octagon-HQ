@@ -90,6 +90,8 @@ export function NbaOwnerHomeHq({ profileId, signedIn, chooser, hideChampionship 
     return () => { live = false; };
   }, []);
 
+  const seasonContext = weekly?.team.seasonRecord && weekly.team.conference && weekly.team.conferenceSeed
+    ? `${weekly.team.seasonRecord} overall · #${weekly.team.conferenceSeed} ${weekly.team.conference}` : null;
   const dailyLink = dailyEnabled ? "/nba/today" : "/nba";
   const game = daily.projection?.gameType ?? dailyType;
   const dailyLabel = game && game in NBA_DAILY_GAME_LABELS
@@ -135,7 +137,7 @@ export function NbaOwnerHomeHq({ profileId, signedIn, chooser, hideChampionship 
             )}
             {weekly ? (
               <a className="hn-feature hn-basketball" href={weekly.team.profileUrl} target="_blank" rel="noreferrer"
-                aria-label={`Team of the Week · ${weekly.team.name} · ${weekly.team.record} · Team profile`}
+                aria-label={`Team of the Week · ${weekly.team.name} · ${weekly.team.record} this week${seasonContext ? ` · ${seasonContext}` : ""} · Team profile`}
                 style={{ "--team": nbaTeamColor(weekly.team.teamId) } as CSSProperties}>
                 <span className="hn-team">
                   <img className="hn-watermark" src={weekly.team.logoUrl} alt="" loading="lazy" />
@@ -143,7 +145,8 @@ export function NbaOwnerHomeHq({ profileId, signedIn, chooser, hideChampionship 
                 </span>
                 <span className="hn-middle"><span className="hn-label">Team of the week</span>
                   <strong data-long={weekly.team.name.length > 17}>{weekly.team.name}</strong>
-                  <small>{weekly.team.ppg} PPG · {weekly.team.netMargin} margin</small>
+                  <small className="hn-weekly-stats">{weekly.team.ppg} PPG · {weekly.team.netMargin} margin</small>
+                  {seasonContext && <small className="hn-season-context" title="Season standings at weekly publication">{seasonContext}</small>}
                 </span>
                 <span className="hn-number"><b>{weekly.team.record}</b><small>This week</small></span>
               </a>
