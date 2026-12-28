@@ -102,3 +102,19 @@ test("NBA publisher App is restricted to trusted main, scoped token and exact-he
   assert.ok(shared.includes("HQ publishing App is not configured"));
   assert.ok(!workflow.split("  verified-source-probe:")[1].includes("NBA_PUBLISHER_APP_PRIVATE_KEY"));
 });
+
+test("Dec 28 last actual early wake survives a total morning schedule gap on public runners",()=>{
+  for(const [wake,release] of [["2026-12-28T09:35:12.719Z","2026-12-28T14:00:01.000Z"],
+    ["2027-03-22T08:04:30.000Z","2027-03-22T13:00:01.000Z"]]){
+    const at=new Date(wake);
+    const delay=nbaWeeklyReleaseDelay(at,"workflow_run",true);
+    assert.equal(new Date(+at+delay).toISOString(),release);
+    assert.equal(nbaWeeklyReleaseDelay(at,"workflow_run",false),0);
+    assert.equal(nbaWeeklyReleaseDelay(at,"workflow_dispatch",true),0);
+  }
+  const workflow=readFileSync(new URL("../.github/workflows/nba-weekly-spotlights.yml",import.meta.url),"utf8");
+  assert.match(workflow,/PUBLIC_RUNNER: .*repository.private == false/);
+  assert.match(workflow,/git merge --ff-only origin\/main/);
+  assert.match(workflow,/for delivery in 1 2/);
+  assert.match(workflow,/\.head_sha == \$sha and \.id > \$prior/);
+});

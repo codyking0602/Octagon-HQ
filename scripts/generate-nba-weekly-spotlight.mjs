@@ -32,12 +32,22 @@ export function finishedWeek(now = new Date()) {
   return { start, end, weekStart: dateText(start), weekEnd: dateText(end) };
 }
 
-export async function retrieveJson(url) {
+export async function retrieveJson(url, get = fetch, wait = ms => new Promise(resolve => setTimeout(resolve,ms))) {
+  for (let attempt=0; ; attempt++) {
+    try { return await readJsonOnce(url,get); }
+    catch (err) {
+      if (attempt>=2 || !(err.retryable || ["AbortError","TimeoutError","TypeError","SyntaxError"].includes(err.name))) throw err;
+      await wait(1000 * 2 ** attempt);
+    }
+  }
+}
+async function readJsonOnce(url, get) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 14_000);
   try {
-    const response = await fetch(url, { signal: controller.signal, headers: { "User-Agent": "OctagonHQ/1.0 NBA weekly editorial" } });
-    if (!response.ok) throw Error(`source returned HTTP ${response.status}: ${url}`);
+    const response = await get(url, { signal: controller.signal, headers: { "User-Agent": "OctagonHQ/1.0 NBA weekly editorial" } });
+    if (!response.ok) throw Object.assign(Error(`source returned HTTP ${response.status}: ${url}`),
+      {retryable:response.status===408||response.status===429||response.status>=500});
     return await response.json();
   } finally { clearTimeout(timer); }
 }
@@ -563,8 +573,10 @@ export async function collectOfficialVideos() {
 
 async function main(){
   const {start,end,weekStart,weekEnd}=finishedWeek();
-  const videos=await collectOfficialVideos();
-  if (process.argv.includes("--collect-only")) return;
+  if (process.argv.includes("--collect-only")) {
+    await collectOfficialVideos();
+    return;
+  }
   const destination=path.resolve("public/nba-weekly/active.json");
   const existing=JSON.parse(await fs.readFile(destination,"utf8").catch(()=>"{}"));
   if (existing.weekEnd===weekEnd&&existing.player?.teamId
@@ -584,6 +596,10 @@ async function main(){
     console.log("Added verified standings to existing NBA spotlight:",weekEnd);
     return;
   }
+  const videos = await collectOfficialVideos().catch(()=>{
+    console.warn("RSS/API unavailable. Requiring dated official archive evidence.");
+    return [];
+  });
   const events = await fetchWeeklyScoreboard(start, end);
   const {finals}=collectTeamGames(events);
   if (finals.length<8) throw Error("NBA week not complete or too few results; previous verified content retained");
@@ -593,24 +609,25 @@ async function main(){
     boxscores.set(String(event.id),await retrieveJson(`${ESPN}/summary?event=${encodeURIComponent(event.id)}`));
     await new Promise(resolve=>setTimeout(resolve,200));
   }
-  let data;
-  try {
-    data=selectWeek({events:finals,boxscores,videos,weekStart,weekEnd,publishedAt:new Date().toISOString(),previous:existing});
-  } catch(error) {
-    if (!/No eligible weekly player has a verified matching NBA YouTube highlight/.test(String(error.message))) throw error;
-    // Source data is complete but 15-entry RSS has rolled over. Recover only
-    // player-specific candidates, and trust only per-video exact NBA metadata.
-    const players=new Map();
-    for(const game of finals) readPlayerBoxscore(boxscores.get(String(game.id)),players,String(game.id));
-    const teamMap=collectTeamGames(events).teams;
-    const names=[...players.values()].filter(p=>p.games.size>=2&&p.points/p.games.size>=16&&p.attempts/p.games.size>=9)
-      .sort((a,b)=>playerEditorialScore(b,teamMap)-playerEditorialScore(a,teamMap))
-      .map(p=>p.name);
-    const recovered=await recoverOfficialArchiveVideos(names,weekStart,weekEnd);
-    const enriched=mergeOfficialVideos(videos,recovered);
-    await fs.writeFile(VIDEO_CACHE_FILE,JSON.stringify(enriched,null,2)+"\n");
-    data=selectWeek({events:finals,boxscores,videos:enriched,weekStart,weekEnd,publishedAt:new Date().toISOString(),previous:existing});
+  // A single match in the 15-item feed does not stand in for a full
+  // week. Always include the dated archive before scoring the candidates.
+  const players=new Map();
+  for(const game of finals) readPlayerBoxscore(boxscores.get(String(game.id)),players,String(game.id));
+  const teamMap=collectTeamGames(events).teams;
+  const names=[...players.values()].filter(p=>p.games.size>=2&&p.points/p.games.size>=16&&p.attempts/p.games.size>=9)
+    .sort((a,b)=>playerEditorialScore(b,teamMap)-playerEditorialScore(a,teamMap))
+    .map(p=>p.name);
+  let recovered;
+  for (let attempt=0; ; attempt++) {
+    try { recovered=await recoverOfficialArchiveVideos(names,weekStart,weekEnd); break; }
+    catch(error) {
+      if (attempt) throw error;
+      await new Promise(resolve=>setTimeout(resolve,5000));
+    }
   }
+  const enriched=mergeOfficialVideos(videos,recovered);
+  await fs.writeFile(VIDEO_CACHE_FILE,JSON.stringify(enriched,null,2)+"\n");
+  let data=selectWeek({events:finals,boxscores,videos:enriched,weekStart,weekEnd,publishedAt:new Date().toISOString(),previous:existing});
   data=addVerifiedStandings(data,standings);
   await fs.mkdir(path.dirname(destination),{recursive:true});
   await fs.writeFile(destination,JSON.stringify(data,null,2)+"\n");
