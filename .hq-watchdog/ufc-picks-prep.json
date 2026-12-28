@@ -2,8 +2,8 @@
   "version": 1,
   "task": "ufc-picks-prep",
   "scheduled_date": "2026-12-28",
-  "observed_at": "2026-12-28T18:28:21Z",
-  "outcome": "pending",
+  "observed_at": "2026-12-28T18:29:58Z",
+  "outcome": "completed",
   "execution": "manual-recovery",
-  "evidence": "Manual recovery for December 28. UFC.com and ESPN 600062191 agree on 9 pairs, MMA Fighting 526318 reports five main bouts. Supabase updated_at 18:18:46Z read back: official listing order and notes only. No official preliminary scope, no staging. Preserved 2 saved and 3 candidate previews. 18 thumbnails and 4 portraits decoded. Original and 1672x941 delivered header SHA-256 match approvals. Artifact 18007787694 (run 52190496297) matches today's independent scan: 12 processed, zero unresolved. UFC.com displays two priced fights, no ESPN feed odds or attributed monitoring snapshots. Signed-in mobile verification running in PR #2838 after first attempt timed out. No Picks or prices changed."
+  "evidence": "Manual recovery for December 28. UFC.com and ESPN 600062191 agree on 9 pairs, MMA Fighting 526318 reports five main bouts. Supabase updated_at 18:18:46Z read back: official listing order and notes only. No official preliminary scope, no staging. Preserved 2 saved and 3 candidate previews. 18 thumbnails and 4 portraits decoded. Original and 1672x941 delivered header SHA-256 match approvals. Artifact 18007787694 (run 52190496297) matches today's independent scan: 12 processed, zero unresolved. UFC.com displays two priced fights, no ESPN feed odds or attributed monitoring snapshots. Signed-in production header, Van vs Kape and timer verified via WebKit 52357461579 attempt 2 artifact 18075274907 at live 906b7eb3. Daily reconciliation complete manually; card stays review-needed until official sections and release gates. No live picks or odds changes."
 }
