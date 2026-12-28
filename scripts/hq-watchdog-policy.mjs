@@ -40,13 +40,15 @@ export function workflowHealth(runs,now,{maxAge=2*HOUR}={}) {
 export function recoveryDecision(runs,now,{cooldown=45*60000,limit=2,window=24*HOUR,dispatches=runs}={}) {
   if(!Array.isArray(runs)||!Array.isArray(dispatches)) return "unavailable";
   const current=runs.filter(r=>age(r.created_at,now)<3*HOUR);
+  // Cancelled, skipped and unrelated successes cannot erase attempts
+  // while the independent domain probe is still failing.
   const failed=current.filter(r=>r.status==="completed"&&["failure","timed_out","startup_failure","action_required"].includes(r.conclusion));
   // Busy automatic retries must not postpone escalation indefinitely.
-  if(failed.length>=3&&current.every(r=>r.conclusion!=="success")) return "exhausted";
+  if(failed.length>=3) return "exhausted";
   const active=runs.filter(r=>r.status!=="completed");
   if(active.length) return active.some(r=>age(r.created_at,now)>=4*HOUR)?"exhausted":"pending";
   if(dispatches.filter(r=>r.event==="workflow_dispatch"&&age(r.created_at,now)<window).length>=limit) return "exhausted";
-  if(runs.some(r=>age(r.created_at,now)<cooldown)) return "cooldown";
+  if(runs.some(r=>!["cancelled","neutral","skipped"].includes(r.conclusion)&&age(r.created_at,now)<cooldown)) return "cooldown";
   return "dispatch";
 }
 export function footballHealth(sport,expected,live,pkg) {
@@ -117,6 +119,14 @@ export function latestMaintenanceDue(now) {
 // stripping an arbitrary offset or accepting a different instant.
 function canonicalMaintenanceSlot(value) {
   if(typeof value!=="string") return null;
+  // Actual Dec 28 task emitted UTC, unlike the Dec 27 local-offset receipt.
+  // Only an exact UTC instant at a real Chicago slot boundary qualifies.
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:00:00(?:\.000)?Z$/.test(value)) {
+    const instant=new Date(value);
+    if (!Number.isFinite(+instant) || instant.toISOString().slice(0,19)!==value.slice(0,19)
+        || central(instant).minutes%180!==0) return null;
+    return maintenanceSlot(instant);
+  }
   const match=/^(\d{4}-\d{2}-\d{2}T(?:00|03|06|09|12|15|18|21):00)(?:(?::00)?([+-]\d{2}:\d{2}))?$/.exec(value);
   if(!match) return null;
   const slot=match[1];
@@ -137,7 +147,7 @@ export function maintenanceReceiptHealth(due,receipt,now) {
     !slot||
     slot<due||slot>maintenanceSlot(now)||
     !Number.isFinite(stamp(receipt.observed_at))||age(receipt.observed_at,now)<-60000||
-    maintenanceSlot(new Date(receipt.observed_at))<slot||
+    maintenanceSlot(new Date(receipt.observed_at))!==slot||
     !["idle","completed","pending","blocked"].includes(receipt.outcome)||
     typeof receipt.evidence!=="string"||receipt.evidence.trim().length<8||
     !Array.isArray(receipt.incidents)||!("active_repair" in receipt))return "missing";
@@ -188,4 +198,34 @@ export function retentionHealth(row,now) {
   if(!Number.isFinite(start)||start>now.getTime()+60000||row.last==="failed") return "incident";
   if(now-slot<5*60000&&(start<slot||row.last==="running")) return "recovering";
   return start>=slot&&row.last==="succeeded"&&end>=start&&end<=now.getTime()+60000?"healthy":"incident";
+}
+
+// A schema-valid heartbeat can still represent an incomplete attempt.
+export function maintenanceOutcome(due,receipt,now) {
+  if (maintenanceReceiptHealth(due,receipt,now)!=="recorded") return "missing";
+  if (receipt.outcome==="blocked" || receipt.active_repair?.phase==="blocked") return "blocked";
+  if (receipt.outcome==="pending" || receipt.active_repair) {
+    return receipt.active_repair?.pr_number>0 && age(receipt.observed_at,now)<2*HOUR ? "pending" : "incomplete";
+  }
+  return receipt.outcome;
+}
+
+export function renderProof(run,artifacts,sha,digest) {
+  return ["push","workflow_dispatch"].includes(run?.event) && run.head_branch==="main" &&
+    run.status==="completed" && run.conclusion==="success" && /^[a-f0-9]{40}$/.test(sha) &&
+    /^[a-f0-9]{64}$/.test(digest) && artifacts.some(a=>!a.expired && a.size_in_bytes>0 &&
+      a.name==="editorial-render-"+sha+"-"+digest+"-"+run.run_attempt);
+}
+
+export function prepReady(row,now) {
+  return row?.selected===true && row.sections===true && row.bouts>0 &&
+    age(row.verified_at,now)>=0 && age(row.verified_at,now)<48*HOUR;
+}
+
+// A red domain finding may still be a complete machine observation.
+// A skipped/incomplete run, upload failure or old artifact is not one.
+export function machineHeartbeat(run,artifacts,now) {
+  return run?.head_branch==="main" && ["success","failure"].includes(run.conclusion)
+    && artifacts.some(a=>!a.expired && a.size_in_bytes>0 && age(a.created_at,now)>=0 &&
+      age(a.created_at,now)<2*HOUR && a.name==="hq-watchdog-machine-evidence-"+run.id+"-"+run.run_attempt);
 }

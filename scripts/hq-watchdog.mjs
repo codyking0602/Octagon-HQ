@@ -1,18 +1,20 @@
 // Trusted main only. Read-only probes; recovery delegates to existing workflow owners.
+import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { run as probeDaily } from "./check-three-sport-daily-playability.mjs";
-import { retentionHealth,dailyProof,HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,latestMaintenanceDue,maintenanceReceiptHealth,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
+import { retentionHealth,dailyProof,HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,latestMaintenanceDue,maintenanceOutcome,prepReady,renderProof,machineHeartbeat,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
 const ORIGIN="https://the.hq-app.workers.dev";
 const SHA=/^[a-f0-9]{40}$/;
 const WORKFLOWS={
+  watchdog:"hq-operational-watchdog.yml",render:"verify-pin-auth-live.yml", ufc:"refresh-mma-mania-ufc-poster.yml",
   nba:"nba-weekly-spotlights.yml", football:"football-editorial-recovery.yml",
   daily:"monitor-three-sport-daily-playability.yml", rank:"sync-whats-new-rankings.yml",
   frontend:"deploy-cloudflare.yml", backend:"deploy-supabase.yml",
   notifications:"verify-live-notification-flow.yml",
 };
-const RECOVERY=new Set(["nba","football","daily","rank"]);
+const RECOVERY=new Set(["nba","football","daily","rank","render","ufc"]);
 const CRON=["octagon-hq-football-editorial-publish","octagon-hq-football-editorial-verify-assets","octagon-hq-pick-monitoring"];
 const SQL = "select jsonb_build_object("+
  "'football',public.live_football_weekly_editorial_at(now()),"+
@@ -30,13 +32,27 @@ const SQL = "select jsonb_build_object("+
    where j.jobname='octagon-hq-cron-retention'),`+
  "'ranking',(select coalesce(jsonb_agg(x),'[]'::jsonb) from (select source_sha,count(*) as count,max(synced_at) as synced_at from private.ranking_whats_new_snapshot group by source_sha)x),"+
  "'picks',(select jsonb_build_object('status',status,'reason',decision_reason,'at',completed_at) from public.pick_monitoring_runs where trigger_kind='scheduled' order by created_at desc limit 1),"+
- "'ufc',(select coalesce(jsonb_agg(x),'[]'::jsonb) from (select event_name,status,starts_at,verified_at from public.ufc_pick_prep_packages where starts_at between now() and now()+interval '7 days' order by starts_at)x)) as health";
+ "'ufc',(select coalesce(jsonb_agg(x),'[]'::jsonb) from (select event_name,status,starts_at,verified_at,true as selected,payload->'sections_confirmed' as sections,jsonb_array_length(payload->'bouts') as bouts from public.ufc_pick_prep_packages where payload->>'coverage'='selected' and not exists(select from public.pick_events e where e.event_id=ufc_pick_prep_packages.event_id) and starts_at between now() and now()+interval '7 days' order by starts_at)x)) as health";
 async function json(url,options={}) {
   const response=await fetch(url,{...options,signal:AbortSignal.timeout(20000)});
   if(!response.ok) throw Error("HTTP "+response.status);
   return response.json();
 }
-async function database() {
+// Only aggregate scheduling metadata. Never inspect or expose board questions.
+const BAR_SQL = `with days as (
+  select (now() at time zone 'America/Chicago')::date + i as day from generate_series(0,6) i
+), candidates as (
+  select public.get_daily_challenge_materialization_request(sport, (day+time '12:00') at time zone 'America/Chicago') as slot
+  from days cross join unnest(array['ufc','football','nba']) sport
+  where sport<>'nba' or day between date '2026-11-01' and date '2027-04-11'
+), trivia as (
+  select slot->>'content_day' as content_day,exists(select 1 from private.premier_weekly_seals
+  where version=slot->>'schedule_version') sealed from candidates where slot->>'expected_game'='bar_trivia'
+)
+select jsonb_build_object('days',count(*),'sealed',count(*) filter(where sealed),
+  'unsealed',count(*) filter(where not sealed),'latest',max(content_day) filter(where not sealed),
+  'unknown',count(*) filter(where not sealed and content_day is null)) health from trivia`;
+async function database(query=SQL) {
   const ref=process.env.SUPABASE_PROJECT_ID;
   const token=process.env.SUPABASE_ACCESS_TOKEN;
   if(!/^[a-z0-9]{20}$/.test(ref??"")||!token) throw Error("Management credentials unavailable");
@@ -44,7 +60,7 @@ async function database() {
   // Never run data-derived SQL, writes, or return user-level data.
   const result=await json("https://api.supabase.com/v1/projects/"+ref+"/database/query",{
     method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
-    body:JSON.stringify({query:SQL,read_only:false})
+    body:JSON.stringify({query,read_only:false})
   });
   const rows=Array.isArray(result)?result:result?.result??result?.rows;
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].health) throw Error("Invalid database health response");
@@ -74,21 +90,32 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       const dispatches=await github.paginate(github.rest.actions.listWorkflowRuns,{
         ...repo,workflow_id:WORKFLOWS[key],branch:"main",event:"workflow_dispatch",
         created:">="+new Date(now.getTime()-24*HOUR).toISOString(),per_page:100});
-      const decision=recoveryDecision(await history(key),now,{dispatches});
+      const recent=await history(key);
+      // A successful pre-deployment browser run proves a different release.
+      // Keep all active jobs, failures and the rolling dispatch budget.
+      const candidates=key==="render" ? recent.filter(r=>r.conclusion!=="success"||r.event==="workflow_dispatch") : recent;
+      const decision=recoveryDecision(candidates,now,{dispatches});
       if(decision==="dispatch"){
         await github.rest.actions.createWorkflowDispatch({...repo,workflow_id:WORKFLOWS[key],ref:"main"});
         dispatched.add(key);
         report(id,"recovering",detail+"; requested existing "+key+" workflow");
       } else if(decision==="pending"||decision==="cooldown"){
-        // Recent successful run is NOT proof that an overdue outcome recovered.
-        const recent=await history(key);
-        const newest=recent[0];
-        if(decision==="cooldown"&&newest?.status==="completed"&&newest.conclusion==="success")
-          report(id,"incident",detail+"; latest recovery completed without fixing outcome");
-        else report(id,"recovering",detail+"; "+decision);
+        // A completed attempt has not restored the observed outcome.
+        // Cooldown limits writes, never alerts. In-flight work is separate.
+        if(decision==="cooldown") report(id,"incident",detail+"; recovery cooling down, outcome still failed");
+        else report(id,"recovering",detail+"; active run");
       } else report(id,"incident",detail+"; recovery "+decision);
     }catch(e){report(id,"incident",detail+"; recovery request unavailable: "+safe(e.message));}
   }
+  try{
+    const previous=(await history("watchdog")).find(r=>r.id!==context.runId &&
+      r.status==="completed" && ["success","failure"].includes(r.conclusion));
+    const artifacts=previous ?
+      (await github.rest.actions.listWorkflowRunArtifacts({...repo,run_id:previous.id})).data.artifacts : [];
+    if(machineHeartbeat(previous,artifacts,now))
+      report("watchdog-heartbeat","healthy","Prior observation artifact read back from "+previous.id);
+    else report("watchdog-heartbeat","incident","No completed machine observation in prior two hours");
+  } catch { report("watchdog-heartbeat","incident","Cannot verify prior machine evidence"); }
   let liveSha=null,mainSha=null;
   try{
     const {data}=await github.rest.repos.getBranch({...repo,branch:"main"});
@@ -124,8 +151,20 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       const source=JSON.parse(readFileSync("public/nba-weekly/active.json","utf8"));
       if(mainSha!==checkedOut) report("nba-weekly","unknown","Main advanced during probe; next run verifies fresh source");
       else if(live.weekEnd===expected&&source.weekEnd===expected&&isDeepStrictEqual(live,source)&&live.player?.highlightSourceChannelId==="UCWJ2lWNubArHWmf3FIHbfcQ"&&live.player?.highlightUrl&&live.team?.standingsAsOf)
-        report("nba-weekly","healthy","Verified live player/team week "+expected);
-      else await recover("nba-weekly","nba","NBA package overdue or differs from main for "+expected);
+      {
+        const digest=createHash("sha256").update(JSON.stringify(source)).digest("hex");
+        const last=(await history("render")).find(r=>["push","workflow_dispatch"].includes(r.event)&&!["skipped","cancelled"].includes(r.conclusion));
+        const artifacts=last?.conclusion==="success" ?
+          (await github.rest.actions.listWorkflowRunArtifacts({...repo,run_id:last.id})).data.artifacts : [];
+        if(renderProof(last,artifacts,liveSha,digest))
+          report("nba-weekly","healthy","Live player/team week "+expected+" and signed-in mobile proof "+last.id);
+        else await recover("nba-weekly","render","Mobile render proof missing for live week "+expected);
+      } else {
+        await recover("nba-weekly","nba","NBA package overdue or differs from main for "+expected);
+        // Overdue is a real incident even if a publisher is queued.
+        const repair=results.get("nba-weekly");
+        if(repair.status!=="incident") report("nba-weekly","incident",repair.detail);
+      }
     }
   }catch(e){report("nba-weekly","incident","NBA publication probe unavailable: "+safe(e.message));}
   try{
@@ -163,13 +202,13 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     else if(liveSha) await recover("rankings","rank","Canonical ranking snapshot does not match live source");
     else report("rankings","unknown","Live source unavailable; ranking sync cannot be verified");
     const p=db.picks;
-    if(p&&age(p.at,now)<2.5*HOUR&&["completed","skipped","partial"].includes(p.status))
+    if(p&&age(p.at,now)>=0&&age(p.at,now)<2.5*HOUR&&["completed","skipped"].includes(p.status))
       report("picks","healthy","Recent Picks monitoring decision; coverage/settlement still owned by sport monitors");
     else report("picks","incident","Picks monitoring failed or has no recent decision");
     // No future selected event is a legitimate state. Missing verification is
     // actionable only for an already-selected package within the fight window.
     const due=(db.ufc??[]).filter(p=>Date.parse(p.starts_at)-now.getTime()<=48*HOUR);
-    if(due.some(p=>!p.verified_at)) report("ufc-prep","incident","Selected UFC package within 48 hours lacks verified preparation");
+    if(due.some(p=>!prepReady(p,now))) report("ufc-prep","incident","Selected UFC package within 48 hours lacks verified preparation");
     else report("ufc-prep",due.length?"healthy":"not-due",due.length?"Near-term selected prep has verification receipt":"No selected package within 48 hours");
   }catch(e){report("database","incident","Canonical database health unavailable: "+safe(e.message));}
   try{
@@ -186,6 +225,28 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     else if(latest?.status!=="completed"&&latest&&age(latest.created_at,now)<HOUR) report("notifications","recovering","Notification proof pending");
     else report("notifications","incident","Latest notification proof missing or failed; review exact proof");
   }catch(e){report("notifications","incident","Notification proof history unavailable");}
+  // Ranking scan and card/media checks are produced by the existing UFC
+  // owner. Never substitute a green poster job for either machine artifact.
+  try {
+    const run=(await history("ufc")).find(r=>["push","schedule","workflow_dispatch"].includes(r.event)&&!["skipped","cancelled"].includes(r.conclusion));
+    if(run?.status==="completed" && run.conclusion==="success" && age(run.created_at,now)<26*HOUR) {
+      const {data}=await github.rest.actions.listWorkflowRunArtifacts({...repo,run_id:run.id});
+      const names=new Set(data.artifacts.filter(a=>!a.expired&&a.size_in_bytes>0).map(a=>a.name));
+      if(["ufc-ranking-machine-evidence","ufc-prep-evidence"].every(n=>names.has(n+"-"+run.id+"-"+run.run_attempt)))
+        report("ufc-machine","healthy","Card/media and ranking proofs: "+run.id);
+      else await recover("ufc-machine","ufc","Missing card or ranking evidence");
+    } else await recover("ufc-machine","ufc","Missing, failed or stale UFC machine run");
+  } catch { report("ufc-machine","incident","UFC proof lookup failed"); }
+  // Calendar bindings, unlike an editorial receipt, are independently
+  // observable. An unsealed eligible window still requires actual research.
+  try {
+    const bar=await database(BAR_SQL);
+    const due=latestTaskDue("bar-trivia",now);
+    if(bar.unknown>0) report("trivia-calendar","incident","Unknown unsealed trivia content day");
+    else if(bar.unsealed>0&&bar.latest>=due)
+      report("trivia-calendar","healthy","Upcoming eligible trivia slot; editorial receipt required separately");
+    else report("trivia-calendar","not-due","No eligible content day in next seven days; "+bar.days+" trivia days, "+bar.sealed+" sealed, latest unsealed "+(bar.latest??"none"));
+  } catch { report("trivia-calendar","incident","Materialization calendar preflight failed"); }
   // The separate non-production branch records execution attempts from the
   // existing ChatGPT tasks. No new scheduled task or approval authority.
   for(const task of Object.keys(EDITORIAL_TASKS)){
@@ -221,14 +282,21 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       const {data}=await github.rest.repos.getContent({...repo,ref:"ops/hq-editorial-receipts",path:".hq-watchdog/maintenance.json"});
       if(Array.isArray(data)||data.type!=="file"||data.encoding!=="base64")throw Error("Invalid maintenance receipt");
       const receipt=JSON.parse(Buffer.from(data.content,"base64").toString("utf8"));
-      if(maintenanceReceiptHealth(maintenanceDue,receipt,now)==="recorded")
-        report("maintenance-agent","healthy","Maintenance execution recorded for "+receipt.scheduled_slot+" ("+receipt.outcome+"); domain recovery checked separately");
-      else report("maintenance-agent","incident","Maintenance execution missing for Central slot "+maintenanceDue+"; inspect scheduled task");
+      const outcome=maintenanceOutcome(maintenanceDue,receipt,now);
+      const complete=["idle","completed"].includes(outcome);
+      const status=complete?"healthy":outcome==="pending"?"recovering":"incident";
+      report("maintenance-agent",status,"Maintenance "+outcome+"; due Central "+maintenanceDue+"; domain evidence independent");
     }catch(e){report("maintenance-agent","incident","Maintenance receipt unavailable for Central slot "+maintenanceDue+"; inspect scheduled task");}
   }
   // Only escalate actionable failures. Existing incident remains open while
   // recovering or unobservable. A positive outcome, not a successful retry,
   // is required to close. No comments/duplicates on unchanged incidents.
+  // Even an authenticated "idle" receipt cannot certify completion
+  // when the independent probes show an actionable service failure.
+  const agent=results.get("maintenance-agent");
+  if(agent?.status==="healthy"&&agent.detail.startsWith("Maintenance idle;")&&
+     [...results.values()].some(x=>x.status==="incident"&&!x.id.startsWith("editorial-")))
+    report("maintenance-agent","incident","Idle receipt conflicts with actionable service incidents");
   const issues=await github.paginate(github.rest.issues.listForRepo,{...repo,state:"open",per_page:100});
   const incidents=[...results.values()].filter(x=>x.status==="incident");
   for(const result of results.values()){
@@ -246,6 +314,7 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
   core.info(JSON.stringify([...results.values()]));
   core.info(JSON.stringify({service_health:evidence.service_health,editorial_evidence:evidence.editorial_evidence,maintenance_agent_evidence:evidence.maintenance_agent_evidence}));
   await core.summary.addHeading("HQ watchdog").addTable([[{data:"Domain",header:true},{data:"Status",header:true},{data:"Evidence",header:true}],...[...results.values()].map(r=>[r.id,r.status,r.detail])]).write();
-  if(incidents.length) core.setFailed(incidents.length+" unresolved HQ incident(s); see deduplicated issues");
+  const incomplete=[...results.values()].filter(r=>!["healthy","not-due"].includes(r.status));
+  if(incomplete.length) core.setFailed(incidents.length+" incidents; "+incomplete.length+" checks not verified including active recoveries");
   return [...results.values()];
 }
