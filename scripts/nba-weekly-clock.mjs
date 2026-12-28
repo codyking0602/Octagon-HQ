@@ -17,20 +17,21 @@ export function nbaWeeklyGate(now = new Date(), event = "schedule") {
   return { run: true, publish };
 }
 /** Hold the last pre-release Monday run across 8 AM rather than relying on
- * another GitHub trigger. Only the final hour waits; manual repairs never wait. */
-export function nbaWeeklyReleaseDelay(now = new Date(), event = "schedule") {
+ * another GitHub trigger. On public runners an early Monday wake can bridge a missed schedule. */
+export function nbaWeeklyReleaseDelay(now = new Date(), event = "schedule", earlyWake = false) {
   if (!["schedule", "workflow_run"].includes(event)) return 0;
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Chicago", weekday: "short", hour: "2-digit",
     minute: "2-digit", second: "2-digit", hourCycle: "h23",
   }).formatToParts(now);
   const field = name => parts.find(p => p.type === name)?.value;
-  if (field("weekday") !== "Mon" || Number(field("hour")) !== 7) return 0;
-  return (3600 - Number(field("minute")) * 60 - Number(field("second"))) * 1000 - now.getUTCMilliseconds() + 1000;
+  const hour = Number(field("hour"));
+  if (field("weekday") !== "Mon" || hour >= 8 || hour < (earlyWake ? 3 : 7)) return 0;
+  return ((8 - hour) * 3600 - Number(field("minute")) * 60 - Number(field("second"))) * 1000 - now.getUTCMilliseconds() + 1000;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const event = process.env.GITHUB_EVENT_NAME ?? "schedule";
-  const delay = nbaWeeklyReleaseDelay(new Date(), event);
+  const delay = nbaWeeklyReleaseDelay(new Date(), event, process.env.PUBLIC_RUNNER === "true");
   if (delay > 0) {
     console.log(`Holding Monday NBA publication until 8 AM Central (${Math.ceil(delay / 60000)} minutes)`);
     await new Promise(resolve => setTimeout(resolve, delay));
@@ -39,5 +40,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!process.env.GITHUB_OUTPUT) throw Error("Missing GITHUB_OUTPUT");
   fs.appendFileSync(process.env.GITHUB_OUTPUT,
     `run=${gate.run}\npublish=${gate.publish}\n`);
+  if (!gate.publish && process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "Collection only. Publication has not been attempted.\n");
+  }
   console.log(`NBA weekly: collect=${gate.run}, publish=${gate.publish}`);
 }

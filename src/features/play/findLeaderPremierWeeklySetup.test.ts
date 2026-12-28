@@ -43,14 +43,23 @@ it("rejects the ambiguous CFB career-wins scope without widening the existing da
   expect(cfb.sourceSetupKey).toContain("cfb-coach-career-wins");
   expect(()=>buildApprovedFindLeaderWeeklySetup(monday,"football-weekly-premier-v1",[nfl,cfb])).toThrow(/scope wording/);
 });
+it("rejects the repeated UFC contestants formerly skipped by the fixture search",()=>{
+ const day="2027-01-01";
+ const source=buildOfficialDailySetup("find_leader",day,"ufc-daily-v22-higher-lower-oct29");
+ const rounds=selected(source.privateSetupEvidence.rounds,day);
+ expect(()=>buildApprovedFindLeaderWeeklySetup(monday,"ufc-weekly-premier-v1",rounds)).toThrow(/repeated contestants/);
+});
 it("accepts a distinct official UFC pair without altering the existing projection",()=>{
- const good=Array.from({length:20},(_,i)=>{
-  const day=new Date(Date.UTC(2027,0,1+2*i)).toISOString().slice(0,10);
-  const source=buildOfficialDailySetup("find_leader",day,"ufc-daily-v22-higher-lower-oct29");
-  try{return {source,out:buildApprovedFindLeaderWeeklySetup(monday,"ufc-weekly-premier-v1",selected(source.privateSetupEvidence.rounds,day))};}catch{return null;}
- }).find(Boolean)!;
- expect(good.out.publicSetup).toEqual(good.source.publicSetup);
- expect(good.out.privateGradingEvidence).toEqual(good.source.privateGradingEvidence);
+ // Pin a real eligible pair. Array.from eagerly built twenty expensive
+ // projections and swallowed unexpected errors before testing just one.
+ const day="2027-01-05";
+ const source=buildOfficialDailySetup("find_leader",day,"ufc-daily-v22-higher-lower-oct29");
+ const rounds=selected(source.privateSetupEvidence.rounds,day);
+ expect(rounds[0].sourceSetupKey).not.toBe(rounds[1].sourceSetupKey);
+ const out=buildApprovedFindLeaderWeeklySetup(monday,"ufc-weekly-premier-v1",rounds);
+ expect(out.publicSetup).toEqual(source.publicSetup);
+ expect(out.privateGradingEvidence).toEqual(source.privateGradingEvidence);
+ expect(out.revealSetup).toEqual(source.revealSetup);
 });
 
 it("rebuilds a seeded UFC source with a cutoff and publishes only its safe projection",()=>{

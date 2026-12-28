@@ -5,6 +5,8 @@ on:
     # GitHub drops/delays top-of-hour cron runs. Offset from :00 and add recovery slots.
     # Eligibility still follows the actual Central day/hour; duplicate runs are idempotent.
     - cron: '7 13,14,16,19 * * *'
+    # Allow an earlier off-peak wake to survive a dropped morning queue.
+    - cron: '11 9 * * 1'
     # Staggered Monday-only retries outside the daily collection schedule.
     - cron: '23 15,17,20,22 * * 1'
     - cron: '37 14,16,18 * * 1'
@@ -46,7 +48,7 @@ jobs:
   research-validate-publish:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 180 # Includes at most one hour holding for the Monday release.
+    timeout-minutes: 355 # Up to five hours of release hold on public runners only.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,7 +64,17 @@ jobs:
           node-version-file: .nvmrc
       - name: Determine Central publication window without skipping delayed runs
         id: clock
+        env:
+          PUBLIC_RUNNER: ${{ github.event.repository.private == false }}
         run: node scripts/nba-weekly-clock.mjs
+      - name: Refresh trusted source after any release hold
+        if: steps.clock.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin main
+          git merge --ff-only origin/main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
       # Dedicated, current-repository App identity avoids GitHub's approval-required
       # pull_request events created with GITHUB_TOKEN. The default token still
       # owns validation dispatch, protected merge, and deployment.
@@ -129,6 +141,7 @@ jobs:
           key: nba-weekly-youtube-${{ github.run_id }}
           restore-keys: nba-weekly-youtube-
       - name: Collect fresh videos from the official @NBA YouTube channel
+        continue-on-error: ${{ steps.durable.outputs.mode == 'generate' }}
         if: steps.clock.outputs.run == 'true' && steps.durable.outputs.mode != 'resume' && steps.durable.outputs.mode != 'published'
         env:
           YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
@@ -329,32 +342,42 @@ jobs:
             fi
           fi
           # GITHUB_TOKEN merges do not trigger regular push workflows.
-          gh workflow run deploy-cloudflare.yml --ref main
-          id=""
-          for i in $(seq 1 60); do
-            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-cloudflare.yml/runs?event=workflow_dispatch&per_page=10" |
-              jq -r --arg sha "$merged" '[.workflow_runs[] | select(.head_sha == $sha)] | sort_by(.created_at) | last | .id // empty')
-            [[ -n "$id" ]] && break
-            sleep 8
+          # An outage may span one deployment. Retry only the same verified
+          # main once and never redeploy a stale release.
+          for delivery in 1 2; do
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$merged" ]] || exit 1
+            prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-cloudflare.yml/runs?event=workflow_dispatch&per_page=1" --jq '.workflow_runs[0].id // 0')
+            gh workflow run deploy-cloudflare.yml --ref main
+            id=""
+            for i in $(seq 1 60); do
+              id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-cloudflare.yml/runs?event=workflow_dispatch&per_page=10" |
+                jq -r --arg sha "$merged" --argjson prior "$prior" '[.workflow_runs[] | select(.head_sha == $sha and .id > $prior)] | sort_by(.created_at) | last | .id // empty')
+              [[ -n "$id" ]] && break
+              sleep 8
+            done
+            [[ -n "$id" ]] || { echo "::error::No exact merged deployment run"; exit 1; }
+            for i in $(seq 1 140); do
+              result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -r '.status + " " + (.conclusion // "")')
+              if [[ "$result" == "completed success" ]]; then
+                for probe in $(seq 1 12); do
+                  if verify_live; then
+                    echo "Deployed and verified NBA weekly content at $merged" >> "$GITHUB_STEP_SUMMARY"
+                    exit 0
+                  fi
+                  sleep 10
+                done
+                echo "::error::Deployment succeeded but the live NBA weekly package is stale or unavailable."
+                exit 1
+              fi
+              if [[ "$result" == "completed failure" && "$delivery" == 1 ]]; then
+                sleep 30
+                continue 2
+              fi
+              if [[ "$result" == completed* ]]; then echo "::error::Cloudflare deployment: $result"; exit 1; fi
+              sleep 10
+            done
+            echo "::error::Exact Cloudflare delivery timed out"; exit 1
           done
-          [[ -n "$id" ]] || { echo "::error::No exact merged deployment run"; exit 1; }
-          for i in $(seq 1 140); do
-            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -r '.status + " " + (.conclusion // "")')
-            if [[ "$result" == "completed success" ]]; then
-              for probe in $(seq 1 12); do
-                if verify_live; then
-                  echo "Deployed and verified NBA weekly content at $merged" >> "$GITHUB_STEP_SUMMARY"
-                  exit 0
-                fi
-                sleep 10
-              done
-              echo "::error::Deployment succeeded but the live NBA weekly package is stale or unavailable."
-              exit 1
-            fi
-            if [[ "$result" == completed* ]]; then echo "::error::Cloudflare deployment: $result"; exit 1; fi
-            sleep 10
-          done
-          echo "::error::Exact Cloudflare delivery timed out"; exit 1
 
   verified-source-probe:
     if: github.event_name == 'pull_request'

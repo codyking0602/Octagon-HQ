@@ -3,10 +3,16 @@ name: Verify Live PIN Authentication
 # Release verification: run exact-head live login proof when UI-only go-live PRs touch this workflow.
 
 on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/verify-editorial-render.mjs"
   pull_request:
     paths:
       - ".github/workflows/verify-pin-auth-live.yml"
       - "scripts/verify-pin-auth-live.mjs"
+      - "scripts/verify-editorial-render.mjs"
       - "supabase/functions/pin-auth/**"
       - "supabase/migrations/**"
 
@@ -15,7 +21,7 @@ permissions:
 
 jobs:
   verify-live-login:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository || ((github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -45,9 +51,32 @@ jobs:
         id: browser-login
         continue-on-error: true
         env:
+          EDITORIAL_RENDER_DIR: ${{ runner.temp }}
           PUBLIC_CONFIG_PATH: ${{ runner.temp }}/octagon-public-config.env
           EVENT_SETUP_SCREENSHOT_PATH: ${{ runner.temp }}/event-setup-preview.png
         run: node scripts/verify-pin-auth-live.mjs > "$RUNNER_TEMP/pin-browser.log" 2>&1
+
+      - name: Identify completed live render
+        id: proof
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const proof = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/editorial-render.json"));
+          if (!/^[0-9a-f]{40}$/.test(proof.liveSha) || !/^[0-9a-f]{64}$/.test(proof.nba.digest)) throw Error("Invalid identity");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "id=" + proof.liveSha + "-" + proof.nba.digest + "\n");
+          NODE
+
+      - name: Keep signed-in production card evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-render-${{ steps.proof.outputs.id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/editorial-render.json
+            ${{ runner.temp }}/nba-render.png
+            ${{ runner.temp }}/ufc-render.png
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload concise browser diagnostics
         if: always()

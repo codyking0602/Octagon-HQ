@@ -448,6 +448,10 @@ try {
   const screenshotPath = process.env.EVENT_SETUP_SCREENSHOT_PATH
     ?? `${process.env.RUNNER_TEMP ?? "/tmp"}/event-setup-preview.png`;
   await page.screenshot({ path: screenshotPath, fullPage: true });
+  if (process.env.EDITORIAL_RENDER_DIR) {
+    const {verifyEditorialRender} = await import("./verify-editorial-render.mjs");
+    await verifyEditorialRender(page, productionOrigin, signedInButton, liveDeploymentSha, process.env.EDITORIAL_RENDER_DIR);
+  }
 
   console.log(
     `PASS: WebKit verified live production frontend ${liveDeploymentSha}, authenticated at 390x844, preserved canonical Picks owner access through sign-in, and ${previewOutcome}.`,

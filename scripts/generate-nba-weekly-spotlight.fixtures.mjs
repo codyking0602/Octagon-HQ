@@ -237,3 +237,18 @@ test("NBA spotlight season record and conference seed come from official ESPN co
     ]}}],
   },"DAL"),/Incomplete official/);
 });
+
+test("transient ESPN responses retry within budget, permanent and exhausted failures abort",async()=>{
+  const {retrieveJson}=await import("./generate-nba-weekly-spotlight.mjs");
+  const delays=[];
+  const wait=async ms=>delays.push(ms);
+  const statuses=[429,503,200];
+  const get=async()=>new Response('{"events":[]}',{status:statuses.shift()});
+  assert.deepEqual(await retrieveJson("test",get,wait),{events:[]});
+  assert.deepEqual(delays,[1000,2000]);
+  for(const [status,expected] of [[404,1],[502,3]]) {
+    let calls=0;
+    await assert.rejects(retrieveJson("test",async()=>{calls++;return new Response("",{status});},wait),/HTTP/);
+    assert.equal(calls,expected);
+  }
+});
