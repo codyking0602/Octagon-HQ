@@ -1,8 +1,9 @@
 {
   "version": 1,
   "task": "ufc-picks-prep",
-  "scheduled_date": "2026-12-18",
-  "observed_at": "2026-12-18T11:03:13.06234Z",
-  "outcome": "blocked",
-  "evidence": "Fresh main ba2719b; guarded UFC 336 source-note update persisted and read back. Nine announced, five independently listed main bouts; official per-bout prelim scope not verified. Two saved previews, 18 previously approved thumbs, four Spotlight portraits. Inventory, ranking scanner, odds and poster PR reconciliation not completed; no live changes."
+  "scheduled_date": "2026-12-28",
+  "observed_at": "2026-12-28T18:28:21Z",
+  "outcome": "pending",
+  "execution": "manual-recovery",
+  "evidence": "Manual recovery for December 28. UFC.com and ESPN 600062191 agree on 9 pairs, MMA Fighting 526318 reports five main bouts. Supabase updated_at 18:18:46Z read back: official listing order and notes only. No official preliminary scope, no staging. Preserved 2 saved and 3 candidate previews. 18 thumbnails and 4 portraits decoded. Original and 1672x941 delivered header SHA-256 match approvals. Artifact 18007787694 (run 52190496297) matches today's independent scan: 12 processed, zero unresolved. UFC.com displays two priced fights, no ESPN feed odds or attributed monitoring snapshots. Signed-in mobile verification running in PR #2838 after first attempt timed out. No Picks or prices changed."
 }
