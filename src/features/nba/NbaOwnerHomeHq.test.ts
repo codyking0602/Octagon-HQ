@@ -109,6 +109,12 @@ describe("NBA weekly feed safety", () => {
     expect(owner).not.toContain("weekly.team.summary");
     expect(owner).not.toContain('<b aria-hidden="true">›</b>');
   });
+  it("uses the verified standings snapshot and preserves older packages without it", () => {
+    const team = {...valid.team,seasonRecord:"23-8",conference:"EAST",conferenceSeed:1,standingsAsOf:"2026-10-27T13:00:00Z"};
+    expect(readVerifiedNbaWeekly({...valid,team})?.team).toMatchObject({seasonRecord:"23-8",conference:"EAST",conferenceSeed:1});
+    expect(readVerifiedNbaWeekly(valid)?.team.seasonRecord).toBeUndefined();
+    expect(readVerifiedNbaWeekly({...valid,team:{...team,conferenceSeed:16}})).toBeNull();
+  });
   it("accepts valid completed editorial packages only after their publication timestamp", () => {
     expect(readVerifiedNbaWeekly({...valid,publishedAt:"2999-10-27T13:00:00Z"})).toBeNull();
     expect(readVerifiedNbaWeekly({...valid,publishedAt:"2026-10-24T00:00:00Z"})?.team.name).toBe("Example Team");
@@ -131,7 +137,12 @@ describe("locked NBA / Football Spotlight presentation parity", () => {
     expect(owner).toContain("weekly.team.netMargin");
     expect(owner).toContain("{weekly.team.record}</b><small>This week");
     expect(owner).not.toContain("AS OF");
-    expect(owner).not.toContain("{weekly.team.seasonRecord} SEASON");
-    expect(css).toContain("flex-wrap: wrap;");
+    expect(owner).toContain("weekly.team.seasonRecord");
+    expect(owner).toContain("weekly.team.conferenceSeed");
+    expect(owner).toContain("weekly.team.conference");
+    expect(owner).toContain('className="hn-weekly-stats"');
+    expect(owner).toContain('{seasonContext && <small className="hn-season-context"');
+    expect(css).toMatch(/\.hn-basketball \.hn-middle \.hn-weekly-stats,[\s\S]*?\.hn-season-context \{[^}]*white-space: nowrap;/);
+    expect(css).toContain(".hn-basketball .hn-middle .hn-season-context { color: var(--hn-accent); }");
   });
 });
