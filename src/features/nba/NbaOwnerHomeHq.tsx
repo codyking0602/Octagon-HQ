@@ -145,7 +145,7 @@ export function NbaOwnerHomeHq({ profileId, signedIn, chooser, hideChampionship 
                 </span>
                 <span className="hn-middle"><span className="hn-label">Team of the week</span>
                   <strong data-long={weekly.team.name.length > 17}>{weekly.team.name}</strong>
-                  <small className="hn-weekly-stats">{weekly.team.ppg} PPG · {weekly.team.netMargin} margin</small>
+                  <small className="hn-weekly-stats">{`${weekly.team.ppg} PPG · ${weekly.team.netMargin} margin`}</small>
                   {seasonContext && <small className="hn-season-context" title="Season standings at weekly publication">{seasonContext}</small>}
                 </span>
                 <span className="hn-number"><b>{weekly.team.record}</b><small>This week</small></span>
