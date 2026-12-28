@@ -388,3 +388,15 @@
   .nba-hq-owner__team-identity { column-gap: 6px; }
   .nba-hq-owner__team-standing { gap: 2px 5px; font-size: 8px; }
 }
+
+/* NBA Team of the Week: retain the shared card footprint and keep both
+   statistics lines together at narrow phone and desktop card widths. */
+.hn-basketball .hn-middle { gap: 3px; padding-block: 6px; }
+.hn-basketball .hn-middle .hn-weekly-stats,
+.hn-basketball .hn-middle .hn-season-context {
+  font-size: clamp(10px, 3.35cqw, 14px);
+  line-height: 1.15;
+  letter-spacing: .1px;
+  white-space: nowrap;
+}
+.hn-basketball .hn-middle .hn-season-context { color: var(--hn-accent); }
