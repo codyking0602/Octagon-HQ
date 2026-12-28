@@ -95,6 +95,8 @@ export function editorialReceiptHealth(task,due,receipt,now) {
     !Number.isFinite(stamp(receipt.observed_at))||age(receipt.observed_at,now)<-60000||
     dateText(central(new Date(receipt.observed_at)).date)<receiptDate||
     typeof receipt.evidence!=="string"||receipt.evidence.trim().length<8) return "missing";
+  // An owner-directed catch-up may restore content, but is not a scheduled execution.
+  if(receipt.execution==="manual-recovery"||receipt.counts_as_scheduled_execution===false)return "manual-recovery";
   if(["completed","no-work","awaiting-owner"].includes(receipt.outcome))return "recorded";
   if(receipt.outcome==="blocked")return "blocked";
   if(receipt.outcome==="pending")return age(receipt.observed_at,now)<4*HOUR?"pending":"overdue";
