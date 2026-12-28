@@ -47,6 +47,35 @@ export async function verifyEditorialRender(page, origin, signedIn, liveSha, dir
   for (const value of [t.name,t.record,t.ppg,t.netMargin]) assert((await team.innerText()).toUpperCase().includes(value.toUpperCase()));
   proof.playerImage = await picture(player.locator("img[alt]:not([alt=''])"), p.headshotUrl);
   proof.teamImage = await picture(team.locator("img:not(.hn-watermark)"), t.logoUrl);
+  // A PR may run against the previously deployed card. The new DOM contract
+  // is checked whenever the new component is actually live.
+  const stats = team.locator(".hn-weekly-stats");
+  if (await stats.count()) {
+    const original = page.viewportSize();
+    assert(original, "Missing browser viewport");
+    const standing = team.locator(".hn-season-context");
+    if (t.seasonRecord && t.conference && t.conferenceSeed) {
+      assert.equal((await standing.innerText()).toUpperCase(), `${t.seasonRecord} OVERALL · #${t.conferenceSeed} ${t.conference}`);
+    } else assert.equal(await standing.count(), 0);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: original.height });
+      for (const line of [stats, standing]) {
+        if (!await line.count()) continue;
+        assert(await line.evaluate(el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const rects = [...range.getClientRects()];
+          const box = el.getBoundingClientRect();
+          return getComputedStyle(el).whiteSpace === "nowrap" && rects.length === 1 &&
+            rects[0].left >= box.left - 1 && rects[0].right <= box.right + 1;
+        }), `Team of the Week line wraps or overflows at ${width}px`);
+      }
+      assert(await team.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    }
+    await page.setViewportSize(original);
+    console.log("Verified NBA Team of the Week standings and no-wrap layout at 320/360/390/430px");
+  }
   await cards.screenshot({path:directory+"/nba-render.png", animations:"disabled"});
   proof.nba = {weekEnd:weekly.weekEnd,player:p.name,team:t.name,record:t.record,video:p.highlightUrl,
     digest:createHash("sha256").update(JSON.stringify(weekly)).digest("hex")};
