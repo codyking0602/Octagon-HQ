@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-27T21:00:00-06:00",
-  "observed_at": "2026-12-28T03:02:53.788Z",
+  "scheduled_slot": "2026-12-28T00:00:00-06:00",
+  "observed_at": "2026-12-28T06:02:39.313Z",
   "outcome": "blocked",
-  "evidence": "Main 03a55720e870138062736fd365fd5b7c2b9b82db; watchdog 52198604760 completed/failure; final authenticated UFC rendering and independent scheduled acceptance unresolved.",
+  "evidence": "Main 03a55720e870138062736fd365fd5b7c2b9b82db; Exact-main workflow response: {\"result\":{\"workflow_runs\":[]}}; final authenticated UFC rendering and independent scheduled acceptance unresolved.",
   "active_repair": null,
   "incidents": [
     {
