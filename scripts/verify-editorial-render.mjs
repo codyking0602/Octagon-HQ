@@ -62,14 +62,20 @@ export async function verifyEditorialRender(page, origin, signedIn, liveSha, dir
       await page.setViewportSize({ width, height: original.height });
       for (const line of [stats, standing]) {
         if (!await line.count()) continue;
-        assert(await line.evaluate(el => {
+        const geometry = await line.evaluate(el => {
           const range = document.createRange();
           range.selectNodeContents(el);
-          const rects = [...range.getClientRects()];
+          const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.height > 0);
           const box = el.getBoundingClientRect();
-          return getComputedStyle(el).whiteSpace === "nowrap" && rects.length === 1 &&
-            rects[0].left >= box.left - 1 && rects[0].right <= box.right + 1;
-        }), `Team of the Week line wraps or overflows at ${width}px`);
+          // WebKit may return multiple fragments for one visual line.
+          // Check their actual vertical positions and horizontal bounds.
+          const top = rects[0]?.top;
+          const fits = getComputedStyle(el).whiteSpace === "nowrap" && rects.length > 0 &&
+            rects.every(r => Math.abs(r.top - top) <= 1 && r.left >= box.left - 1 && r.right <= box.right + 1) &&
+            el.scrollWidth <= el.clientWidth + 1;
+          return { fits, text: el.textContent, box: {left:box.left,right:box.right}, fragments:rects.map(r=>({left:r.left,right:r.right,top:r.top})), font:getComputedStyle(el).font };
+        });
+        assert(geometry.fits, `Team of the Week line wraps or overflows at ${width}px: ${JSON.stringify(geometry)}`);
       }
       assert(await team.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     }
