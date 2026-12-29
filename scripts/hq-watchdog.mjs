@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { run as probeDaily } from "./check-three-sport-daily-playability.mjs";
-import { retentionHealth,dailyProof,HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,latestMaintenanceDue,maintenanceOutcome,prepReady,renderProof,machineHeartbeat,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
+import { retentionHealth,dailyProof,HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,retiredMaintenanceObservation,prepReady,renderProof,machineHeartbeat,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
 const ORIGIN="https://the.hq-app.workers.dev";
 const SHA=/^[a-f0-9]{40}$/;
 const WORKFLOWS={
@@ -276,28 +276,11 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       }else report(id,"incident","Editorial execution "+state+" for "+due+"; inspect existing task and durable receipts");
     }catch(e){report(id,"incident","Editorial execution receipt unavailable for "+due+"; inspect existing task");}
   }
-  const maintenanceDue=latestMaintenanceDue(now);
-  if(!maintenanceDue)report("maintenance-agent","not-due","First maintenance slot still within grace");
-  else{
-    try{
-      const {data}=await github.rest.repos.getContent({...repo,ref:"ops/hq-editorial-receipts",path:".hq-watchdog/maintenance.json"});
-      if(Array.isArray(data)||data.type!=="file"||data.encoding!=="base64")throw Error("Invalid maintenance receipt");
-      const receipt=JSON.parse(Buffer.from(data.content,"base64").toString("utf8"));
-      const outcome=maintenanceOutcome(maintenanceDue,receipt,now);
-      const complete=["idle","completed"].includes(outcome);
-      const status=complete?"healthy":outcome==="pending"?"recovering":"incident";
-      report("maintenance-agent",status,"Maintenance "+outcome+"; due Central "+maintenanceDue+"; domain evidence independent");
-    }catch(e){report("maintenance-agent","incident","Maintenance receipt unavailable for Central slot "+maintenanceDue+"; inspect scheduled task");}
-  }
-  // Only escalate actionable failures. Existing incident remains open while
-  // recovering or unobservable. A positive outcome, not a successful retry,
-  // is required to close. No comments/duplicates on unchanged incidents.
-  // Even an authenticated "idle" receipt cannot certify completion
-  // when the independent probes show an actionable service failure.
-  const agent=results.get("maintenance-agent");
-  if(agent?.status==="healthy"&&agent.detail.startsWith("Maintenance idle;")&&
-     [...results.values()].some(x=>x.status==="incident"&&!x.id.startsWith("editorial-")))
-    report("maintenance-agent","incident","Idle receipt conflicts with actionable service incidents");
+  // Owner retired scheduled AI engineering on Dec 29. Preserve the old receipt
+  // as history; editorial and actual service checks remain independent.
+  const retired=retiredMaintenanceObservation();
+  report(retired.id,retired.status,retired.detail);
+  // Existing domain incidents close only after positive health evidence.
   const issues=await github.paginate(github.rest.issues.listForRepo,{...repo,state:"open",per_page:100});
   const incidents=[...results.values()].filter(x=>x.status==="incident");
   for(const result of results.values()){
