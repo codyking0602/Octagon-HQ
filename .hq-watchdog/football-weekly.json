@@ -2,9 +2,9 @@
   "version": 1,
   "task": "football-weekly",
   "scheduled_date": "2026-12-28",
-  "observed_at": "2026-12-29T03:37:32.171Z",
+  "observed_at": "2026-12-29T03:41:01.488Z",
   "execution": "manual-recovery",
   "counts_as_scheduled_execution": false,
   "outcome": "pending",
-  "evidence": "Manual Dec 29 recovery. #2848/#2849/#2850 exact heads green and merged. Signed handoff 52441810290 at 648a417d007e80c885bf213c3bf6aedada8fdf08. Exact 5+5 per sport, owner choices and CFB preparation verified in DB. CFB ready 03:35:03Z, 06:00 CT eligibility proven. NFL draft in #2850 body. Tuesday completion: verify NYG at DET final, add game.away_record and final source URL, append preparation only to existing NFL manifest, signed handoff, verify DB and arming. No early publication."
+  "evidence": "Manual Dec 29 recovery. #2848/49/50 CI 52440003574/52440035193/52440352607 green. Both live WebPs byte-verified 52439907648/52439925562. OIDC 52441810290 SHA 648a417d007e80c885bf213c3bf6aedada8fdf08: DB exact 5+5 each, all four owner choices and CFB preparation. CFB ready 03:35:03Z; 06:00 CT boundary verified. NYG-DET still Q4. 3 AM CT: take NFL preparation from #2850 body, add verified final game.away_record and source URL, append to existing NFL manifest via signed handoff; verify DB and arming. No early publication."
 }
