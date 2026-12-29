@@ -162,6 +162,12 @@ export function watchdogIncidentAssignees(id) {
   return id==="maintenance-agent"?["codyking0602"]:[];
 }
 
+// The Dec 29 owner-approved retirement is not a successful AI execution.
+// Keep the machine evidence field for consumers without requiring a heartbeat.
+export function retiredMaintenanceObservation() {
+  return {id:"maintenance-agent",status:"not-due",detail:"Scheduled AI engineering retired by owner; manual repairs only. Historical receipt retained."};
+}
+
 // Machine evidence describes actual watchdog observations, never an AI task receipt.
 export function watchdogEvidence({results,now,runId,mainSha,liveSha}) {
   const summarize=rows=>{

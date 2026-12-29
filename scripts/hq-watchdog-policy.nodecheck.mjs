@@ -231,3 +231,16 @@ test("watchdog heartbeat requires the actual prior observation even if the run i
   assert(!machineHeartbeat({...run,run_attempt:3},[a],now));
   assert(!machineHeartbeat(run,[a],d("2026-12-28T20:00:00Z")));
 });
+
+
+test("retired AI engineering is not due and never masks actual failures",async()=>{
+  const {retiredMaintenanceObservation}=await import("./hq-watchdog-policy.mjs");
+  const retired=retiredMaintenanceObservation();
+  assert.equal(retired.id,"maintenance-agent");
+  assert.equal(retired.status,"not-due");
+  const base={now:d("2026-12-29T12:00:00Z"),runId:124,mainSha:"a".repeat(40),liveSha:"a".repeat(40)};
+  const evidence=watchdogEvidence({...base,results:[retired,{id:"daily",status:"incident"},{id:"editorial-football-completion",status:"incident"}]});
+  assert.equal(evidence.maintenance_agent_evidence,"not-due");
+  assert.equal(evidence.service_health,"incident");
+  assert.equal(evidence.editorial_evidence,"incident");
+});
