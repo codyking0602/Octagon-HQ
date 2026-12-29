@@ -10,7 +10,7 @@ vi.mock("../../lib/supabase", () => ({
   getSupabaseClient: () => ({ storage: { from } }),
 }));
 
-import { uploadPickEventHeader } from "./pickEventHeaderUpload";
+import { chooseHeaderWebp, uploadPickEventHeader } from "./pickEventHeaderUpload";
 
 function repository(setEventHeader = vi.fn().mockResolvedValue(undefined)) {
   return {
@@ -196,5 +196,25 @@ describe("Picks event header upload", () => {
     expect(control.setEventHeader).toHaveBeenCalledWith(
       "football-week-2", "football-week-2/event-header", 1200, 600,
     );
+  });
+});
+
+describe("Event header WebP size target", () => {
+  const blob = (size: number, type = "image/webp") => new Blob([new Uint8Array(size)], { type });
+  it("keeps the first quality meeting the 300 KB target", async () => {
+    const expected = blob(280_000);
+    const encode = vi.fn().mockResolvedValueOnce(blob(440_000)).mockResolvedValueOnce(expected);
+    expect(await chooseHeaderWebp(3_000_000, encode)).toBe(expected);
+    expect(encode.mock.calls).toEqual([[0.82], [0.76]]);
+  });
+  it("retains the smallest valid result above target without lowering quality below 0.70", async () => {
+    const expected = blob(350_000);
+    const encode = vi.fn().mockResolvedValueOnce(blob(480_000)).mockResolvedValueOnce(expected).mockResolvedValueOnce(blob(380_000));
+    expect(await chooseHeaderWebp(3_000_000, encode)).toBe(expected);
+    expect(encode.mock.calls).toEqual([[0.82], [0.76], [0.70]]);
+  });
+  it("does not replace an original with an invalid, empty or larger file", async () => {
+    const encode = vi.fn().mockResolvedValueOnce(blob(100, "image/png")).mockResolvedValueOnce(blob(0)).mockResolvedValueOnce(blob(900_000));
+    expect(await chooseHeaderWebp(600_000, encode)).toBeNull();
   });
 });
