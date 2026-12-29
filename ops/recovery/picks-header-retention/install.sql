@@ -3,6 +3,15 @@
 set local lock_timeout='2s';
 set local statement_timeout='15s';
 
+create table if not exists private.pick_header_retention_control (
+  singleton boolean primary key default true check(singleton),
+  enabled boolean not null default false,
+  enabled_at timestamptz
+);
+alter table private.pick_header_retention_control enable row level security;
+revoke all on private.pick_header_retention_control from public, anon, authenticated, service_role;
+insert into private.pick_header_retention_control(singleton) values(true) on conflict do nothing;
+
 create table if not exists private.pick_header_retirement_queue (
   path text not null,
   object_id uuid not null,
