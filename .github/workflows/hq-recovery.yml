@@ -1,0 +1,73 @@
+name: HQ recovery rehearsal
+on:
+  pull_request:
+    paths:
+      - 'ops/recovery/restore/**'
+      - '.github/workflows/hq-recovery.yml'
+  schedule:
+    - cron: '43 10 * * 1,3,5'
+  issue_comment:
+    types: [created]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  offline:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: |
+          node ops/recovery/restore/media.mjs test
+          bash ops/recovery/restore/rehearse.sh test
+  rehearsal:
+    if: >-
+      github.repository == 'codyking0602/Octagon-HQ' &&
+      github.repository_id == '1309429296' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'issue_comment' && github.event.issue.number == 2759 &&
+       !github.event.issue.pull_request && github.actor_id == '284170760' &&
+       github.event.comment.user.id == 284170760 &&
+       github.event.comment.body == format('HQ 2759 rehearse recovery {0}', github.sha)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      group: octagon-hq-supabase-v2
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: ops/recovery/restore
+      - name: Require current public main and retrieve only prior trusted proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/hq-recovery.yml/runs?branch=main&status=success&per_page=100")
+          prev=$(jq -r '[.workflow_runs[] | select((.event=="schedule" or .event=="issue_comment") and .head_repository.id==1309429296)][0].id // empty' <<<"$runs")
+          if [[ -n "$prev" ]]; then
+            gh run download "$prev" -n hq-recovery-v1 -D "$RUNNER_TEMP/prior"
+          fi
+      - name: Export, restore in isolation and authenticate encrypted archive
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SEED: ${{ github.event_name == 'issue_comment' && 'yes' || 'no' }}
+        run: bash ops/recovery/restore/rehearse.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hq-recovery-v1
+          path: ${{ runner.temp }}/hq.enc
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
