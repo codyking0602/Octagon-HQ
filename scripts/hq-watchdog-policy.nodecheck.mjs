@@ -244,3 +244,21 @@ test("retired AI engineering is not due and never masks actual failures",async()
   assert.equal(evidence.service_health,"incident");
   assert.equal(evidence.editorial_evidence,"incident");
 });
+
+import {hostingWake,hostingSizes} from "./hq-watchdog-policy.mjs";
+test("retirement needs first-attempt natural main success with bounded schedule grace",()=>{
+ const run={event:"schedule",head_branch:"main",run_attempt:1,id:123,created_at:"2026-12-30T08:54Z",status:"completed",conclusion:"success"};
+ const check=(changes={})=>hostingWake("headers",[{...run,...changes}],d("2026-12-30T12:00Z")).status;
+ assert.equal(check(),"healthy");
+ for(const change of [{run_attempt:2},{event:"issue_comment"},{head_branch:"test"},{conclusion:"skipped"},{conclusion:"failure"},{created_at:"2026-12-29T08:54Z"}])
+   assert.equal(check(change),"incident");
+ assert.equal(hostingWake("headers",[],d("2026-12-30T11:36Z")).status,"not-due");
+ assert.equal(hostingWake("artwork",[],d("2026-12-30T12:18Z")).status,"incident");
+ assert.equal(hostingWake("recovery",[{...run,created_at:"2027-01-01T11:00Z"}],d("2027-01-03T15:00Z")).status,"healthy");
+ assert.equal(hostingWake("recovery",[{...run,created_at:"2027-01-01T11:00Z"}],d("2027-01-04T14:00Z")).status,"incident");
+});
+test("capacity thresholds fail closed on unavailable measurements",()=>{
+ const base={database:153627795,storage:418051373};
+ assert.equal(hostingSizes(base)[0],"healthy");
+ for(const row of [null,{}, {...base,database:250000000},{...base,storage:650000000}])assert.equal(hostingSizes(row)[0],"incident");
+});

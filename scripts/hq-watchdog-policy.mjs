@@ -237,3 +237,34 @@ export function machineHeartbeat(run,artifacts,now) {
     && artifacts.some(a=>!a.expired && a.size_in_bytes>0 && age(a.created_at,now)>=0 &&
       age(a.created_at,now)<2*HOUR && a.name==="hq-watchdog-machine-evidence-"+run.id+"-"+run.run_attempt);
 }
+
+// Jobs are UTC. A manual activation, skipped job or rerun cannot certify a wake.
+export const hostingWakes = {
+  headers:{first:"2026-12-30T08:37:00Z",days:[0,1,2,3,4,5,6],job:"retire"},
+  artwork:{first:"2026-12-30T09:17:00Z",days:[0,1,2,3,4,5,6],job:"retire"},
+  recovery:{first:"2026-12-30T10:43:00Z",days:[1,3,5],job:"rehearsal"},
+};
+export function hostingWake(key,runs,now){
+  const {first,days}=hostingWakes[key];
+  const start=Date.parse(first);
+  let due=start+Math.floor((now.getTime()-start)/(24*HOUR))*24*HOUR;
+  while(due>=start && !days.includes(new Date(due).getUTCDay()))due-=24*HOUR;
+  function find(slot){
+    return runs.find(r=>r.event==="schedule" && r.head_branch==="main" && r.run_attempt===1 &&
+      stamp(r.created_at)>=slot && stamp(r.created_at)<slot+24*HOUR && stamp(r.created_at)<=now.getTime());
+  }
+  if(due>=start && !find(due) && now.getTime()-due<3*HOUR){
+    do due-=24*HOUR; while(due>=start && !days.includes(new Date(due).getUTCDay()));
+  }
+  if(due<start)return {status:"not-due",detail:"First scheduled proof due "+first+" plus 3h delivery allowance"};
+  const run=find(due);
+  const detail=new Date(due).toISOString()+" UTC slot, run "+(run?.id??"missing");
+  if(run && run.status!=="completed" && age(run.created_at,now)<HOUR)return {status:"not-due",detail:detail+" in progress"};
+  return {status:run?.conclusion==="success"?"healthy":"incident",detail,run};
+}
+export function hostingSizes(row){
+  const {database,storage}=row??{};
+  if(![database,storage].every(x=>Number.isSafeInteger(x)&&x>0))return ["incident","Invalid size inventory"];
+  return [database>=250000000||storage>=650000000?"incident":"healthy",
+    "Database "+database+" B / 250 MB warning, Storage "+storage+" B / 650 MB warning"];
+}
