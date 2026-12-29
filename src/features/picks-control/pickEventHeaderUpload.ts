@@ -3,7 +3,8 @@ import { PICK_EVENT_HEADER_BUCKET, PICK_EVENT_HEADER_MAX_IMAGES } from "../picks
 import type { PickControlRepository } from "./pickControlRepository";
 
 const EVENT_HEADER_MAX_BYTES = 20 * 1024 * 1024;
-const MIN_OPTIMIZE_BYTES = 600_000;
+const TARGET_OPTIMIZED_BYTES = 300_000;
+const WEBP_QUALITY_LEVELS = [0.82, 0.76, 0.70] as const;
 const MAX_OPTIMIZED_DIMENSION = 1920;
 const EVENT_HEADER_TYPES = new Set([
   "image/jpeg",
@@ -33,8 +34,24 @@ export interface OptimizedEventHeader extends PickEventHeaderDimensions {
 // Uploaded event art can be several megabytes. Keep the exact aspect ratio,
 // preserving approved composition, but serve a right-sized WebP whenever it
 // is actually smaller. Fall back to the original on unsupported devices.
+// Prefer the highest quality meeting the target; preserve the best smaller
+// encoding if the artwork cannot reach 300 KB within the approved quality floor.
+export async function chooseHeaderWebp(
+  sourceBytes: number,
+  encode: (quality: number) => Promise<Blob | null>,
+): Promise<Blob | null> {
+  let best: Blob | null = null;
+  for (const quality of WEBP_QUALITY_LEVELS) {
+    const blob = await encode(quality);
+    if (!blob || blob.type !== "image/webp" || blob.size <= 0 || blob.size >= sourceBytes) continue;
+    if (blob.size <= TARGET_OPTIMIZED_BYTES) return blob;
+    if (!best || blob.size < best.size) best = blob;
+  }
+  return best;
+}
+
 export async function optimizePickEventHeader(file: File): Promise<OptimizedEventHeader | null> {
-  if (file.size <= MIN_OPTIMIZE_BYTES) return null;
+  if (file.size <= TARGET_OPTIMIZED_BYTES) return null;
   let objectUrl: string | null = null;
   try {
     objectUrl = URL.createObjectURL(file);
@@ -56,9 +73,10 @@ export async function optimizePickEventHeader(file: File): Promise<OptimizedEven
     const context = canvas.getContext("2d");
     if (!context) return null;
     context.drawImage(image, 0, 0, width, height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
-    if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return null;
-    return { blob, width, height };
+    const blob = await chooseHeaderWebp(file.size, (quality) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality)),
+    );
+    return blob ? { blob, width, height } : null;
   } catch {
     return null;
   } finally {
