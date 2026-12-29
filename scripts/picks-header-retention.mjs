@@ -12,7 +12,8 @@ export const INVENTORY_SQL=`select o.name, o.id::text as object_id, o.version::t
   case when o.metadata->>'size' ~ '^[0-9]+$' then (o.metadata->>'size')::bigint else null end as bytes,
   e.event_id,e.status,e.starts_at::text,e.completed_at::text,e.updated_at::text as event_updated_at,
   e.header_storage_path, exists(select 1 from public.ufc_pick_prep_packages p
-    where p.event_id=split_part(o.name,'/',1) and p.starts_at>now()) as future_prep
+    where p.event_id=split_part(o.name,'/',1)
+      and (p.starts_at>now() or p.payload->'header'->>'path' is not null)) as future_prep
   from storage.objects o left join public.pick_events e on e.event_id=split_part(o.name,'/',1)
   where o.bucket_id='pick-event-headers' order by o.name`;
 
