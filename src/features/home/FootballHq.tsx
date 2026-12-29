@@ -563,6 +563,7 @@ export function FootballHq({
   signedIn,
   dailyChallenge,
   playerPhotoSources = {},
+  publishedWeekOverride,
   canManagePlayerPhoto = false,
   onManagePlayerPhoto,
 }: {
@@ -579,6 +580,7 @@ export function FootballHq({
   signedIn: boolean;
   dailyChallenge: ReactNode;
   playerPhotoSources?: FootballSpotlightPhotoSources | Readonly<Partial<Record<FootballSpotlightKind, string | null>>>;
+  publishedWeekOverride?: { value: PublishedFootballWeek | null | undefined };
   canManagePlayerPhoto?: boolean;
   onManagePlayerPhoto?: () => void;
 }) {
@@ -587,7 +589,8 @@ export function FootballHq({
   const incomingFootballChallenges = compactPreview && playChallenges?.activeProfile
     ? footballOutstandingChallengeCount(playChallenges.challenges, playChallenges.activeProfile.id)
     : 0;
-  const published = usePublishedFootballWeek();
+  const internalPublished = usePublishedFootballWeek(publishedWeekOverride === undefined);
+  const published = publishedWeekOverride ? publishedWeekOverride.value : internalPublished;
 
   useEffect(() => {
     const timer = window.setInterval(() => setSpotlightNow(new Date()), 1_000);

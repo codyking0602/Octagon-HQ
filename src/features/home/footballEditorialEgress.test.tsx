@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { usePublishedFootballWeek } from "./footballWeeklyPublication";
+import { needsLegacyFootballSpotlightPhotos, usePublishedFootballWeek, type PublishedFootballSport } from "./footballWeeklyPublication";
 import { useFootballHomeSpotlightPhotos, type HomeFeatureMediaRepository } from "./homeFeatureMedia";
 import { FOOTBALL_PLAYER_SPOTLIGHT_PAIRS } from "./footballPlayerSpotlightSchedule";
 
@@ -39,6 +39,32 @@ describe("public Football editorial request budget", () => {
     hook.rerender({ enabled: true });
     await flush();
     expect(repository.loadFootballSpotlight).toHaveBeenCalledTimes(FOOTBALL_PLAYER_SPOTLIGHT_PAIRS.length * 2);
+  });
+
+  it("only enables legacy media after canonical publication resolves with missing content", () => {
+    const sport = {} as PublishedFootballSport;
+    expect(needsLegacyFootballSpotlightPhotos(undefined)).toBe(false);
+    expect(needsLegacyFootballSpotlightPhotos(null)).toBe(true);
+    expect(needsLegacyFootballSpotlightPhotos({ cfb: null, nfl: sport })).toBe(true);
+    expect(needsLegacyFootballSpotlightPhotos({ cfb: sport, nfl: null })).toBe(true);
+    expect(needsLegacyFootballSpotlightPhotos({ cfb: sport, nfl: sport })).toBe(false);
+  });
+
+  it("keeps publication disabled on hidden sports and on a child with an external owner", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    rpc.mockResolvedValue({ data: empty, error: null });
+    const hook = renderHook(({ enabled }) => usePublishedFootballWeek(enabled), {
+      initialProps: { enabled: false },
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(45_000); });
+    expect(rpc).not.toHaveBeenCalled();
+    hook.rerender({ enabled: true });
+    await flush();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    hook.rerender({ enabled: false });
+    await act(async () => { await vi.advanceTimersByTimeAsync(45_000); });
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 
   it("shares concurrent public reads without retaining a completed response", async () => {
