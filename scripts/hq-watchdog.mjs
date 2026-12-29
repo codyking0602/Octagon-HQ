@@ -4,10 +4,11 @@ import { isDeepStrictEqual } from "node:util";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { run as probeDaily } from "./check-three-sport-daily-playability.mjs";
-import { retentionHealth,dailyProof,HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,retiredMaintenanceObservation,prepReady,renderProof,machineHeartbeat,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
+import { hostingWakes,hostingWake,hostingSizes,retentionHealth,dailyProof,HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,retiredMaintenanceObservation,prepReady,renderProof,machineHeartbeat,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
 const ORIGIN="https://the.hq-app.workers.dev";
 const SHA=/^[a-f0-9]{40}$/;
 const WORKFLOWS={
+  headers:"picks-header-retention.yml",artwork:"crowns-retention.yml",recovery:"hq-recovery.yml",
   watchdog:"hq-operational-watchdog.yml",render:"verify-pin-auth-live.yml", ufc:"refresh-mma-mania-ufc-poster.yml",
   nba:"nba-weekly-spotlights.yml", football:"football-editorial-recovery.yml",
   daily:"monitor-three-sport-daily-playability.yml", rank:"sync-whats-new-rankings.yml",
@@ -17,6 +18,7 @@ const WORKFLOWS={
 const RECOVERY=new Set(["nba","football","daily","rank","render","ufc"]);
 const CRON=["octagon-hq-football-editorial-publish","octagon-hq-football-editorial-verify-assets","octagon-hq-pick-monitoring"];
 const SQL = "select jsonb_build_object("+
+ "'capacity',jsonb_build_object('database',pg_database_size(current_database()),'storage',(select sum((metadata->>'size')::bigint) from storage.objects)),"+
  "'football',public.live_football_weekly_editorial_at(now()),"+
  "'packages',(select coalesce(jsonb_agg(jsonb_build_object('week_of',week_of,'proposals',proposals,'choices',choices,'production',production)),'[]'::jsonb) from public.football_weekly_content_packages where week_of >= (now() at time zone 'America/Chicago')::date-8),"+
  "'cron',(select coalesce(jsonb_agg(jsonb_build_object('name',j.jobname,'active',j.active,'last',r.status,'ended',r.end_time)),'[]'::jsonb) from cron.job j left join lateral (select status,end_time from cron.job_run_details where jobid=j.jobid order by runid desc limit 1) r on true where j.jobname in ('octagon-hq-football-editorial-publish','octagon-hq-football-editorial-verify-assets','octagon-hq-pick-monitoring')),"+
@@ -175,6 +177,7 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       if(cronHealth(db.cron?.find(x=>x.name===name),now)) report(id,"healthy","Recent successful scheduler wake");
       else report(id,"incident","Missing, disabled, or stale scheduler: "+name);
     }
+    report("hosting-capacity",...hostingSizes(db.capacity));
     const retention=retentionHealth(db.retention,now);
     report("scheduler-retention",retention,retention==="healthy"
       ?"UTC retention succeeded "+db.retention.ended+"; protected 73349, archive/journal 1564 each"
@@ -276,12 +279,35 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       }else report(id,"incident","Editorial execution "+state+" for "+due+"; inspect existing task and durable receipts");
     }catch(e){report(id,"incident","Editorial execution receipt unavailable for "+due+"; inspect existing task");}
   }
+  for(const [key,config] of Object.entries(hostingWakes)){
+    const id="hosting-"+key;
+    try{
+      const list=await github.rest.actions.listWorkflowRuns({...repo,workflow_id:WORKFLOWS[key],branch:"main",event:"schedule",per_page:7});
+      const proof=hostingWake(key,list.data.workflow_runs,now);
+      if(proof.status==="healthy"){
+        const run_id=proof.run.id;
+        const jobs=(await github.rest.actions.listJobsForWorkflowRun({...repo,run_id})).data.jobs;
+        if(!jobs.some(j=>j.name===config.job && j.conclusion==="success"))throw Error("Missing completed scheduled job");
+        if(key==="recovery"){
+          const {data}=await github.rest.actions.listWorkflowRunArtifacts({...repo,run_id});
+          if(!data.artifacts.some(a=>a.name==="hq-recovery-v1" && !a.expired && a.size_in_bytes>0))throw Error("Missing encrypted restore artifact");
+        }
+      }
+      report(id,proof.status,proof.detail);
+    }catch(e){report(id,"incident","Inspect scheduled proof for "+WORKFLOWS[key]+" "+safe(e.message));}
+  }
   // Owner retired scheduled AI engineering on Dec 29. Preserve the old receipt
   // as history; editorial and actual service checks remain independent.
   const retired=retiredMaintenanceObservation();
   report(retired.id,retired.status,retired.detail);
   // Existing domain incidents close only after positive health evidence.
   const issues=await github.paginate(github.rest.issues.listForRepo,{...repo,state:"open",per_page:100});
+  if(now>=new Date("2027-01-12T10:00Z") && now<new Date("2027-01-13T10:00Z")){
+    const title="HQ hosting review — January 12, 2027";
+    const recent=await github.rest.issues.listForRepo({...repo,state:"all",since:"2027-01-12T10:00:00Z",per_page:100});
+    if(!recent.data.some(i=>i.title===title))await github.rest.issues.create({...repo,title,
+      body:"Review #2759 and #2856 before Jan 19. Verify seven days of post-launch provider meters including backup traffic, key custody, isolated recovery, legacy dependencies, scheduled proofs and Cloudflare usage. See docs/hq-operational-watchdog.md. No automatic downgrade."});
+  }
   const incidents=[...results.values()].filter(x=>x.status==="incident");
   for(const result of results.values()){
     const title="HQ Watchdog: "+result.id;
