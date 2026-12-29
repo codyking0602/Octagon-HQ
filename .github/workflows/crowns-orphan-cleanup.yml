@@ -1,0 +1,57 @@
+name: Crowns approved orphan cleanup
+on:
+  pull_request:
+    paths:
+      - 'ops/recovery/crowns-orphan-cleanup/**'
+      - '.github/workflows/crowns-orphan-cleanup.yml'
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node ops/recovery/crowns-orphan-cleanup/run.mjs --test
+  apply:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.repository == 'codyking0602/Octagon-HQ' &&
+      github.repository_id == '1309429296' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.issue.number == 2759 && !github.event.issue.pull_request &&
+      github.actor_id == '284170760' && github.event.comment.user.id == 284170760 &&
+      github.run_attempt == '1' &&
+      github.event.comment.body == format('HQ 2759 delete approved Crowns originals {0}', github.sha)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: octagon-hq-supabase-v2
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Verify exact current main and run approved cleanup
+        env:
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          node ops/recovery/crowns-orphan-cleanup/run.mjs --test
+          node ops/recovery/crowns-orphan-cleanup/run.mjs --apply
