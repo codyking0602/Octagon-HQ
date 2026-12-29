@@ -1,0 +1,122 @@
+name: Picks Header Retention
+on:
+  pull_request:
+    paths:
+      - 'ops/recovery/picks-header-retention/**'
+      - 'scripts/picks-header-retention*.mjs'
+      - 'scripts/picks-header-retirement-worker*.mjs'
+      - '.github/workflows/picks-header-retention.yml'
+  schedule:
+    - cron: '17 9 * * *'
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify exact head and offline worker policy
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          node --test scripts/picks-header-retention.nodecheck.mjs scripts/picks-header-retirement-worker.nodecheck.mjs
+      - name: Rehearse private retirement and stale upload safeguards in isolated PostgreSQL 17
+        run: |
+          set -euo pipefail
+          docker run -d --network none --name header-proof -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
+          trap 'docker rm -f header-proof' EXIT
+          docker cp ops/recovery/picks-header-retention header-proof:/proof
+          for i in {1..45}; do
+            if docker exec header-proof pg_isready -U postgres && docker exec header-proof test -f /var/lib/postgresql/data/postmaster.pid; then break; fi
+            sleep 1
+          done
+          docker exec header-proof psql -X -U postgres -f /proof/test.sql
+  daily:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && github.repository_id == '1309429296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    concurrency:
+      group: hq-picks-header-retirement
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run verified bounded retention, or dry-run while disabled
+        env:
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/picks-header-retirement-worker.mjs
+  activate:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.repository == 'codyking0602/Octagon-HQ' &&
+      github.repository_id == '1309429296' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.issue.number == 2759 && !github.event.issue.pull_request &&
+      github.actor_id == '284170760' && github.event.comment.user.id == 284170760 &&
+      github.run_attempt == '1' &&
+      github.event.comment.body == format('HQ 2759 activate header retention {0}', github.sha)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    concurrency:
+      group: hq-picks-header-retirement
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install guards using existing protected TLS database connection
+        env:
+          PROJECT: ${{ secrets.SUPABASE_PROJECT_ID }}
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          test "$PROJECT" = "rvbspcjvebgwqzssayts"
+          test -n "$PGPASSWORD"
+          curl -fsS --max-time 12 --proto '=https' https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o "$RUNNER_TEMP/ca.crt"
+          openssl x509 -in "$RUNNER_TEMP/ca.crt" -noout -checkend 3600
+          export PGHOST=aws-0-us-east-2.pooler.supabase.com PGPORT=5432 PGUSER="postgres.$PROJECT" PGDATABASE=postgres
+          export PGSSLMODE=verify-full PGSSLROOTCERT="$RUNNER_TEMP/ca.crt" PGCONNECT_TIMEOUT=8 PGAPPNAME=hq-header-retirement
+          test "$(psql -XAtw -v ON_ERROR_STOP=1 -c "select to_regclass('private.pick_header_retention_control') is null")" = t
+          psql -X -w -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate --single-transaction -f ops/recovery/picks-header-retention/install.sql
+      - name: Delete and independently read back one expired header only
+        env:
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/picks-header-retirement-worker.mjs --canary
+      - name: Enable daily worker only after successful single-file canary
+        env:
+          PROJECT: ${{ secrets.SUPABASE_PROJECT_ID }}
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          test "$PROJECT" = "rvbspcjvebgwqzssayts"
+          export PGHOST=aws-0-us-east-2.pooler.supabase.com PGPORT=5432 PGUSER="postgres.$PROJECT" PGDATABASE=postgres
+          export PGSSLMODE=verify-full PGSSLROOTCERT="$RUNNER_TEMP/ca.crt" PGCONNECT_TIMEOUT=8 PGAPPNAME=hq-header-retirement
+          test "$(psql -XAtw -v ON_ERROR_STOP=1 -c "select count(*) from private.pick_header_retirement_queue where deleted_at is not null")" = 1
+          test "$(psql -XAtw -v ON_ERROR_STOP=1 -c "select count(*) from private.pick_header_retirement_queue where deleted_at is null")" = 0
+          psql -Xw -v ON_ERROR_STOP=1 -c "update private.pick_header_retention_control set enabled=true,enabled_at=now() where singleton and not enabled"
