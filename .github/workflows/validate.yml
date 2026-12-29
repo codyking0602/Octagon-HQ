@@ -116,6 +116,8 @@ jobs:
 
       - name: Verify HQ operational watchdog policy
         run: node --test scripts/hq-watchdog-policy.nodecheck.mjs
+      - name: Verify Picks header retention safety policy
+        run: node --test scripts/picks-header-retention.nodecheck.mjs
 
       - name: Verify NBA spotlight scheduler and current or future weekly content
         run: node --test scripts/nba-weekly-clock.fixtures.mjs scripts/generate-nba-weekly-spotlight.fixtures.mjs
