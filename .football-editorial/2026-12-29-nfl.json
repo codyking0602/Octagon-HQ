@@ -1,0 +1,84 @@
+{
+  "week_of": "2026-12-29",
+  "sport": "nfl",
+  "candidates": {
+    "players": [
+      {
+        "id": "josh-allen",
+        "name": "Josh Allen",
+        "team": "Buffalo Bills",
+        "position": "QB",
+        "summary": "Allen threw for 291 yards and three touchdowns without an interception. His 46-yard touchdown to DJ Moore put Buffalo ahead in the fourth quarter as the Bills beat Denver 24–20 on Christmas. Source: https://www.buffalobills.com/team/players-roster/josh-allen/logs/2026/reg/"
+      },
+      {
+        "id": "samaje-perine",
+        "name": "Samaje Perine",
+        "team": "Cincinnati Bengals",
+        "position": "RB",
+        "summary": "Ran for 137 yards on 20 carries and scored both rushing and receiving in a 41–23 win at Indianapolis. Source: https://www.espn.com/nfl/game/_/gameId/401873145/bengals-colts"
+      },
+      {
+        "id": "jaxon-smith-njigba",
+        "name": "Jaxon Smith-Njigba",
+        "team": "Seattle Seahawks",
+        "position": "WR",
+        "summary": "Caught nine passes for 121 yards, including the go-ahead 29-yard touchdown against the Rams. Source: https://www.espn.com/nfl/game/_/gameId/401873143/rams-seahawks"
+      },
+      {
+        "id": "spencer-rattler",
+        "name": "Spencer Rattler",
+        "team": "New Orleans Saints",
+        "position": "QB",
+        "summary": "Completed 18 of 27 passes for 293 yards and three touchdowns in a 41–16 win over Arizona. Source: https://www.espn.com/nfl/game/_/gameId/401873148/cardinals-saints"
+      },
+      {
+        "id": "jacory-croskey-merritt",
+        "name": "Jacory Croskey-Merritt",
+        "team": "Washington Commanders",
+        "position": "RB",
+        "summary": "Rushed for 128 yards and a touchdown on 23 carries as Washington rallied from ten down to beat Minnesota 17–10. Source: https://www.espn.com/nfl/game/_/gameId/401873147/commanders-vikings"
+      }
+    ],
+    "games": [
+      {
+        "id": "detroit-lions-at-chicago-bears",
+        "away_team": "Detroit Lions",
+        "home_team": "Chicago Bears",
+        "kickoff_at": "2027-01-03T15:25:00-06:00",
+        "summary": "The top two teams in the NFC North meet at Soldier Field with postseason positioning at stake. Source: https://media.nfl.com/content/dam/communications/documents/2026/Week%2017%20Schedule%20Announcement.pdf#page=1 Cross-check https://www.espn.com/nfl/schedule/_/week/17/year/2026/seasontype/2 and https://www.espn.com/nfl/standings — 16 games Dec 29–Jan 4 (0/0/1/0/2/12/1). Both NFC East games carry division stakes. SF and Buffalo have clinched divisions and face eliminated teams. Minnesota, Cincinnati and KC face eliminated opponents, behind the three games between contenders. PIT, GB and LAR also face eliminated teams. NO–ATL and LV–ARI have no playoff stakes."
+      },
+      {
+        "id": "denver-broncos-at-new-england-patriots",
+        "away_team": "Denver Broncos",
+        "home_team": "New England Patriots",
+        "kickoff_at": "2027-01-03T19:20:00-06:00",
+        "summary": "Denver leads Kansas City by one game in the AFC West. New England is 8–7 and chasing a wild card. Source: https://media.nfl.com/content/dam/communications/documents/2026/Week%2017%20Schedule%20Announcement.pdf#page=1"
+      },
+      {
+        "id": "seattle-seahawks-at-carolina-panthers",
+        "away_team": "Seattle Seahawks",
+        "home_team": "Carolina Panthers",
+        "kickoff_at": "2027-01-03T12:00:00-06:00",
+        "summary": "Seattle takes a 10–5 record to the NFC South champions. Source: https://media.nfl.com/content/dam/communications/documents/2026/Week%2017%20Schedule%20Announcement.pdf#page=1"
+      },
+      {
+        "id": "washington-commanders-at-jacksonville-jaguars",
+        "away_team": "Washington Commanders",
+        "home_team": "Jacksonville Jaguars",
+        "kickoff_at": "2027-01-02T15:30:00-06:00",
+        "summary": "Washington stays in the NFC East chase after beating Minnesota. Jacksonville has clinched the AFC South. Source: https://media.nfl.com/content/dam/communications/documents/2026/Week%2017%20Schedule%20Announcement.pdf#page=1"
+      },
+      {
+        "id": "new-york-giants-at-dallas-cowboys",
+        "away_team": "New York Giants",
+        "home_team": "Dallas Cowboys",
+        "kickoff_at": "2027-01-03T12:00:00-06:00",
+        "summary": "The NFC East leaders visit a division rival on a short week after playing in Detroit. Source: https://media.nfl.com/content/dam/communications/documents/2026/Week%2017%20Schedule%20Announcement.pdf#page=1"
+      }
+    ]
+  },
+  "selection": {
+    "player_id": "josh-allen",
+    "game_id": "detroit-lions-at-chicago-bears"
+  }
+}
