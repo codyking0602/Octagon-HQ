@@ -1,10 +1,10 @@
 {
   "version": 1,
   "task": "hq-maintenance",
-  "scheduled_slot": "2026-12-28T18:00:00Z",
-  "observed_at": "2026-12-28T18:00:32.958Z",
+  "scheduled_slot": "2026-12-29T03:00:00-06:00",
+  "observed_at": "2026-12-29T09:07:11.529Z",
   "outcome": "blocked",
-  "evidence": "Main 03a55720e870138062736fd365fd5b7c2b9b82db; watchdog 52252371028: failure; authenticated UFC render and independent acceptance not established.",
+  "evidence": "Main 382d0d0d7aae399c051dc2c64b6508dfd7e2803f; Watchdog 52252371028: failure; inspect 161586425907: failure; log retrieved 27177 chars; artifacts 18031813303; NFL/CFB manifest preparation present true/true; independent production and canonical DB acceptance not verified.",
   "active_repair": null,
   "incidents": [
     {
