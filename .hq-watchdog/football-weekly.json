@@ -1,8 +1,10 @@
 {
   "version": 1,
   "task": "football-weekly",
-  "scheduled_date": "2026-12-21",
-  "observed_at": "2026-12-22T03:58:50.174Z",
-  "outcome": "completed",
-  "evidence": "Dec 21 recovery: both canonical 5+5 manifests and DB proposals verified; both exact owner choices recorded via signed OIDC (8b29a331851d77de53141ca73cb0d4bc6748b532, 1fc450d790c53f44ed260b12b392f7109a962d6a). CFB preparation DB readback verified run 50967653764; media runs 50967554545/50967596209 queued; NFL preparation pending final KC Week 15 result. Existing Tuesday completion owner received exact handoff. Not published; 6 AM gate unchanged."
+  "scheduled_date": "2026-12-28",
+  "observed_at": "2026-12-29T03:23:35.165Z",
+  "execution": "manual-recovery",
+  "counts_as_scheduled_execution": false,
+  "outcome": "pending",
+  "evidence": "Dec 29 manual production. Verified 17 CFB and 16 NFL games, both 5+5 shortlists and owner highlights. Preflight passed. PR #2850 d5a3c4cb8b8373902c0d9e0f10337257e19e493c includes CFB preparation and both approved pairs. NFL preparation saved in PR body pending Detroit final record and source. Generated 720x900 portraits #2848 and #2849. CI pending, no DB or readiness claim."
 }
