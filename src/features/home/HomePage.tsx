@@ -25,6 +25,7 @@ import { NbaOwnerHomeHq } from "../nba/NbaOwnerHomeHq";
 import { canPreviewNba } from "../nba/nbaPreviewAccess";
 import { canViewMlbPlayoffs } from "../mlb/mlbPlayoffsConfig";
 import { useFootballHomeSpotlightPhotos } from "./homeFeatureMedia";
+import { needsLegacyFootballSpotlightPhotos, usePublishedFootballWeek } from "./footballWeeklyPublication";
 import { dailyRankingSpotlight } from "./homeSpotlightModel";
 import { UfcEventDaySpotlight } from "./UfcEventDaySpotlight";
 import { HqImpostorHomeCard } from "../impostor/HqImpostorHomeCard";
@@ -99,7 +100,12 @@ export default function HomePage() {
   </select>;
   const chooser = ownerSport === "all" ? null : selector;
   const showFootball = ownerSport === "all" || ownerSport === "football";
-  const footballPlayerPhotos = useFootballHomeSpotlightPhotos(undefined, showFootball);
+  // Home owns one publication subscription while Football is visible. The old
+  // ten-photo fan-out is only needed if the published package lacks a sport.
+  const publishedFootballWeek = usePublishedFootballWeek(showFootball);
+  const footballPlayerPhotos = useFootballHomeSpotlightPhotos(
+    undefined, showFootball && needsLegacyFootballSpotlightPhotos(publishedFootballWeek),
+  );
   const showUfc = ownerSport === "all" || ownerSport === "ufc";
   const ufcDailyRuntime = useTodayChallengeRuntime({ profileId, enabled: signedIn && showUfc, sport: "ufc" });
   const ufcDailyOverview = useTodayChallengeOverview({
@@ -167,6 +173,7 @@ export default function HomePage() {
       signedIn={signedIn}
       dailyChallenge={footballDailyChallenge}
       playerPhotoSources={footballPlayerPhotos}
+      publishedWeekOverride={{ value: publishedFootballWeek }}
       canManagePlayerPhoto={identity.profile?.canControlPicks === true}
       onManagePlayerPhoto={() => navigate("/picks/control?sport=football#home-spotlight")}
     />
