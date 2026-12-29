@@ -315,14 +315,20 @@ function subscribePublishedFootballWeek(client: EditorialClient, listener: Edito
 
 // Keep the existing 15s visible cadence and refresh immediately on foreground.
 // The database alone determines which editorial has actually been released.
-export function usePublishedFootballWeek(): PublishedFootballWeek | null | undefined {
+/** Only fetch the legacy media when publication has resolved and a sport lacks its canonical spotlight. */
+export function needsLegacyFootballSpotlightPhotos(published: PublishedFootballWeek | null | undefined): boolean {
+  return published !== undefined && (!published?.cfb || !published?.nfl);
+}
+
+export function usePublishedFootballWeek(enabled = true): PublishedFootballWeek | null | undefined {
   const [client] = useState(() => getSupabaseClient());
   const [published, setPublished] = useState<PublishedFootballWeek | null | undefined>(() => client ? undefined : null);
   useEffect(() => {
+    if (!enabled) return undefined;
     if (!client) { setPublished(null); return undefined; }
     return subscribePublishedFootballWeek(client, (next) => {
       setPublished((previous) => next ?? previous ?? null);
     });
-  }, [client]);
+  }, [client, enabled]);
   return published;
 }
