@@ -1,0 +1,158 @@
+{
+  "week_of": "2026-12-29",
+  "sport": "cfb",
+  "candidates": {
+    "players": [
+      {
+        "id": "dane-eisenmenger",
+        "name": "Dane Eisenmenger",
+        "team": "Illinois",
+        "position": "QB",
+        "summary": "Eisenmenger went 19 of 24 for 226 yards and three touchdowns in a 35–14 win over North Carolina. Each score went to a different receiver, setting an Illinois single-game passing TD record for a true freshman. Source: https://fightingillini.com/news/2026/12/26/football-eisenmengers-dazzling-performance-leads-illinois-to-dukes-mayo-bowl-victory"
+      },
+      {
+        "id": "jackson-arnold",
+        "name": "Jackson Arnold",
+        "team": "UNLV",
+        "position": "QB",
+        "summary": "Four first-half touchdown passes, 292 passing yards and 119 on the ground in a 47–25 Hawaii Bowl win over San Diego State. Source: https://goaztecs.com/news/2026/12/24/aztecs-fall-to-unlv-in-hawaii-bowl"
+      },
+      {
+        "id": "kiefer-sibley",
+        "name": "Kiefer Sibley",
+        "team": "New Mexico",
+        "position": "RB",
+        "summary": "The Frisco Bowl offensive MVP ran for 162 yards and a touchdown in a 34–20 win over Liberty. Source: https://golobos.com/news/2026/12/24/mission-complete-lobos-run-past-liberty-34-20"
+      },
+      {
+        "id": "bryson-luter",
+        "name": "Bryson Luter",
+        "team": "Army",
+        "position": "QB",
+        "summary": "Ran for 127 yards and two touchdowns in a 34–18 Military Bowl win over Virginia Tech. Source: https://goarmywestpoint.com/news/2026/12/28/football-defeats-virginia-tech-34-18-in-military-bowl"
+      },
+      {
+        "id": "jordan-anderson",
+        "name": "Jordan Anderson",
+        "team": "Illinois",
+        "position": "RB",
+        "summary": "A career-high 27 carries produced 103 yards against North Carolina as Illinois controlled the ball for 44:24. Source: https://fightingillini.com/news/2026/12/26/football-eisenmengers-dazzling-performance-leads-illinois-to-dukes-mayo-bowl-victory"
+      }
+    ],
+    "games": [
+      {
+        "id": "texas-at-wake-forest",
+        "away_team": "Texas",
+        "home_team": "Wake Forest",
+        "kickoff_at": "2027-01-01T19:00:00-06:00",
+        "summary": "Rose Bowl quarterfinal. The ACC champions make their Pasadena debut against a Texas team that beat Boise State 44–18. Source: https://www.ncaa.com/news/football/article/2026-12-22/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times Cross-check https://www.espn.com/college-football/schedule/_/week/1/year/2026/seasontype/3 — 17 games Dec 29–Jan 4 (3/3/4/3/4/0/0). All four CFP games lead. USC–Ole Miss edges Houston–Oregon and Oklahoma–Wisconsin on highest CFP rank. UCLA, Florida, Auburn and Kentucky face unranked teams. Remaining bowls lack a ranked team."
+      },
+      {
+        "id": "miami-at-utah",
+        "away_team": "Miami",
+        "home_team": "Utah",
+        "kickoff_at": "2026-12-30T18:30:00-06:00",
+        "summary": "Fiesta Bowl quarterfinal. Undefeated Utah faces the ACC runner-up. Source: https://www.ncaa.com/news/football/article/2026-12-22/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times"
+      },
+      {
+        "id": "byu-at-georgia",
+        "away_team": "BYU",
+        "home_team": "Georgia",
+        "kickoff_at": "2027-01-01T15:00:00-06:00",
+        "summary": "Peach Bowl quarterfinal. BYU gets the top seed after eliminating Indiana. Source: https://www.ncaa.com/news/football/article/2026-12-22/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times"
+      },
+      {
+        "id": "iowa-at-notre-dame",
+        "away_team": "Iowa",
+        "home_team": "Notre Dame",
+        "kickoff_at": "2027-01-01T11:00:00-06:00",
+        "summary": "Cotton Bowl quarterfinal. No. 11 seed Iowa challenges the third seed in Arlington. Source: https://www.ncaa.com/news/football/article/2026-12-22/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times"
+      },
+      {
+        "id": "usc-at-ole-miss",
+        "away_team": "USC",
+        "home_team": "Ole Miss",
+        "kickoff_at": "2026-12-31T14:45:00-06:00",
+        "summary": "Las Vegas Bowl. The highest CFP-ranked team outside the playoff faces another ranked opponent. Source: https://www.ncaa.com/news/football/article/2026-12-22/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times"
+      }
+    ]
+  },
+  "selection": {
+    "player_id": "dane-eisenmenger",
+    "game_id": "texas-at-wake-forest"
+  },
+  "preparation": {
+    "spotlight": {
+      "name": "Dane Eisenmenger",
+      "team": "Illinois",
+      "position": "QB",
+      "stats": [
+        {
+          "label": "COMP/ATT",
+          "value": "19/24"
+        },
+        {
+          "label": "PASS YDS",
+          "value": "226"
+        },
+        {
+          "label": "PASS TD",
+          "value": "3"
+        },
+        {
+          "label": "RUSH YDS",
+          "value": "21"
+        }
+      ],
+      "result": "W 35–14 vs North Carolina",
+      "measurements": "6 ft 4 in · 215 lbs",
+      "team_color": "#E84A27",
+      "highlight_url": "https://youtube.com/shorts/U19SEVv0FDM?is=ZTkhiaJpYGW9gmOJ",
+      "photo_source": "https://a.espncdn.com/i/headshots/college-football/players/full/5369892.png",
+      "photo_asset_path": "/assets/football/weekly/2026-12-29/cfb/spotlight.webp",
+      "photo_kind": "portrait"
+    },
+    "game": {
+      "away_team": "Texas",
+      "home_team": "Wake Forest",
+      "kickoff_at": "2027-01-01T19:00:00-06:00",
+      "away_record": "11-3",
+      "home_record": "12-1",
+      "ranking_source": "AP",
+      "away_rank": 5,
+      "home_rank": 4
+    },
+    "editorial": {
+      "source_urls": [
+        "https://www.espn.com/college-football/player/_/id/5369892/dane-eisenmenger",
+        "https://youtube.com/shorts/U19SEVv0FDM?is=ZTkhiaJpYGW9gmOJ",
+        "https://fightingillini.com/sports/football/stats/2026/north-carolina/boxscore/29706",
+        "https://fightingillini.com/news/2026/12/26/football-eisenmengers-dazzling-performance-leads-illinois-to-dukes-mayo-bowl-victory",
+        "https://rosebowlgame.com/news/2026/12/19/general-wake-forest-and-texas-to-play-in-the-cfp-quarterfinal-at-the-rose-bowl-game-presented-by-prudential",
+        "https://godeacs.com/game-center/15010",
+        "https://texaslonghorns.com/news/2026/12/19/no-5-8-5-football-defeats-no-21-23-nr-boise-state-44-18-in-college-football-playoff-opening-round",
+        "https://www.espn.com/college-football/rankings"
+      ],
+      "breakdown": {
+        "setup": [
+          "Wake Forest’s first trip to the Rose Bowl comes with a CFP semifinal berth on the line. The Demon Deacons earned a bye by beating Miami 34–31 for the ACC title. Texas took the longer route to Pasadena, beating Boise State 44–18 in Austin."
+        ],
+        "things": [
+          {
+            "title": "Who gets help against Ryan Wingo?",
+            "body": "Wingo caught seven passes for 105 yards and three touchdowns against Boise State. If Wake Forest rolls a safety his way, watch where Texas attacks the space that defender leaves behind."
+          },
+          {
+            "title": "Third down kept Wake alive",
+            "body": "The Deacons converted seven of 11 third downs against Miami despite having the ball for less than 27 minutes. Texas can cut those drives short by forcing longer throws beyond the sticks."
+          },
+          {
+            "title": "A different fourth quarter",
+            "body": "Miami scored 31 points in three quarters and none in the fourth. Wake Forest scored the final ten. Watch whether the Deacons can take away deep throws late without giving up easy first downs underneath."
+          }
+        ],
+        "bottom_line": "The most revealing snaps may come on third down. If Wake Forest keeps moving the chains, Texas gets fewer chances to isolate Wingo downfield."
+      }
+    }
+  }
+}
