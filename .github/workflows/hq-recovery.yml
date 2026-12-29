@@ -23,6 +23,7 @@ jobs:
       - run: |
           node ops/recovery/restore/media.mjs test
           bash ops/recovery/restore/rehearse.sh test
+          bash ops/recovery/restore/fixture.sh
   rehearsal:
     if: >-
       github.repository == 'codyking0602/Octagon-HQ' &&
