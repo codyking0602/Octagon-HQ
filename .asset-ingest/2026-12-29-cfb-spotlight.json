@@ -1,0 +1,14 @@
+{
+  "kind": "football-spotlight",
+  "week_of": "2026-12-29",
+  "sport": "cfb",
+  "player_name": "Dane Eisenmenger",
+  "destination": "public/assets/football/weekly/2026-12-29/cfb/spotlight.webp",
+  "photos": [
+    {
+      "kind": "portrait",
+      "url": "https://a.espncdn.com/i/headshots/college-football/players/full/5369892.png",
+      "identity_reference_url": "https://www.espn.com/college-football/player/_/id/5369892/dane-eisenmenger"
+    }
+  ]
+}
