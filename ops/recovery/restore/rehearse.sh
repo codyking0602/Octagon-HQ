@@ -75,6 +75,8 @@ for(const part of ['config/auth','functions','secrets']){
 JS
 echo "Rehearsing database recovery without networking"
 localdb <<'SQL'
+-- Only the empty, network-disabled proof container has this bootstrap schema.
+drop schema public;
 create role anon;
 create role authenticated;
 create role service_role bypassrls;
@@ -92,7 +94,7 @@ restore(){
  exit 1
  }
  localdb <"$root/control.sql" >check 2>check.err
- cmp -s check "$2" || { echo 'Control mismatch'; exit 1; }
+ cmp -s check "$2" || { echo "Control mismatch at row $(paste check "$2" | awk -F '\t' '!found && $1!=$2{print NR;found=1}')"; exit 1; }
 }
 restore new/hq.dump new/control
 echo "Checking Storage against restored inventory"

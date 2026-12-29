@@ -43,7 +43,10 @@ async function sync(){
      {headers,redirect:'error',signal:AbortSignal.timeout(30000)});
     assert(r.ok,'Media HTTP '+r.status);
     const bytes=Buffer.from(await r.arrayBuffer());
-    assert.equal(r.headers.get('etag')?.replaceAll('"',''),x.etag.replaceAll('"',''));
+    const expected=x.etag.replaceAll('"','');
+    const observed=r.headers.get('etag')?.replace(/^W\//,'').replaceAll('"','');
+    assert(observed===expected,'Storage ETag mismatch');
+    if(/^[0-9a-f]{32}$/.test(expected))assert(createHash('md5').update(bytes).digest('hex')===expected,'Invalid media content');
     x.sha256=hash(bytes);
     writeFileSync(dest,bytes);
    }
