@@ -80,5 +80,79 @@
   "selection": {
     "player_id": "josh-allen",
     "game_id": "detroit-lions-at-chicago-bears"
+  },
+  "preparation": {
+    "spotlight": {
+      "name": "Josh Allen",
+      "team": "Buffalo Bills",
+      "position": "QB",
+      "stats": [
+        {
+          "label": "COMP/ATT",
+          "value": "26/39"
+        },
+        {
+          "label": "PASS YDS",
+          "value": "291"
+        },
+        {
+          "label": "PASS TD",
+          "value": "3"
+        },
+        {
+          "label": "RUSH YDS",
+          "value": "25"
+        }
+      ],
+      "result": "W 24–20 at Denver",
+      "measurements": "6 ft 5 in · 237 lbs",
+      "team_color": "#00338D",
+      "highlight_url": "https://youtu.be/raTXRHvImks?is=58OFf80dJkYROKRO",
+      "photo_source": "https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/3918298.png&w=350&h=254",
+      "photo_asset_path": "/assets/football/weekly/2026-12-29/nfl/spotlight.webp",
+      "photo_kind": "portrait"
+    },
+    "game": {
+      "away_team": "Detroit Lions",
+      "home_team": "Chicago Bears",
+      "kickoff_at": "2027-01-03T15:25:00-06:00",
+      "home_record": "12-3",
+      "away_record": "12-3"
+    },
+    "editorial": {
+      "source_urls": [
+        "https://www.espn.com/nfl/player/_/id/3918298/josh-allen",
+        "https://youtu.be/raTXRHvImks?is=58OFf80dJkYROKRO",
+        "https://www.buffalobills.com/team/players-roster/josh-allen/logs/2026/reg/",
+        "https://www.buffalobills.com/video/josh-allen-with-a-pass-completion-to-dj-moore-for-a-46-yard-touchdown-vs-denver-broncos",
+        "https://media.nfl.com/content/dam/communications/documents/2026/Week%2017%20Schedule%20Announcement.pdf#page=1",
+        "https://www.chicagobears.com/news/game-recap-bears-take-down-packers-in-christmas-day-showdown",
+        "https://www.detroitlions.com/news/recap-lions-vs-bears-gibbs-goff-moore",
+        "https://www.espn.com/nfl/standings",
+        "https://www.prideofdetroit.com/detroit-lions-game-recaps/186958/detroit-lions-vs-new-york-giants-live-score-updates-highlights-injury-news",
+        "https://www.prideofdetroit.com/detroit-lions-nfl-playoffs/186558/nfc-playoff-picture-lions-nfc-north-wild-card-standings-monday-night-football-week-16",
+        "https://www.sbnation.com/nfl/1140968/nfl-playoff-picture-lions-win-giants-lose-nfc-afc-standings"
+      ],
+      "breakdown": {
+        "setup": [
+          "Chicago and Detroit put up 74 points on Thanksgiving, and the Bears needed a last-second touchdown to win 39–35. Detroit's Monday night win over the Giants brings both teams to 12–3. The winner at Soldier Field clinches the NFC North."
+        ],
+        "things": [
+          {
+            "title": "One yard changed the first meeting",
+            "body": "Detroit led 35–32 and faced third-and-one in Chicago territory. A tipped pass became a Dillon Thieneman interception. Watch whether Detroit keeps the ball on the ground in the same situation."
+          },
+          {
+            "title": "Swift near the goal line",
+            "body": "D’Andre Swift ran for both Chicago touchdowns in a 21–19 win over Green Bay. Committing an extra defender inside leaves less help outside against Rome Odunze, who caught the winner in Detroit."
+          },
+          {
+            "title": "Second-half adjustments",
+            "body": "Chicago scored touchdowns on four of six second-half possessions in the first meeting. Can Detroit get off the field on third down after the Bears have seen its early coverages?"
+          }
+        ],
+        "bottom_line": "The first meeting turned on two short-yardage plays at opposite ends of the field. Watch how each offense uses the threat of the run when the defense crowds the line."
+      }
+    }
   }
 }
