@@ -1,0 +1,14 @@
+{
+  "kind": "football-spotlight",
+  "week_of": "2026-12-29",
+  "sport": "nfl",
+  "player_name": "Josh Allen",
+  "destination": "public/assets/football/weekly/2026-12-29/nfl/spotlight.webp",
+  "photos": [
+    {
+      "kind": "portrait",
+      "url": "https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/3918298.png&w=350&h=254",
+      "identity_reference_url": "https://www.espn.com/nfl/player/_/id/3918298/josh-allen"
+    }
+  ]
+}
