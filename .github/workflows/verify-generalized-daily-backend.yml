@@ -3,6 +3,8 @@ name: Verify Generalized Daily Backend
 on:
   pull_request:
     paths:
+      - "ops/weekly/**"
+      - ".github/workflows/weekly-certification.yml"
       - ".github/workflows/verify-generalized-daily-backend.yml"
       - "scripts/bundle-daily-challenge-runtime.mjs"
       - "scripts/verify-generalized-daily-concurrency.sh"

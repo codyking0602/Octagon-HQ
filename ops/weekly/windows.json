@@ -1,0 +1,5 @@
+[
+  {"version":"ufc-weekly-premier-v1","anchor":"2027-01-04","leagues":["ufc"],"digest":"0af9fdfeb8e301e03248798bd1de197c53d8b142fdae883ca132f34e88479049"},
+  {"version":"football-weekly-premier-v1","anchor":"2027-01-04","leagues":["nfl","cfb"],"digest":"ce3537fc1348168201e9b37866d137be628495fc30ff40126aa95afbecefcb00"},
+  {"version":"nba-weekly-premier-v1","anchor":"2027-01-18","leagues":["nba"],"digest":"4f0cf4513d433e9ff479482e4b7e6095bbf18c44b18bc605faed48ebb4eb325d"}
+]

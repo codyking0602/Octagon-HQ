@@ -12,6 +12,7 @@ on:
       - Refresh MMA Mania UFC Poster
       - NBA Weekly Spotlight Auto-Publisher
       - Verify Live PIN Authentication
+      - Weekly certification
     branches: [main]
     types: [completed]
   workflow_dispatch:
