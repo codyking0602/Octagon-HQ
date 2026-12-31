@@ -253,7 +253,45 @@ begin
 
   perform set_config('request.jwt.claim.role','service_role',true);
   perform set_config('premier.fixture_day','2027-06-20',true);
-  perform private.install_sealed_premier_weekly_schedule(v_next,repeat('d',64));
+  if has_function_privilege('anon','public.activate_authorized_premier_successor(text,text,text)','execute')
+     or has_function_privilege('authenticated','public.activate_authorized_premier_successor(text,text,text)','execute')
+     or not has_function_privilege('service_role','public.activate_authorized_premier_successor(text,text,text)','execute')
+     or has_table_privilege('service_role','private.premier_weekly_authorizations','SELECT,INSERT,UPDATE,DELETE')
+     or has_table_privilege('anon','private.premier_weekly_authorizations','SELECT,INSERT,UPDATE,DELETE')
+     or has_table_privilege('authenticated','private.premier_weekly_authorizations','SELECT,INSERT,UPDATE,DELETE') then
+    raise exception 'Invalid Weekly handoff privileges';
+  end if;
+  if public.activate_authorized_premier_successor(v_next,repeat('d',64),repeat('e',64)) then
+    raise exception 'Accepted unapproved successor';
+  end if;
+  insert into private.premier_weekly_authorizations
+    (version,certification_sha256,approval_sha256,opens_on,ends_on)
+    values (v_next,repeat('d',64),repeat('e',64),'2027-06-21','2027-12-05');
+  perform set_config('request.jwt.claim.role','authenticated',true);
+  begin
+    perform public.activate_authorized_premier_successor(v_next,repeat('d',64),repeat('e',64));
+    raise exception 'Accepted member';
+  exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claim.role','service_role',true);
+  if public.activate_authorized_premier_successor(v_next,repeat('b',64),repeat('e',64))
+    or public.activate_authorized_premier_successor(v_next,repeat('d',64),repeat('f',64))
+    or exists(select from private.daily_challenge_schedule_versions where version=v_next) then
+    raise exception 'Accepted mismatched approval';
+  end if;
+  -- Each assertion needs its own SQL statement. A count in the invoking
+  -- expression reads a snapshot from before the volatile installer ran.
+  if public.activate_authorized_premier_successor(v_next,repeat('d',64),repeat('e',64)) is distinct from true then
+    raise exception 'Approved successor did not activate';
+  end if;
+  if (select count(*) from private.daily_challenge_schedule_versions where version=v_next)<>1 then
+    raise exception 'Missing initial Weekly schedule';
+  end if;
+  if public.activate_authorized_premier_successor(v_next,repeat('d',64),repeat('e',64)) is distinct from true then
+    raise exception 'Repeated authorization did not return the matching schedule';
+  end if;
+  if (select count(*) from private.daily_challenge_schedule_versions where version=v_next)<>1 then
+    raise exception 'Duplicated Weekly schedule';
+  end if;
   v_last_board := (public.publish_certified_premier_weekly_board('football','2027-06-14',v_first,'bar_trivia')->>'id')::uuid;
   v_next_board := (public.publish_certified_premier_weekly_board('football','2027-06-21',v_next,'millionaire')->>'id')::uuid;
   if v_last_board is null or v_next_board is null or v_last_board=v_next_board

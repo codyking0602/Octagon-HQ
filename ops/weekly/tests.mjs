@@ -88,17 +88,17 @@ test('a green badge without a fresh machine receipt is not proof',()=>{
    assert.equal(proof(runs,artifacts,now).status,'incident')
  }
 })
-import {inventoryDigest,installation} from './release.mjs'
+import {activate,inventoryDigest,installation} from './release.mjs'
 test('successor installation is exact, one time and gated by authenticated evidence',()=>{
  const live=sample(),p={...windows[0],version:'ufc-weekly-premier-v2',anchor:'2027-03-29',digest:sha('private proof')}
  const staged=live.rows.slice(0,12).map(b=>({...b,version:p.version,day:plus(p.anchor,b.slot*7),installed:false,digest:p.digest}))
  live.rows.push(...staged)
  const plans=windows.concat(p)
- const ok={...p,authenticatedBoards:12,ownerApproved:true,secrecy:true,replay:true,standings:true,isolation:true,scoring:true,resume:true,
+ const ok={...p,plan:sha(42),authenticatedBoards:12,ownerApproved:true,secrecy:true,replay:true,standings:true,isolation:true,scoring:true,resume:true,
    privateProof:sha(1),historyDigest:sha(2),inventoryDigest:inventoryDigest(rows()),validThrough:'2027-06-20'}
  const run=a=>installation(p,a,rows(),live,today,plans)
  assert.equal(inspect(live,today,rotation,plans).ufc.privateCount,12)
- assert.match(run(ok),/private.install_sealed_premier_weekly_schedule/)
+ assert.deepEqual(run(ok),{p_version:p.version,p_digest:p.digest,p_approval:sha({window:p,authorization:ok})})
  for(const patch of [{ownerApproved:false},{secrecy:false},{authenticatedBoards:11},{inventoryDigest:sha('stale')},{digest:sha('drift')},{validThrough:today}]){
    assert.throws(()=>run({...ok,...patch}))
  }
@@ -112,4 +112,26 @@ test('urgent thresholds generate an ID-level assignment even with no eligible co
  assert.equal(assignments[0].urgent,true)
  assert.match(assignments[0].short,/q8/)
  assert.ok(assignments[0].work.every(r=>r.id&&r.fingerprint&&r.reason))
+})
+test('service handoff uses the expected project and refuses ambiguous responses without a second write',async()=>{
+ const credentials={project:'rvbspcjvebgwqzssayts',token:'management-fixture'}
+ const request={p_version:'ufc-weekly-premier-v2',p_digest:sha(55),p_approval:sha(66)}
+ for(const type of ['secret','legacy'])for(const outcome of [true,false,null,'true']){
+   let writes=0
+   const send=async(url,opts)=>{
+     assert.equal(opts.redirect,'error')
+     if(url.includes('/api-keys?')){
+       assert.equal(opts.headers.Authorization,'Bearer management-fixture')
+       return {ok:true,json:async()=>[{type,api_key:'test-only',name:'service_role'}]}
+     }
+     writes++
+     assert.equal(url,'https://rvbspcjvebgwqzssayts.supabase.co/rest/v1/rpc/activate_authorized_premier_successor')
+     assert.equal(opts.headers.Authorization,type==='secret'?undefined:'Bearer test-only')
+     assert.deepEqual(JSON.parse(opts.body),request)
+     return {ok:true,json:async()=>outcome}
+   }
+   if(outcome===true)await activate(request,credentials,send)
+   else await assert.rejects(activate(request,credentials,send))
+   assert.equal(writes,1)
+ }
 })
