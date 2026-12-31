@@ -7,7 +7,9 @@ import { run as probeDaily } from "./check-three-sport-daily-playability.mjs";
 import { hostingWakes,hostingWake,hostingSizes,retentionHealth,dailyProof,HOUR,age,nbaExpectation,footballExpectation,footballInSeason,workflowHealth,recoveryDecision,footballHealth,cronHealth,EDITORIAL_TASKS,latestTaskDue,editorialReceiptHealth,retiredMaintenanceObservation,prepReady,renderProof,machineHeartbeat,watchdogIncidentAssignees,watchdogEvidence } from "./hq-watchdog-policy.mjs";
 const ORIGIN="https://the.hq-app.workers.dev";
 const SHA=/^[a-f0-9]{40}$/;
+import {proof as weeklyProof} from "../ops/weekly/proof.mjs";
 const WORKFLOWS={
+  weekly:"weekly-certification.yml",
   headers:"picks-header-retention.yml",artwork:"crowns-retention.yml",recovery:"hq-recovery.yml",
   watchdog:"hq-operational-watchdog.yml",render:"verify-pin-auth-live.yml", ufc:"refresh-mma-mania-ufc-poster.yml",
   nba:"nba-weekly-spotlights.yml", football:"football-editorial-recovery.yml",
@@ -296,6 +298,24 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
       report(id,proof.status,proof.detail);
     }catch(e){report(id,"incident","Inspect scheduled proof for "+WORKFLOWS[key]+" "+safe(e.message));}
   }
+  try{
+    const weekly=(await history("weekly")).filter(r=>["push","schedule","workflow_dispatch"].includes(r.event)
+      &&r.head_repository?.full_name===context.payload.repository.full_name);
+    const run=weekly[0];
+    const artifacts=run?.conclusion==="success"?
+      (await github.rest.actions.listWorkflowRunArtifacts({...repo,run_id:run.id})).data.artifacts:[];
+    const observation=weeklyProof(weekly,artifacts,now);
+    if(observation.status==="healthy"){
+      const comments=await github.paginate(github.rest.issues.listComments,{...repo,issue_number:2877,per_page:100});
+      const header=comments.find(c=>c.user.login==="github-actions[bot]"&&c.body.startsWith("<!-- weekly-coverage:v1 -->"))?.body.split("\n")[1];
+      if(!header?.startsWith("<!-- "+run.id+" "))throw Error("Missing matching coverage report");
+      const detail=header.slice(5,-4);
+      const low=/urgent|replenish/.test(detail);
+      report("weekly-reserve",low?"incident":"healthy",detail+(low?
+        ". Work: follow ops/weekly/README.md and #2877, reuse v54 and certify listed shortages. No autonomous release.":" · #2877"));
+    }
+    report("weekly-certification",observation.status,observation.detail);
+  }catch{report("weekly-certification","incident","Weekly execution evidence unavailable. Check Weekly certification and #2877.");}
   // Owner retired scheduled AI engineering on Dec 29. Preserve the old receipt
   // as history; editorial and actual service checks remain independent.
   const retired=retiredMaintenanceObservation();
