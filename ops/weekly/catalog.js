@@ -27,7 +27,7 @@ import {nbaHitSubjects} from '../../src/features/nba/nbaHitTheNumberStats'
 import {rankedPlayFighters} from '../../src/features/play/playFighterPool'
 import {footballBlindResumeMatchups} from '../../src/features/back-room/footballBlindResumeModel'
 export {PREMIER_WEEKLY_ROTATION as rotation, assertPremierWeeklyManifest} from '../../supabase/functions/daily-challenge-runtime/premierWeeklyContract'
-export {compilePremierWeeklyRelease} from '../../src/features/play/premierWeeklyOfflineCompiler'
+export {compilePremierWeeklyRelease,buildPremierWeeklyOfflineBoard} from '../../src/features/play/premierWeeklyOfflineCompiler'
 
 export function inventory(add) {
   for(const league of ['ufc','nfl','cfb','nba']){

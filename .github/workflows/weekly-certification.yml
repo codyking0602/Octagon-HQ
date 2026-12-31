@@ -80,7 +80,8 @@ jobs:
             const report=fs.readFileSync('weekly-report.md','utf8')
             const marker='<!-- weekly-coverage:v1 -->'
             const link=context.serverUrl+'/'+context.repo.owner+'/'+context.repo.repo+'/actions/runs/'+context.runId
-            const body=marker+'\n'+report+'\n\n[Machine observation]('+link+') · '+receipt.observed+' · '+receipt.head
+            const summary=Object.entries(receipt.coverage).map(([k,v])=>k+' '+v.n+' / '+v.state).join(', ')
+            const body=marker+'\n<!-- '+context.runId+' '+summary+' -->\n'+report+'\n\n[Machine observation]('+link+') · '+receipt.observed+' · '+receipt.head
             const issue={...context.repo,issue_number:2877}
             const prior=(await github.paginate(github.rest.issues.listComments,{...issue,per_page:100})).find(c=>c.user.login==='github-actions[bot]'&&c.body.startsWith(marker))
             if(prior)await github.rest.issues.updateComment({...context.repo,comment_id:prior.id,body})

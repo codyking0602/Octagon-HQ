@@ -73,18 +73,21 @@ export function summarize(rows,status,today){
    const batch=pending.slice(0,10)
    const casual=pending.find(r=>r.disposition==='CASUAL'&&!batch.includes(r))
    if(casual)batch.push(casual)
-   if(batch.length||urgent)assignments.push({name,urgent,remaining:s.n+s.privateCount,short,
+   if(batch.length||urgent)assignments.push({name,urgent,remaining:s.n+s.privateCount,next:s.next,short,
      work:batch.map(r=>({id:r.id,fingerprint:r.fingerprint,group:r.group,history:r.prior??null,
        reason:r.expired?'renew or exclude':r.drift?'compare version':r.fresh?'new':'verify missing evidence'}))})
    const weeks=interval(pool,game)
+   const editorial=items.filter(r=>r.disposition==='PREMIER'&&!r.expired)
+   const ceiling=weeks===null?null:Math.min(...Object.entries(demand[game]).map(([g,n])=>
+     Math.floor(new Set(editorial.filter(r=>r.group===g).map(r=>r.prior?.family||r.id)).size/n)*6))
    table.push([name,items.length,count(r=>r.factual),...['PREMIER','CASUAL'].map(d=>count(r=>r.disposition===d)),
      pending.length,count(r=>r.disposition==='RETIRED'),pool.length,boards.length,boards[0]?.day??'—',
-     weeks===null?'—':weeks<12?'short':weeks+'w',count(r=>r.fresh),count(r=>r.drift),count(r=>r.expired)])
+     weeks===null?'—':weeks<12?'short':weeks+'w',ceiling===null?'—':ceiling+'w',count(r=>r.fresh),count(r=>r.drift),count(r=>r.expired)])
  }
- return {table,assignments:assignments.sort((a,b)=>Number(b.urgent)-Number(a.urgent)),absent:baseline.size}
+ return {table,assignments:assignments.sort((a,b)=>Number(b.urgent)-Number(a.urgent)||a.next.localeCompare(b.next)||Number(b.name.startsWith('ufc/'))-Number(a.name.startsWith('ufc/'))),absent:baseline.size}
 }
 export function dashboard(summary,status){
- const header=['League / game','Total','Facts','P','C','To verify','Retired','Eligible','Boards','Next CT','Repeat','New','Changed','Expired']
+ const header=['League / game','Total','Facts','P','C','To verify','Retired','Eligible','Boards','Next CT','Repeat','P ceiling','New','Changed','Expired']
  const lines=['## Weekly operations','', 'League | Installed left | Certified private | Published | Next CT | Reserve | Missed',
    '---|---:|---:|---:|---|---|---:']
  for(const league of leagues){
@@ -93,7 +96,7 @@ export function dashboard(summary,status){
  }
  lines.push('', 'December private rehearsals remain on hold. UFC 36, Football 24, NBA 12 outside season. No draft counts toward coverage.',
    '',header.join(' | '),header.map(()=> '---').join('|'),...summary.table.map(row=>row.join(' | ')),
-   '', 'P/C are editorial. Facts require current evidence. To verify overlaps P/C. Repeat is the limiting difficulty estimate in active weeks. Short means fewer than two boards at a required difficulty. A dash means generated, calibrated or Casual only.',
+   '', 'P/C are editorial. Facts require current evidence. To verify overlaps P/C. Repeat is the limiting difficulty estimate in active weeks. P ceiling estimates active weeks from editorial candidates alone, before factual and overlap checks. Short means fewer than two boards at a required difficulty. A dash means generated, calibrated or Casual only.',
    '', 'Who Am I counts clues. Football Wavelength shares one pool. Generated games count source inputs, not permutations. '+summary.absent+' baseline IDs absent.',
    '', '### Work queue')
  for(const a of summary.assignments.filter(a=>a.urgent).concat(summary.assignments.filter(a=>!a.urgent).slice(0,1))){

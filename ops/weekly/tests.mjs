@@ -88,3 +88,28 @@ test('a green badge without a fresh machine receipt is not proof',()=>{
    assert.equal(proof(runs,artifacts,now).status,'incident')
  }
 })
+import {inventoryDigest,installation} from './release.mjs'
+test('successor installation is exact, one time and gated by authenticated evidence',()=>{
+ const live=sample(),p={...windows[0],version:'ufc-weekly-premier-v2',anchor:'2027-03-29',digest:sha('private proof')}
+ const staged=live.rows.slice(0,12).map(b=>({...b,version:p.version,day:plus(p.anchor,b.slot*7),installed:false,digest:p.digest}))
+ live.rows.push(...staged)
+ const plans=windows.concat(p)
+ const ok={...p,authenticatedBoards:12,ownerApproved:true,secrecy:true,replay:true,standings:true,isolation:true,scoring:true,resume:true,
+   privateProof:sha(1),historyDigest:sha(2),inventoryDigest:inventoryDigest(rows()),validThrough:'2027-06-20'}
+ const run=a=>installation(p,a,rows(),live,today,plans)
+ assert.equal(inspect(live,today,rotation,plans).ufc.privateCount,12)
+ assert.match(run(ok),/private.install_sealed_premier_weekly_schedule/)
+ for(const patch of [{ownerApproved:false},{secrecy:false},{authenticatedBoards:11},{inventoryDigest:sha('stale')},{digest:sha('drift')},{validThrough:today}]){
+   assert.throws(()=>run({...ok,...patch}))
+ }
+ staged[0].installed=true;assert.throws(()=>run(ok))
+})
+import {summarize} from './monitor.mjs'
+test('urgent thresholds generate an ID-level assignment even with no eligible content',()=>{
+ const s=inspect(sample(),'2027-03-01',rotation)
+ const {assignments}=summarize(rows([]),s,today)
+ assert.equal(assignments[0].remaining,4)
+ assert.equal(assignments[0].urgent,true)
+ assert.match(assignments[0].short,/q8/)
+ assert.ok(assignments[0].work.every(r=>r.id&&r.fingerprint&&r.reason))
+})

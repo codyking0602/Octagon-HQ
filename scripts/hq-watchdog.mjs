@@ -305,6 +305,15 @@ export async function runWatchdog({github,context,core,now=new Date()}) {
     const artifacts=run?.conclusion==="success"?
       (await github.rest.actions.listWorkflowRunArtifacts({...repo,run_id:run.id})).data.artifacts:[];
     const observation=weeklyProof(weekly,artifacts,now);
+    if(observation.status==="healthy"){
+      const comments=await github.paginate(github.rest.issues.listComments,{...repo,issue_number:2877,per_page:100});
+      const header=comments.find(c=>c.user.login==="github-actions[bot]"&&c.body.startsWith("<!-- weekly-coverage:v1 -->"))?.body.split("\n")[1];
+      if(!header?.startsWith("<!-- "+run.id+" "))throw Error("Missing matching coverage report");
+      const detail=header.slice(5,-4);
+      const low=/urgent|replenish/.test(detail);
+      report("weekly-reserve",low?"incident":"healthy",detail+(low?
+        ". Work: follow ops/weekly/README.md and #2877, reuse v54 and certify listed shortages. No autonomous release.":" · #2877"));
+    }
     report("weekly-certification",observation.status,observation.detail);
   }catch{report("weekly-certification","incident","Weekly execution evidence unavailable. Check Weekly certification and #2877.");}
   // Owner retired scheduled AI engineering on Dec 29. Preserve the old receipt

@@ -3,14 +3,15 @@ import {read,sha,key,indexCatalog,certify,requireOK} from './engine.mjs'
 import {inspect,summarize,dashboard,windows} from './monitor.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
+import {installation,inventoryDigest} from './release.mjs'
 import {setTimeout as sleep} from 'node:timers/promises'
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago'}).format(new Date())
-async function production(){
+async function production(query=read('live.sql')){
   const ref=process.env.SUPABASE_PROJECT_ID,token=process.env.SUPABASE_ACCESS_TOKEN
   requireOK(ref==='rvbspcjvebgwqzssayts'&&token)
   const response=await fetch('https://api.supabase.com/v1/projects/'+ref+'/database/query',{
     method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-    body:JSON.stringify({query:read('live.sql'),read_only:false}),signal:AbortSignal.timeout(20000)})
+    body:JSON.stringify({query,read_only:false}),signal:AbortSignal.timeout(20000)})
   requireOK(response.ok)
   const result=await response.json()
   return (Array.isArray(result)?result:result.result??result.rows)[0].health
@@ -32,7 +33,9 @@ async function main(){
    const output=resolve(process.argv[4])
    requireOK(!process.env.CI&&!output.startsWith(process.cwd()+'/'))
    const packet=JSON.parse(readFileSync(process.argv[3]))
+   requireOK(ledger.authorizations.some(a=>a.plan===sha(packet.authority)))
    const result=await prepare(source,rows,packet,today)
+   result.inventoryDigest=inventoryDigest(rows)
    writeFileSync(output,JSON.stringify(result),{mode:0o600,flag:'wx'})
    return
  }else{
@@ -43,7 +46,20 @@ async function main(){
        day:new Date(Date.parse(w.anchor)+604800000*slot).toISOString().slice(0,10)}
    })))}
  }
- const status=inspect(live,today,source.rotation)
+ let status=inspect(live,today,source.rotation)
+ if(mode==='--live'){
+   for(const p of windows.filter(w=>!w.version.endsWith('-v1'))){
+     const pending=live.rows.filter(b=>b.version===p.version&&!b.installed)
+     if(!pending.length)continue
+     const approval=ledger.authorizations.find(a=>a.version===p.version)
+     const sql=installation(p,approval,rows,live,today)
+     // No retries on uncertain writes. A later wake always rereads before deciding.
+     await production(sql+" select true as health")
+     live=await production()
+     status=inspect(live,today,source.rotation)
+     requireOK(live.rows.filter(b=>b.version===p.version&&b.installed).length===pending.length)
+   }
+ }
  const summary=summarize(rows,status,today)
  if(mode==='--work'){
    requireOK(!process.env.CI)
@@ -51,7 +67,13 @@ async function main(){
    return
  }
  if(mode==='--test'){
+   const {rehearse}=await import('./rehearse.mjs')
+   rehearse(source,rows)
    requireOK(summary.table.length>=39)
+   const stages=windows.filter(w=>!w.version.endsWith('-v1'))
+   for(const p of stages)requireOK(ledger.authorizations.some(a=>a.digest===p.digest&&a.version===p.version))
+   for(const item of rows.filter(r=>r.c))requireOK(!item.retired||item.disposition==='RETIRED')
+   // Exercise authenticated native inputs in a separate disposable job. No live data here.
    console.log('Offline inventory',rows.length,'source rows,',summary.table.length,'scopes')
    return
  }
