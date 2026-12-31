@@ -278,10 +278,19 @@ begin
     or exists(select from private.daily_challenge_schedule_versions where version=v_next) then
     raise exception 'Accepted mismatched approval';
   end if;
-  if not public.activate_authorized_premier_successor(v_next,repeat('d',64),repeat('e',64))
-    or not public.activate_authorized_premier_successor(v_next,repeat('d',64),repeat('e',64))
-    or (select count(*) from private.daily_challenge_schedule_versions where version=v_next)<>1 then
-    raise exception 'Missing or duplicated Weekly schedule';
+  -- Each assertion needs its own SQL statement. A count in the invoking
+  -- expression reads a snapshot from before the volatile installer ran.
+  if public.activate_authorized_premier_successor(v_next,repeat('d',64),repeat('e',64)) is distinct from true then
+    raise exception 'Approved successor did not activate';
+  end if;
+  if (select count(*) from private.daily_challenge_schedule_versions where version=v_next)<>1 then
+    raise exception 'Missing initial Weekly schedule';
+  end if;
+  if public.activate_authorized_premier_successor(v_next,repeat('d',64),repeat('e',64)) is distinct from true then
+    raise exception 'Repeated authorization did not return the matching schedule';
+  end if;
+  if (select count(*) from private.daily_challenge_schedule_versions where version=v_next)<>1 then
+    raise exception 'Duplicated Weekly schedule';
   end if;
   v_last_board := (public.publish_certified_premier_weekly_board('football','2027-06-14',v_first,'bar_trivia')->>'id')::uuid;
   v_next_board := (public.publish_certified_premier_weekly_board('football','2027-06-21',v_next,'millionaire')->>'id')::uuid;
