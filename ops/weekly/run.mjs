@@ -3,15 +3,16 @@ import {read,sha,key,indexCatalog,certify,requireOK} from './engine.mjs'
 import {inspect,summarize,dashboard,windows} from './monitor.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import {installation,inventoryDigest} from './release.mjs'
+import {execFileSync} from 'node:child_process'
+import {activate,installation,inventoryDigest} from './release.mjs'
 import {setTimeout as sleep} from 'node:timers/promises'
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago'}).format(new Date())
-async function production(query=read('live.sql')){
+async function production(){
   const ref=process.env.SUPABASE_PROJECT_ID,token=process.env.SUPABASE_ACCESS_TOKEN
   requireOK(ref==='rvbspcjvebgwqzssayts'&&token)
   const response=await fetch('https://api.supabase.com/v1/projects/'+ref+'/database/query',{
     method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-    body:JSON.stringify({query,read_only:false}),signal:AbortSignal.timeout(20000)})
+    redirect:'error',body:JSON.stringify({query:read('live.sql'),read_only:false}),signal:AbortSignal.timeout(20000)})
   requireOK(response.ok)
   const result=await response.json()
   return (Array.isArray(result)?result:result.result??result.rows)[0].health
@@ -52,9 +53,11 @@ async function main(){
      const pending=live.rows.filter(b=>b.version===p.version&&!b.installed)
      if(!pending.length)continue
      const approval=ledger.authorizations.find(a=>a.version===p.version)
-     const sql=installation(p,approval,rows,live,today)
+     const request=installation(p,approval,rows,live,today)
      // No retries on uncertain writes. A later wake always rereads before deciding.
-     await production(sql+" select true as health")
+     const fresh=execFileSync('git',['ls-remote','origin','refs/heads/main'],{encoding:'utf8'}).split('\t')[0]
+     requireOK(fresh===process.env.GITHUB_SHA&&process.env.GITHUB_ACTIONS==='true')
+     await activate(request,{project:process.env.SUPABASE_PROJECT_ID,token:process.env.SUPABASE_ACCESS_TOKEN})
      live=await production()
      status=inspect(live,today,source.rotation)
      requireOK(live.rows.filter(b=>b.version===p.version&&b.installed).length===pending.length)

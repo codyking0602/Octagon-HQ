@@ -13,24 +13,34 @@ export function installation(p,authority,rows,live,today,plans=windows){
    authority.isolation===true&&authority.scoring===true&&authority.resume===true)
  const staged=live.rows.filter(b=>b.version===p.version)
  requireOK(live.protected&&staged.length===p.leagues.length*12&&staged.every(b=>b.ready&&b.sealed&&b.digest===p.digest&&!b.installed&&!b.published))
- // Pass only validated version and digest. No synthetic service claims or grant changes.
- return `do $weekly$
- begin
-   if auth.role() is distinct from 'service_role' then
-     raise exception 'Requires authorized private intake';
-   end if;
-   perform pg_advisory_xact_lock(hashtext('premier-weekly-calendar'),hashtext('${p.version.split('-')[0]}'));
-   if not exists(select from private.daily_challenge_schedule_versions where version='${p.version}') then
-     perform private.install_sealed_premier_weekly_schedule('${p.version}','${p.digest}');
-   end if;
-   if not exists(select from private.daily_challenge_schedule_versions s
-      join private.premier_weekly_releases r using(version)
-      join private.premier_weekly_seals z using(version)
-      where s.version='${p.version}' and r.certification_sha256='${p.digest}' and s.starts_on=r.anchor_monday
-      and s.anchor_day=r.anchor_monday and r.sport=s.sport and s.game_cycle=array(
-        select game_type from private.premier_weekly_boards where version=s.version order by slot))
-   then raise exception 'Weekly installation mismatch'; end if;
- end $weekly$;`
+ requireOK(hex(authority.plan)&&/^\d{4}-\d{2}-\d{2}$/.test(authority.validThrough)&&plus(authority.validThrough,0)===authority.validThrough)
+ return {p_version:p.version,p_digest:p.digest,p_approval:sha({window:p,authorization:authority})}
+}
+async function callInstaller(request,credentials,send){
+ const {project,token}=credentials
+ requireOK(project==='rvbspcjvebgwqzssayts'&&token)
+ const options=()=>({redirect:'error',signal:AbortSignal.timeout(20000)})
+ // Same protected service-key lookup as Crowns retention. Never serialize responses into logs.
+ const keys=await send('https://api.supabase.com/v1/projects/'+project+'/api-keys?reveal=true',
+   {...options(),headers:{Authorization:'Bearer '+token}})
+ requireOK(keys.ok)
+ const all=await keys.json()
+ const service=all.find(k=>k.type==='secret'&&!k.disabled&&k.api_key)??
+   all.find(k=>k.type==='legacy'&&!k.disabled&&/service[_-]?role/i.test(k.name??'')&&k.api_key)
+ requireOK(service)
+ const response=await send('https://'+project+'.supabase.co/rest/v1/rpc/activate_authorized_premier_successor',{
+   ...options(),method:'POST',headers:{apikey:service.api_key,'Content-Type':'application/json',
+     ...(service.type==='legacy'?{Authorization:'Bearer '+service.api_key}:{})},body:JSON.stringify(request)})
+ requireOK(response.ok)
+ return response.json()
+}
+export async function activate(request,credentials,send=fetch){
+ requireOK(await callInstaller(request,credentials,send)===true)
+}
+export async function denialProbe(credentials,send=fetch){
+ // The schema forbids this version. No release or approval can match it.
+ const probe={p_version:'no-such-version',p_digest:'0'.repeat(64),p_approval:'0'.repeat(64)}
+ requireOK(await callInstaller(probe,credentials,send)===false)
 }
 export function inventoryDigest(rows){
  return sha(rows.filter(r=>r.eligible).map(r=>[r.league,r.game,r.id,r.fingerprint,sha(r.c)]).sort())
